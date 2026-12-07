@@ -10,15 +10,14 @@
  *
  * Every check here is traceable to a real incident that cost real debugging hours:
  * strip-only Node meeting a decorator ORM, the TS2591 flood from a missing @types/node,
- * editor extensions running a stale compiler, a stale .azeroth/types mirror, version
- * skew between the halves of a fullstack app. Doctor diagnoses; it never mutates.
+ * a stale .azeroth/types mirror, version skew between the halves of a fullstack app.
+ * Doctor diagnoses; it never mutates.
  * Checks are best-effort by design - an unreadable file is a skip, not a crash - and
  * only 'fail' results make the exit code non-zero.
  */
 
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import { allDeps, readPackage, type BackendProject, type FrontendProject, type Project } from './detect.ts';
@@ -241,43 +240,6 @@ function checkAzerothTypesMirror(app: FrontendProject): DoctorResult
     return { name: '.azeroth/types mirror', status: 'ok', detail: 'mirror is at least as new as the sources' };
 }
 
-function checkEditorSkew(anyProjectDir: string): DoctorResult
-{
-    const compilerVersion = installedVersion(anyProjectDir, '@azerothjs/compiler');
-    if (compilerVersion === null)
-    {
-        return { name: 'editor extension', status: 'skip', detail: '@azerothjs/compiler is not installed here' };
-    }
-    let extensions: string[];
-    try
-    {
-        extensions = readdirSync(join(homedir(), '.vscode', 'extensions'))
-            .filter((name) => name.toLowerCase().includes('azeroth'));
-    }
-    catch
-    {
-        return { name: 'editor extension', status: 'skip', detail: 'no VS Code extensions directory' };
-    }
-    if (extensions.length === 0)
-    {
-        return { name: 'editor extension', status: 'skip', detail: 'no azeroth VS Code extension installed' };
-    }
-    const mismatched = extensions.filter((name) =>
-    {
-        const version = /-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(name)?.[1];
-        return version !== undefined && version !== compilerVersion;
-    });
-    if (mismatched.length === 0)
-    {
-        return { name: 'editor extension', status: 'ok', detail: `extension matches @azerothjs/compiler ${ compilerVersion }` };
-    }
-    return {
-        name: 'editor extension',
-        status: 'warn',
-        detail: `${ mismatched.join(', ') } does not match the installed compiler ${ compilerVersion } - update the extension, then reload the editor window (a stale extension keeps its old compiler in memory)`
-    };
-}
-
 function checkViteRange(app: FrontendProject): DoctorResult
 {
     const version = installedVersion(app.dir, 'vite');
@@ -478,7 +440,6 @@ export function runDoctor(project: Project): DoctorResult[]
     {
         results.push(checkAzerothTypesMirror(app));
         results.push(checkViteRange(app));
-        results.push(checkEditorSkew(app.dir));
     }
     if (project.kind === 'fullstack')
     {

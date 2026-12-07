@@ -14,7 +14,7 @@
 
 ---
 
-Part of [AzerothJS](https://github.com/AzerothJS/AzerothJS) - the fine-grained fullstack framework. A development-time companion to [`azerothjs`](https://www.npmjs.com/package/azerothjs) - the editor extensions bundle it; `azeroth-tsc` runs it in CI.
+Part of [AzerothJS](https://github.com/AzerothJS/AzerothJS) - the fine-grained fullstack framework. A development-time companion to [`azerothjs`](https://www.npmjs.com/package/azerothjs) - editors launch it over LSP; `azeroth-tsc` runs it in CI.
 
 ---
 
@@ -26,8 +26,8 @@ and the document lifecycle and forwards every request to
 the `./language-service` subpath of this package ([guide](./docs/language-service.md)), which contains all the
 intelligence (the TypeScript bridge, the markup model, and the providers).
 
-Editors that speak LSP (the VS Code extension and the JetBrains plugin in this
-repository, among others) launch this server and talk to it over stdio.
+Editors that speak LSP launch this server (`azeroth-language-server`) and talk to
+it over stdio.
 
 ---
 
@@ -206,7 +206,6 @@ Configuration is supplied by the client through `initializationOptions` and
 See the [monorepo README](../../README.md) for the full framework. Related tooling:
 
 - [`@azerothjs/typescript-plugin`](../typescript-plugin) - live `.ts` -> `.azeroth` resolution inside `tsserver`.
-- Editor extensions built on this server: [VS Code](../../editors/vscode), [JetBrains](../../editors/jetbrains).
 
 ---
 

@@ -1,8 +1,8 @@
 # Changelog
 
 All notable changes to AzerothJS are documented here. The monorepo is versioned in
-lockstep: one version covers every `@azerothjs/*` package, the `azerothjs` entry
-package, and both editor integrations.
+lockstep: one version covers every `@azerothjs/*` package and the `azerothjs` entry
+package.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org) under the release contract in
@@ -265,7 +265,7 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   revalidates its own key after an await, which waited for itself or refetched without end in an app
   without a router, now does the same in an app with one.
 
-### Removed (eslint-plugin, compiler, language-server, editors, create-azeroth) - `@azerothjs/eslint-plugin` is no longer part of AzerothJS - BREAKING
+### Removed (eslint-plugin, compiler, language-server, create-azeroth) - `@azerothjs/eslint-plugin` is no longer part of AzerothJS - BREAKING
 
 - **`@azerothjs/eslint-plugin` is removed and gets no further releases.** Its rules
   `azeroth/no-self-write-in-effect`, `azeroth/require-effect-disposal` and `azeroth/handler-call`,
@@ -311,8 +311,6 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   type are gone. `lintSource` and `lintMarkup` report the same codes, messages and spans. The fix
   existed so the plugin could apply markup lint fixes through `eslint --fix`.
 
-- **The VS Code extension no longer tells the ESLint extension to validate `.azeroth` files.**
-
 - **The syntax stability policy no longer requires ESLint coverage** for a new keyword
   (`packages/compiler/STABILITY.md`, section 2.1, rule 4).
 
@@ -327,6 +325,17 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - **This repository no longer lints with ESLint.** `npm run lint`, `npm run lint:fix`, the
   lint-staged pre-commit hook and the CI lint job are gone. `npm run verify` builds, typechecks,
   validates package metadata and runs the tests, and the pre-push hook runs the typecheck.
+
+### Removed (editors, cli) - the VS Code extension and the JetBrains plugin
+
+- **The VS Code extension and the JetBrains plugin are no longer part of AzerothJS.** Their
+  sources are gone, releases no longer build or attach a `.vsix` or a plugin `.zip`, and they get
+  no further updates. `azeroth-language-server` from `@azerothjs/language-server` still serves
+  `.azeroth` to any editor with an LSP client, and `@azerothjs/typescript-plugin` still resolves
+  `.azeroth` imports inside `tsserver`; register them in your editor's settings. The compiler still
+  publishes its TextMate grammar as `@azerothjs/compiler/azeroth.tmLanguage.json`.
+
+- **`azeroth doctor` no longer compares an installed VS Code extension with the compiler.**
 
 ### Fixed
 

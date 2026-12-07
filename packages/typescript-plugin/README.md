@@ -57,9 +57,8 @@ Register it in the consuming project's `tsconfig.json`:
 }
 ```
 
-In VS Code, also select **"Use Workspace Version"** of TypeScript (or rely on
-the AzerothJS VS Code extension, which contributes the plugin automatically), so
-the editor's TypeScript server loads the plugin.
+In VS Code, also select **"Use Workspace Version"** of TypeScript, so the
+editor's TypeScript server loads the plugin.
 
 ---
 
@@ -103,7 +102,6 @@ that seamless inside `tsserver`:
 See the [monorepo README](../../README.md) for the full framework. Related tooling:
 
 - [`@azerothjs/language-server`](../language-server) - the LSP server and the `azeroth-tsc` CLI type checker.
-- Editor extensions that contribute this plugin automatically: [VS Code](../../editors/vscode), [JetBrains](../../editors/jetbrains).
 
 ---
 

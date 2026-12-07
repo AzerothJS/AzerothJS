@@ -47,7 +47,7 @@ Areas of this project with a genuine security surface:
   escaped on render; anything that lets untrusted input reach unescaped HTML is a
   vulnerability.
 - **The compiler and language tooling** (`@azerothjs/compiler`, the language
-  server, the editor plugins) parse untrusted source text; crashes are bugs, but
+  server, the TypeScript plugin) parse untrusted source text; crashes are bugs, but
   anything reachable that executes or exfiltrates beyond parsing is a
   vulnerability.
 - Dependency advisories are monitored via Dependabot, and CodeQL runs weekly on

@@ -1,10 +1,9 @@
 // @vitest-environment node
 //
-// Welds the editor grammars' keyword lists to the compiler's canonical tables. The TextMate
-// grammar (JSON) and the JetBrains lexer (Kotlin) cannot import keyword-spec.ts, so this test
-// is what keeps them in sync: it fails if a grammar is missing a keyword the compiler defines,
-// or carries a keyword the compiler does not (a stale entry), and if the TextMate builtin list
-// diverges from the compiler's built-in components.
+// Welds the TextMate grammar's keyword lists to the compiler's canonical tables. The grammar
+// (JSON) cannot import keyword-spec.ts, so this test is what keeps it in sync: it fails if the
+// grammar is missing a keyword the compiler defines, or if its builtin list diverges from the
+// compiler's built-in components.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,18 +11,12 @@ import { describe, it, expect } from 'vitest';
 import { RUNTIME_FN, WRAPPER_FN, DECLARATION_KEYWORDS, SECTION_WORDS, BUILTIN_COMPONENTS } from '@azerothjs/compiler';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(here, '..', '..', '..');
 const tmGrammar = readFileSync(path.join(here, '..', 'syntaxes', 'azeroth.tmLanguage.json'), 'utf8');
-const jetbrainsLexer = readFileSync(
-    path.join(repoRoot, 'editors', 'jetbrains', 'src', 'main', 'kotlin', 'com', 'azerothjs', 'lang', 'AzerothLexer.kt'),
-    'utf8'
-);
 
 // The authoring words a `.azeroth` grammar must colour: the declaration keywords, `component`,
 // the two `effect` forms (the RUNTIME_FN `watch` kind is the `effect (deps)` form - still `effect`),
 // the `with` options clause, the wrapper blocks, and the module SECTIONS (`style`). Built-in
-// components are NOT here: the JetBrains lexer leaves them to the LSP, and the TextMate grammar
-// colours them by a separate rule (checked below).
+// components are NOT here: the grammar colours them by a separate rule (checked below).
 const AUTHORING_KEYWORDS = new Set<string>([
     ...DECLARATION_KEYWORDS,
     'component',
@@ -54,20 +47,7 @@ function tmBuiltins(): Set<string>
     return new Set(match?.[1] ? match[1].split('|') : []);
 }
 
-/** The AzerothJS authoring-keyword string literals from the lexer's KEYWORDS set. */
-function jetbrainsAuthoringKeywords(): Set<string>
-{
-    // The keyword strings sit between the end of the block comment introducing them and the
-    // closing `)` of the set; anchor on the comment's last line so a `)` inside the comment
-    // prose is not mistaken for the set's close.
-    const anchor = jetbrainsLexer.indexOf('mirroring the VS Code TextMate grammar');
-    const afterComment = jetbrainsLexer.indexOf('\n', anchor);
-    const block = jetbrainsLexer.slice(afterComment, jetbrainsLexer.indexOf(')', afterComment));
-    const words = [...block.matchAll(/"([a-z]+)"/g)].flatMap((m) => (m[1] !== undefined ? [m[1]] : []));
-    return new Set(words);
-}
-
-describe('editor grammar keyword drift', () =>
+describe('TextMate grammar keyword drift', () =>
 {
     it('the TextMate grammar colours every authoring keyword', () =>
     {
@@ -76,12 +56,6 @@ describe('editor grammar keyword drift', () =>
         {
             expect(tm.has(keyword), `TextMate grammar is missing the keyword '${ keyword }'`).toBe(true);
         }
-    });
-
-    it('the JetBrains lexer lists EXACTLY the authoring keywords (no missing, no stale)', () =>
-    {
-        const jb = jetbrainsAuthoringKeywords();
-        expect([...jb].sort()).toEqual([...AUTHORING_KEYWORDS].sort());
     });
 
     it('the TextMate grammar colours every built-in component', () =>

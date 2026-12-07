@@ -182,10 +182,10 @@ Every package ships from this repository and is versioned in lockstep under the 
 
 ## Editor support
 
-| Editor | What you get |
+| Tool | What you get |
 | --- | --- |
-| [**VS Code**](editors/vscode) | Bundled language server needing no local Node, tsserver plugin wired automatically, semantic highlighting, cross-file navigation and rename, inlay hints, formatting. |
-| [**JetBrains**](editors/jetbrains) | Native `.azeroth` language support plus the same language server over LSP, and usage-aware inspections that understand a `.ts` export used only from `.azeroth`. |
+| [`@azerothjs/language-server`](packages/language-server) | `azeroth-language-server`, an LSP server for `.azeroth` that any editor with an LSP client can run: completion, hover, navigation, semantic highlighting, inlay hints, formatting. It also ships `azeroth-tsc`. |
+| [`@azerothjs/typescript-plugin`](packages/typescript-plugin) | `.ts` -> `.azeroth` resolution inside `tsserver`, for editors that run TypeScript's own server. |
 
 ---
 

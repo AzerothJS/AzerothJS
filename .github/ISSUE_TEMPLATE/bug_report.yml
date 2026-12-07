@@ -73,8 +73,6 @@ body:
                 - "@azerothjs/devtools - the in-page reactive inspector"
                 - "@azerothjs/language-server - the language server and the azeroth-tsc type checker"
                 - "@azerothjs/typescript-plugin - .azeroth types inside .ts files (tsserver)"
-                - "VS Code extension"
-                - "JetBrains plugin"
                 - "Not sure"
         validations:
             required: true

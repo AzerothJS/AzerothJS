@@ -25,8 +25,6 @@ released together. The support statement is deliberately simple and honest:
   modes, and the package map.
 - Every package has its own README with focused docs and examples - see the
   [Packages table](README.md#packages).
-- The editor extensions document their features and setup:
-  [VS Code](editors/vscode/README.md) and [JetBrains](editors/jetbrains/README.md).
 
 ## Questions and ideas
 

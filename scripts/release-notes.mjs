@@ -140,8 +140,7 @@ function compose(version, section, repo)
         '```',
         '',
         'Every `@azerothjs/*` package ships at this same version - the monorepo is versioned',
-        'in lockstep. Editor plugins are attached to this release: the `.vsix` for VS Code,',
-        'the `.zip` for JetBrains (Settings -> Plugins -> Install Plugin from Disk).'
+        'in lockstep.'
     ];
 
     const tail = ['', '---', '', `[Full changelog](${ repo }/blob/v${ version }/CHANGELOG.md)`];

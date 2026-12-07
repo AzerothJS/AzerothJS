@@ -24,9 +24,9 @@ npm ci
 
 ## Repository layout
 
-This is an npm-workspaces monorepo. Runtime and tooling live under `packages/*`;
-the two editor integrations live under `editors/*`. There is no top-level `src/`
-or `test/` directory - each package owns its own `src/` and `tests/`.
+This is an npm-workspaces monorepo. Runtime and tooling live under `packages/*`.
+There is no top-level `src/` or `test/` directory - each package owns its own
+`src/` and `tests/`.
 
 | Path | What it is |
 | --- | --- |
@@ -38,7 +38,6 @@ or `test/` directory - each package owns its own `src/` and `tests/`.
 | `packages/testing` | Test helpers (`renderTest`, `cleanup`, `leakGuard`, `fire`). |
 | `packages/language-server` `packages/typescript-plugin` | Editor tooling (the language service itself is `language-server/src/language-service`). |
 | `packages/devtools` | Browser devtools panel/agent. |
-| `editors/vscode` `editors/jetbrains` | Editor extensions. |
 
 The compiler's `src/project.ts` (`generateVirtualCode`) is the single `.azeroth`
 to TypeScript lowering; the language service, TS plugin and declaration emit
@@ -57,9 +56,8 @@ npm run dev        # whole-monorepo type-check in watch mode
 
 Before opening a PR, make sure `npm run typecheck`, `npm test` and
 `npm run build` all pass. CI runs these (plus the publish contract check,
-test coverage on Linux, a Windows test cell, and - when editor or package code
-changes - builds of both editor plugins), so a green local run should mean a
-green CI run. `npm run verify` chains every local gate in one
+test coverage on Linux and a Windows test cell), so a green local run should
+mean a green CI run. `npm run verify` chains every local gate in one
 command.
 
 ## Testing
@@ -131,8 +129,6 @@ name - it names where the change lives:
 | --- | --- | --- |
 | `packages/<name>` | one package | `feat(packages/form): field arrays and async validation` |
 | `packages` | a change spanning several packages | `feat(packages): editor plugins, declaration maps, and reactive highlighting` |
-| `editors/<vscode\|jetbrains>` | one editor integration | `feat(editors/jetbrains): native JetBrains Azeroth language support` |
-| `editors` | both editor integrations | `feat(editors): first-class .azeroth support across VS Code & JetBrains` |
 | `ci` / `actions` | workflows | `chore(ci): GitHub Actions to latest versions` |
 | `scripts` | repo scripts | `chore(scripts): support resuming interrupted version bumps` |
 | `build` | build wiring (tsconfig, build order) | `fix(build): missing packages to tsconfig and build order` |
@@ -173,9 +169,8 @@ decision.
 
 ## Releases (maintainer only)
 
-The monorepo is versioned **in lockstep**: every package and editor integration
-shares one version, and inter-package dependencies are pinned to that exact
-version. Releases are cut with `scripts/release.mjs`:
+The monorepo is versioned **in lockstep**: every package shares one version, and
+inter-package dependencies are pinned to that exact version. Releases are cut with `scripts/release.mjs`:
 
 ```bash
 npm run release -- beta                    # next beta iteration (X.Y.0-beta.N -> X.Y.0-beta.N+1)
@@ -191,18 +186,15 @@ The version argument is a full version or a **bump keyword** resolved against th
 current version (`alpha`/`beta`/`rc`, `pre`, `stable`, `patch`/`minor`/`major`) -
 run `node scripts/release.mjs --help` for the exact rules.
 
-The script bumps every manifest (packages, both editors, and the version examples
-in the docs), **promotes the `CHANGELOG.md` `[Unreleased]` section automatically**
+The script bumps every manifest (packages, and the version examples in the docs), **promotes the `CHANGELOG.md` `[Unreleased]` section automatically**
 (retitles it with the version and date, inserts a fresh empty section, rewrites
 the compare links; `--no-changelog` skips this), updates the lockfile, runs the
 verify gate, commits and tags, publishes `azerothjs` and the `@azerothjs/*`
 packages to npm with the dist-tag implied by the version (a prerelease publishes
-under its prerelease id; a stable version under `latest`), syncs the VS Code
-extension's lockfile against the freshly published versions, and pushes.
+under its prerelease id; a stable version under `latest`), and pushes.
 
-Publishing happens **before** the push on purpose: the pushed tag triggers CI
-that builds the editor extensions against the just-released registry versions,
-so the registry must be consistent first. Publishing is also **idempotent** -
+Publishing happens **before** the push on purpose: the registry is consistent
+before any CI the pushed tag triggers can start. Publishing is also **idempotent** -
 versions already on the registry are skipped, so an interrupted run can simply
 be re-run.
 

@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 // Release helper for the AzerothJS monorepo.
 //
-// The whole monorepo is versioned in lockstep: every package and editor
-// integration shares one version, and every inter-package dependency is pinned
-// to that exact version. This script bumps that version everywhere, verifies the
+// The whole monorepo is versioned in lockstep: every package shares one version,
+// and every inter-package dependency is pinned to that exact version. This script bumps that version everywhere, verifies the
 // build, commits, tags, pushes the tag to GitHub, and publishes the
 // @azerothjs/* packages to npm.
 //
@@ -130,7 +129,7 @@
 // stay off `latest`.
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import readline from 'node:readline';
 import path from 'node:path';
@@ -431,25 +430,6 @@ function releaseFiles()
             files.push(relative);
         }
     }
-    // The editor integrations share the monorepo version (the header's promise) but live outside
-    // `packages/`. Include their manifests so a release bumps them in lockstep instead of leaving
-    // them stranded at the previous version - bumpFiles replaces the exact version string, which
-    // appears as `"version"` in the VS Code manifest and `version = "..."` in the Gradle build.
-    // The VS Code LOCKFILE is here for the same reason and is not optional: it restates the
-    // extension's own version, guardEditorInstallable requires the pair to agree, and the gate
-    // that guard runs under (`npm run verify`) executes AFTER the bump. Leave it out and the
-    // bump itself makes the tree inconsistent, failing every release that is not a resume.
-    for (const editorFile of [
-        path.join('editors', 'vscode', 'package.json'),
-        path.join('editors', 'vscode', 'package-lock.json'),
-        path.join('editors', 'jetbrains', 'build.gradle.kts')
-    ])
-    {
-        if (existsSync(path.join(ROOT, editorFile)))
-        {
-            files.push(editorFile);
-        }
-    }
     // Docs that quote the current version in a form worth keeping fresh. Each must have an
     // entry in DOC_VERSION_ANCHORS: only that anchored occurrence is rewritten, never the
     // surrounding prose. CONTRIBUTING.md is deliberately NOT here - its version mentions are
@@ -539,80 +519,6 @@ function promoteChangelog(nextVersion)
 }
 
 /**
- * Reads back the regenerated editor lockfile and reports any `@azerothjs/*` entry that did not
- * land on `nextVersion`.
- *
- * npm exits 0 after resolving against a stale base, so "the command succeeded" is not evidence
- * that the lockfile is current - the release that shipped a lockfile a full minor behind exited
- * 0 at every step. Non-fatal by the same reasoning as the regeneration itself: everything is
- * already published by this point, and a stale lockfile costs a CI job, not the release.
- *
- * @param editorDir   The extension directory holding package-lock.json.
- * @param nextVersion The version every workspace package was just published at.
- * @param syncArgs    The npm arguments to quote back in the remedy line.
- */
-function guardEditorLockfile(editorDir, nextVersion, syncArgs)
-{
-    if (dryRun)
-    {
-        return;
-    }
-    let lock;
-    try
-    {
-        lock = JSON.parse(readFileSync(path.join(editorDir, 'package-lock.json'), 'utf8'));
-    }
-    catch
-    {
-        log('  WARNING: no readable editors/vscode/package-lock.json after the sync');
-        return;
-    }
-    const stale = Object.entries(lock.packages ?? {})
-        .filter(([name, entry]) => /(^|\/)(@azerothjs\/|azerothjs$)/.test(name) && typeof entry.version === 'string')
-        .filter(([, entry]) => entry.version !== nextVersion);
-    if (stale.length === 0)
-    {
-        log(`  editors/vscode lockfile pins ${ nextVersion }`);
-        return;
-    }
-    log(`  WARNING: the editor lockfile still pins ${ stale.length } package(s) off ${ nextVersion }:`);
-    for (const [name, entry] of stale.slice(0, 5))
-    {
-        log(`    ${ name } -> ${ entry.version }`);
-    }
-    log('  The Release workflow\'s editor jobs will fail on this. Run:');
-    log(`    cd editors/vscode && rm -rf node_modules package-lock.json && npm ${ syncArgs.join(' ') }`);
-}
-
-/** The package name an npm lockfile key addresses, or null for the root entry. */
-function lockEntryName(key, entry)
-{
-    if (key === '')
-    {
-        return null;
-    }
-    const marker = key.lastIndexOf('node_modules/');
-    // A workspace/link SOURCE is keyed by its path, so its name comes from the entry itself.
-    return marker === -1 ? (entry.name ?? null) : key.slice(marker + 'node_modules/'.length);
-}
-
-/**
- * Pre-flight refusal for an editor lockfile a clean checkout cannot install.
- *
- * The editor integrations live outside `workspaces`, so an `@azerothjs/*` entry there
- * resolves like any third party - through the registry, at a version this repo may not have
- * published yet. Two shapes make `npm ci` fail in that directory and both have shipped: a
- * lockfile hand-bumped to a version that is not on the registry, and one whose `integrity`
- * still describes the PREVIOUS tarball because only `version` and `resolved` were rewritten.
- * Neither is visible in the file on its own, so the registry is asked directly - a
- * registry-resolved entry must exist at exactly that version and carry exactly that
- * integrity. Workspace links need no registry at all and are checked structurally.
- *
- * Fatal, and BEFORE the bump: an editor that cannot install is found in every clean
- * checkout and in CI, and the lockfile regeneration that would repair it only runs after
- * the publish this refuses to start.
- */
-/**
  * Whether `range` admits `version`, for the range shapes this repository writes between its
  * own packages. Any other shape is REFUSED rather than guessed: a guard that silently passes
  * what it cannot parse is worse than no guard.
@@ -698,97 +604,6 @@ function guardInterPackageRanges(currentVersion, nextVersion)
         }
     }
     log(`  ranges:    ${ checked } inter-package dependencies admit ${ nextVersion }`);
-}
-
-function guardEditorInstallable()
-{
-    const editorsDir = path.join(ROOT, 'editors');
-    if (!existsSync(editorsDir))
-    {
-        return;
-    }
-    for (const editor of readdirSync(editorsDir))
-    {
-        const editorDir = path.join(editorsDir, editor);
-        const lockPath = path.join(editorDir, 'package-lock.json');
-        const manifestPath = path.join(editorDir, 'package.json');
-        if (!existsSync(lockPath) || !existsSync(manifestPath))
-        {
-            continue;
-        }
-        const where = `editors/${ editor }`;
-        const remedy = `- run "cd ${ where } && rm -rf node_modules package-lock.json && npm install --package-lock-only"`;
-        const lock = JSON.parse(readFileSync(lockPath, 'utf8'));
-        const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-        const root = lock.packages?.[''] ?? {};
-
-        // A manifest edited without regenerating the lockfile: `npm ci` refuses the pair
-        // outright, so the two dependency tables have to be identical, both ways.
-        for (const section of ['dependencies', 'devDependencies'])
-        {
-            const declared = manifest[section] ?? {};
-            const locked = root[section] ?? {};
-            for (const name of new Set([...Object.keys(declared), ...Object.keys(locked)]))
-            {
-                if (declared[name] !== locked[name])
-                {
-                    fail(`${ where }: "${ name }" is ${ declared[name] === undefined ? 'absent from' : `"${ declared[name] }" in` }`
-                        + ` package.json but ${ locked[name] === undefined ? 'absent from' : `"${ locked[name] }" in` } package-lock.json ${ remedy }`);
-                }
-            }
-        }
-        if (root.version !== manifest.version)
-        {
-            fail(`${ where }: package.json is ${ manifest.version } but its lockfile says ${ root.version } ${ remedy }`);
-        }
-
-        for (const [key, entry] of Object.entries(lock.packages ?? {}))
-        {
-            const name = lockEntryName(key, entry);
-            if (name === null || !/^(@azerothjs\/[a-z0-9-]+|azerothjs)$/.test(name))
-            {
-                continue;
-            }
-            if (entry.link === true)
-            {
-                // `resolved` on a link is a path relative to the lockfile's own directory.
-                if (!existsSync(path.resolve(editorDir, entry.resolved ?? '')))
-                {
-                    fail(`${ where }: "${ name }" links to ${ entry.resolved }, which does not exist ${ remedy }`);
-                }
-                continue;
-            }
-            if (typeof entry.resolved !== 'string' || !entry.resolved.startsWith('http'))
-            {
-                continue;
-            }
-            if (typeof entry.integrity !== 'string')
-            {
-                fail(`${ where }: "${ name }@${ entry.version }" resolves from the registry with no integrity ${ remedy }`);
-            }
-            // The tarball URL carries the version too; a half-rewrite leaves the two disagreeing.
-            if (!entry.resolved.endsWith(`-${ entry.version }.tgz`))
-            {
-                fail(`${ where }: "${ name }" is version ${ entry.version } but resolves ${ entry.resolved } ${ remedy }`);
-            }
-            let published;
-            try
-            {
-                published = query('npm', ['view', `${ name }@${ entry.version }`, 'dist.integrity']);
-            }
-            catch
-            {
-                fail(`${ where }: "${ name }@${ entry.version }" is not on the registry, so "npm ci" there cannot resolve it`
-                    + ' - publish it first, or point the dependency at the workspace copy');
-            }
-            if (published !== entry.integrity)
-            {
-                fail(`${ where }: "${ name }@${ entry.version }" is locked to an integrity the published tarball does not have`
-                    + ` (locked ${ String(entry.integrity).slice(0, 24) }..., registry ${ published.slice(0, 24) }...) ${ remedy }`);
-            }
-        }
-        log(`  ${ where }: lockfile installable`);
-    }
 }
 
 // Recognized pre-release channels, in increasing maturity order. The channel is
@@ -973,7 +788,6 @@ function guardContractFloor(nextVersion)
  *     current version (with or without a range prefix). The result is re-parsed and
  *     the version field verified - a failed anchor is a hard error, never a silent
  *     no-op.
- *   - build.gradle.kts: the anchored `version = "..."` assignment only.
  *   - docs (markdown/yml): occurrences of the EXACT current version only, then
  *     guarded - any OTHER azeroth-shaped version token left in a bumped doc is
  *     flagged, so a drifted example fails the release instead of shipping.
@@ -988,39 +802,7 @@ function bumpFiles(current, next)
         let after;
         let occurrences = 0;
 
-        if (file.endsWith('package-lock.json'))
-        {
-            // A lockfile states its own package's version TWICE, at the top level and again as
-            // the root entry, and both move with the manifest beside it. Nothing else in the
-            // file does: every other version there describes a RESOLUTION (a linked workspace,
-            // a registry tarball) that is only correct once these versions are published, which
-            // is why the file is regenerated in full after the publish rather than rewritten here.
-            const escaped = current.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const ownVersion = new RegExp(`("version"\\s*:\\s*")${ escaped }(")`);
-            const rootEntry = new RegExp(`("":\\s*\\{[^{}]*?"version"\\s*:\\s*")${ escaped }(")`);
-            after = before
-                .replace(ownVersion, (_m, head, tail) => `${ head }${ next }${ tail }`)
-                .replace(rootEntry, (_m, head, tail) => `${ head }${ next }${ tail }`);
-
-            const beforeLock = JSON.parse(before);
-            const afterLock = JSON.parse(after);
-            if (afterLock.version !== next || afterLock.packages?.['']?.version !== next)
-            {
-                fail(`${ file }: own version is ${ afterLock.version } / ${ afterLock.packages?.['']?.version }`
-                    + ` after bump, expected ${ next } in both - regenerate the lockfile`);
-            }
-            // Proof the anchored replace hit those two fields and NOTHING else: put them back
-            // and the structure must be identical. A lockfile is the one release file where a
-            // stray replace is invisible, because the versions it repeats are real resolutions.
-            afterLock.version = beforeLock.version;
-            afterLock.packages[''].version = beforeLock.packages[''].version;
-            if (JSON.stringify(afterLock) !== JSON.stringify(beforeLock))
-            {
-                fail(`${ file }: the version replace changed a resolution, not just the package's own version`);
-            }
-            occurrences = after === before ? 0 : 2;
-        }
-        else if (file.endsWith('package.json'))
+        if (file.endsWith('package.json'))
         {
             const escaped = current.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             const versionField = new RegExp(`("version"\\s*:\\s*")${ escaped }(")`);
@@ -1040,15 +822,6 @@ function bumpFiles(current, next)
                     fail(`${ file }: version field is ${ parsed.version } after bump, expected ${ next }`);
                 }
             }
-        }
-        else if (file.endsWith('.kts'))
-        {
-            const anchored = new RegExp(`(version\\s*=\\s*")${ current.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') }(")`);
-            after = before.replace(anchored, (_m, head, tail) =>
-            {
-                occurrences++;
-                return `${ head }${ next }${ tail }`;
-            });
         }
         else
         {
@@ -1103,10 +876,9 @@ function guardDocVersions(current, next)
     const versionToken = /\b\d+\.\d+\.\d+(?:-(?:alpha|beta|rc|next|canary)\.\d+)?\b/g;
     for (const file of releaseFiles())
     {
-        // Manifests, lockfiles and the Gradle build are structured: their version strings are
-        // fields and pins, not prose, and a lockfile legitimately names every third-party
-        // version in the tree. Only the docs get the stray-token scan.
-        if (file.endsWith('package.json') || file.endsWith('package-lock.json') || file.endsWith('.kts'))
+        // Manifests are structured: their version strings are fields and pins, not prose.
+        // Only the docs get the stray-token scan.
+        if (file.endsWith('package.json'))
         {
             continue;
         }
@@ -1411,8 +1183,8 @@ const expectedBranch = defaultBranch();
 // `next` with no tag. Detect that and RESUME - commit and tag the existing bump
 // - instead of refusing ("version is already next") or, under `--no-bump`,
 // trying to push a tag that was never created.
-// A tag that exists but names an EARLIER commit than HEAD is the aftermath of a run that tagged
-// before the editor lockfile sync: the release is half-landed and the tag has to catch up. That
+// A tag that exists but names an EARLIER commit than HEAD is a release tagged before its last
+// commit: the release is half-landed and the tag has to catch up. That
 // state had no path through this script - `--no-bump` refused it (the tag is not at HEAD) and a
 // plain run refused it (the tag exists) - so finishing meant moving the tag by hand.
 const tagBehindHead = tagExists && revisionOf(tag) !== revisionOf('HEAD');
@@ -1540,11 +1312,6 @@ if (!options.noPublish)
 log('\nChecking the inter-package ranges');
 guardInterPackageRanges(current, next);
 
-// Read-only, so it runs on every path including --dry-run: an editor that cannot be
-// installed from a clean checkout should be the first thing a release plan reports.
-log('\nChecking the editor integrations');
-guardEditorInstallable();
-
 if (!(await confirm('\nProceed?')))
 {
     fail('aborted');
@@ -1600,10 +1367,8 @@ else if (!options.noPublish)
     log('\n  ! --skip-checks: nothing is rebuilt, so every dist/ on disk is published AS IS');
 }
 
-// Commit, but do not TAG yet: the editor lockfile can only be regenerated once the versions
-// exist on the registry, so its sync commit lands after the publish. Tagging here would leave
-// the tag pointing one commit behind it, and CI builds the TAG - which is exactly how a release
-// shipped with an editor lockfile that could not install (see the tag step below the sync).
+// Commit, but do not TAG yet: the tag is the last step, so it names the tree this run
+// committed and published (see the tag step below).
 if (!options.noBump)
 {
     log('\nCommitting');
@@ -1621,12 +1386,9 @@ if (!options.noBump)
     }
 }
 
-// Publish BEFORE pushing: the pushed commit/tag triggers CI that builds the editor
-// extensions, whose manifests pin the just-released @azerothjs/* versions from the
-// REGISTRY. Pushing first raced that publish - CI's `npm ci`/`npm install` asked npm
-// for versions that were still minutes away and failed with ETARGET. Publishing
-// first makes the registry consistent before any CI can start; if a publish dies
-// mid-run, nothing was pushed and the resume flow (`--no-bump`) finishes the job.
+// Publish BEFORE pushing: the registry is consistent before any CI the push triggers can
+// start, and if a publish dies mid-run, nothing was pushed and the resume flow
+// (`--no-bump`) finishes the job.
 if (!options.noPublish)
 {
     log('\nPublishing to npm');
@@ -1671,86 +1433,9 @@ if (!options.noPublish)
             Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10_000);
         }
     }
-
-    // The VS Code extension pins the @azerothjs versions released MOMENTS ago, so its lockfile
-    // could not be regenerated at bump time (the registry had nothing to resolve). Now it can;
-    // ship the sync as a small follow-up commit so the next clone's `npm ci` there just works.
-    // Runs on resumed (--no-bump) runs too: the install is idempotent and the commit below
-    // only happens when the lockfile actually changed.
-    if (existsSync(path.join(ROOT, 'editors', 'vscode', 'package-lock.json')))
-    {
-        log('\nRegenerating editors/vscode lockfile against the published versions');
-        // REGENERATED, not migrated: the previous lockfile is removed first. Keeping it as the
-        // resolution base is what made a major bump unsatisfiable (npm holds the pinned old
-        // versions and their old ranges, then reports the conflict as unresolvable) - and npm
-        // offers only --force/--legacy-peer-deps to push past it, both of which write a tree
-        // that does not match the manifest. From no base, the published graph resolves exactly.
-        //
-        // node_modules goes with it. Deleting only the lockfile does NOT give a clean base:
-        // arborist loads the INSTALLED tree too and resolves against that, so a stale install
-        // kept reporting the old graph's conflict no matter how many times this retried. The
-        // versions only have to satisfy each other within one prerelease tuple, so this stayed
-        // invisible across beta-to-beta releases (2.0.0-beta.2 satisfies ^2.0.0-beta.1) and
-        // surfaced the first time a minor moved (2.1.0-beta.1 does NOT satisfy ^2.0.0-beta.2).
-        const editorDir = path.join(ROOT, 'editors', 'vscode');
-        if (!dryRun)
-        {
-            rmSync(path.join(editorDir, 'node_modules'), { recursive: true, force: true });
-        }
-        if (!dryRun)
-        {
-            rmSync(path.join(editorDir, 'package-lock.json'), { force: true });
-        }
-        // The registry can still lag a publish by seconds while packuments propagate through
-        // its caches, so a failure here MAY be transient - retry with a pause instead of dying
-        // after every package is already live. --prefer-online defeats a stale local packument.
-        const syncArgs = ['install', '--package-lock-only', '--prefer-online', '--no-audit', '--no-fund'];
-        const attempts = 5;
-        for (let attempt = 1; attempt <= attempts; attempt++)
-        {
-            try
-            {
-                act('npm', syncArgs, { cwd: editorDir });
-                break;
-            }
-            catch
-            {
-                if (attempt === attempts)
-                {
-                    // NON-FATAL: dying here stranded the release in its worst state - published
-                    // and committed but never pushed. The lockfile sync is a nicety; the push is
-                    // not. Put the old lockfile back (a regeneration that failed leaves none at
-                    // all, which breaks a clone harder than a stale one) and let the release
-                    // finish; the release workflow's editor job is what will fail until it is
-                    // regenerated by hand.
-                    if (!dryRun)
-                    {
-                        act('git', ['checkout', '--', 'editors/vscode/package-lock.json']);
-                    }
-                    log('  WARNING: lockfile regeneration still failing - continuing WITHOUT it.');
-                    log('  The Release workflow\'s editor step will fail until this is fixed. Run:');
-                    log(`    cd editors/vscode && rm -rf node_modules package-lock.json && npm ${ syncArgs.join(' ') }`);
-                    break;
-                }
-                log(`  registry not caught up yet (attempt ${ attempt }/${ attempts }); retrying in 15s`);
-                Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 15_000);
-            }
-        }
-        // A regeneration that "succeeded" against a stale base still writes the OLD versions, and
-        // that is indistinguishable from success until CI fails on it. Read back what was written.
-        guardEditorLockfile(editorDir, next, syncArgs);
-        const lockDirty = query('git', ['status', '--porcelain', 'editors/vscode/package-lock.json']);
-        if (lockDirty)
-        {
-            act('git', ['add', 'editors/vscode/package-lock.json']);
-            act('git', ['commit', '-m', `chore(release): sync editor lockfile for ${ tag }`]);
-        }
-    }
 }
 
-// Tagged LAST, so the tag names the tree CI will build - editor lockfile sync included. Tagging
-// before the sync left the tag one commit behind it, and the release workflow checks out the tag,
-// so it built a tree whose `npm install` could not resolve.
+// Tagged LAST, so the tag names the tree this run committed and published.
 if (!options.noBump)
 {
     const tagRevision = revisionOf(tag);
@@ -1762,9 +1447,9 @@ if (!options.noBump)
     }
     else if (tagRevision !== headRevision)
     {
-        // A resume whose sync added a commit. The tag would otherwise name a tree that cannot
-        // install, so move it - and remember that it may already be on the remote.
-        log(`\nMoving ${ tag } to HEAD (it pointed at ${ String(tagRevision).slice(0, 9) }, before the lockfile sync)`);
+        // A resume after a commit landed past the tag: move the tag to HEAD, and remember that
+        // it may already be on the remote.
+        log(`\nMoving ${ tag } to HEAD (it pointed at ${ String(tagRevision).slice(0, 9) })`);
         act('git', ['tag', '-f', '-a', tag, '-m', tag]);
         tagMoved = true;
     }
@@ -1775,8 +1460,8 @@ if (!options.noPush)
     log('\nPushing to GitHub');
     act('git', ['push', 'origin', 'HEAD']);
     // A moved tag may already be on the remote from the run this one is finishing, and a plain
-    // push refuses to update it. Forcing is correct only here: the tag being replaced names a
-    // tree whose editor install cannot resolve, and the replacement is the same release.
+    // push refuses to update it. Forcing is correct only here: the replacement is the same
+    // release.
     act('git', ['push', 'origin', tag, ...(tagMoved ? ['--force'] : [])]);
 }
 

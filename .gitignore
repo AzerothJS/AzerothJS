@@ -7,6 +7,7 @@ dist/
 # IDE files
 .vscode/
 .idea/
+*.iml
 *.swp
 *.swo
 
@@ -27,16 +28,6 @@ coverage/
 # Local agent configuration and workspaces
 .claude/
 .codex/
-
-# Gradle / JetBrains plugin build output (editors/jetbrains)
-.gradle/
-build/
-out/
-*.iml
-.intellijPlatform/
-
-# Packaged extension artifacts (also covered by dist/, kept explicit)
-*.vsix
 
 # Generated .azeroth type mirrors (vite emitDeclarations; wired via tsconfig rootDirs)
 .azeroth/

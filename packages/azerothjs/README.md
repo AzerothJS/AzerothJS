@@ -400,11 +400,9 @@ ships no codec dependency to do it.
 
 ## Editor support
 
-- **VS Code** - the AzerothJS extension (built from `editors/vscode` in this repo):
-  bundled language server, completion, hover docs for every keyword, cross-file navigation and
-  rename across the `.ts` <-> `.azeroth` boundary, semantic highlighting.
-- **JetBrains** (WebStorm, IntelliJ IDEA Ultimate, ...) - the AzerothJS plugin: native `.azeroth`
-  language plus the same language server over LSP.
+- **Any LSP editor** - `azeroth-language-server` (from `@azerothjs/language-server`) serves
+  completion, hover docs for every keyword, navigation and semantic highlighting for `.azeroth`,
+  and `@azerothjs/typescript-plugin` resolves `.azeroth` imports inside `tsserver`.
 - **CI** - `azeroth-tsc` (from `@azerothjs/language-server`) type-checks `.ts` + `.azeroth` in one
   program, the `vue-tsc` equivalent.
 
