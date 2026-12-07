@@ -24,7 +24,7 @@
         "@azerothjs/language-server": "{{version}}",
         "@azerothjs/testing": "{{version}}",
         "@azerothjs/typescript-plugin": "{{version}}",
-        "happy-dom": "^20.10.6",
+        "happy-dom": "^21.0.4",
         "typescript": "^6.0.3",
         "vite": "^8.1.5",
         "vitest": "^4.1.9"
