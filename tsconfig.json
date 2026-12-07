@@ -102,10 +102,6 @@
             "@azerothjs/devtools/server":
             [
                 "./packages/devtools/src/server.ts"
-            ],
-            "@azerothjs/eslint-plugin":
-            [
-                "./packages/eslint-plugin/src/index.ts"
             ]
         }
     },

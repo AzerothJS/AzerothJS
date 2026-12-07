@@ -82,20 +82,16 @@ Go to *Settings -> Languages & Frameworks -> AzerothJS*. The toggles are sent to
 server as `initializationOptions` and map to the same per-feature options the VS Code
 extension uses. TypeScript intelligence uses the nearest `tsconfig.json` in the project.
 
-### ESLint and Tailwind for `.azeroth`
+### Tailwind CSS for `.azeroth`
 
-These are JetBrains' own bundled integrations, not something this plugin controls.
-Two one-time IDE settings enable them for `.azeroth`:
+This is JetBrains' own bundled integration, not something this plugin controls.
+A one-time IDE setting enables it for `.azeroth`:
 
-- **ESLint** - *Settings -> Languages & Frameworks -> JavaScript -> Code Quality
-  Tools -> ESLint -> Run for files* - extend the pattern to include `.azeroth`, e.g.
-  `{**/*,*}.{js,ts,vue,html,azeroth}`. ESLint then runs the
-  `@azerothjs/eslint-plugin` processor (script linted; markup masked from rules).
 - **Tailwind CSS** - *Settings -> Languages & Frameworks -> Style Sheets -> Tailwind
   CSS*, add to the config JSON: `"includeLanguages": { "azeroth": "html" }`, plus the
   same `experimental.classRegex` the VS Code extension uses for `classList({ ... })`.
 
-A plugin cannot force a third-party integration's file globs, so these stay manual.
+A plugin cannot force a third-party integration's file globs, so this stays manual.
 
 ---
 

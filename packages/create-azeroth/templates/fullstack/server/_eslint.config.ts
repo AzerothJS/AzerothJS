@@ -2,11 +2,9 @@ import js from '@eslint/js';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import { defineConfig, globalIgnores } from 'eslint/config';
-import azeroth from '@azerothjs/eslint-plugin';
 
 // The AzerothJS house style: allman braces, 4-space indent, single quotes, and the
-// TypeScript discipline the framework itself is written under. The azeroth reactivity
-// rules apply to the server's .ts too - every @azerothjs/http request is a reactive root.
+// TypeScript discipline the framework itself is written under.
 const config: ReturnType<typeof defineConfig> = defineConfig([
     globalIgnores([
         '**/dist/**',
@@ -80,11 +78,7 @@ const config: ReturnType<typeof defineConfig> = defineConfig([
     {
         files: ['**/*.spec.ts', '**/tests/**/*.ts'],
         rules: { '@typescript-eslint/explicit-function-return-type': 'off' }
-    },
-    // Only the first entry of this preset applies here: it carries no `files` filter, so
-    // the reactivity rules reach plain .ts. The `.azeroth` processor entries are inert in
-    // a server app - there are no components to process.
-    ...azeroth.configs.recommended
+    }
 ]);
 
 export default config;

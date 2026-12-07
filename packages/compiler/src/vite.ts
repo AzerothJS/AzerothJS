@@ -103,10 +103,9 @@ export interface AzerothPluginOptions
      * Spaces per nesting level for markup TAGS, warned about at build time. `0` disables the
      * rule. **Default: `4`.**
      *
-     * ESLint's own `indent` cannot cover markup: the eslint-plugin lints the PROJECTION, whose
-     * whitespace the compiler re-flows, so a report there would name a column the author never
-     * wrote. This rule reads the original source instead. It judges only tags that OPEN a line,
-     * and never looks inside an expression hole - what is in there is TypeScript.
+     * The rule reads the original source, so it reports the author's own columns. It judges
+     * only tags that OPEN a line, and never looks inside an expression hole - what is in there
+     * is TypeScript.
      */
     markupIndent?: number;
 

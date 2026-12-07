@@ -10,7 +10,7 @@
  *
  * This is the one and only place a parsed `.azeroth` module is lowered to TypeScript. Every tool that
  * needs to see a `.azeroth` file as TypeScript - the type checker ({@link typeCheckModuleTS}), the editor
- * language service (virtual code), the TypeScript plugin, the ESLint processor, the declaration emitter -
+ * language service (virtual code), the TypeScript plugin, the declaration emitter -
  * goes through {@link generateVirtualCode}. There is deliberately no second implementation of this
  * lowering: a new language feature is taught here once and immediately works in every tool.
  *
@@ -190,7 +190,7 @@ export function generateVirtualCode(source: string): VirtualCode
     {
         // A committed parse failure is the NORMAL mid-typing state (`component App { <div>`
         // before the close is typed). generateVirtualCode is the single lowering behind the
-        // LSP, the ts-plugin, azeroth-tsc, and eslint - so a throw here does not just break
+        // LSP, the ts-plugin and azeroth-tsc - so a throw here does not just break
         // this file, it takes down ALL TypeScript IntelliSense project-wide (the ts-plugin
         // throws inside getScriptSnapshot). Degrade to a verbatim identity projection instead:
         // TS reports errors on the raw text (correct for an incomplete component), every tool
@@ -312,11 +312,8 @@ export function generateVirtualCode(source: string): VirtualCode
             isLiteralValue(code)
         )
         {
-            // A spread must stay bare (`(...x)` is not an expression); everything else is emitted in
-            // GENERATED parens. The span is the verbatim inner text of the `{...}` hole - padding
-            // included - and without the parens that padding abuts generated punctuation (`, label ,`),
-            // where a style rule linting the virtual module (comma-spacing, ...) would "fix" the
-            // user's markup padding through the byte-identical mapping. Parens insulate every side.
+            // A spread must stay bare (`(...x)` is not an expression). Everything else is emitted in
+            // GENERATED parens, which keep the language server's parameter-name inlay hints out of markup.
             if (code.startsWith('...'))
             {
                 emitCode(span.start, span.end);
@@ -1145,8 +1142,8 @@ export function generateVirtualCode(source: string): VirtualCode
     {
         // Last line of defence for the recursion depth: every walker this projection drives is
         // depth-capped, but a RangeError carries no position, and raw it escapes as an internal crash
-        // out of the ONE lowering the language service, the ts-plugin, the ESLint processor, the type
-        // checker and the declaration emitter all run. Report it where the deepest region started.
+        // out of the ONE lowering the language service, the ts-plugin, the type checker and the
+        // declaration emitter all run. Report it where the deepest region started.
         if (error instanceof RangeError)
         {
             throw markupDepthError(lastMarkupStart);

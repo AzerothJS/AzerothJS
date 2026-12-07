@@ -231,8 +231,8 @@ describe('generateVirtualCode - source mapping', () =>
 
 describe('generateVirtualCode - totality (never throws on incomplete source)', () =>
 {
-    // The projection is the single lowering behind the LSP, the ts-plugin, azeroth-tsc,
-    // and eslint. A throw here does not just break one file - the ts-plugin throws inside
+    // The projection is the single lowering behind the LSP, the ts-plugin and azeroth-tsc.
+    // A throw here does not just break one file - the ts-plugin throws inside
     // getScriptSnapshot and takes down ALL .ts IntelliSense project-wide. So mid-typing
     // states must degrade to a verbatim projection, never throw.
     const midEdit = [

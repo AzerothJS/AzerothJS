@@ -23,7 +23,7 @@ working app.
 ## What you get
 
 - **The whole canon, wired** - the [`azeroth`](https://www.npmjs.com/package/@azerothjs/cli)
-  CLI verbs as your npm scripts, eslint with the azeroth rules, and `azeroth-tsc` as the
+  CLI verbs as your npm scripts, eslint with the house style, and `azeroth-tsc` as the
   typecheck gate.
 - **Two questions at most** - a name and a shape; opinions live in the templates, not in
   a questionnaire.
@@ -66,7 +66,7 @@ npm create azeroth@latest my-app -- --template fullstack --tailwind
 
 | Template | What it scaffolds |
 | --- | --- |
-| `frontend` | A vite app in `.azeroth` components: the compiler plugin wired, eslint with the azeroth rules, `azeroth-tsc` as the typecheck gate. |
+| `frontend` | A vite app in `.azeroth` components: the compiler plugin wired, eslint with the house style, `azeroth-tsc` as the typecheck gate. |
 | `backend` | An `@azerothjs/http` server with **no build step** - Node >= 24 runs the TypeScript source directly, and `azeroth dev` is `node --watch`. |
 | `fullstack` | `application/` + `server/` as npm workspaces under one root; `npm run dev` is ONE process on ONE origin - the server half runs vite inside itself, so dev serves every page through the same mount production does. |
 

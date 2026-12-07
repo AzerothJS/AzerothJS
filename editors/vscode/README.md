@@ -68,8 +68,6 @@ The differentiator: your TypeScript files and your components behave as ONE code
 
 The extension pre-wires common tooling so a project needs **no `.vscode/settings.json`**:
 
-- **ESLint**: `.azeroth` files are first-class lint targets for
-  `@azerothjs/eslint-plugin` (script linted, markup masked).
 - **Tailwind CSS**: `class="..."`, `class={...}`, and `classList({...})` all
   complete via pre-wired `includeLanguages` + `classRegex`.
 

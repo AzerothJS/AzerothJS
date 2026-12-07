@@ -153,6 +153,18 @@ describe('TypeScript lexical context at markup boundaries', () =>
         expect((compileComponent(source, 'App')() as Element).textContent).toBe('6');
     });
 
+    it('maps the hole read after a divided markup value back to its source', () =>
+    {
+        const source = 'function Measure(){return 12;} const half = <Measure/> / 2; const badge = <b>{half}</b>; component App { <div>{badge}</div> }';
+        const read = source.indexOf('half', source.indexOf('<b>'));
+        const { code, mapping } = generateVirtualCode(source);
+        const generated = mapping.toGenerated(read);
+        expect(generated).not.toBeNull();
+        expect(code.slice(generated!, generated! + 4)).toBe('half');
+        expect(mapping.toOriginal(generated!)).toBe(read);
+        expect(code).not.toContain('<b>{half}</b>');
+    });
+
     it('keeps a comparison after markup inside an object-valued declaration', () =>
     {
         const source = `function Count(){ return 2; }

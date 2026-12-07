@@ -45,7 +45,7 @@ describe('release --no-bump (the documented resume path)', () =>
 
     // Slow BY STATE, not by accident: once the release tag exists and names HEAD, nothing stops
     // the plan early and it walks the whole publish list, asking the registry about each package
-    // in turn. Fifteen packuments that all resolve take far longer than fifteen that 404, so this
+    // in turn. Packuments that all resolve take far longer than packuments that 404, so this
     // spec is fast before a release and slow after one - and the default 15s made that difference
     // the difference between green and red.
     it('refuses unless the release tag exists AND points at HEAD', () =>

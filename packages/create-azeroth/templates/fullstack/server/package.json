@@ -21,7 +21,6 @@
     "devDependencies": {
         "@azerothjs/cli": "{{version}}",
         "@azerothjs/devtools": "{{version}}",
-        "@azerothjs/eslint-plugin": "{{version}}",
         "@azerothjs/ws": "{{version}}",
         "@eslint/js": "^10.0.1",
         "@types/node": "^26.1.0",

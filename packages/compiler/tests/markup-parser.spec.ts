@@ -236,8 +236,8 @@ describe('parseMarkup - whitespace collapse cost', () =>
         // A `\s*\n\s*` collapse (and the `[^\S\n]*\n[^\S\n]*` variant) puts a quantifier on each side
         // of the newline, so a run with NO newline costs O(run^2): measured 286ms / 1142ms / 4584ms at
         // these three sizes, a clean 4x per doubling, and ~19s through generateModule. The region is
-        // re-normalised by lintSource and generateVirtualCode, which the language server and the ESLint
-        // processor run on EVERY keystroke, so one such file made the editor unresponsive. The bound is
+        // re-normalised by lintSource and generateVirtualCode, which the language server runs on
+        // EVERY keystroke, so one such file made the editor unresponsive. The bound is
         // deliberately loose - it is two orders of magnitude under the quadratic form, not a tight fit.
         for (const spaces of [40000, 80000, 160000])
         {

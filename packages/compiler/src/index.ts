@@ -25,7 +25,7 @@
  * Every symbol below is documented at its definition.
  */
 
-export { lintMarkup, lintSource, type LintWarning, type LintFix, type LintOptions } from './lint.ts';
+export { lintMarkup, lintSource, type LintWarning, type LintOptions } from './lint.ts';
 export { CompileError, parseMarkup } from './markup-parser.ts';
 export {
     findMarkupStart,
@@ -78,7 +78,7 @@ export {
 export { emitDeclarations, emitDeclarationsWithMap, type DeclarationOutput } from './declarations.ts';
 export { RUNTIME_FN, WRAPPER_FN, DECLARATION_KEYWORDS, SECTION_WORDS, type ConstructKind } from './keyword-spec.ts';
 // THE single Azeroth -> TypeScript projection. Every tool (type checker, language service, TS plugin,
-// ESLint processor, declaration emitter) lowers `.azeroth` to TypeScript through this one function.
+// declaration emitter) lowers `.azeroth` to TypeScript through this one function.
 export { generateVirtualCode, AZEROTH_HANDLER_DECL, AZEROTH_REF_DECL, isRefTypeFailure, type VirtualCode } from './project.ts';
 export { CodeMapping, type MappingSegment, type MappingKind } from './mapping.ts';
 export {

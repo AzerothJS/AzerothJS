@@ -63,7 +63,6 @@ body:
                 - "@azerothjs/devtools"
                 - "@azerothjs/language-server (LSP + azeroth-tsc)"
                 - "@azerothjs/typescript-plugin"
-                - "@azerothjs/eslint-plugin"
                 - "VS Code extension"
                 - "JetBrains plugin"
                 - "Cross-cutting / not sure"

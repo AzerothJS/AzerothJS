@@ -36,13 +36,13 @@ or `test/` directory - each package owns its own `src/` and `tests/`.
 | `packages/compiler` | The `.azeroth` single-file-component compiler and the Vite plugin. |
 | `packages/cli` `packages/create-azeroth` | The `azeroth` command and the `npm create azeroth` scaffolder. |
 | `packages/testing` | Test helpers (`renderTest`, `cleanup`, `leakGuard`, `fire`). |
-| `packages/language-server` `packages/typescript-plugin` `packages/eslint-plugin` | Editor tooling (the language service itself is `language-server/src/language-service`). |
+| `packages/language-server` `packages/typescript-plugin` | Editor tooling (the language service itself is `language-server/src/language-service`). |
 | `packages/devtools` | Browser devtools panel/agent. |
 | `editors/vscode` `editors/jetbrains` | Editor extensions. |
 
 The compiler's `src/project.ts` (`generateVirtualCode`) is the single `.azeroth`
-to TypeScript lowering; the language service, TS plugin, declaration emit, and
-ESLint integration are all thin adapters over it. If you touch `.azeroth`
+to TypeScript lowering; the language service, TS plugin and declaration emit
+are all thin adapters over it. If you touch `.azeroth`
 type-checking, that is where to look.
 
 ## Everyday commands

@@ -26,15 +26,12 @@
 // WHAT THIS ENTRY PUBLISHES, and why it is short: the facade, the options its methods take, the
 // constants an editor must echo back in its capabilities, and the three helpers other packages
 // build on. The pipeline stages above are NOT here - they are how the service is built, not how
-// it is used, and publishing them makes a 65-symbol surface for the 17 symbols anything imports.
+// it is used, and publishing them makes a 65-symbol surface for the 15 symbols anything imports.
 // A stage that turns out to be genuinely useful outside can be published on that evidence.
 
 export { AzerothLanguageService } from './service.ts';
 export type { CompletionOptions } from './providers/completion.ts';
 export type { InlayHintOptions } from './providers/inlay-hints.ts';
-
-// Consumed by @azerothjs/eslint-plugin (the parser and its project pool).
-export { AzerothProject, toVirtualFile } from './ts-project.ts';
 
 // Consumed by @azerothjs/typescript-plugin, which maps result spans from the virtual module back
 // to the `.azeroth` source.

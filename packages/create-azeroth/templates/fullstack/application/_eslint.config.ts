@@ -2,11 +2,9 @@ import js from '@eslint/js';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import { defineConfig, globalIgnores } from 'eslint/config';
-import azeroth from '@azerothjs/eslint-plugin';
 
 // The AzerothJS house style: allman braces, 4-space indent, single quotes, and the
-// TypeScript discipline the framework itself is written under. `azeroth.configs.recommended`
-// makes .azeroth a first-class lint target (full rule set + the reactivity rules).
+// TypeScript discipline the framework itself is written under.
 const config: ReturnType<typeof defineConfig> = defineConfig([
     globalIgnores([
         '**/dist/**',
@@ -84,12 +82,6 @@ const config: ReturnType<typeof defineConfig> = defineConfig([
     },
     {
         files: ['**/*.spec.ts', '**/tests/**/*.ts'],
-        rules: { '@typescript-eslint/explicit-function-return-type': 'off' }
-    },
-    ...azeroth.configs.recommended,
-    {
-        // A .azeroth component's return type is owned by the compiler, not the author.
-        files: ['**/*.azeroth/*.ts'],
         rules: { '@typescript-eslint/explicit-function-return-type': 'off' }
     }
 ]);

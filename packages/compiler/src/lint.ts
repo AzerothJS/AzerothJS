@@ -14,7 +14,7 @@
  *   - azeroth/interpolation-spacing - spacing inside markup expression braces ({ expr }, not
  *     {expr}). The braces are markup punctuation, invisible to any TypeScript-based rule (the
  *     projection lowers them away), so this is the ONLY layer that can enforce it - the
- *     eslint-plugin and the editors both surface it from here;
+ *     build and the editors both surface it from here;
  *   - azeroth/unsafe-narrow-in-show - `guard()!.x` inside a `<Show when={ guard() }>` that
  *     does NOT declare a binding name. `guard()` here is a second, independent read of the
  *     same nullable value `when` already checked - it can observe null even while the branch
@@ -25,9 +25,7 @@
  *     doesn't," structurally cannot.
  *
  * Rules walk the parsed element tree of each top-level markup region. Warnings carry source spans, so
- * the Vite plugin can print file:line:col (and any tooling can squiggle them). A warning MAY carry a
- * machine-applicable {@link LintFix} in ORIGINAL source coordinates - the eslint-plugin forwards it so
- * `eslint --fix` rewrites the `.azeroth` source directly.
+ * the Vite plugin can print file:line:col (and any tooling can squiggle them).
  *
  * @see {@link lintSource} - lint a whole module
  * @see {@link lintMarkup} - lint one parsed region
@@ -38,13 +36,6 @@ import { createMarkupSearch } from './scanner.ts';
 import { parseMarkup } from './markup-parser.ts';
 import { isBindingAttr } from 'azerothjs/semantics';
 import { loneFunctionChild } from './markup-util.ts';
-
-/** A machine-applicable fix: replace `[start, end)` of the ORIGINAL source with `text`. */
-export interface LintFix
-{
-    range: [number, number];
-    text: string;
-}
 
 /** One lint finding. Warning severity - lint never fails a build. */
 export interface LintWarning
@@ -58,9 +49,6 @@ export interface LintWarning
     /** Source span of the offending attribute/element. */
     start: number;
     end: number;
-
-    /** Present when the finding is mechanically fixable (original-source coordinates). */
-    fix?: LintFix;
 }
 
 /** Options for the style-level rules (structural rules are always on). */
@@ -77,10 +65,9 @@ export interface LintOptions
     /**
      * Spaces per nesting level for markup TAGS. `0` (the default) disables the rule.
      *
-     * This is the markup counterpart of ESLint's `indent`, which cannot do the job: the
-     * eslint-plugin lints the PROJECTION, whose whitespace the compiler re-flows, so an
-     * indent report there would point at a column the author never wrote. This rule reads
-     * the original source, so its positions and its fix are the author's own text.
+     * A rule that reads the TypeScript projection cannot judge this: the compiler re-flows
+     * markup whitespace there, so its columns are not the author's. This rule reads the
+     * original source, so its positions are the author's own text.
      */
     markupIndent?: number;
 }
@@ -138,8 +125,7 @@ function checkColumn(source: string, offset: number, expected: number, warnings:
         code: 'azeroth/markup-indent',
         message: `Expected an indent of ${ expected } spaces, found ${ column }.`,
         start: offset - column,
-        end: offset,
-        fix: { range: [offset - column, offset], text: ' '.repeat(expected) }
+        end: offset
     });
 }
 
@@ -147,10 +133,9 @@ function checkColumn(source: string, offset: number, expected: number, warnings:
  * Checks that every tag which OPENS a line sits at `depth * step` past the region's root.
  *
  * An element is judged as a WHOLE - its opening tag, each attribute that starts a line, the
- * `>` that closes a multi-line opening tag, and its closing tag. Moving the opening tag alone
- * is how an indentation autofix leaves a file worse than it found it.
+ * `>` that closes a multi-line opening tag, and its closing tag.
  *
- * Deliberately narrow otherwise, because this rewrites whitespace the author owns:
+ * Deliberately narrow otherwise, because indentation is whitespace the author owns:
  *
  * - only lines a tag OPENS are judged - `<b>a</b><i>b</i>` on one line is an authoring
  *   choice, not an indentation error;
@@ -290,7 +275,7 @@ function lintAttributeSpacing(
  * The interpolation-spacing check for one brace pair, given the offsets of its INNER region
  * (`{` at innerStart-1, `}` at innerEnd). A side whose whitespace contains a newline passes in
  * both modes (multiline expressions lay out freely); an all-whitespace inner region is skipped
- * (nothing to space). The fix rewrites only the inner region, preserving the expression verbatim.
+ * (nothing to space).
  * @internal
  */
 function lintBraceSpacing(
@@ -320,17 +305,13 @@ function lintBraceSpacing(
     {
         return;
     }
-    const pad = spacing === 'always' ? ' ' : '';
-    const fixedLeading = leading.includes('\n') ? leading : pad;
-    const fixedTrailing = trailing.includes('\n') ? trailing : pad;
     warnings.push({
         code: 'azeroth/interpolation-spacing',
         message: spacing === 'always'
             ? 'Expected exactly one space inside the braces of a markup expression - write `{ expression }`.'
             : 'Unexpected space inside the braces of a markup expression - write `{expression}`.',
         start: innerStart - 1,
-        end: innerEnd + 1,
-        fix: { range: [innerStart, innerEnd], text: fixedLeading + expression + fixedTrailing }
+        end: innerEnd + 1
     });
 }
 
@@ -426,8 +407,7 @@ function isNarrowedBindingForm(el: MarkupElement): boolean
 /**
  * azeroth/unsafe-narrow-in-show: flags `guard()!.x` inside a `<Show when={ guard() }>` that
  * declares no name - see the module doc comment for why this is a real bug pattern, not a style
- * nit. Reports the whole offending attribute/expression span (no `source` dependency, no
- * auto-fix: declaring the name, and unwrapping a lone thunk child, is a structural change).
+ * nit. Reports the whole offending attribute/expression span (no `source` dependency).
  * @internal
  */
 function lintShowNarrowing(el: MarkupElement, warnings: LintWarning[]): void

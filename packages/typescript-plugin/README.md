@@ -103,7 +103,6 @@ that seamless inside `tsserver`:
 See the [monorepo README](../../README.md) for the full framework. Related tooling:
 
 - [`@azerothjs/language-server`](../language-server) - the LSP server and the `azeroth-tsc` CLI type checker.
-- [`@azerothjs/eslint-plugin`](../eslint-plugin) - reactivity lint rules and a `.azeroth` lint target.
 - Editor extensions that contribute this plugin automatically: [VS Code](../../editors/vscode), [JetBrains](../../editors/jetbrains).
 
 ---

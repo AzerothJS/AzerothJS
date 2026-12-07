@@ -69,6 +69,49 @@ describe('azeroth() plugin - diagnostic severity routing', () =>
     });
 });
 
+describe('azeroth() plugin - markup indentation', () =>
+{
+    // The <p> sits at six spaces under a four-space root; the default step of four wants eight.
+    const SOURCE = 'export default component Card()\n{\n    <div>\n      <p>text</p>\n    </div>\n}\n';
+
+    interface Warned
+    {
+        message: string;
+        position: { line: number; column: number } | undefined;
+    }
+
+    const indentWarnings = async (transform: TransformFn): Promise<Warned[]> =>
+    {
+        const warnings: Warned[] = [];
+        const ctx =
+        {
+            warn: (message: string, position?: { line: number; column: number }): void =>
+            {
+                warnings.push({ message, position });
+            },
+            error: (message: unknown): never =>
+            {
+                throw new Error(String(message));
+            }
+        };
+        await expect(transform.call(ctx, SOURCE, '/Card.azeroth')).resolves.toBeTruthy();
+        return warnings.filter((w) => w.message.startsWith('azeroth/markup-indent'));
+    };
+
+    it('warns about an under-indented tag by default, at its line and column', async () =>
+    {
+        expect(await indentWarnings(transformOf())).toEqual([
+            { message: 'azeroth/markup-indent: Expected an indent of 8 spaces, found 6.', position: { line: 4, column: 0 } }
+        ]);
+    });
+
+    it('says nothing about indentation when markupIndent is 0', async () =>
+    {
+        const transform = azeroth({ markupIndent: 0 }).transform as unknown as TransformFn;
+        expect(await indentWarnings(transform)).toEqual([]);
+    });
+});
+
 describe('azeroth() plugin - type-check gate (on by default)', () =>
 {
     // `onClick={count}` is a TYPE-ONLY error: count is a number, not a function. The syntactic

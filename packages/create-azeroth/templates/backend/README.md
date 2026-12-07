@@ -35,7 +35,7 @@ you and the running server: save a file, it restarts.
 | --- | --- |
 | `npm run dev` | `node --watch` via the azeroth CLI - restarts on save. |
 | `npm test` | Integration tests through `app.handle(new Request(...))` - no sockets, no test server. |
-| `npm run check` | The gate: `tsc --noEmit` over `src/` and `tests/`, then eslint with the azeroth rules. |
+| `npm run check` | The gate: `tsc --noEmit` over `src/` and `tests/`, then eslint with the house style. |
 | `npm run build` | Nothing, on purpose - the source IS the artifact. |
 | `npm start` | Production: `node src/main.ts`. |
 

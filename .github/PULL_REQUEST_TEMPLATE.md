@@ -45,7 +45,7 @@ don't. See CONTRIBUTING.md for the full workflow and coding conventions.
 - [ ] `create-azeroth`
 - [ ] `@azerothjs/testing`
 - [ ] `@azerothjs/devtools`
-- [ ] `@azerothjs/language-server` / `@azerothjs/typescript-plugin` / `@azerothjs/eslint-plugin`
+- [ ] `@azerothjs/language-server` / `@azerothjs/typescript-plugin`
 - [ ] `editors/vscode`
 - [ ] `editors/jetbrains`
 

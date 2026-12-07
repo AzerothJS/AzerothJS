@@ -23,7 +23,7 @@ concurrency:
 env:
     NODE_VERSION: 24
 
-# Job layout note: the full 15-package build is deliberately DUPLICATED in the test
+# Job layout note: the full 14-package build is deliberately DUPLICATED in the test
 # and build jobs instead of shared via artifacts. Measured locally: the build takes
 # ~15s, which is less than an artifact upload+download round trip would cost - and
 # sharing would serialize jobs that currently run in parallel. Revisit only if the
@@ -41,10 +41,10 @@ jobs:
                     node-version: ${{ env.NODE_VERSION }}
                     cache: npm
             -   run: npm ci
-            # The toolchain itself imports workspace packages through their dist export
-            # maps (the eslint config loads the plugin, which imports azerothjs/semantics;
-            # azerothjs imports @azerothjs/schema), so the whole graph builds first -
-            # dependency order is the build script's job, not this file's. Mirrors verify.
+            # Type-aware lint resolves azerothjs/semantics through its dist export map
+            # (the root tsconfig paths map only azerothjs and azerothjs/internal to
+            # source), so the whole graph builds first - dependency order is the build
+            # script's job, not this file's. Mirrors verify.
             -   run: npm run build
             -   run: npm run lint
 

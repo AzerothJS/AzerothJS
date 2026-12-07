@@ -160,13 +160,12 @@ describe('lintMarkup - interpolation-spacing (needs the source text)', () =>
     const spacing = (src: string, options?: Parameters<typeof lintMarkup>[2]): LintWarning[] =>
         lintWith(src, options).filter(w => w.code === 'azeroth/interpolation-spacing');
 
-    it('flags an unspaced child hole and fixes it to { expr }', () =>
+    it('flags an unspaced child hole', () =>
     {
         const src = '<p>{count}</p>';
         const warnings = spacing(src);
         expect(warnings).toHaveLength(1);
         expect(src.slice(warnings[0]!.start, warnings[0]!.end)).toBe('{count}');
-        expect(warnings[0]!.fix).toEqual({ range: [4, 9], text: ' count ' });
     });
 
     it('flags an unspaced attribute expression', () =>
@@ -174,7 +173,7 @@ describe('lintMarkup - interpolation-spacing (needs the source text)', () =>
         const src = '<div title={message}>x</div>';
         const warnings = spacing(src);
         expect(warnings).toHaveLength(1);
-        expect(warnings[0]!.fix!.text).toBe(' message ');
+        expect(src.slice(warnings[0]!.start, warnings[0]!.end)).toBe('{message}');
     });
 
     it('flags directive and event expressions too (class:, onClick)', () =>
@@ -183,10 +182,12 @@ describe('lintMarkup - interpolation-spacing (needs the source text)', () =>
         expect(spacing(src)).toHaveLength(2);
     });
 
-    it('collapses runs of spaces to exactly one', () =>
+    it('flags a run of spaces', () =>
     {
         const src = '<p>{  wide  }</p>';
-        expect(spacing(src)[0]!.fix!.text).toBe(' wide ');
+        const warnings = spacing(src);
+        expect(warnings).toHaveLength(1);
+        expect(src.slice(warnings[0]!.start, warnings[0]!.end)).toBe('{  wide  }');
     });
 
     it('accepts the canonical form on both positions', () =>
@@ -202,12 +203,13 @@ describe('lintMarkup - interpolation-spacing (needs the source text)', () =>
         expect(src.slice(warnings[0]!.start, warnings[0]!.end)).toBe('{a}');
     });
 
-    it('fixes only the tight side of a mixed multiline hole, preserving the layout', () =>
+    it('flags a mixed multiline hole by its tight same-line side', () =>
     {
         const src = '<p>{\n    value}</p>';
         const warnings = spacing(src);
         expect(warnings).toHaveLength(1);
-        expect(warnings[0]!.fix!.text).toBe('\n    value ');
+        expect(src.slice(warnings[0]!.start, warnings[0]!.end)).toBe('{\n    value}');
+        expect(spacing('<p>{\n    value }</p>')).toEqual([]);
     });
 
     it('exempts spreads in attribute and child position', () =>
@@ -223,25 +225,27 @@ describe('lintMarkup - interpolation-spacing (needs the source text)', () =>
     it('handles nested object braces: outer padding is what counts', () =>
     {
         expect(spacing('<C opts={ { a: 1 } } />')).toEqual([]);
-        const warnings = spacing('<C opts={{ a: 1 }} />');
+        const src = '<C opts={{ a: 1 }} />';
+        const warnings = spacing(src);
         expect(warnings).toHaveLength(1);
-        expect(warnings[0]!.fix!.text).toBe(' { a: 1 } ');
+        expect(src.slice(warnings[0]!.start, warnings[0]!.end)).toBe('{{ a: 1 }}');
     });
 
-    it('preserves string content verbatim in the fix (braces inside strings)', () =>
+    it('reports the whole hole when a string holds a brace', () =>
     {
         const src = '<p>{fn("} x")}</p>';
         const warnings = spacing(src);
         expect(warnings).toHaveLength(1);
-        expect(warnings[0]!.fix!.text).toBe(' fn("} x") ');
+        expect(src.slice(warnings[0]!.start, warnings[0]!.end)).toBe('{fn("} x")}');
     });
 
     it('never mode inverts the rule', () =>
     {
         expect(spacing('<p>{x}</p>', { interpolationSpacing: 'never' })).toEqual([]);
-        const warnings = spacing('<p>{ x }</p>', { interpolationSpacing: 'never' });
+        const src = '<p>{ x }</p>';
+        const warnings = spacing(src, { interpolationSpacing: 'never' });
         expect(warnings).toHaveLength(1);
-        expect(warnings[0]!.fix).toEqual({ range: [4, 7], text: 'x' });
+        expect(src.slice(warnings[0]!.start, warnings[0]!.end)).toBe('{ x }');
     });
 
     it('off mode disables the interpolation-spacing rule', () =>
@@ -255,18 +259,6 @@ describe('lintMarkup - interpolation-spacing (needs the source text)', () =>
         expect(lintSource(module).some(w => w.code === 'azeroth/interpolation-spacing')).toBe(true);
         expect(lintSource(module, { interpolationSpacing: 'off' })).toEqual([]);
     });
-
-    it('applying every fix yields a clean, idempotent result', () =>
-    {
-        const src = '<div title={m} class:on={  b  }>{count} { ok }</div>';
-        let out = src;
-        for (const w of spacing(src).sort((a, b) => b.fix!.range[0] - a.fix!.range[0]))
-        {
-            out = out.slice(0, w.fix!.range[0]) + w.fix!.text + out.slice(w.fix!.range[1]);
-        }
-        expect(out).toBe('<div title={ m } class:on={ b }>{ count } { ok }</div>');
-        expect(spacing(out)).toEqual([]);
-    });
 });
 
 describe('markup-indent - the tag indentation ESLint cannot see', () =>
@@ -274,7 +266,7 @@ describe('markup-indent - the tag indentation ESLint cannot see', () =>
     const indent = (source: string, step = 4): LintWarning[] =>
         lintSource(source, { markupIndent: step }).filter((w) => w.code === 'azeroth/markup-indent');
 
-    it('is off unless a step is given - it rewrites whitespace, so it opts in', () =>
+    it('is off unless a step is given', () =>
     {
         const source = '<div>\n<span>a</span>\n</div>';
         expect(lintSource(source)).toEqual([]);
@@ -319,15 +311,30 @@ describe('markup-indent - the tag indentation ESLint cannot see', () =>
         expect(indent('<a>\n    <b>x</b>\n</a>', 2)).toHaveLength(1);
     });
 
-    it('its fix lands on the leading whitespace and settles in one pass', () =>
+    it('points each finding at the leading whitespace of its line', () =>
     {
         const src = '<div>\n  <span>a</span>\n      <em>b</em>\n</div>';
-        let out = src;
-        for (const w of indent(src).sort((a, b) => b.fix!.range[0] - a.fix!.range[0]))
-        {
-            out = out.slice(0, w.fix!.range[0]) + w.fix!.text + out.slice(w.fix!.range[1]);
-        }
-        expect(out).toBe('<div>\n    <span>a</span>\n    <em>b</em>\n</div>');
-        expect(indent(out)).toEqual([]);
+        expect(indent(src).map((w) => [src.slice(w.start, w.end), w.message])).toEqual([
+            ['  ', 'Expected an indent of 4 spaces, found 2.'],
+            ['      ', 'Expected an indent of 4 spaces, found 6.']
+        ]);
+    });
+
+    it('measures a CRLF component module as the Vite transform does', () =>
+    {
+        const source = [
+            'export default component Card()',
+            '{',
+            '    <div>',
+            '      <p>text</p>',
+            '        <b>tail</b>',
+            '    </div>',
+            '}',
+            ''
+        ].join('\r\n');
+        expect(indent(source).map((w) => [source.slice(w.start, w.end), w.message])).toEqual([
+            ['      ', 'Expected an indent of 8 spaces, found 6.']
+        ]);
+        expect(indent(source.replace('      <p>', '        <p>'))).toEqual([]);
     });
 });

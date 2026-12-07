@@ -265,6 +265,58 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   revalidates its own key after an await, which waited for itself or refetched without end in an app
   without a router, now does the same in an app with one.
 
+### Removed (eslint-plugin, compiler, language-server, editors, create-azeroth) - `@azerothjs/eslint-plugin` is no longer part of AzerothJS - BREAKING
+
+- **`@azerothjs/eslint-plugin` is removed and gets no further releases.** Its rules
+  `azeroth/no-self-write-in-effect`, `azeroth/require-effect-disposal` and `azeroth/handler-call`,
+  and its `.azeroth` processor and parser, are gone. By maintainer decision this skips the
+  deprecation cycle that [VERSIONING.md](VERSIONING.md) describes. The versions already on npm stay
+  installable, but they import two `@azerothjs/language-server` exports this release removes, so
+  they cannot load beside it. Every `create-azeroth` project up to 2.1.0 lists the plugin: frontend
+  projects and fullstack applications since 1.0.0-beta.1, backend projects and fullstack servers
+  since 1.1.0.
+
+- **Remove the plugin before you upgrade.** In each package that lists it (both `application/` and
+  `server/` in a fullstack project):
+
+  - Remove `@azerothjs/eslint-plugin` from `devDependencies`.
+  - In `eslint.config.ts` (`eslint.config.js` in projects created before 1.1.0), remove its import,
+    the `...azeroth.configs.recommended` spread, any `plugins: { azeroth }` entry, every setting for
+    the three rules above, any `processor: 'azeroth/azeroth'`, and any block whose `files` is
+    `['**/*.azeroth/*.ts']`. ESLint refuses to load a config that turns on a rule, or names a
+    processor, from a plugin it does not have.
+  - Delete `eslint-disable` comments that name the three rules. ESLint reports a directive for an
+    unknown rule as an error.
+  - Stop handing `.azeroth` files to ESLint by name, as a lint-staged glob or an editor's file list
+    does (WebStorm's "Run for files" setting). No configuration matches them any more, so ESLint
+    warns about each one.
+
+  Then run `azeroth upgrade`. If you upgraded first, its `npm install` failed with ETARGET on
+  `@azerothjs/eslint-plugin`, because that version does not exist, and the other pins are already
+  rewritten. Make the changes above, run `npm install` yourself (`azeroth upgrade` now reports
+  nothing to do), then run `azeroth doctor`.
+
+- **What new projects get, and what `azeroth check` reports.** `create-azeroth` projects keep ESLint
+  with the house style and typescript-eslint for their `.js` and `.ts` files. `azeroth check` still
+  runs `azeroth-tsc`, which reports markup errors, markup lint warnings, the compiler's semantic
+  diagnostics and type errors in every `.azeroth` file, including an effect that writes the state it
+  reads and a handler that is called while the element is built. ESLint no longer lints `.azeroth`
+  files, so your own and type-aware rules and `eslint --fix` stop reaching them. The three rules no
+  longer check `.ts` files, and `azeroth check` no longer reports `azeroth/markup-indent`. The Vite
+  plugin still warns about it during dev and build.
+
+- **`@azerothjs/language-server/language-service` no longer exports `AzerothProject` and
+  `toVirtualFile`.** They existed for the plugin's parser, and nothing replaces them.
+
+- **`@azerothjs/compiler` lint warnings no longer carry a fix.** `LintWarning.fix` and the `LintFix`
+  type are gone. `lintSource` and `lintMarkup` report the same codes, messages and spans. The fix
+  existed so the plugin could apply markup lint fixes through `eslint --fix`.
+
+- **The VS Code extension no longer tells the ESLint extension to validate `.azeroth` files.**
+
+- **The syntax stability policy no longer requires ESLint coverage** for a new keyword
+  (`packages/compiler/STABILITY.md`, section 2.1, rule 4).
+
 ### Fixed
 
 - Compiled component slots now mount text and numbers on client navigation, update
@@ -472,7 +524,7 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   `<Show>`, `<Match>` or `<For>` that declared `let=` or `index=` beside a lone function child
   (`{ () => ... }`) whose body read the declared name threw `ReferenceError: <name> is not defined`
   the first time the branch or row rendered, because the function never receives the name. The
-  compiler, the language server, eslint and azeroth-tsc refuse a lone function child beside a
+  compiler, the language server and azeroth-tsc refuse a lone function child beside a
   declared name as `azeroth/callback-children-removed`, and the message names the declared name and
   says to write the content directly inside the tag and read the name bare. A lone function child
   that never reads the name rendered before and is refused too: unwrap it, or drop the unused

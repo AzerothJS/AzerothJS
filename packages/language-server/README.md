@@ -206,7 +206,6 @@ Configuration is supplied by the client through `initializationOptions` and
 See the [monorepo README](../../README.md) for the full framework. Related tooling:
 
 - [`@azerothjs/typescript-plugin`](../typescript-plugin) - live `.ts` -> `.azeroth` resolution inside `tsserver`.
-- [`@azerothjs/eslint-plugin`](../eslint-plugin) - reactivity lint rules and a `.azeroth` lint target.
 - Editor extensions built on this server: [VS Code](../../editors/vscode), [JetBrains](../../editors/jetbrains).
 
 ---

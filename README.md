@@ -155,7 +155,6 @@ Every package ships from this repository and is versioned in lockstep under the 
 | [`@azerothjs/compiler`](packages/compiler) | The `.azeroth` compiler and the `azeroth()` Vite plugin. A dev dependency. |
 | [`@azerothjs/language-server`](packages/language-server) | LSP server plus the `azeroth-tsc` command-line type checker. |
 | [`@azerothjs/typescript-plugin`](packages/typescript-plugin) | tsserver plugin, so `.ts` files see real `.azeroth` types. |
-| [`@azerothjs/eslint-plugin`](packages/eslint-plugin) | Reactivity lint rules and a processor that makes `.azeroth` a lint target. |
 | [`@azerothjs/devtools`](packages/devtools) | Dev-only in-page panel: reactive tree, dependency graph, timeline. |
 
 **Server and fullstack**

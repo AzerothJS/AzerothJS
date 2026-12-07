@@ -161,7 +161,6 @@ const PUBLISH_ORDER =
     '@azerothjs/compiler',
     '@azerothjs/language-server',
     '@azerothjs/typescript-plugin',
-    '@azerothjs/eslint-plugin',
     '@azerothjs/cli',
     'create-azeroth'
 ];

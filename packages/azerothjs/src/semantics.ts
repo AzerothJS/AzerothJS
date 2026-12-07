@@ -8,8 +8,8 @@
 /**
  * The language's shared vocabulary: the single owner of every markup fact that more than one implementation consumes: the
  * compiler (lowering, diagnostics, the editor projection), the runtime (h(), the SSR
- * serializer, hydration, delegation), and the tooling satellites (language server, ESLint
- * plugin). A rule defined here is defined NOWHERE else; two backends that each restate a
+ * serializer, hydration, delegation), and the language server.
+ * A rule defined here is defined NOWHERE else; two backends that each restate a
  * language rule can drift into assigning one program two meanings, and one module cannot.
  *
  * Zero imports by construction - this file must be consumable from any package without

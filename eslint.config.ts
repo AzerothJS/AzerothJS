@@ -2,12 +2,6 @@ import js from '@eslint/js';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import { defineConfig, globalIgnores } from 'eslint/config';
-// Self-hosted reactivity foot-gun rules, imported straight from source: the plugin's
-// packaged entry also pulls the .azeroth processor, whose imports resolve to workspace
-// dist/ - and CI lints before it builds, so the dist-free rule modules are used instead.
-import { noSelfWriteInEffect } from './packages/eslint-plugin/src/rules/no-self-write-in-effect.ts';
-import { requireEffectDisposal } from './packages/eslint-plugin/src/rules/require-effect-disposal.ts';
-import { handlerCall } from './packages/eslint-plugin/src/rules/handler-call.ts';
 
 const typeAwareSrc = ['packages/**/*.ts'];
 const typeAwareTests = ['packages/*/tests/**/*.ts'];
@@ -29,19 +23,7 @@ const config: ReturnType<typeof defineConfig> = defineConfig([
     tseslint.configs.recommended,
     {
         files: ['**/*.{js,mjs,cjs,ts,mts,cts}'],
-        plugins:
-        {
-            js,
-            azeroth:
-            {
-                rules:
-                {
-                    'no-self-write-in-effect': noSelfWriteInEffect,
-                    'require-effect-disposal': requireEffectDisposal,
-                    'handler-call': handlerCall
-                }
-            }
-        },
+        plugins: { js },
         extends: ['js/recommended'],
         languageOptions: { globals: globals.browser },
         rules:
@@ -133,11 +115,7 @@ const config: ReturnType<typeof defineConfig> = defineConfig([
                     selector: "TSModuleDeclaration[id.type='Identifier']",
                     message: 'Use ES modules instead of a namespace.'
                 }
-            ],
-
-            'azeroth/no-self-write-in-effect': 'warn',
-            'azeroth/require-effect-disposal': 'warn',
-            'azeroth/handler-call': 'warn'
+            ]
         }
     },
     {
@@ -151,12 +129,7 @@ const config: ReturnType<typeof defineConfig> = defineConfig([
         files: ['**/*.spec.ts', '**/tests/**/*.ts'],
         rules:
         {
-            '@typescript-eslint/explicit-function-return-type': 'off',
-            // Tests exercise the reactivity foot-guns ON PURPOSE (loop guards,
-            // disposal leaks, self-writes) - warning there is pure noise.
-            'azeroth/no-self-write-in-effect': 'off',
-            'azeroth/require-effect-disposal': 'off',
-            'azeroth/handler-call': 'off'
+            '@typescript-eslint/explicit-function-return-type': 'off'
         }
     },
 

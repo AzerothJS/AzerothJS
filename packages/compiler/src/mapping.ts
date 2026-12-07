@@ -17,7 +17,7 @@
  * there is no original character to point at.
  *
  * Every tool that turns positions/diagnostics from the virtual module back into the source - the editor
- * language service, the TypeScript-backed type checker, the ESLint processor - flows through here.
+ * language service and the TypeScript-backed type checker - flows through here.
  */
 
 /** Why a segment exists - useful for debugging and for the markup layer. */
