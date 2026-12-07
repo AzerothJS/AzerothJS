@@ -60,7 +60,6 @@ jobs:
             -   run: npm ci
 
             # Full gate on a clean machine before anything is published.
-            -   run: npm run lint
             -   run: npm run build
             -   run: npm run lint:publish
             -   run: npm test

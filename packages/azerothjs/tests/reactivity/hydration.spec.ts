@@ -45,7 +45,6 @@ describe('hydrationNode / isHydrationNode', () =>
         const node = hydrationNode(() => undefined);
         const lookalikes: unknown[] = [
             JSON.parse('{"__hydrate":true}'),
-            // eslint-disable-next-line @typescript-eslint/no-misused-spread -- a spread copy is the case under test
             { ...node },
             Object.assign({}, node),
             new Proxy(node, {}),

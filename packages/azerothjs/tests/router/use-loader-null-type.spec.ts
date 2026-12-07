@@ -11,7 +11,7 @@ interface Item
     name: string;
 }
 
-// void under another name, since lint refuses the keyword in a union or a type argument.
+// void under another name, for use in a union or a type argument.
 type Nothing = ReturnType<() => void>;
 
 const items: Item[] = [{ name: 'a' }];

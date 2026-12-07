@@ -48,7 +48,6 @@ const routes: Route[] = [{
             }
             if (params.id === 'gone')
             {
-                // eslint-disable-next-line @typescript-eslint/only-throw-error -- a not-found sentinel is a branded value, not an Error: throwing it IS the documented API
                 throw notFound();
             }
             return `ITEM ${ params.id }`;
@@ -65,7 +64,6 @@ const routes: Route[] = [{
             }
             if (params.id === 'gone')
             {
-                // eslint-disable-next-line @typescript-eslint/only-throw-error -- a not-found sentinel is a branded value, not an Error: throwing it IS the documented API
                 throw notFound();
             }
             return Promise.resolve(`ITEM ${ params.id }`);

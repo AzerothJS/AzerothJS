@@ -58,7 +58,7 @@ import { assertFunction } from './validate.ts';
  * @see {@link createEffect} for work that must react to state.
  * @see {@link onRootDispose} for teardown alone.
  */
-// eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- void keeps a bare no-cleanup callback assignable (same contract as guard())
+// `void` keeps a bare no-cleanup callback assignable (same contract as guard())
 export function onMount(fn: () => void | (() => void)): void
 {
     assertFunction(fn, 'onMount', 'Pass the post-connection work as a function: onMount(() => { ... }).');

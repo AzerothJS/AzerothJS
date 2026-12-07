@@ -100,7 +100,6 @@ describe('App.handle always resolves with a Response', () =>
         });
         app.get('/throw-null', () =>
         {
-            // eslint-disable-next-line @typescript-eslint/only-throw-error
             throw null;
         });
         app.get('/reject', () => Promise.reject(new Error('rejected')));

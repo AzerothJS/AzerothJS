@@ -25,7 +25,6 @@ function compile(source: string): (props?: Record<string, unknown>) => unknown
     const extras = { createResource, For, Show, Suspense };
     const keys = [...Object.keys(runtime), ...Object.keys(extras)];
     const values: Record<string, unknown> = { ...(runtime as unknown as Record<string, unknown>), ...extras };
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- runs the compiler's own output
     const factory = new Function(...keys, `${ body }\nreturn ${ name };`) as (...args: unknown[]) => (props?: Record<string, unknown>) => unknown;
     return factory(...keys.map((key) => values[key]));
 }
@@ -65,7 +64,6 @@ function applyChunk(container: HTMLElement, chunk: string): void
         if (node instanceof HTMLScriptElement && node.type === '')
         {
             vi.spyOn(document, 'currentScript', 'get').mockReturnValue(node);
-            // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the stream's script
             (new Function(node.text) as () => void)();
         }
     }

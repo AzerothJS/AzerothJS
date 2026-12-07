@@ -124,10 +124,9 @@ const REQUEST_KEYS = ['method', 'path', 'status', 'durationMs'] as const;
  * repaints the operator screen - forgery against the human reading the log, from data they
  * never typed.
  */
-// eslint-disable-next-line no-control-regex -- control characters are exactly what the guard must detect
+// Control characters are exactly what the guard must detect.
 const HAS_CONTROL = /[\u0000-\u001f\u007f]/;
 
-// eslint-disable-next-line no-control-regex -- as above
 const CONTROL_BYTES = /[\u0000-\u001f\u007f]/g;
 
 /** @internal One rendered fragment with its control bytes removed (the guard keeps it cheap). */

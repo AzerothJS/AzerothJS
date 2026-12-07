@@ -1230,7 +1230,6 @@ describe('pages that were fine keep their answers', () =>
             component,
             loader: (): never =>
             {
-                // eslint-disable-next-line @typescript-eslint/only-throw-error -- the documented redirect sentinel
                 throw redirect('/elsewhere');
             }
         }];
@@ -1272,7 +1271,6 @@ describe('selection agreement and the stamp source', () =>
                 component,
                 loader: (): never =>
                 {
-                    // eslint-disable-next-line @typescript-eslint/only-throw-error -- the documented redirect sentinel
                     throw redirect('/elsewhere');
                 }
             },

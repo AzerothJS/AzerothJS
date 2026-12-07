@@ -50,7 +50,7 @@ const VITE_RANGE = '^8.0.0';
 const VITE_PREFIXES = ['/@vite/', '/@id/', '/@fs/', '/node_modules/'];
 
 /** Every CSI escape vite's own formatters leave in a message or a frame. */
-// eslint-disable-next-line no-control-regex -- the escape character IS what this strips
+// The escape character IS what this strips.
 const ANSI = /\u001b\[[0-9;]*[A-Za-z]/g;
 
 /** What {@link devPages} needs: the application root, its entry, and the app around the pages. */

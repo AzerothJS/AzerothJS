@@ -60,7 +60,6 @@ describe('ssr / isSSRNode', () =>
         const lookalikes: Record<string, unknown> = {
             json: JSON.parse('{"__ssr":true,"html":"<img src=x onerror=alert(1)>"}'),
             roundTrip: JSON.parse(JSON.stringify(node)),
-            // eslint-disable-next-line @typescript-eslint/no-misused-spread -- a spread copy is the case under test
             spread: { ...node },
             assign: Object.assign({}, node),
             clone: structuredClone(node),

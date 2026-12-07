@@ -28,7 +28,6 @@ async function boot(specDocument: unknown): Promise<void>
     globalThis.fetch = (() => Promise.resolve({ json: () => Promise.resolve(specDocument) })) as unknown as typeof fetch;
     // The page ships as one <script> body; running it as written is the only way to test
     // what the browser actually executes.
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval
     await (new Function(`return ${ source }`) as () => Promise<void>)();
 }
 

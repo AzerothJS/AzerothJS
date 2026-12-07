@@ -248,7 +248,7 @@ class AdapterRequest implements Request
             // and errorResponse reads this getter for `clientGone` inside a block that swallows its
             // own throws, so every error mapped after the socket was gone silently skipped the
             // error observer.
-            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- @types/node types .socket as always-present; it is absent on an h2 compat stream and null after a destroy
+            // @types/node types .socket as always-present; it is absent on an h2 compat stream and null after a destroy.
             if (socket === undefined || socket === null || socket.destroyed)
             {
                 // The connection is already gone (or never observable): a pre-aborted signal
@@ -325,7 +325,7 @@ class AdapterRequest implements Request
     /** The peer's remote address as the TCP socket reports it - the pre-proxy client IP. */
     public [socketAddress](): string | null
     {
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- @types/node types .socket as always-present; h2 compat streams can lose it at runtime
+        // @types/node types .socket as always-present; h2 compat streams can lose it at runtime.
         return this.#incoming.socket?.remoteAddress ?? null;
     }
 

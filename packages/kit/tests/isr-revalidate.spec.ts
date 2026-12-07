@@ -187,7 +187,6 @@ function build(routes: PageRoute[], source: Source, options: RigOptions = {}): R
 const writeThenRedirect = (source: Source, to: string) => async (): Promise<undefined> =>
 {
     source.value = 'second';
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- the documented redirect sentinel
     throw redirect(to);
 };
 
@@ -424,7 +423,6 @@ describe('the spelling of the target does not decide whether the write is seen',
         const away = async (): Promise<undefined> =>
         {
             source.value = 'second';
-            // eslint-disable-next-line @typescript-eslint/only-throw-error -- the documented redirect sentinel
             throw redirect(unsafeUrl('https://evil.example/x1-book'));
         };
         const rig = build([

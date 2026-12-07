@@ -18,7 +18,6 @@ function compile(source: string): (props?: Record<string, unknown>) => unknown
         .replace(/^export\s+function/gm, 'function');
     const keys = Object.keys(runtime);
     const values = runtime as unknown as Record<string, unknown>;
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- executing the compiler's own output IS the point
     const factory = new Function(...keys, `${ body }\nreturn __default;`) as (...args: unknown[]) => (props?: Record<string, unknown>) => unknown;
     return factory(...keys.map((k) => values[k]));
 }

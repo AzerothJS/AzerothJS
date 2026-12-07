@@ -77,7 +77,7 @@ describe('Portal', () =>
         dispose();
         // Root teardown runs cleanup synchronously.
         expect(document.body.querySelector('.m3')).toBeNull();
-        // The accessor is unused after dispose; reference placeholder to keep lint happy.
+        // The accessor is unused after dispose; reading placeholder keeps noUnusedLocals satisfied.
         expect(placeholder.tagName).toBe('SPAN');
     });
 

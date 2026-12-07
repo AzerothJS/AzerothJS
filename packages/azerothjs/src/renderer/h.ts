@@ -368,7 +368,7 @@ function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAtt
         }
         if (key === 'textContent' && el.namespaceURI === NAMESPACE_URIS.html && contentModel(el.localName) === 'raw-text-parsed')
         {
-            // eslint-disable-next-line @typescript-eslint/no-base-to-string -- textContent coerces non-null values as DOM strings
+            // textContent coerces non-null values as DOM strings.
             el.textContent = neutralizeRawText(el.localName, String(value ?? ''));
             return;
         }
@@ -415,7 +415,7 @@ function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAtt
         return;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-base-to-string -- last-resort attribute coercion: primitives stringify correctly; an object here is caller error surfaced visibly rather than thrown mid-render
+    // Last-resort attribute coercion: primitives stringify correctly; an object here is caller error surfaced visibly rather than thrown mid-render.
     el.setAttribute(key, String(value));
 }
 
@@ -548,7 +548,7 @@ export function appendChild(parent: HTMLElement | DocumentFragment, child: Child
         return;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-base-to-string -- last-resort child coercion: primitives stringify correctly; a plain object is caller error surfaced visibly rather than thrown mid-render
+    // Last-resort child coercion: primitives stringify correctly; a plain object is caller error surfaced visibly rather than thrown mid-render.
     parent.appendChild(document.createTextNode(String(child)));
 }
 
@@ -870,7 +870,7 @@ function buildNode(value: unknown): ChildNode
         return value as ChildNode;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-base-to-string -- last-resort text coercion: primitives stringify correctly; a plain object is caller error surfaced visibly rather than thrown mid-render
+    // Last-resort text coercion: primitives stringify correctly; a plain object is caller error surfaced visibly rather than thrown mid-render.
     return document.createTextNode(String(value));
 }
 

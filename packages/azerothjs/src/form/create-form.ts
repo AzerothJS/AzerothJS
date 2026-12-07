@@ -186,7 +186,7 @@ export interface FormConfig<T extends object>
  * get an implicit index signature, so the bag is assignable to the renderer's `Props`
  * parameter and `h('input', form.register('name'))` type-checks as documented.
  */
-// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- the alias is load-bearing (see doc above)
+// The alias is load-bearing (see doc above)
 export type RegisteredFieldProps =
 {
     /** The field name (HTML form semantics + accessibility). */

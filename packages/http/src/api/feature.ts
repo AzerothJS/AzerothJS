@@ -33,10 +33,9 @@ import { pathOf } from './declare.ts';
  * awaited return means every path attaches, which is an ExactGuard; otherwise the guard may
  * attach nothing and the plain Guard shape says so.
  */
-// eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- detecting `void` IS the rule here: a callback with a bare return infers it
+// Detecting `void` IS the rule here: a callback with a bare return infers it.
 type GuardOf<R> = [Extract<Awaited<R>, undefined | void>] extends [never]
     ? ExactGuard<Exclude<Awaited<R>, Response>>
-    // eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- same: the union is what is being excluded
     : Guard<Exclude<Awaited<R>, Response | undefined | void>>;
 
 /**
@@ -66,10 +65,9 @@ type UnionToIntersection<U> = (U extends unknown ? (arg: U) => void : never) ext
  * the union the chain intersects.
  */
 type AddOfOne<G> = G extends (...args: never[]) => infer R
-    // eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- detecting `void` IS the rule: a pure gate infers it and must contribute nothing
+    // Detecting `void` IS the rule: a pure gate infers it and must contribute nothing.
     ? ([Extract<Awaited<R>, undefined | void>] extends [never]
         ? Exclude<Awaited<R>, Response>
-        // eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- same: the union is what is being excluded
         : Partial<Exclude<Awaited<R>, Response | undefined | void>>)
     : never;
 

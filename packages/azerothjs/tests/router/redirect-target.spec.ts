@@ -29,7 +29,6 @@ describe('an off-origin redirect target is refused at the boundary', () =>
     {
         const result = await outcome(() =>
         {
-            // eslint-disable-next-line @typescript-eslint/only-throw-error -- a redirect sentinel is a branded value, not an Error: throwing it IS the documented API
             throw redirect('https://evil.example/');
         });
         expect(result.refusedRedirect).toBe(true);

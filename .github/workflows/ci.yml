@@ -18,7 +18,7 @@ concurrency:
     cancel-in-progress: true
 
 # The published floor is Node >= 22 (root package.json `engines`), but CI runs 24: the
-# repo's own tooling (lint-staged, the native TypeScript runner) needs a newer Node than
+# repo's own tooling (the native TypeScript runner) needs a newer Node than
 # the packages themselves require, and testing above the floor catches forward breakage.
 env:
     NODE_VERSION: 24
@@ -30,24 +30,6 @@ env:
 # build outgrows ~1 minute.
 
 jobs:
-    lint:
-        name: Lint
-        runs-on: ubuntu-latest
-        timeout-minutes: 10
-        steps:
-            -   uses: actions/checkout@v7
-            -   uses: actions/setup-node@v6
-                with:
-                    node-version: ${{ env.NODE_VERSION }}
-                    cache: npm
-            -   run: npm ci
-            # Type-aware lint resolves azerothjs/semantics through its dist export map
-            # (the root tsconfig paths map only azerothjs and azerothjs/internal to
-            # source), so the whole graph builds first - dependency order is the build
-            # script's job, not this file's. Mirrors verify.
-            -   run: npm run build
-            -   run: npm run lint
-
     typecheck:
         name: Typecheck
         runs-on: ubuntu-latest
@@ -60,7 +42,7 @@ jobs:
                     cache: npm
             -   run: npm ci
             # Workspace types resolve through the package export maps (dist/), so the
-            # whole graph builds first - same prerequisite the lint job has.
+            # whole graph builds first - dependency order is the build script's job.
             -   run: npm run build
             # tsc over the whole monorepo (tsconfig.json project). The vitest suite
             # runs through esbuild-style transforms that do NOT type-check, so this

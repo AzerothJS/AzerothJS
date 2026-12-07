@@ -22,13 +22,8 @@
         "@azerothjs/cli": "{{version}}",
         "@azerothjs/devtools": "{{version}}",
         "@azerothjs/ws": "{{version}}",
-        "@eslint/js": "^10.0.1",
         "@types/node": "^26.1.0",
-        "eslint": "^10.7.0",
-        "globals": "^17.7.0",
-        "jiti": "^2.7.0",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.64.0",
         "vite": "^8.1.5",
         "vitest": "^4.1.9"
     }

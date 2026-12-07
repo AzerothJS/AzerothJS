@@ -376,7 +376,6 @@ describe('a failing regeneration is held for a window and reported once per faul
                 phase = 1;
                 return Promise.resolve(page('OLD'));
             }
-            // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- the arm is about a loader that rejects with anything
             return Promise.reject(values[Math.min(attempt - 1, values.length - 1)]);
         }, 5.4);
         expect(attempts.length).toBeGreaterThanOrEqual(4);

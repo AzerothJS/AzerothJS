@@ -97,7 +97,7 @@ export function azsRuntime(): void
                 const dot = key.indexOf('.');
                 if (dot > 0 && ids.has(key.slice(0, dot)))
                 {
-                    // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- only groups removed with this range
+                    // Only groups removed with this range.
                     delete store[key];
                 }
             }

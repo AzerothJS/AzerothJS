@@ -50,7 +50,6 @@ const routes: Route[] = [
         component: Leaf,
         loader: async () =>
         {
-            // eslint-disable-next-line @typescript-eslint/only-throw-error -- a not-found sentinel is a branded value, not an Error: throwing it IS the documented API
             throw notFound();
         }
     },

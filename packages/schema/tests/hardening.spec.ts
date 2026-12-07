@@ -201,16 +201,13 @@ describe('prototype safety', () =>
         expect(JSON.stringify(parsed)).toBe('{"name":"ok"}');
         expect({ ...parsed }).toEqual({ name: 'ok' });
 
-        // What does not, which is the half worth documenting. Each rule below is disabled for
-        // the same reason: they all assume a value that INHERITS Object.prototype, and the
-        // whole point of these lines is that this one does not - lint predicts
-        // '[object Object]', the runtime throws, and the arm pins the runtime.
-        // eslint-disable-next-line @typescript-eslint/no-base-to-string -- see above
+        // What does not, which is the half worth documenting. A value that INHERITS
+        // Object.prototype would print '[object Object]' here; this one does not inherit it,
+        // so the runtime throws, and the arm pins the runtime.
         expect(() => String(parsed)).toThrow(TypeError);
-        // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-template-expressions -- see above
         expect(() => `${ parsed }`).toThrow(TypeError);
         expect(() => (parsed as { toString(): string }).toString()).toThrow(TypeError);
-        // eslint-disable-next-line no-prototype-builtins -- calling it on the instance IS the probe: it throws, it does not answer
+        // Calling it on the instance IS the probe: it throws, it does not answer.
         expect(() => (parsed as unknown as { hasOwnProperty(k: string): boolean }).hasOwnProperty('name')).toThrow(TypeError);
 
         // The escape hatch the docblock points at.

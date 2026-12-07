@@ -294,7 +294,6 @@ describe('the url prefix reaches the client', () =>
     const COOKIE = 'azcsrf';
     const sendTo = (to: string) => async (): Promise<undefined> =>
     {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error -- the documented redirect sentinel
         throw redirect(to);
     };
     const marker = (text: string): HTMLElement => h('p', { id: 'marker' }, text);
@@ -324,7 +323,6 @@ describe('the url prefix reaches the client', () =>
             path: '/refuse-loader', component: withLinks('T'), render: 'server',
             loader: (): never =>
             {
-                // eslint-disable-next-line @typescript-eslint/only-throw-error -- the documented redirect sentinel
                 throw redirect('/login');
             },
             action: () => Promise.resolve({ fields: { text: 'Required' } })

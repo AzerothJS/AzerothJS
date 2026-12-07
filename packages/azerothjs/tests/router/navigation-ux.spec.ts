@@ -204,7 +204,6 @@ describe('redirect() from a loader', () =>
                 {
                     if (params.id === 'gone')
                     {
-                        // eslint-disable-next-line @typescript-eslint/only-throw-error -- redirect() IS the documented throwable sentinel
                         throw redirect('/users');
                     }
                     return params.id;
@@ -227,7 +226,6 @@ describe('redirect() from a loader', () =>
         const throwing: Route[] = [{
             path: '/old', component: leaf, loader: async () =>
             {
-                // eslint-disable-next-line @typescript-eslint/only-throw-error -- redirect() IS the documented throwable sentinel
                 throw redirect('/new', { replace: false });
             }
         }];

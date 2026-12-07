@@ -71,7 +71,6 @@ describe('quoteString', () =>
     {
         for (const value of ['hi', 'a\'b', 'a\\b', 'a\nb', 'a\rb', '\r\n', 'a\u2028b', 'a\u2029b', '.a { color: red; }'])
         {
-            // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the claim under test IS that the emitted literal parses as JS
             expect((new Function(`return ${ quoteString(value) };`) as () => string)()).toBe(value);
         }
     });

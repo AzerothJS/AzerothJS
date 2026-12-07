@@ -468,7 +468,6 @@ describe('redirects land with the same retention rules as direct navigation', ()
                     component: (): HTMLElement => h('div', { id: 'gone' }, 'gone'),
                     loader: async (): Promise<never> =>
                     {
-                        // eslint-disable-next-line @typescript-eslint/only-throw-error -- redirect() IS the documented throwable sentinel
                         throw redirect('/users/9');
                     }
                 },

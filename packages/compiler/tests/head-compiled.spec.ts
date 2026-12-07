@@ -24,7 +24,6 @@ function compile(source: string, injected: Record<string, unknown> = {}): (props
     const extras = { For, Show, Switch, Match, useHead, useLoader, ...injected };
     const keys = [...Object.keys(runtime), ...Object.keys(extras)];
     const values: Record<string, unknown> = { ...(runtime as unknown as Record<string, unknown>), ...extras };
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval
     const factory = new Function(...keys, `${ body }\nreturn ${ name };`) as (...args: unknown[]) => (props?: Record<string, unknown>) => unknown;
     return factory(...keys.map((k) => values[k]));
 }

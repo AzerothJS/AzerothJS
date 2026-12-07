@@ -137,7 +137,7 @@ function toCompletionItem(item: HtmlCompletionItem): CompletionItem
 
 /** Flattens the HTML service's documentation/hover content into Markdown. */
 function markupToString(
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- the html service still RETURNS MarkedString; this is the compat shim that flattens it
+    // The html service still RETURNS MarkedString; this is the compat shim that flattens it.
     content: string | MarkupContent | MarkedString | MarkedString[] | undefined
 ): string
 {

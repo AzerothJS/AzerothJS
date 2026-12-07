@@ -29,7 +29,6 @@ function compile(source: string): (props?: Record<string, unknown>) => unknown
     const extras = { For, Show, Switch, Match };
     const keys = [...Object.keys(runtime), ...Object.keys(extras)];
     const values: Record<string, unknown> = { ...(runtime as unknown as Record<string, unknown>), ...extras };
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- executing the compiler's own output IS the point; a string assertion could not tell a working select from a well-spelled one
     const factory = new Function(...keys, `${ body }\nreturn ${ name };`) as (...args: unknown[]) => (props?: Record<string, unknown>) => unknown;
     return factory(...keys.map((k) => values[k]));
 }

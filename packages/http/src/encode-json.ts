@@ -64,13 +64,13 @@ type Encode = (value: unknown) => string;
  * else serializes as plain quote-wrap - skipping a C++ boundary crossing per field, which
  * is where a compiled encoder actually wins.
  */
-// eslint-disable-next-line no-control-regex -- control characters are exactly what the guard must detect
+// Control characters are exactly what the guard must detect.
 const NEEDS_ESCAPE = /["\\\u0000-\u001f\ud800-\udfff]/;
 
 /** @internal JSON.stringify with its undefined-input hole closed (top-level undefined -> 'null'). */
 function fallback(value: unknown): string
 {
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- JSON.stringify's lib type hides that undefined/function/symbol input returns undefined
+    // JSON.stringify's lib type hides that undefined/function/symbol input returns undefined.
     return JSON.stringify(value) ?? 'null';
 }
 

@@ -51,7 +51,6 @@ describe('a loader that throws synchronously is judged like one that rejects', (
     {
         const [thrown, rejected] = await both(() =>
         {
-            // eslint-disable-next-line @typescript-eslint/only-throw-error -- a not-found sentinel is a branded value, not an Error: throwing it IS the documented API
             throw notFound();
         }) as [LoaderHandoff, LoaderHandoff];
         expect(thrown.missing).toEqual([0]);
@@ -64,7 +63,6 @@ describe('a loader that throws synchronously is judged like one that rejects', (
     {
         const [thrown, rejected] = await both(() =>
         {
-            // eslint-disable-next-line @typescript-eslint/only-throw-error -- a redirect sentinel is a branded value, not an Error: throwing it IS the documented API
             throw redirect('/login');
         });
         expect(thrown).toEqual({ redirect: '/login', replace: true });
@@ -75,7 +73,6 @@ describe('a loader that throws synchronously is judged like one that rejects', (
     {
         const [thrown, rejected] = await both(() =>
         {
-            // eslint-disable-next-line @typescript-eslint/only-throw-error -- a redirect sentinel is a branded value, not an Error: throwing it IS the documented API
             throw redirect('https://evil.example/x');
         });
         expect(thrown).toMatchObject({ refusedRedirect: true });
@@ -86,7 +83,6 @@ describe('a loader that throws synchronously is judged like one that rejects', (
     {
         const [thrown, rejected] = await both(() =>
         {
-            // eslint-disable-next-line @typescript-eslint/only-throw-error -- the arm is about a loader that throws a non-Error
             throw 'nope';
         }) as [LoaderHandoff, LoaderHandoff];
         expect(thrown.failed).toEqual([0]);

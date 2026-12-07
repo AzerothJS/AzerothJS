@@ -32,7 +32,7 @@ value text nodes update - that is the whole framework in one screen. Edit
 | --- | --- |
 | `npm run dev` | Vite dev server with the azeroth compiler - edit and it's live. |
 | `npm test` | Component tests over real DOM (happy-dom), through the same compiler that serves the app. |
-| `npm run check` | The gate: `azeroth-tsc` typechecks every component, then eslint checks the TypeScript files against the house style. |
+| `npm run check` | The gate: `azeroth-tsc` typechecks every component. |
 | `npm run build` | Production bundle into `dist/`. |
 | `npm run preview` | Serve the production bundle locally. |
 

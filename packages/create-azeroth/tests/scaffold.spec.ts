@@ -44,8 +44,6 @@ describe('the copy engine', () =>
         expect(pkg.dependencies['azerothjs']).toBe('^1.2.3');
         expect(existsSync(join(dir, '.gitignore'))).toBe(true);
         expect(existsSync(join(dir, '_gitignore'))).toBe(false);
-        expect(existsSync(join(dir, 'eslint.config.ts'))).toBe(true);
-        expect(existsSync(join(dir, '_eslint.config.ts'))).toBe(false);
         expect(readFileSync(join(dir, 'index.html'), 'utf8')).toContain('<title>my-app</title>');
     });
 
@@ -458,10 +456,9 @@ describe('production shape: the hour-three files are already waiting', () =>
  */
 const IMPLICIT_DEPENDENCIES: Record<string, string> =
 {
-    'jiti': 'ESLint loads eslint.config.ts through it - without it the flat config does not parse',
     '@azerothjs/language-server': 'ships the azeroth-tsc binary `azeroth check` runs on a frontend',
     '@azerothjs/cli': 'ships the `azeroth` binary every script in the template invokes',
-    'typescript': 'the tsc binary `azeroth check` runs on a backend, and a peer of the compiler and typescript-eslint',
+    'typescript': 'the tsc binary `azeroth check` runs on a backend, and a peer of the compiler',
     '@types/node': 'reached through tsconfig "types": ["node"], which never spells the package name',
     '@azerothjs/ws': 'the optional peer @azerothjs/devtools/server needs for its bridge socket; the template imports the bridge, never the socket'
 };

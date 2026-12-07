@@ -261,7 +261,7 @@ describe('lintMarkup - interpolation-spacing (needs the source text)', () =>
     });
 });
 
-describe('markup-indent - the tag indentation ESLint cannot see', () =>
+describe('markup-indent - tag indentation read from the original source', () =>
 {
     const indent = (source: string, step = 4): LintWarning[] =>
         lintSource(source, { markupIndent: step }).filter((w) => w.code === 'azeroth/markup-indent');

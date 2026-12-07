@@ -322,7 +322,6 @@ describe('a loader can declare not-found', () =>
             component: leaf,
             loader: async () =>
             {
-                // eslint-disable-next-line @typescript-eslint/only-throw-error -- a not-found sentinel is a branded value, not an Error: throwing it IS the documented API
                 throw notFound();
             }
         }];
@@ -388,7 +387,6 @@ describe('a loader can declare not-found', () =>
             loader: async () =>
             {
                 await new Promise((resolve) => setTimeout(resolve, 20));
-                // eslint-disable-next-line @typescript-eslint/only-throw-error -- a redirect sentinel is a branded value, not an Error: throwing it IS the documented API
                 throw redirect('/login');
             },
             children: [{
@@ -405,7 +403,6 @@ describe('a loader can declare not-found', () =>
         const routes: Route[] = [{
             path: '/shop',
             component: leaf,
-            // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- a not-found sentinel is a branded value, not an Error: rejecting with it IS the documented API
             loader: () => Promise.reject(notFound()),
             children: [{
                 path: 'item/:id',
@@ -438,7 +435,6 @@ describe('a loader can declare not-found', () =>
                 component: leaf,
                 loader: async () =>
                 {
-                    // eslint-disable-next-line @typescript-eslint/only-throw-error -- a not-found sentinel is a branded value, not an Error: throwing it IS the documented API
                     throw notFound();
                 }
             }]

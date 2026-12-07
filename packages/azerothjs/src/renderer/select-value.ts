@@ -307,7 +307,7 @@ export function writeSelectValue(select: HTMLSelectElement, value: unknown): voi
 
     const desired: string | readonly string[] = Array.isArray(value)
         ? (value as unknown[]).map((entry) => String(entry))
-        // eslint-disable-next-line @typescript-eslint/no-base-to-string -- mirrors el.value = v, which coerces whatever it is given
+        // Mirrors el.value = v, which coerces whatever it is given.
         : String(value);
 
     const existing = intents.get(select);

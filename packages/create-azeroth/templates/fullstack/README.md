@@ -52,7 +52,7 @@ Everything this template teaches, and the file that teaches it.
 | --- | --- |
 | `npm run dev` | ONE process on :3000: the API, the pages rendered from source through vite, and HMR. |
 | `npm test` | Both suites: `app.handle()` API tests, then component tests over real DOM. |
-| `npm run check` | Every gate: server `tsc --noEmit` + eslint, client `azeroth-tsc` + eslint. |
+| `npm run check` | Every gate: server `tsc --noEmit`, client `azeroth-tsc`. |
 | `npm run build` | Builds client and SSR bundles, prerenders static pages, and writes Brotli and gzip variants of compressible files under `application/dist/assets`. |
 | `npm start` | Production: one origin serving the API **and** the built client. |
 

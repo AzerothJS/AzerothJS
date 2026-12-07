@@ -444,7 +444,7 @@ export function buildResource<T, S>(
         }
         catch (error)
         {
-            // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- the fetcher's thrown value propagates VERBATIM to error(); wrapping it would change what consumers observe
+            // The fetcher's thrown value propagates VERBATIM to error(); wrapping it would change what consumers observe.
             pending = Promise.reject(error);
         }
 
@@ -592,7 +592,7 @@ export function buildResource<T, S>(
                             const failure = untrack(error);
                             if (failure !== null)
                             {
-                                // eslint-disable-next-line @typescript-eslint/no-base-to-string -- the wire seed is documented LOSSY: a non-Error failure degrades to its string form, visibly
+                                // The wire seed is documented LOSSY: a non-Error failure degrades to its string form, visibly.
                                 return { e: failure instanceof Error ? failure.message : String(failure) };
                             }
                             return { d: untrack(data) };
@@ -689,7 +689,7 @@ export function buildResource<T, S>(
         return true;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the source getter above can synchronously dispose the construction scope
+    // The source getter above can synchronously dispose the construction scope.
     if (seedDrive && (initialKey === undefined || initialKey.kind === 'value') && !disposed)
     {
         if (held)

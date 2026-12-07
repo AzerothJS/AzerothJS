@@ -45,7 +45,6 @@ function routesRedirectingTo(to: unknown): Route[]
         component: leaf,
         loader: async () =>
         {
-            // eslint-disable-next-line @typescript-eslint/only-throw-error -- a redirect sentinel is a branded value, not an Error: throwing it IS the documented API
             throw redirect(to as string);
         }
     }];
@@ -81,7 +80,6 @@ describe('a loader redirect is judged like a guard redirect', () =>
                 component: leaf,
                 loader: async () =>
                 {
-                    // eslint-disable-next-line @typescript-eslint/only-throw-error -- see above
                     throw redirect({ pathname: '//evil.example' });
                 }
             }];
@@ -106,7 +104,6 @@ describe('a loader redirect is judged like a guard redirect', () =>
                 component: leaf,
                 loader: async () =>
                 {
-                    // eslint-disable-next-line @typescript-eslint/only-throw-error -- see above
                     throw redirect('/login');
                 }
             },

@@ -256,7 +256,7 @@ class DispatchContext implements RequestContext
  */
 export type Middleware<Ctx extends object, Added extends Record<string, unknown>> =
     (context: RequestContext & Ctx) =>
-    // eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- void keeps bare-return/no-return observers assignable; null is accepted as "adds nothing" for JS callers
+    // `void` keeps bare-return/no-return observers assignable; null is accepted as "adds nothing" for JS callers.
     Added | Response | null | undefined | void | Promise<Added | Response | null | undefined | void>;
 
 /**
@@ -583,7 +583,7 @@ export class App<Ctx extends object = object>
      * routes registered afterwards see them.
      */
     public register<Out extends object>(plugin: AzerothPlugin<Ctx, Out>): App<Out>;
-    // eslint-disable-next-line @typescript-eslint/unified-signatures -- a union parameter defeats Out inference for the bare-function form; separate overloads keep both forms fully inferred
+    // A union parameter defeats Out inference for the bare-function form; separate overloads keep both forms fully inferred.
     public register<Out extends object>(fn: (app: App<Ctx>) => App<Out>): App<Out>;
     public register<Out extends object>(plugin: AzerothPlugin<Ctx, Out> | ((app: App<Ctx>) => App<Out>)): App<Out>
     {

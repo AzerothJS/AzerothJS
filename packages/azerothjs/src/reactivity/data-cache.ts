@@ -660,7 +660,7 @@ export class DataCache
             {
                 entry.settleWaiters = entry.settleWaiters.filter(candidate => candidate !== waiter);
                 release();
-                // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- reproduce the caller's cancellation reason verbatim
+                // Reproduce the caller's cancellation reason verbatim.
                 reject(signal.reason);
             };
             entry.settleWaiters.push(waiter);
@@ -724,7 +724,7 @@ export class DataCache
         }
         catch (thrown)
         {
-            // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- the fetcher's thrown value propagates verbatim
+            // The fetcher's thrown value propagates verbatim.
             pending = Promise.reject(thrown);
         }
         finally
@@ -1410,7 +1410,7 @@ export function readValue<T>(cache: DataCache, family: FamilyRecord, args: unkno
 {
     if (signal?.aborted === true)
     {
-        // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- preserve the caller's abort reason
+        // Preserve the caller's abort reason.
         return Promise.reject(signal.reason);
     }
     const entry = cache.entryFor(family, args);

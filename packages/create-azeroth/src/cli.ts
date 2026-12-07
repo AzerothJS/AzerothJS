@@ -12,9 +12,8 @@
  * The day-one path, interrogation-free: at most two questions (a name if none was
  * given, a shape if --template was not passed), asked in the framework's interaction
  * column (@azerothjs/logger's prompt primitives), then a scaffold
- * and an outro with the three next steps. Opinions live in the templates - eslint
- * with the house style, the typecheck gate, the azeroth CLI verbs - not in
- * questions.
+ * and an outro with the three next steps. Opinions live in the templates - the
+ * typecheck gate, the azeroth CLI verbs - not in questions.
  *
  * Non-interactive runs (CI) must pass both answers as arguments: the prompts refuse
  * a non-TTY by contract, so this file guards `isTTY` first and fails loud with the

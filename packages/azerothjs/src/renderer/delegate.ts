@@ -173,7 +173,7 @@ function dispatchDelegated(event: Event): void
     // The override records the call and re-dispatches to the native method with an explicit
     // `this`; it is removed in the finally so later document listeners see the real method.
     let immediateStop = false;
-    // eslint-disable-next-line @typescript-eslint/unbound-method -- captured only to re-invoke via .call(this) below; never called unbound
+    // Captured only to re-invoke via .call(this) below; never called unbound.
     const nativeStopImmediate = event.stopImmediatePropagation;
     event.stopImmediatePropagation = function stopImmediatePropagation(this: Event): void
     {
@@ -208,7 +208,7 @@ function dispatchDelegated(event: Event): void
             }
             setCurrentTarget(node);
             handler.call(node, event);
-            // eslint-disable-next-line @typescript-eslint/no-deprecated, @typescript-eslint/no-unnecessary-condition -- reading cancelBubble is the only way to OBSERVE stopPropagation() from outside (the deprecation targets writing it); immediateStop is mutated by the override closure, which the rule's flow analysis cannot see
+            // Reading cancelBubble is the only way to OBSERVE stopPropagation() from outside (the deprecation targets writing it); immediateStop is mutated by the override closure, which the rule's flow analysis cannot see.
             if (immediateStop || event.cancelBubble)
             {
                 return;

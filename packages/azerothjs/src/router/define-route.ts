@@ -188,7 +188,6 @@ export function defineRoute<Path extends string, Data = unknown, Search = Record
                 {
                     // Search values are primitives by the schema contract; an object here is
                     // caller error surfaced visibly in the URL.
-                    // eslint-disable-next-line @typescript-eslint/no-base-to-string -- see above
                     query[key] = Array.isArray(value) ? value.map(String) : String(value);
                 }
             }

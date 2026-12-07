@@ -125,12 +125,10 @@ export type FeatureClient<F> =
     F extends Feature<infer Prefix, infer R>
         ? {
             [K in keyof R as R[K] extends Decl<string, unknown, unknown, unknown, Record<never, never>, 'json' | 'action'> ? K
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any -- variance-erasing match; json/action-kind filter
+                // Variance-erasing match; json/action-kind filter.
                 : R[K] extends Decl<any, any, any, any, any, 'json' | 'action'> ? K : never]:
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- inference through the variance-erased view
             R[K] extends Decl<infer P, infer In, infer Out, infer Query, any, 'json'>
                 ? Call<`${ Prefix }${ P }`, In, Out, Query>
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any -- inference through the variance-erased view
                 : R[K] extends Decl<any, infer In, infer Out, any, any, 'action'>
                     ? ActionCall<In, Out>
                     : never;
@@ -430,7 +428,7 @@ export function createClient<Features extends Record<string, Feature>>(manifest:
             {
                 if (value !== undefined)
                 {
-                    // eslint-disable-next-line @typescript-eslint/no-base-to-string -- query values are primitives by contract; an object is caller error surfaced visibly in the URL
+                    // Query values are primitives by contract; an object is caller error surfaced visibly in the URL.
                     search.set(key, String(value));
                 }
             }

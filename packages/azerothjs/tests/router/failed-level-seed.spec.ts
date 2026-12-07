@@ -73,7 +73,6 @@ function routesFor(fault: Fault, bag: Bag, runs: { phase: 'server' | 'client'; s
         }
         if (fault === 'notFound')
         {
-            // eslint-disable-next-line @typescript-eslint/only-throw-error -- a branded sentinel
             throw notFound();
         }
         return 'L';

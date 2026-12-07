@@ -20,17 +20,12 @@
         "test:browser:tables": "node --test packages/compiler/tests/browser/table-rows.test.mjs",
         "test:watch": "vitest",
         "test:coverage": "vitest run --coverage",
-        "lint": "eslint .",
-        "lint:fix": "eslint . --fix",
         "lint:publish": "node scripts/publint-all.mjs",
         "smoke": "node scripts/smoke-publish.mjs",
-        "verify": "npm run build && npm run lint && npm run typecheck && npm run lint:publish && npm test",
+        "verify": "npm run build && npm run typecheck && npm run lint:publish && npm test",
         "release": "node scripts/release.mjs",
         "prepare": "husky",
         "prepublishOnly": "npm run build"
-    },
-    "lint-staged": {
-        "*.{ts,mts,cts,js,mjs,cjs}": "eslint --fix --no-warn-ignored"
     },
     "keywords": [
         "framework",
@@ -53,20 +48,14 @@
     },
     "license": "MIT",
     "devDependencies": {
-        "@eslint/js": "^10.0.1",
         "@types/node": "^26.1.0",
         "@vitest/coverage-v8": "^4.1.9",
-        "eslint": "^10.7.0",
-        "globals": "^17.7.0",
         "happy-dom": "^20.10.6",
         "husky": "^9.1.7",
-        "jiti": "^2.7.0",
-        "lint-staged": "^17.0.8",
         "playwright-core": "1.62.1",
         "publint": "^0.3.21",
         "tsc7": "npm:typescript@7.0.2",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.64.0",
         "vite": "^8.1.5",
         "vitest": "^4.1.9"
     }

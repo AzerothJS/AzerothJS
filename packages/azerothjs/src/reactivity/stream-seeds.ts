@@ -150,14 +150,14 @@ export function seedBoundary(id: string, resources: readonly object[]): boolean 
             {
                 if (key.startsWith(prefix))
                 {
-                    // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- retire the mismatched group
+                    // Retire the mismatched group.
                     delete store[key];
                 }
             }
             return false;
         }
     }
-    // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- boundary metadata is consumed once
+    // Boundary metadata is consumed once.
     delete store[sizeKey];
     let found = false;
     let missing = false;
@@ -173,7 +173,7 @@ export function seedBoundary(id: string, resources: readonly object[]): boolean 
         }
         found = true;
         const seed = store[key];
-        // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- consumed once even for a repeated resource
+        // Consumed once even for a repeated resource.
         delete store[key];
         if (!isOutcome(seed))
         {

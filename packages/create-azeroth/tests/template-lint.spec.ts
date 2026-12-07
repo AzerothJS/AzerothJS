@@ -1,8 +1,8 @@
 // @vitest-environment node
 //
 // Templates are SHIPPED SOURCE, and until this file existed no gate ever checked their markup:
-// the root eslint config ignores `packages/create-azeroth/templates/**` and `overlays/**`, and
-// the vitest include glob skips them too. The hole was not theoretical - a scaffolded fullstack
+// the vitest include glob skips `packages/create-azeroth/templates/**` and `overlays/**`. The
+// hole was not theoretical - a scaffolded fullstack
 // app shipped an `<Image>` tag whose `{64}` violated interpolation-spacing, so a brand new
 // project warned on its own first `npm run check`, while every repo gate stayed green.
 //

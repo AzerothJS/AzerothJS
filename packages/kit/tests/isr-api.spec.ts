@@ -969,7 +969,6 @@ describe('the build says what the loader rejected with', () =>
         const said: string[] = [];
         for (const reason of reasons)
         {
-            // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- a rejection that is not an Error IS the case under test
             const { dir, table, renderer } = pages(new App(), () => Promise.reject(reason), { revalidate: 1, extra: { path: '/p' } });
             const error = await prerender({ routes: table, clientDir: dir, renderer }).then(() => null, (thrown: unknown) => thrown as Error);
 

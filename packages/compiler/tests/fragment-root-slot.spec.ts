@@ -25,7 +25,6 @@ function compile(source: string, extra: Record<string, unknown> = {}): Component
         ...extra
     };
     const keys = Object.keys(scope);
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- executing the compiler's own output IS the point
     const factory = new Function(...keys, `${ body }\nreturn ${ name };`) as (...args: unknown[]) => Component;
     return factory(...keys.map((key) => scope[key]));
 }

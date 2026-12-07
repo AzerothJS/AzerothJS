@@ -10,12 +10,10 @@
  *
  * Scaffolding is a recursive copy with two substitutions and a rename table, nothing
  * more: `{{name}}` and `{{version}}` are replaced in every file (the version is this
- * package's own - the whole @azerothjs family versions in lockstep), and a few files
- * travel under an underscore alias because their real names are live in this repo:
- * npm strips `.gitignore` out of published packages, and ESLint 10 resolves the
- * nearest `eslint.config.ts` per file, so a real one inside `templates/` would hijack
- * the monorepo's own lint runs. Template files are text except a short list of binary
- * asset extensions (favicons), which are copied byte-for-byte.
+ * package's own - the whole @azerothjs family versions in lockstep), and `.gitignore`
+ * travels under an underscore alias, because npm strips it out of published packages.
+ * Template files are text except a short list of binary asset extensions (favicons),
+ * which are copied byte-for-byte.
  * The target must not already contain files - scaffolding never overwrites anything.
  *
  * OPTIONS are overlays under `overlays/<template>/<option>/`, applied after the base
@@ -103,8 +101,7 @@ export function isEmptyTarget(target: string): boolean
 // Files whose real names cannot exist inside templates/ (see the module banner).
 const RENAMES: Record<string, string> =
 {
-    '_gitignore': '.gitignore',
-    '_eslint.config.ts': 'eslint.config.ts'
+    '_gitignore': '.gitignore'
 };
 
 function copyTree(from: string, to: string, substitute: (text: string) => string): void

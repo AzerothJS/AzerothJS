@@ -57,25 +57,21 @@ const act = (name: string) => async ({ form }: { form: URLSearchParams }): Promi
     return undefined;
 };
 
-// Thrown verdicts and redirects are documented sentinels, not errors; the lint rule cannot know.
+// Thrown verdicts and redirects are documented sentinels, not errors.
 function throwForbidden(): never
 {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- documented sentinel
     throw forbidden();
 }
 function throwUnauthorized(): never
 {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- documented sentinel
     throw unauthorized();
 }
 const goTo = (to: string) => async (): Promise<never> =>
 {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- documented sentinel
     throw redirect(to);
 };
 async function goToSubmitted({ form }: { form: URLSearchParams }): Promise<never>
 {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- documented sentinel
     throw redirect(form.get('next') ?? '/');
 }
 const routes: PageRoute[] = [

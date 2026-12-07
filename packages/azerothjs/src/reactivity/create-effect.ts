@@ -279,7 +279,7 @@ function buildEffect(fn: EffectFn, options: EffectOptions | undefined, adoptNow:
                 );
             }
         }
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- runOnce() -> fn() -> schedule() mutates both flags through the closure; the rule's flow analysis cannot see it
+        // runOnce() -> fn() -> schedule() mutates both flags through the closure, which flow analysis cannot see.
         while (rerunPending && !subscriber.isDisposed);
     }
 

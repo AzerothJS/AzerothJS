@@ -31,7 +31,7 @@ export type StepKind = 'tsc-watch' | 'node-watch' | 'vite' | 'other';
  */
 export function stripAnsi(text: string): string
 {
-    // eslint-disable-next-line no-control-regex -- matching the ESC byte is the point
+    // Matching the ESC byte is the point.
     return text.replace(/\u001b(?:\[[0-9;?]*[A-Za-z]|c)/g, '');
 }
 

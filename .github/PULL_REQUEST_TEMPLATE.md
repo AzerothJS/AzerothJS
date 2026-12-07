@@ -68,7 +68,6 @@ don't. See CONTRIBUTING.md for the full workflow and coding conventions.
 
 <!-- `npm run verify` chains every gate below in one command. -->
 
-- [ ] `npm run lint` passes (`npm run lint:fix` applied for style issues)
 - [ ] `npm test` passes
 - [ ] `npm run build` succeeds for all packages
 - [ ] `npm run typecheck` passes

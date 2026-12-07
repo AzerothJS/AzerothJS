@@ -414,10 +414,9 @@ export function startServer(connection: Connection = createConnection()): void
                 registerRoot(folder.uri);
             }
         }
-        // eslint-disable-next-line @typescript-eslint/no-deprecated -- rootUri is the fallback for clients that do not send workspaceFolders
+        // rootUri is the fallback for clients that do not send workspaceFolders.
         else if (params.rootUri)
         {
-            // eslint-disable-next-line @typescript-eslint/no-deprecated -- see above
             registerRoot(params.rootUri);
         }
 
@@ -651,7 +650,7 @@ export function startServer(connection: Connection = createConnection()): void
      * serializes identically to an absent one - but exactOptionalPropertyTypes makes the two
      * declaration families nominally incompatible. Every handler result crosses here, once.
      */
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- the parameter IS the point: it names the LSP-side target
+    // The parameter IS the point: it names the LSP-side target.
     const wire = <T,>(value: unknown): T => value as T;
 
     connection.onCompletion((params) =>

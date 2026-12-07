@@ -81,7 +81,7 @@
 //   --dry-run       Print every step without changing files, committing, or publishing.
 //   --channel <c>   Channel for patch/minor/major bumps (alpha|beta|rc|next|canary|stable).
 //   --no-changelog  Skip the automatic CHANGELOG.md [Unreleased] promotion.
-//   --skip-checks   Skip the full verify gate - lint, typecheck, build, publish
+//   --skip-checks   Skip the full verify gate - typecheck, build, publish
 //                   contract, tests, leak, publish smoke (not recommended; it
 //                   exists to resume an interrupted publish that already passed).
 //   --no-bump       Don't bump/commit/tag; just push the existing tag and publish.

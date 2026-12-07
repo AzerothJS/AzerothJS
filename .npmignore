@@ -7,7 +7,6 @@ demo/
 tsconfig.json
 tsconfig.build.json
 vitest.config.ts
-eslint.config.ts
 .gitignore
 
 # Docs (keep LICENSE and README in files list)

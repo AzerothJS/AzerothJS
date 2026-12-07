@@ -1688,7 +1688,6 @@ describe('a failed flush leaves nothing behind for the next write', () =>
                     seenY = y();
                 });
             });
-            // eslint-disable-next-line @typescript-eslint/unbound-method -- restored below, and only called with an explicit receiver
             const realSet = Map.prototype.set;
             const probe = { armed: true };
             Map.prototype.set = function <K, V>(this: Map<K, V>, key: K, value: V): Map<K, V>
@@ -1753,7 +1752,6 @@ describe('a failed flush leaves nothing behind for the next write', () =>
                 }
             });
         });
-        // eslint-disable-next-line @typescript-eslint/unbound-method -- restored below
         const realAdd = Set.prototype.add;
         const probe = { armed: true, adds: 0 };
         // watch adds the middle scope, then the outer one; the throw leaves the outer one out.
@@ -1807,7 +1805,6 @@ describe('a failed flush leaves nothing behind for the next write', () =>
                 }
             });
         });
-        // eslint-disable-next-line @typescript-eslint/unbound-method -- restored below
         const realSet = Map.prototype.set;
         const probe = { armed: true };
         Map.prototype.set = function <K, V>(this: Map<K, V>, key: K, value: V): Map<K, V>

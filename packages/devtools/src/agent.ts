@@ -309,7 +309,7 @@ export function previewValue(v: unknown): string
             return 'Object';
         }
     }
-    // eslint-disable-next-line @typescript-eslint/no-base-to-string -- last-resort preview of an unknown value; [object X] is acceptable panel output
+    // Last-resort preview of an unknown value; [object X] is acceptable panel output.
     return String(v);
 }
 

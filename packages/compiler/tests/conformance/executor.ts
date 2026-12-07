@@ -19,7 +19,6 @@ export function compileComponent(source: string, name: string, options?: Generat
     {
         throw new Error('executor: emitted module has no azerothjs/internal import to rewrite');
     }
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- executing the compiler's own emitted module IS the test subject; the input is generateModule output, never external data
     const factory = new Function('__internal', `${ body }\nreturn ${ name };`) as (i: typeof internal) => CompiledComponent;
     return factory(internal);
 }

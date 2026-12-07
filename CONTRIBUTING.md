@@ -1,9 +1,9 @@
 # Contributing to AzerothJS
 
 Thanks for your interest in improving AzerothJS. This guide covers how to set up
-the repo, the workflow, and the conventions the codebase follows. Most of these
-conventions are enforced automatically (ESLint, CI), but a few are project
-choices worth knowing up front.
+the repo, the workflow, and the conventions the codebase follows. CI enforces the
+type-check, the tests and the build; the coding conventions are project choices
+that review holds you to, so they are worth knowing up front.
 
 ## Prerequisites
 
@@ -50,15 +50,13 @@ type-checking, that is where to look.
 ```bash
 npm test           # run the full vitest suite (runs against src, no build needed)
 npm run test:watch # watch mode
-npm run lint       # eslint over the whole repo
-npm run lint:fix   # autofix style issues
 npm run build      # compile + emit declarations for all packages
 npm run typecheck  # whole-monorepo type-check (no emit)
 npm run dev        # whole-monorepo type-check in watch mode
 ```
 
-Before opening a PR, make sure `npm run lint`, `npm run typecheck`, `npm test`,
-and `npm run build` all pass. CI runs these (plus the publish contract check,
+Before opening a PR, make sure `npm run typecheck`, `npm test` and
+`npm run build` all pass. CI runs these (plus the publish contract check,
 test coverage on Linux, a Windows test cell, and - when editor or package code
 changes - builds of both editor plugins), so a green local run should mean a
 green CI run. `npm run verify` chains every local gate in one
@@ -81,8 +79,6 @@ command.
 - New behaviour needs a test. Bug fixes should add a regression test.
 
 ## Coding conventions
-
-These are enforced by `eslint.config.ts`; `npm run lint:fix` applies most of them.
 
 - **Allman brace style** - opening braces go on their own line.
 - **Single quotes**, 4-space indentation, semicolons, no trailing commas, LF line endings.
@@ -170,7 +166,7 @@ decision.
 ## Pull requests
 
 1. Branch off `main`.
-2. Make your change with tests; keep `lint`, `test`, and `build` green.
+2. Make your change with tests; keep `typecheck`, `test`, and `build` green.
 3. Update the `[Unreleased]` section of `CHANGELOG.md` if your change affects
    published behaviour.
 4. Open the PR and fill in the template. CI must pass before review.
@@ -199,7 +195,7 @@ The script bumps every manifest (packages, both editors, and the version example
 in the docs), **promotes the `CHANGELOG.md` `[Unreleased]` section automatically**
 (retitles it with the version and date, inserts a fresh empty section, rewrites
 the compare links; `--no-changelog` skips this), updates the lockfile, runs the
-build/lint gate, commits and tags, publishes `azerothjs` and the `@azerothjs/*`
+verify gate, commits and tags, publishes `azerothjs` and the `@azerothjs/*`
 packages to npm with the dist-tag implied by the version (a prerelease publishes
 under its prerelease id; a stable version under `latest`), syncs the VS Code
 extension's lockfile against the freshly published versions, and pushes.

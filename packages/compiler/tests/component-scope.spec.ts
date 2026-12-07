@@ -32,7 +32,6 @@ function compile(source: string): Record<string, (props?: Record<string, unknown
     const values: Record<string, unknown> = { ...(runtime as unknown as Record<string, unknown>), ...extras };
     // Executing the compiler own output is the point of this file: a test that only string-matched
     // the emitted code could not tell a working scope from a well-spelled one. Input is generated here.
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval
     const factory = new Function(...keys, `${ stripped }\nreturn { ${ names.join(', ') } };`) as
         (...args: unknown[]) => Record<string, (props?: Record<string, unknown>) => unknown>;
     return factory(...keys.map((k) => values[k]));

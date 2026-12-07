@@ -88,7 +88,6 @@ function load(emitted: string): () => HTMLElement
         .replace(/^export\s+default\s+function/gm, 'function')
         .replace(/^export\s+function/gm, 'function');
     const values = runtime as unknown as Record<string, unknown>;
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- runs the compiler's output
     const factory = new Function(...imported, 'hook', `${ body }\nreturn C;`) as (...args: unknown[]) => () => HTMLElement;
     return factory(...imported.map((k) => values[k]), hook);
 }

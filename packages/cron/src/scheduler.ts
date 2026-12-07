@@ -225,8 +225,8 @@ export function createScheduler(options: SchedulerOptions = {}): Scheduler
         {
             return run(job);
         }
-        // A holder, not a bare let: the only write is inside the closure, and the typed
-        // lint would otherwise read the flag as always-false at the catch site.
+        // A holder, not a bare let: the only write is inside the closure, which flow
+        // analysis would otherwise miss and read the flag as always-false at the catch site.
         const started = { ran: false };
         const unit = (): Promise<void> =>
         {

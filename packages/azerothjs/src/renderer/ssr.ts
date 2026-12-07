@@ -97,7 +97,6 @@ export function joinText(tag: string, value: unknown, depth = 0): string
     {
         throw new TypeError(textHoleValueMessage(tag, isSlotHandle(value) ? 'a route slot' : 'an element or a component\'s output'));
     }
-    // eslint-disable-next-line @typescript-eslint/no-base-to-string -- a hole's own coercion
     return String(value);
 }
 
@@ -209,12 +208,11 @@ function escapableContent(tagName: 'textarea' | 'title', props: Props, children:
     if (owner === 'innerHTML')
     {
         // The client parses it as this element's text, so only an end tag needs neutralizing.
-        // eslint-disable-next-line @typescript-eslint/no-base-to-string -- caller-trusted HTML
+        // Caller-trusted HTML.
         html = String(body ?? '').replace(END_TAG[tagName], '&lt;');
     }
     else if (owner === 'textContent')
     {
-        // eslint-disable-next-line @typescript-eslint/no-base-to-string -- as the DOM coerces it
         html = escapeCarriageReturns(escapeText(String(body ?? '')));
     }
     else if (Object.hasOwn(props, 'value') && isTextValueProperty('value', tagName))
@@ -243,7 +241,7 @@ function escapableContent(tagName: 'textarea' | 'title', props: Props, children:
 // into the tag. Neither is exploitable alone - a spec tokenizer keeps `a<b` as one attribute name
 // - but a serializer interpolating attacker text should not be the thing deciding which
 // delimiters happen not to matter today.
-// eslint-disable-next-line no-control-regex -- matching control characters is the POINT: a control char in an attribute name is invalid HTML and an injection vector
+// Matching control characters is the POINT: a control char in an attribute name is invalid HTML and an injection vector.
 const INVALID_ATTR_NAME = /[\u0000-\u0020\u007F-\u009F"'`<>/=]/;
 
 /** The two things an author can take responsibility for: a URL's scheme, or a tag name. @internal */
@@ -715,7 +713,7 @@ function serializeAttrs(props: Props, tag?: string): string
             continue;
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-base-to-string -- last-resort attribute coercion, mirroring the DOM path's setAttribute fallback
+        // Last-resort attribute coercion, mirroring the DOM path's setAttribute fallback.
         out += ` ${ key }="${ escapeAttr(String(value)) }"`;
     }
 
@@ -800,7 +798,7 @@ export function serializeElement(tag: string, props: Props, children: Child[], n
         let raw: string;
         if (owner !== null)
         {
-            // eslint-disable-next-line @typescript-eslint/no-base-to-string -- a content property coerces to its DOM string
+            // A content property coerces to its DOM string.
             raw = String(body ?? '');
         }
         else if (model !== 'raw-text')
@@ -816,7 +814,7 @@ export function serializeElement(tag: string, props: Props, children: Child[], n
                 {
                     continue;
                 }
-                // eslint-disable-next-line @typescript-eslint/no-base-to-string -- raw-text content is caller-trusted CDATA; a reactive value is resolved, any non-string is coerced like the DOM path
+                // Raw-text content is caller-trusted CDATA; a reactive value is resolved, any non-string is coerced like the DOM path.
                 raw += String(typeof child === 'function' ? resolveValue(child) ?? '' : child);
             }
         }
@@ -843,12 +841,12 @@ export function serializeElement(tag: string, props: Props, children: Child[], n
     if (owner === 'innerHTML')
     {
         // Raw passthrough: same trust model as `el.innerHTML = x`.
-        // eslint-disable-next-line @typescript-eslint/no-base-to-string -- innerHTML is caller-trusted raw content; non-string input is caller error surfaced visibly
+        // innerHTML is caller-trusted raw content; non-string input is caller error surfaced visibly.
         inner = String(body ?? '');
     }
     else if (owner === 'textContent')
     {
-        // eslint-disable-next-line @typescript-eslint/no-base-to-string -- textContent coerces like the DOM property; non-string input is caller error surfaced visibly
+        // textContent coerces like the DOM property; non-string input is caller error surfaced visibly.
         inner = escapeText(String(body ?? ''));
     }
     else
@@ -886,7 +884,6 @@ export function serializeElement(tag: string, props: Props, children: Child[], n
                         boundary.select = {
                             desired: Array.isArray(desired)
                                 ? (desired as unknown[]).map((entry) => String(entry))
-                                // eslint-disable-next-line @typescript-eslint/no-base-to-string -- mirrors the DOM path
                                 : String(desired),
                             multiple
                         };
@@ -896,7 +893,7 @@ export function serializeElement(tag: string, props: Props, children: Child[], n
 
             inner = Array.isArray(desired) && multiple
                 ? markSelectedOptions(inner, (desired as unknown[]).map((entry) => String(entry)))
-                // eslint-disable-next-line @typescript-eslint/no-base-to-string -- mirrors the DOM path, where el.value = v coerces whatever it is given
+                // Mirrors the DOM path, where el.value = v coerces whatever it is given.
                 : markSelectedOption(inner, String(desired));
         }
     }

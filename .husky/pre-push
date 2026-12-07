@@ -1,9 +1,8 @@
-# Mirror the CI gates that block a merge, so a red build is caught HERE - before
-# the push reaches GitHub - not minutes later in Actions. These are the exact two
-# jobs that were failing (CI / Lint, CI / Typecheck). Full-repo, ~seconds; the &&
-# fails fast and makes the hook exit non-zero (aborting the push) if either fails.
+# Mirror the CI Typecheck job, so a red build is caught HERE - before the push
+# reaches GitHub - not minutes later in Actions. Whole repo, ~seconds; a failure
+# makes the hook exit non-zero and aborts the push.
 #
-# Note both run against workspace SOURCE (no build step), matching CI - so keep the
-# typescript-plugin's tsconfig paths inheriting the root's @azerothjs -> src map.
-echo "pre-push: lint + typecheck (CI gate)..."
-npm run lint && npm run typecheck
+# The typecheck reads `azerothjs/semantics` through its dist export map, so run
+# `npm run build` once on a fresh clone before the first push.
+echo "pre-push: typecheck (CI gate)..."
+npm run typecheck

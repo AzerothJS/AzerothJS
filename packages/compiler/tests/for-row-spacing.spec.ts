@@ -41,7 +41,6 @@ function compile(src: string, options: { ssr?: boolean } = {}, bound: Record<str
         .replace(/^export\s+default\s+function/gm, 'function');
     const values: Record<string, unknown> = { ...runtime, ...bound };
     const keys = Object.keys(values);
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- runs the compiled output
     const factory = new Function(...keys, 'hook', `${ body }\nreturn P;`) as (...args: unknown[]) => () => HTMLElement;
     return factory(...keys.map((k) => values[k]), hook);
 }

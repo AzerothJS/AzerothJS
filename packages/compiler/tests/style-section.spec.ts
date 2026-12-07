@@ -36,7 +36,6 @@ function compile(source: string): (props?: Record<string, unknown>) => unknown
     const extras = { For, Show };
     const keys = [...Object.keys(runtime), ...Object.keys(extras)];
     const values: Record<string, unknown> = { ...(runtime as unknown as Record<string, unknown>), ...extras };
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- running the compiler's own output IS the point; a string assertion cannot tell a styled page from a well-spelled one
     const factory = new Function(...keys, `${ body }\nreturn ${ name };`) as (...args: unknown[]) => (props?: Record<string, unknown>) => unknown;
     return factory(...keys.map((key) => values[key]));
 }

@@ -86,7 +86,6 @@ describe('the compiled-output runtime contract', () =>
         const { outputText } = transpileModule(code, { compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ESNext } });
         const exported = {} as { run: () => unknown[] };
         const custom = (...args: unknown[]) => args.length;
-        // eslint-disable-next-line @typescript-eslint/no-implied-eval -- execute the compiler's emitted module against its registered runtime
         const load = new Function('require', 'exports', outputText) as (resolve: (name: string) => unknown, exports: object) => void;
         load((name: string) => name === 'azerothjs/internal' ? contract : { __esModule: true, default: custom, Factory: custom }, exported);
         const result = exported.run();
@@ -108,7 +107,6 @@ export const run = (render\u{0053}how$1) => [<Show when={true}><i>branch</i></Sh
         const { code } = generateModule(source);
         const { outputText } = transpileModule(code, { compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ESNext } });
         const exported = {} as { run: (next: () => string) => [DocumentFragment, string, string] };
-        // eslint-disable-next-line @typescript-eslint/no-implied-eval -- execute the compiler's emitted module
         const load = new Function('require', 'exports', outputText) as (resolve: () => typeof contract, exports: object) => void;
         load(() => contract, exported);
         const [branch, outer, inner] = exported.run(() => 'inner');

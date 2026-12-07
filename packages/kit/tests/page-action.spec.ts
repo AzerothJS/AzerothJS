@@ -126,7 +126,6 @@ describe('a page action receives the form its page renders', () =>
         const { redirect } = await import('azerothjs');
         const { token, post } = harness(async () =>
         {
-            // eslint-disable-next-line @typescript-eslint/only-throw-error -- a redirect sentinel is a branded value, not an Error: throwing it IS the documented API
             throw redirect('/signed-in');
         });
 

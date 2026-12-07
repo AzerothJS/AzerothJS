@@ -400,7 +400,7 @@ function drainQueue(): void
             for (const subscriber of effects)
             {
                 roundAt++;
-                // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- an earlier run() in this loop can queue the solo; the rule narrows it from the spill above
+                // An earlier run() in this loop can queue the solo, although flow analysis narrows it from the spill above.
                 roundQueued = solo === null ? queue.size : 1;
                 if (watched === null)
                 {

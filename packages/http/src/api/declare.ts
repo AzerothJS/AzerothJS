@@ -267,7 +267,7 @@ export interface GuardContext
  */
 export interface Guard<Add = Record<never, never>>
 {
-    // eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- void keeps a bare-return guard (adds nothing, only throws/short-circuits) assignable
+    // `void` keeps a bare-return guard (adds nothing, only throws/short-circuits) assignable.
     (context: GuardContext): Add | Response | undefined | void | Promise<Add | Response | undefined | void>;
 }
 
@@ -363,7 +363,7 @@ export interface Decl<Path extends string = string, In = undefined, Out = unknow
  * Any route regardless of its wire types - the shape membership checks compare against.
  * The `any`s are deliberate (variance-erasing existential; schemas are invariant).
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- variance-erasing existential; see the doc comment
+// Variance-erasing existential; see the doc comment.
 export type AnyDecl = Decl<any, any, any, any, any>;
 
 /** A feature's routes: name -> declaration. The name is written exactly once. */

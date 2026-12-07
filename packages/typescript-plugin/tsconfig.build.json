@@ -6,10 +6,10 @@
     // in source that esbuild bundles down to a single CJS file.
     //
     // It deliberately INHERITS the root's `paths` (do not reset to `{}`): this is a
-    // typecheck/lint project, not a real build config, so `@azerothjs/*` imports
-    // must resolve to workspace SOURCE. Reset them and `@azerothjs/language-service`
-    // resolves to its built `dist/*.d.ts` instead - absent on a fresh `npm ci`, so
-    // `npm run lint` / `npm run typecheck` fail in CI (which does not build first).
+    // typecheck project, not a real build config, so `@azerothjs/*` imports must
+    // resolve to workspace SOURCE. Reset them and `@azerothjs/language-service`
+    // resolves to its built `dist/*.d.ts` instead, so the typecheck would depend on
+    // a prior build.
     "extends": "../../tsconfig.json",
     "compilerOptions":
     {

@@ -30,7 +30,6 @@ function compile(markup: string): () => HTMLElement
         .replace(/^export\s+default\s+function/gm, 'function');
     const keys = Object.keys(runtime);
     const values = runtime as unknown as Record<string, unknown>;
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- executing the compiler's own output IS the point
     const factory = new Function(...keys, 'hook', `${ body }\nreturn C;`) as (...args: unknown[]) => () => HTMLElement;
     return factory(...keys.map((k) => values[k]), hook);
 }

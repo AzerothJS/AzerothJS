@@ -28,7 +28,7 @@
 import type { LogRecord } from './record.ts';
 
 /** @internal Strings needing JSON.stringify: quotes, backslash, control chars, surrogates. */
-// eslint-disable-next-line no-control-regex -- control characters are exactly what the guard must detect
+// Control characters are exactly what the guard must detect.
 const NEEDS_ESCAPE = /["\\\u0000-\u001f\ud800-\udfff]/;
 
 /** @internal Quote a string the fast way when clean, the correct way when not. */
@@ -122,7 +122,6 @@ function unboxed(form: object, tag: 'number' | 'string' | 'boolean' | 'bigint' |
             // JSON writes a Number box through ToNumber, which unary plus is.
             return +(form as { valueOf(): number });
         case 'string':
-            // eslint-disable-next-line @typescript-eslint/no-base-to-string -- ToString, as JSON
             return String(form);
         case 'boolean':
             return Boolean.prototype.valueOf.call(form);
@@ -299,14 +298,13 @@ export function jsonText(value: unknown): string | undefined
 {
     try
     {
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- JSON.stringify returns undefined for functions/symbols despite its declared type
+        // JSON.stringify returns undefined for functions/symbols despite its declared type.
         return JSON.stringify(value) ?? undefined;
     }
     catch
     {
         try
         {
-            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- as above
             return JSON.stringify(value, (_key, item: unknown) => (typeof item === 'bigint' ? String(item) : item)) ?? undefined;
         }
         catch

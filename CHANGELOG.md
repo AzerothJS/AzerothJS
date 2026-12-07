@@ -296,14 +296,13 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   rewritten. Make the changes above, run `npm install` yourself (`azeroth upgrade` now reports
   nothing to do), then run `azeroth doctor`.
 
-- **What new projects get, and what `azeroth check` reports.** `create-azeroth` projects keep ESLint
-  with the house style and typescript-eslint for their `.js` and `.ts` files. `azeroth check` still
-  runs `azeroth-tsc`, which reports markup errors, markup lint warnings, the compiler's semantic
-  diagnostics and type errors in every `.azeroth` file, including an effect that writes the state it
-  reads and a handler that is called while the element is built. ESLint no longer lints `.azeroth`
-  files, so your own and type-aware rules and `eslint --fix` stop reaching them. The three rules no
-  longer check `.ts` files, and `azeroth check` no longer reports `azeroth/markup-indent`. The Vite
-  plugin still warns about it during dev and build.
+- **What `azeroth check` still reports.** It runs `azeroth-tsc`, which reports markup errors, markup
+  lint warnings, the compiler's semantic diagnostics and type errors in every `.azeroth` file,
+  including an effect that writes the state it reads and a handler that is called while the
+  element is built. ESLint no longer lints `.azeroth` files, so your own and type-aware rules and
+  `eslint --fix` stop reaching them. The three rules no longer check `.ts` files, and
+  `azeroth check` no longer reports `azeroth/markup-indent`. The Vite plugin still warns about it
+  during dev and build.
 
 - **`@azerothjs/language-server/language-service` no longer exports `AzerothProject` and
   `toVirtualFile`.** They existed for the plugin's parser, and nothing replaces them.
@@ -316,6 +315,18 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 - **The syntax stability policy no longer requires ESLint coverage** for a new keyword
   (`packages/compiler/STABILITY.md`, section 2.1, rule 4).
+
+### Removed (create-azeroth, repository) - ESLint leaves new projects and the repository
+
+- **New projects no longer include ESLint.** `create-azeroth` writes no `eslint.config.ts` and no
+  ESLint dependencies (`eslint`, `@eslint/js`, `globals`, `typescript-eslint`, `jiti`).
+  `npm run check` runs `azeroth-tsc` in a frontend project and `tsc --noEmit` in a backend one,
+  and both in a fullstack project. `azeroth check` still runs `eslint .` in any project that has
+  its own `eslint.config.*`, so an existing project keeps its lint.
+
+- **This repository no longer lints with ESLint.** `npm run lint`, `npm run lint:fix`, the
+  lint-staged pre-commit hook and the CI lint job are gone. `npm run verify` builds, typechecks,
+  validates package metadata and runs the tests, and the pre-push hook runs the typecheck.
 
 ### Fixed
 

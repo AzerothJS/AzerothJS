@@ -200,7 +200,7 @@ export function serializeChild(child: unknown, depth = 0): string
         return slotDriverOf(child).serialize();
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-base-to-string -- last-resort fallback: primitives stringify correctly, and a plain object landing here is caller error surfaced as visible "[object Object]" rather than a throw mid-render
+    // Last-resort fallback: primitives stringify correctly, and a plain object landing here is caller error surfaced as visible "[object Object]" rather than a throw mid-render.
     return escapeText(String(child));
 }
 

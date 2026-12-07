@@ -200,7 +200,6 @@ export function isTextValueProperty(prop: string, tag: string): boolean
  */
 export function textValue(value: unknown): string
 {
-    // eslint-disable-next-line @typescript-eslint/no-base-to-string -- the property's own coercion
     return value === null ? '' : String(value);
 }
 
@@ -366,7 +365,7 @@ const CONTENT_MODELS: ReadonlyMap<string, ContentModel> = new Map<string, Conten
  * decodes like ordinary text. An SVG title can contain markup.
  */
 export function contentModel(tag: string): ContentModel | null;
-// eslint-disable-next-line @typescript-eslint/unified-signatures -- the original unary callback also accepts Array.map's unused numeric index
+// The original unary callback also accepts Array.map's unused numeric index.
 export function contentModel(tag: string, namespace: HostNamespace | undefined): ContentModel | null;
 export function contentModel(tag: string, namespace: HostNamespace = 'html'): ContentModel | null
 {
@@ -798,7 +797,7 @@ export const URL_ATTRIBUTES: ReadonlySet<string> = new Set
  * raw string instead of the normalized one is exactly how a scheme classifier gets bypassed, so
  * the candidate is normalized the way the browser normalizes it first.
  */
-// eslint-disable-next-line no-control-regex -- stripping control characters is the point: browsers remove them from a URL before resolving its scheme
+// Stripping control characters is the point: browsers remove them from a URL before resolving its scheme.
 const URL_CONTROL_CHARS = /[\x00-\x20]/g;
 
 /** The scheme of a URL candidate, or no match for a relative URL. */

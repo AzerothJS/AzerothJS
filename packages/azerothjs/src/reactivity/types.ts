@@ -188,7 +188,7 @@ export type Signal<T> = [Getter<T>, Setter<T>];
  * An async body cannot register a cleanup either, since the returned promise is not a
  * {@link CleanupFn}. Prefer createResource for async data.
  */
-// eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- the void union IS the contract: a plain void-bodied arrow must remain assignable, which `undefined | CleanupFn` would forbid
+// The void union IS the contract: a plain void-bodied arrow must remain assignable, which `undefined | CleanupFn` would forbid.
 export type EffectFn = () => void | CleanupFn | Promise<void>;
 
 /**

@@ -232,7 +232,7 @@ export function createMutation<In, Out>(
         }
         catch (error)
         {
-            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- batch may throw after its callback set this flag
+            // batch() may throw after its callback set this flag.
             if (!completed)
             {
                 throw error;
