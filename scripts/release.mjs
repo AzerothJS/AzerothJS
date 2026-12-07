@@ -160,8 +160,7 @@ const PUBLISH_ORDER =
     '@azerothjs/compiler',
     '@azerothjs/language-server',
     '@azerothjs/typescript-plugin',
-    '@azerothjs/cli',
-    'create-azeroth'
+    '@azerothjs/cli'
 ];
 
 const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;

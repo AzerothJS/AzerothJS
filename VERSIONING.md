@@ -7,8 +7,12 @@ never change.
 ## One version
 
 Every official package ships the same version in one release: the `azerothjs`
-entry package, every `@azerothjs/*` package, and `create-azeroth`. Packages are guaranteed to interoperate only within a single
-version; mixing versions across the set is unsupported.
+entry package and every `@azerothjs/*` package. Packages are guaranteed to
+interoperate only within a single version; mixing versions across the set is
+unsupported.
+
+`create-azeroth` is versioned on its own, in its own repository. Each of its
+releases pins new projects to one framework version, the one it was tested with.
 
 ## The grammar is public API
 

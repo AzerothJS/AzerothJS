@@ -265,6 +265,17 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   revalidates its own key after an await, which waited for itself or refetched without end in an app
   without a router, now does the same in an app with one.
 
+### Changed (create-azeroth, cli) - `create-azeroth` moves to its own repository and versions on its own
+
+- **`create-azeroth` is developed and released from its own repository, on its own version
+  line.** This repository no longer builds, tests or publishes it, and `npm create azeroth@latest`
+  keeps working. New projects pin every `azerothjs` and `@azerothjs/*` package to the framework
+  version that `create-azeroth` release was tested with, and `--framework <version>` pins another
+  exact version. Scaffolding never queries the registry.
+
+- **`azeroth upgrade` no longer moves a `create-azeroth` pin to the framework version**, since the
+  two no longer share one.
+
 ### Removed (eslint-plugin, compiler, language-server, create-azeroth) - `@azerothjs/eslint-plugin` is no longer part of AzerothJS - BREAKING
 
 - **`@azerothjs/eslint-plugin` is removed and gets no further releases.** Its rules

@@ -173,7 +173,7 @@ Every package ships from this repository and is versioned in lockstep under the 
 | Package | Purpose |
 | --- | --- |
 | [`@azerothjs/cli`](packages/cli) | The `azeroth` command: `dev`, `check`, `build`, `test`, `upgrade`, `doctor`, `info`. It detects the project shape, with no config file. |
-| [`create-azeroth`](packages/create-azeroth) | `npm create azeroth` - frontend, backend and fullstack templates. |
+| [`create-azeroth`](https://www.npmjs.com/package/create-azeroth) | `npm create azeroth` - frontend, backend and fullstack templates, versioned in its own repository. |
 | [`@azerothjs/testing`](packages/testing) | `renderTest`, `cleanup`, `leakGuard` and `fire` for application tests. |
 
 ---

@@ -42,7 +42,6 @@ don't. See CONTRIBUTING.md for the full workflow and coding conventions.
 - [ ] `@azerothjs/cron`
 - [ ] `@azerothjs/logger`
 - [ ] `@azerothjs/cli`
-- [ ] `create-azeroth`
 - [ ] `@azerothjs/testing`
 - [ ] `@azerothjs/devtools`
 - [ ] `@azerothjs/language-server` / `@azerothjs/typescript-plugin`

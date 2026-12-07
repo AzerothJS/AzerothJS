@@ -34,7 +34,7 @@ There is no top-level `src/` or `test/` directory - each package owns its own
 | `packages/schema` | Validation shared by both halves (forms client-side, request boundaries server-side). |
 | `packages/http` `packages/ws` `packages/cron` `packages/logger` | The backend stack: HTTP kernel (with the typed contracts + OpenAPI at `src/api`), WebSockets, scheduling, logging. |
 | `packages/compiler` | The `.azeroth` single-file-component compiler and the Vite plugin. |
-| `packages/cli` `packages/create-azeroth` | The `azeroth` command and the `npm create azeroth` scaffolder. |
+| `packages/cli` | The `azeroth` command. The `npm create azeroth` scaffolder lives in its own repository. |
 | `packages/testing` | Test helpers (`renderTest`, `cleanup`, `leakGuard`, `fire`). |
 | `packages/language-server` `packages/typescript-plugin` | Editor tooling (the language service itself is `language-server/src/language-service`). |
 | `packages/devtools` | Browser devtools panel/agent. |

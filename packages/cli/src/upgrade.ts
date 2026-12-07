@@ -11,7 +11,7 @@
  * Moves every AzerothJS pin in the project to one target version, in three visible
  * steps: rewrite the manifests, `npm install`, then the doctor. The rewrite is a
  * TARGETED text edit driven by the PARSED manifest - each `"azerothjs" |
- * "@azerothjs/*" | "create-azeroth"` pin in dependencies / devDependencies /
+ * "@azerothjs/*"` pin in dependencies / devDependencies /
  * optionalDependencies gets its version swapped with its range prefix (`^`/`~`)
  * preserved - so the user's package.json formatting survives byte-for-byte everywhere
  * else. A pin that is not a plain version (`file:`, `workspace:`, `git:`, `npm:`, a
@@ -59,7 +59,7 @@ export interface PinSkip
 const PIN_SECTIONS = ['dependencies', 'devDependencies', 'optionalDependencies'] as const;
 
 /** An AzerothJS package name, matched in KEY position only (a project may be named one). */
-const AZEROTH_NAME = /^(?:azerothjs|create-azeroth|@azerothjs\/[a-z-]+)$/;
+const AZEROTH_NAME = /^(?:azerothjs|@azerothjs\/[a-z-]+)$/;
 
 /**
  * The only specifier shape this verb understands: one exact version, optionally behind a

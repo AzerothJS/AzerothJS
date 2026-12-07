@@ -68,7 +68,6 @@ body:
                 - "@azerothjs/cron - the job scheduler"
                 - "@azerothjs/logger - structured logging and the startup banner"
                 - "@azerothjs/cli - the azeroth command: dev, check, build, test, doctor, info"
-                - "create-azeroth - the npm create azeroth scaffolder and its templates"
                 - "@azerothjs/testing - renderTest, cleanup, leakGuard, fire"
                 - "@azerothjs/devtools - the in-page reactive inspector"
                 - "@azerothjs/language-server - the language server and the azeroth-tsc type checker"

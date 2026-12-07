@@ -115,13 +115,12 @@ console.log('import OK:', Object.keys(azerothjs).length, 'azerothjs exports,', O
 
     // Every installed package's bin targets must actually ship - a wrong path in "bin" is
     // invisible until a user runs the CLI. Walked over the whole consumer install rather
-    // than one named package: `azeroth`, `create-azeroth` and `azeroth-kit-prerender` went
-    // unchecked for as long as this only looked at @azerothjs/language-server.
+    // than one named package: `azeroth` and `azeroth-kit-prerender` went unchecked for as
+    // long as this only looked at @azerothjs/language-server.
     const scopeDir = path.join(consumer, 'node_modules', '@azerothjs');
     const installed = [
         ...(existsSync(scopeDir) ? readdirSync(scopeDir).map((name) => path.join(scopeDir, name)) : []),
-        path.join(consumer, 'node_modules', 'azerothjs'),
-        path.join(consumer, 'node_modules', 'create-azeroth')
+        path.join(consumer, 'node_modules', 'azerothjs')
     ];
     let checkedBins = 0;
     for (const dir of installed)

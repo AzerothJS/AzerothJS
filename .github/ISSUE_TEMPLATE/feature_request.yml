@@ -58,7 +58,6 @@ body:
                 - "@azerothjs/cron (scheduling)"
                 - "@azerothjs/logger (logging)"
                 - "@azerothjs/cli (the azeroth command)"
-                - "create-azeroth (the scaffolder and its templates)"
                 - "@azerothjs/testing"
                 - "@azerothjs/devtools"
                 - "@azerothjs/language-server (LSP + azeroth-tsc)"
