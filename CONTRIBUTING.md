@@ -92,13 +92,11 @@ command.
 - **`interface` over `type`** for object shapes; `type` for unions, mapped, and
   conditional types.
 - **Top-level `import type`** for type-only imports (`import type { X } from ...`),
-  not inline `import { type X }` - enforced and autofixed by
-  `consistent-type-imports`.
+  not inline `import { type X }`.
 - **`readonly` wherever it is true** - a field assigned only at construction is
-  `readonly` (enforced for privates by `prefer-readonly`).
+  `readonly`.
 - **Exhaustive switches over discriminated unions** - every `switch` on a union
-  either covers all members or carries a deliberate `default`
-  (`switch-exhaustiveness-check`).
+  either covers all members or carries a deliberate `default`.
 - **No `enum`, no `namespace`** - union literal types and modules do their jobs
   without the runtime artifacts.
 - **`satisfies` for lookup tables** - a table of handlers/specs keyed by a union
