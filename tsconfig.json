@@ -117,9 +117,6 @@
         "packages/*/dist",
         // A whole application the dev session drives through vite: .azeroth sources, a broken
         // entry on purpose, and a vite config resolved from the fixture's own root.
-        "packages/kit/tests/fixtures/**",
-        // CommonJS tsserver plugin (`export = init`), bundled by its own esbuild
-        // step, not tsc - it cannot be type-checked under `module: ESNext`.
-        "packages/typescript-plugin"
+        "packages/kit/tests/fixtures/**"
     ]
 }

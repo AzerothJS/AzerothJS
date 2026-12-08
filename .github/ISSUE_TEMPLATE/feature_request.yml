@@ -61,7 +61,6 @@ body:
                 - "@azerothjs/testing"
                 - "@azerothjs/devtools"
                 - "@azerothjs/language-server (LSP + azeroth-tsc)"
-                - "@azerothjs/typescript-plugin"
                 - "Cross-cutting / not sure"
         validations:
             required: true

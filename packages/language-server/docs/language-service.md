@@ -6,7 +6,7 @@
 
 [![npm](https://img.shields.io/npm/v/%40azerothjs%2Flanguage-server?color=2ea44f)](https://www.npmjs.com/package/@azerothjs/language-server)
 
-Part of [AzerothJS](https://github.com/AzerothJS/AzerothJS) - the fine-grained fullstack framework. A development-time companion to [`azerothjs`](https://www.npmjs.com/package/azerothjs) - consumed by the language server, the TS plugin, and the editors.
+Part of [AzerothJS](https://github.com/AzerothJS/AzerothJS) - the fine-grained fullstack framework. A development-time companion to [`azerothjs`](https://www.npmjs.com/package/azerothjs) - consumed by the language server and `azeroth-tsc`.
 
 ## Overview
 

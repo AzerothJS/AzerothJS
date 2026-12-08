@@ -21,7 +21,7 @@ describe('rewritePins', () =>
     },
     "devDependencies": {
         "@azerothjs/compiler": "1.0.0-beta.2",
-        "@azerothjs/typescript-plugin": "~1.0.0-beta.2"
+        "@azerothjs/testing": "~1.0.0-beta.2"
     }
 }
 `;
@@ -32,7 +32,7 @@ describe('rewritePins', () =>
         expect(changes.map((c) => `${ c.name } ${ c.from } -> ${ c.to }`)).toEqual([
             'azerothjs ^1.0.0-beta.2 -> ^1.0.0-beta.3',
             '@azerothjs/compiler 1.0.0-beta.2 -> 1.0.0-beta.3',
-            '@azerothjs/typescript-plugin ~1.0.0-beta.2 -> ~1.0.0-beta.3'
+            '@azerothjs/testing ~1.0.0-beta.2 -> ~1.0.0-beta.3'
         ]);
         expect(text).toContain('"left-pad": "^1.3.0"');           // untouched
         expect(text).toContain('"azerothjs": "^1.0.0-beta.3"');

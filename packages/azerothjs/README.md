@@ -401,8 +401,7 @@ ships no codec dependency to do it.
 ## Editor support
 
 - **Any LSP editor** - `azeroth-language-server` (from `@azerothjs/language-server`) serves
-  completion, hover docs for every keyword, navigation and semantic highlighting for `.azeroth`,
-  and `@azerothjs/typescript-plugin` resolves `.azeroth` imports inside `tsserver`.
+  completion, hover docs for every keyword, navigation and semantic highlighting for `.azeroth`.
 - **CI** - `azeroth-tsc` (from `@azerothjs/language-server`) type-checks `.ts` + `.azeroth` in one
   program, the `vue-tsc` equivalent.
 

@@ -1,7 +1,7 @@
 // Runs the NATIVE TypeScript 7 compiler (the Go tsc, installed under the `tsc7` alias) with
 // passthrough arguments. Why the split: the typescript@7 npm package ships the native CLI but
 // NOT the JS compiler API (its export is a version stub - createProgram/LanguageService do not
-// exist), while @azerothjs/{compiler,language-service,language-server,typescript-plugin}
+// exist), while @azerothjs/{compiler,language-server}
 // IMPORT that API at runtime. So the `typescript` dependency stays on the
 // 6.x line (the newest release that has the API), and every place that merely RUNS tsc - the
 // package builds, the root typecheck, watch mode - goes through this wrapper to the native 7

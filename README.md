@@ -154,7 +154,6 @@ Every package ships from this repository and is versioned in lockstep under the 
 | --- | --- |
 | [`@azerothjs/compiler`](packages/compiler) | The `.azeroth` compiler and the `azeroth()` Vite plugin. A dev dependency. |
 | [`@azerothjs/language-server`](packages/language-server) | LSP server plus the `azeroth-tsc` command-line type checker. |
-| [`@azerothjs/typescript-plugin`](packages/typescript-plugin) | tsserver plugin, so `.ts` files see real `.azeroth` types. |
 | [`@azerothjs/devtools`](packages/devtools) | Dev-only in-page panel: reactive tree, dependency graph, timeline. |
 
 **Server and fullstack**
@@ -185,7 +184,6 @@ Every package ships from this repository and is versioned in lockstep under the 
 | Tool | What you get |
 | --- | --- |
 | [`@azerothjs/language-server`](packages/language-server) | `azeroth-language-server`, an LSP server for `.azeroth` that any editor with an LSP client can run: completion, hover, navigation, semantic highlighting, inlay hints, formatting. It also ships `azeroth-tsc`. |
-| [`@azerothjs/typescript-plugin`](packages/typescript-plugin) | `.ts` -> `.azeroth` resolution inside `tsserver`, for editors that run TypeScript's own server. |
 
 ---
 

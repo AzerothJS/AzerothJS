@@ -2,12 +2,11 @@
 //
 // Projection mapping fuzz. Generates hundreds of randomized `.azeroth` programs - mixing
 // constructs, CRLF vs LF line endings, and string content with surrogate pairs / multi-byte Unicode -
-// projects each, and verifies the offset mapping that the language server, the TypeScript plugin, the
-// type checker and the declaration emitter translate positions through. The invariants, checked at
-// every offset strictly interior to a mapped segment:
+// projects each, and verifies the offset mapping every type check translates positions through.
+// The invariants, checked at every offset strictly interior to a mapped segment:
 //   - VERBATIM:  source[o] === virtual[toGenerated(o)]        (no off-by-one, no UTF-16/CRLF drift)
 //   - BIJECTIVE: toOriginal(toGenerated(o)) === o             (no overlapping/misaligned segments)
-// Offsets are UTF-16 code units (the TypeScript and LSP convention), so a surrogate pair is two units and
+// Offsets are UTF-16 code units (TypeScript's convention), so a surrogate pair is two units and
 // the per-unit equality check is exactly what guards against a UTF-16 mapping bug.
 
 import { describe, it, expect } from 'vitest';

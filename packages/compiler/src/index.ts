@@ -77,8 +77,8 @@ export {
 // type-check `.azeroth` imports from `.ts` files.
 export { emitDeclarations, emitDeclarationsWithMap, type DeclarationOutput } from './declarations.ts';
 export { RUNTIME_FN, WRAPPER_FN, DECLARATION_KEYWORDS, SECTION_WORDS, type ConstructKind } from './keyword-spec.ts';
-// THE single Azeroth -> TypeScript projection. Every tool (type checker, language service, TS plugin,
-// declaration emitter) lowers `.azeroth` to TypeScript through this one function.
+// THE single Azeroth -> TypeScript projection. Every tool that type-checks `.azeroth` lowers it to
+// TypeScript through this one function.
 export { generateVirtualCode, AZEROTH_HANDLER_DECL, AZEROTH_REF_DECL, isRefTypeFailure, type VirtualCode } from './project.ts';
 export { CodeMapping, type MappingSegment, type MappingKind } from './mapping.ts';
 export {

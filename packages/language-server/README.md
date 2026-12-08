@@ -121,9 +121,7 @@ the checker plus the bundler:
 With Vite installed, the consumer needs no `declare module '*.azeroth'` shim and
 no `vite-env.d.ts` / `"types": ["vite/client"]` entry: `import.meta.env`,
 `*.png` / `?url` asset imports, and cross-file `.azeroth` types all resolve.
-`@azerothjs/typescript-plugin` gives the editor's TypeScript server the same
-`.ts` -> `.azeroth` resolution live; `azeroth-tsc` is the matching CI/pre-commit
-gate.
+Run `azeroth-tsc` as the CI and pre-commit gate.
 
 ### Settings
 
@@ -203,9 +201,7 @@ Configuration is supplied by the client through `initializationOptions` and
 
 ## Related
 
-See the [monorepo README](../../README.md) for the full framework. Related tooling:
-
-- [`@azerothjs/typescript-plugin`](../typescript-plugin) - live `.ts` -> `.azeroth` resolution inside `tsserver`.
+See the [monorepo README](../../README.md) for the full framework.
 
 ---
 

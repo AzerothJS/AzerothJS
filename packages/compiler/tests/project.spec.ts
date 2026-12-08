@@ -1,7 +1,7 @@
 // @vitest-environment node
 //
 // Coverage for the SINGLE Azeroth -> TypeScript projection (generateVirtualCode), the one lowering every
-// tool (type checker, language service, TS plugin, declaration emitter, azeroth-tsc) consumes. Asserts
+// type check (the build's and azeroth-tsc's) consumes. Asserts
 // the projected shape of each component-body construct, the component call/signature contract, and the
 // four subtle correctness rules the projection enforces:
 // - state with a type annotation is cast (`= (init as T)`) so reads aren't flow-narrowed to the init;
@@ -231,10 +231,9 @@ describe('generateVirtualCode - source mapping', () =>
 
 describe('generateVirtualCode - totality (never throws on incomplete source)', () =>
 {
-    // The projection is the single lowering behind the LSP, the ts-plugin and azeroth-tsc.
-    // A throw here does not just break one file - the ts-plugin throws inside
-    // getScriptSnapshot and takes down ALL .ts IntelliSense project-wide. So mid-typing
-    // states must degrade to a verbatim projection, never throw.
+    // The projection is the single lowering behind every type check. A throw here would not
+    // just break one file, it would take down the whole project's check. So incomplete source
+    // must degrade to a verbatim projection, never throw.
     const midEdit = [
         'export default component App() { return <div>',        // unclosed tag
         'export default component App() {',                      // unclosed body

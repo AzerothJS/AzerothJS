@@ -159,7 +159,6 @@ const PUBLISH_ORDER =
     '@azerothjs/kit',
     '@azerothjs/compiler',
     '@azerothjs/language-server',
-    '@azerothjs/typescript-plugin',
     '@azerothjs/cli'
 ];
 

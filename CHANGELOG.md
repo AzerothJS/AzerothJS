@@ -342,11 +342,30 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - **The VS Code extension and the JetBrains plugin are no longer part of AzerothJS.** Their
   sources are gone, releases no longer build or attach a `.vsix` or a plugin `.zip`, and they get
   no further updates. `azeroth-language-server` from `@azerothjs/language-server` still serves
-  `.azeroth` to any editor with an LSP client, and `@azerothjs/typescript-plugin` still resolves
-  `.azeroth` imports inside `tsserver`; register them in your editor's settings. The compiler still
-  publishes its TextMate grammar as `@azerothjs/compiler/azeroth.tmLanguage.json`.
+  `.azeroth` to any editor with an LSP client; register it in your editor's settings. The compiler
+  still publishes its TextMate grammar as `@azerothjs/compiler/azeroth.tmLanguage.json`.
 
 - **`azeroth doctor` no longer compares an installed VS Code extension with the compiler.**
+
+### Removed (typescript-plugin, language-server) - the TypeScript server plugin - BREAKING
+
+- **`@azerothjs/typescript-plugin` is removed and gets no further releases.** It let an editor's
+  TypeScript server resolve `.azeroth` imports inside `.ts` files. By maintainer decision this
+  skips the deprecation cycle that [VERSIONING.md](VERSIONING.md) describes. Nothing replaces it:
+  an editor now reports a `.ts` file's `.azeroth` imports as unresolved (TS2307), while
+  `azeroth-tsc`, which `azeroth check` runs, still checks `.ts` and `.azeroth` files in one program
+  with their real types.
+
+- **Remove the plugin before you upgrade.** Every `create-azeroth` frontend project and fullstack
+  `application/` since 1.0.0 lists it. In each package that does, remove
+  `@azerothjs/typescript-plugin` from `devDependencies` and its entry from
+  `compilerOptions.plugins` in `tsconfig.json`. `azeroth upgrade` otherwise fails with ETARGET on
+  it, as described for `@azerothjs/eslint-plugin` above.
+
+- **`@azerothjs/language-server/language-service` no longer exports `generateVirtualCode`,
+  `VirtualCode`, `CodeMapping` and `containedSibling`.** They existed for the plugin.
+  `generateVirtualCode`, `CodeMapping` and the `VirtualCode` type remain exported by
+  `@azerothjs/compiler`; nothing replaces `containedSibling`.
 
 ### Fixed
 

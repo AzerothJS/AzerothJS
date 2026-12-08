@@ -71,7 +71,6 @@ body:
                 - "@azerothjs/testing - renderTest, cleanup, leakGuard, fire"
                 - "@azerothjs/devtools - the in-page reactive inspector"
                 - "@azerothjs/language-server - the language server and the azeroth-tsc type checker"
-                - "@azerothjs/typescript-plugin - .azeroth types inside .ts files (tsserver)"
                 - "Not sure"
         validations:
             required: true

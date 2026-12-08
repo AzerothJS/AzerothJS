@@ -263,9 +263,8 @@ describe('the projection hands TypeScript no CSS', () =>
 
     it('no offset in the section maps into the virtual module', () =>
     {
-        // The unmapped region is what buys the whole tool chain: every consumer's rule for
-        // "no mapping" is already "drop it", so formatting, the ts-plugin, navigation,
-        // diagnostics, inlay hints and code lens are all correct here without knowing the
+        // The unmapped region is what keeps every consumer correct: each one's rule for
+        // "no mapping" is already "drop it", so diagnostics are right here without knowing the
         // section exists. One mapped byte and TypeScript starts reporting on CSS again.
         const section = parseModule(SIGN_IN).items.find((item) => item.kind === 'style')!;
         const { mapping } = generateVirtualCode(SIGN_IN);

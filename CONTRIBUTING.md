@@ -36,12 +36,12 @@ There is no top-level `src/` or `test/` directory - each package owns its own
 | `packages/compiler` | The `.azeroth` single-file-component compiler and the Vite plugin. |
 | `packages/cli` | The `azeroth` command. The `npm create azeroth` scaffolder lives in its own repository. |
 | `packages/testing` | Test helpers (`renderTest`, `cleanup`, `leakGuard`, `fire`). |
-| `packages/language-server` `packages/typescript-plugin` | Editor tooling (the language service itself is `language-server/src/language-service`). |
+| `packages/language-server` | Editor tooling (the language service itself is `language-server/src/language-service`). |
 | `packages/devtools` | Browser devtools panel/agent. |
 
 The compiler's `src/project.ts` (`generateVirtualCode`) is the single `.azeroth`
-to TypeScript lowering; the language service, TS plugin and declaration emit
-are all thin adapters over it. If you touch `.azeroth`
+to TypeScript lowering; the language service and declaration emit are thin
+adapters over it. If you touch `.azeroth`
 type-checking, that is where to look.
 
 ## Everyday commands

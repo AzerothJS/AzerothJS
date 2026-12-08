@@ -46,8 +46,8 @@ Areas of this project with a genuine security surface:
 - **SSR output escaping** (the `azerothjs` SSR half): text and attribute values are
   escaped on render; anything that lets untrusted input reach unescaped HTML is a
   vulnerability.
-- **The compiler and language tooling** (`@azerothjs/compiler`, the language
-  server, the TypeScript plugin) parse untrusted source text; crashes are bugs, but
+- **The compiler and language tooling** (`@azerothjs/compiler` and the language
+  server) parse untrusted source text; crashes are bugs, but
   anything reachable that executes or exfiltrates beyond parsing is a
   vulnerability.
 - Dependency advisories are monitored via Dependabot, and CodeQL runs weekly on

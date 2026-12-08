@@ -9,10 +9,10 @@
  * The single Azeroth to TypeScript projection.
  *
  * This is the one and only place a parsed `.azeroth` module is lowered to TypeScript. Every tool that
- * needs to see a `.azeroth` file as TypeScript - the type checker ({@link typeCheckModuleTS}), the editor
- * language service (virtual code), the TypeScript plugin, the declaration emitter -
- * goes through {@link generateVirtualCode}. There is deliberately no second implementation of this
- * lowering: a new language feature is taught here once and immediately works in every tool.
+ * needs to see a `.azeroth` file as TypeScript goes through {@link generateVirtualCode}, the build's
+ * type check ({@link typeCheckModuleTS}) and the azeroth-tsc project checker among them. There is
+ * deliberately no second implementation of this lowering: a new language feature is taught here once
+ * and immediately works in every tool.
  *
  * WHAT IT PRODUCES: a virtual TypeScript module plus a {@link CodeMapping} back to the source. Each
  * component becomes a typed function (`component Name { ... }` -> `function Name(props: P) { ... }`); the
@@ -188,13 +188,12 @@ export function generateVirtualCode(source: string): VirtualCode
     }
     catch (error)
     {
-        // A committed parse failure is the NORMAL mid-typing state (`component App { <div>`
-        // before the close is typed). generateVirtualCode is the single lowering behind the
-        // LSP, the ts-plugin and azeroth-tsc - so a throw here does not just break
-        // this file, it takes down ALL TypeScript IntelliSense project-wide (the ts-plugin
-        // throws inside getScriptSnapshot). Degrade to a verbatim identity projection instead:
-        // TS reports errors on the raw text (correct for an incomplete component), every tool
-        // keeps working, and the mapping stays 1:1 so positions still resolve.
+        // A committed parse failure is an ordinary state for a file being written (`component App
+        // { <div>` before the close). generateVirtualCode is the single lowering behind every type
+        // check, so a throw here would not just break this file, it would take down the whole
+        // project's check. Degrade to a verbatim identity projection instead: TS reports errors on
+        // the raw text (correct for an incomplete component), every tool keeps working, and the
+        // mapping stays 1:1 so positions still resolve.
         if (error instanceof CompileError)
         {
             const fallback = new Builder(source);
@@ -1142,8 +1141,7 @@ export function generateVirtualCode(source: string): VirtualCode
     {
         // Last line of defence for the recursion depth: every walker this projection drives is
         // depth-capped, but a RangeError carries no position, and raw it escapes as an internal crash
-        // out of the ONE lowering the language service, the ts-plugin, the type checker and the
-        // declaration emitter all run. Report it where the deepest region started.
+        // out of the ONE lowering every type check runs. Report it where the deepest region started.
         if (error instanceof RangeError)
         {
             throw markupDepthError(lastMarkupStart);

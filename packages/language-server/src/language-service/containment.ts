@@ -18,7 +18,6 @@
  */
 
 import { realpathSync } from 'node:fs';
-import path from 'node:path';
 
 /** Forward slashes, no trailing separator - the form TypeScript uses internally. */
 function normalize(value: string): string
@@ -80,17 +79,4 @@ export function containedPath(root: string, candidate: string): string | null
     }
 
     return isUnder(real, realRoot) ? resolved : null;
-}
-
-/**
- * Resolves `specifier` against the importer's directory and returns it only if it stays inside
- * `root`. The one call both resolvers make.
- *
- * @param root - The project root.
- * @param containingFile - The importing file.
- * @param specifier - The import specifier, attacker-controlled.
- */
-export function containedSibling(root: string, containingFile: string, specifier: string): string | null
-{
-    return containedPath(root, path.resolve(path.dirname(containingFile), specifier));
 }

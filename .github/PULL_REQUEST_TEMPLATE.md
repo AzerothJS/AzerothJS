@@ -44,7 +44,7 @@ don't. See CONTRIBUTING.md for the full workflow and coding conventions.
 - [ ] `@azerothjs/cli`
 - [ ] `@azerothjs/testing`
 - [ ] `@azerothjs/devtools`
-- [ ] `@azerothjs/language-server` / `@azerothjs/typescript-plugin`
+- [ ] `@azerothjs/language-server`
 
 ## Description
 

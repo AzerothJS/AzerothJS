@@ -14,7 +14,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { containedPath, containedSibling } from '../src/language-service/containment.ts';
+import { containedPath } from '../src/language-service/containment.ts';
 import { uriToPath } from '../src/language-service/uri.ts';
 
 let base: string;
@@ -37,11 +37,13 @@ afterAll(() =>
     rmSync(base, { recursive: true, force: true });
 });
 
-describe('containedSibling', () =>
+describe('containedPath on a specifier resolved against its importer', () =>
 {
+    const fromImporter = (specifier: string): string | null => containedPath(root, path.resolve(path.dirname(importer), specifier));
+
     it('resolves a real sibling inside the project', () =>
     {
-        expect(containedSibling(root, importer, './Sibling.azeroth')).toBe(path.join(root, 'src', 'Sibling.azeroth').replace(/\\/g, '/'));
+        expect(fromImporter('./Sibling.azeroth')).toBe(path.join(root, 'src', 'Sibling.azeroth').replace(/\\/g, '/'));
     });
 
     it.each([
@@ -50,18 +52,13 @@ describe('containedSibling', () =>
         '../../../../../../../../etc/passwd.azeroth'
     ])('refuses the traversal %s', (specifier) =>
     {
-        expect(containedSibling(root, importer, specifier)).toBeNull();
-    });
-
-    it('refuses an absolute specifier', () =>
-    {
-        expect(containedSibling(root, importer, path.join(base, 'Secret.azeroth'))).toBeNull();
+        expect(fromImporter(specifier)).toBeNull();
     });
 
     it('allows a path that does not exist yet, as long as it is inside', () =>
     {
-        // Nothing to disclose, and the editor must still resolve a file the user is about to add.
-        expect(containedSibling(root, importer, './NotYet.azeroth')).not.toBeNull();
+        // Nothing to disclose, and a file the user is about to add must still resolve.
+        expect(fromImporter('./NotYet.azeroth')).not.toBeNull();
     });
 });
 

@@ -9,8 +9,8 @@
  * The type-checking layer, over a real TypeScript Program.
  *
  * A genuine TypeScript-backed checker. It lowers an `.azeroth` module to TypeScript through the SINGLE
- * shared projection ({@link generateVirtualCode} - the same one the editor language service, the
- * TypeScript plugin, and the declaration emitter use), builds a real `ts.Program` over a `ts.CompilerHost`,
+ * shared projection ({@link generateVirtualCode} - the same one azeroth-tsc uses), builds a real
+ * `ts.Program` over a `ts.CompilerHost`,
  * and uses the real `TypeChecker` (via `getSemanticDiagnostics`) as the AUTHORITY on types. Diagnostics
  * are mapped back to `.azeroth` spans through the projection's {@link CodeMapping}. There is no second
  * lowering here: this module only chooses WHICH of the real type errors to surface.
