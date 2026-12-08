@@ -16,8 +16,8 @@
  * a construct expands to) has no segment, so positions there don't map back - which is exactly right:
  * there is no original character to point at.
  *
- * Every tool that turns positions/diagnostics from the virtual module back into the source - the editor
- * language service and the TypeScript-backed type checker - flows through here.
+ * Every tool that turns positions/diagnostics from the virtual module back into the source - the build's
+ * type check and azeroth-tsc - flows through here.
  */
 
 /** Why a segment exists - useful for debugging and for the markup layer. */
@@ -38,7 +38,7 @@ export interface MappingSegment
 
 /**
  * An immutable mapping built by the projection. Lookups are binary searches over the segment list
- * (sorted by start), so translating the many locations a "find references" can return stays cheap.
+ * (sorted by start), so translating many locations stays cheap.
  *
  * @example
  * ```ts
@@ -90,24 +90,6 @@ export class CodeMapping
             return null;
         }
         return seg.sourceStart + (generatedOffset - seg.generatedStart);
-    }
-
-    /**
-     * Maps an original `[start, end)` range to the virtual module. Returns `null` unless both ends land
-     * in the *same* segment, which guarantees the translated range is contiguous and meaningful (e.g. a
-     * rename edit).
-     */
-    public toGeneratedRange(sourceStart: number, sourceEnd: number): { start: number; end: number } | null
-    {
-        const seg = CodeMapping.#find(this.#bySource, sourceStart, segment => segment.sourceStart, segment => segment.sourceEnd);
-        if (seg === null || sourceEnd > seg.sourceEnd)
-        {
-            return null;
-        }
-        return {
-            start: seg.generatedStart + (sourceStart - seg.sourceStart),
-            end: seg.generatedStart + (sourceEnd - seg.sourceStart)
-        };
     }
 
     /**

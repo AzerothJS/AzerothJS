@@ -32,7 +32,7 @@ function installTools(dir: string): void
     write(dir, 'node_modules/vite/bin/vite.js', '');
     write(dir, 'node_modules/typescript/bin/tsc', '');
     write(dir, 'node_modules/eslint/bin/eslint.js', '');
-    write(dir, 'node_modules/@azerothjs/language-server/dist/tsc-cli.js', '');
+    write(dir, 'node_modules/@azerothjs/compiler/dist/check/tsc-cli.js', '');
 }
 
 function frontend(dir: string, rel = '.'): FrontendProject
@@ -176,7 +176,10 @@ describe('planCheck', () =>
         const dir = root();
         const plan = planCheck(frontend(dir));
         expect(plan.steps).toHaveLength(0);
-        expect(plan.notes.map((note) => note.text).join(' ')).toContain('azeroth-tsc');
+        const text = plan.notes.map((note) => note.text).join(' ');
+        expect(text).toContain('azeroth-tsc');
+        expect(text).toContain('@azerothjs/compiler');
+        expect(text).not.toContain('language-server');
     });
 
     it('backend typecheck is tsc --noEmit, not azeroth-tsc', () =>

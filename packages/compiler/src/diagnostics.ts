@@ -35,7 +35,7 @@
  *                                    as CSS and produce nonsense type errors).
  *
  * Plus the normative markup rules of GRAMMAR 6.6, defined HERE and nowhere else (the lowerer
- * assumes validated input; the language server surfaces the same findings):
+ * assumes validated input; azeroth-tsc surfaces the same findings):
  *   - azeroth/reserved-event-name  - a host on* attribute that is not handler-form (`onclick`,
  *                                    `once`); the namespace is reserved for event handlers;
  *   - azeroth/duplicate-attr       - a repeated host attribute CLAIM: the case-folded name,
@@ -135,8 +135,8 @@ export interface AzerothDiagnostic
  * compiled output can never disagree about what is reactive.
  *
  * Severities include 'error', but this function never throws and never fails a build itself;
- * the caller decides. The compile path treats an error-severity finding as fatal, while the
- * editor surfaces the same findings as squiggles.
+ * the caller decides. The compile path treats an error-severity finding as fatal, while
+ * azeroth-tsc reports the same findings with their severity.
  *
  * A handler-factory call WITH arguments, `onClick={makeHandler(id)}`, is deliberately not
  * flagged: that is the factory idiom, not a setup-time call.

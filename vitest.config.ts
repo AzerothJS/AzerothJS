@@ -24,7 +24,6 @@ const alias = readdirSync(packagesDir)
             ['api/shared', 'api/shared-entry.ts'],
             ['dev/entry', 'dev/entry.ts'],
             ['dev', 'dev/index.ts'],
-            ['language-service', 'language-service/index.ts'],
             ['ssr', 'ssr.ts'],
             ['client', 'client.ts'],
             ['prerender', 'prerender.ts'],

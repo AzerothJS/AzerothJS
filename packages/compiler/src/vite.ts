@@ -715,7 +715,7 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
             // surfaces these same shapes as mapped TS syntax hiccups, and the named azeroth
             // finding is the actionable one, so it must win on the dev surface. One call,
             // reused below for the warning pass; generateModule's own gate then finds nothing.
-            // Guarded like the language server's call: an analyzer throw on a hostile mid-edit
+            // Guarded like azeroth-tsc's call: an analyzer throw on a hostile mid-edit
             // source falls through to generateModule's caught path, which reports it WITH a
             // location instead of letting it escape the transform raw.
             let moduleFindings: ReturnType<typeof diagnoseModule>;

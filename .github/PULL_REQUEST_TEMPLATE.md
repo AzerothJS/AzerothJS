@@ -31,7 +31,7 @@ don't. See CONTRIBUTING.md for the full workflow and coding conventions.
 ## Affected packages
 
 <!-- Check every package whose published API or runtime behaviour is changed.
-     Unchanged packages and editor-only changes can be left unchecked. -->
+     Unchanged packages can be left unchecked. -->
 
 - [ ] `azerothjs` (reactivity, renderer, control flow, router, forms, SSR)
 - [ ] `@azerothjs/compiler`
@@ -44,7 +44,6 @@ don't. See CONTRIBUTING.md for the full workflow and coding conventions.
 - [ ] `@azerothjs/cli`
 - [ ] `@azerothjs/testing`
 - [ ] `@azerothjs/devtools`
-- [ ] `@azerothjs/language-server`
 
 ## Description
 

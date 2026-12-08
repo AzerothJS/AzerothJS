@@ -7,7 +7,7 @@
 // dependency, or a corrupted inter-package version pin (the release script
 // rewrites those pins in bulk, and workspace symlinks mask any error locally) is
 // invisible until a consumer runs `npm install`. Requires `npm run build` first.
-import { execSync } from 'node:child_process';
+import { execSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readdirSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -99,6 +99,7 @@ try
     // symbols guards against the umbrella silently losing a layer's re-exports.
     const probe = `
 import * as compiler from '@azerothjs/compiler';
+import * as check from '@azerothjs/compiler/check';
 import * as azerothjs from 'azerothjs';
 for (const [name, mod] of [['azerothjs', azerothjs], ['@azerothjs/compiler', compiler]])
 {
@@ -108,6 +109,11 @@ for (const key of ['createSignal', 'h', 'render', 'Show', 'For', 'createForm', '
 {
     if (!(key in azerothjs)) throw new Error('azerothjs is missing expected export: ' + key);
 }
+for (const key of ['runTsc', 'watchTsc', 'parseArgs'])
+{
+    if (typeof check[key] !== 'function') throw new Error('@azerothjs/compiler/check is missing ' + key);
+    if (key in compiler) throw new Error('@azerothjs/compiler exports the checker export ' + key);
+}
 console.log('import OK:', Object.keys(azerothjs).length, 'azerothjs exports,', Object.keys(compiler).length, 'compiler exports');
 `;
     writeFileSync(path.join(consumer, 'probe.mjs'), probe);
@@ -115,8 +121,7 @@ console.log('import OK:', Object.keys(azerothjs).length, 'azerothjs exports,', O
 
     // Every installed package's bin targets must actually ship - a wrong path in "bin" is
     // invisible until a user runs the CLI. Walked over the whole consumer install rather
-    // than one named package: `azeroth` and `azeroth-kit-prerender` went unchecked for as
-    // long as this only looked at @azerothjs/language-server.
+    // than one named package, so every bin is covered.
     const scopeDir = path.join(consumer, 'node_modules', '@azerothjs');
     const installed = [
         ...(existsSync(scopeDir) ? readdirSync(scopeDir).map((name) => path.join(scopeDir, name)) : []),
@@ -148,6 +153,34 @@ console.log('import OK:', Object.keys(azerothjs).length, 'azerothjs exports,', O
         throw new Error('no bin targets were checked - the installed package walk found none');
     }
     console.log(`bin targets OK: ${ checkedBins } across the installed packages`);
+
+    // The packed checker must run, not only ship: a clean project passes with exit 0, and a
+    // `.ts` file passing a wrong prop to a component fails with exit 1 in tsc's format. It runs
+    // out of process from the consumer install, the way `azeroth check` runs it.
+    const checker = path.join(consumer, 'node_modules', '@azerothjs', 'compiler', 'dist', 'check', 'tsc-cli.js');
+    const project = path.join(consumer, 'check-project');
+    mkdirSync(path.join(project, 'src'), { recursive: true });
+    writeFileSync(path.join(project, 'tsconfig.json'), JSON.stringify({
+        compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', lib: ['ES2022', 'DOM'], strict: true, skipLibCheck: true, noEmit: true },
+        include: ['src']
+    }, null, 4));
+    writeFileSync(path.join(project, 'src', 'Greeting.azeroth'), 'export default component Greeting(props: { name: string })\n{\n    <p>Hello { props.name }</p>\n}\n');
+    const check = (call) =>
+    {
+        writeFileSync(path.join(project, 'src', 'main.ts'), `import Greeting from './Greeting.azeroth';\n\nexport const node = ${ call };\n`);
+        return spawnSync(process.execPath, [checker], { cwd: project, encoding: 'utf8' });
+    };
+    const clean = check("Greeting({ name: 'smoke' })");
+    if (clean.status !== 0)
+    {
+        throw new Error(`azeroth-tsc failed on a clean project (exit ${ clean.status }):\n${ clean.stdout }${ clean.stderr }`);
+    }
+    const seeded = check('Greeting({ name: 1 })');
+    if (seeded.status !== 1 || !/src\/main\.ts\(3,\d+\): error TS2322:/.test(seeded.stdout))
+    {
+        throw new Error(`azeroth-tsc missed a seeded type error (exit ${ seeded.status }):\n${ seeded.stdout }${ seeded.stderr }`);
+    }
+    console.log('azeroth-tsc OK: a clean project passes and a seeded type error fails');
 
     // No installed file may reference a sourcemap: the tarballs exclude
     // `dist/**/*.map`, so ANY surviving `sourceMappingURL` comment is a dangling

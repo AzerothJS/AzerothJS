@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import { createEffect, createRoot, createSignal } from 'azerothjs';
-import { diagnoseModule, findMarkupStart, generateVirtualCode, parseModule, skipBalanced } from '@azerothjs/compiler';
+import { diagnoseModule, generateVirtualCode, parseModule } from '@azerothjs/compiler';
+import { findMarkupStart, skipBalanced } from '../src/scanner.ts';
 import { findConstructs, splitTopLevelCommas } from '../src/lower-reactive.ts';
 import { compileComponent } from './conformance/executor.ts';
 

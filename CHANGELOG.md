@@ -34,12 +34,12 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - Reactive declarations now report the extra name in `state open, spare = 2;`
   and the call lost when `state open` precedes `mark();` on the next line.
   Use `state open; state spare = 2;` for two signals, or `state open; mark();`
-  for a signal followed by a call. The compiler and editor locate the extra text.
+  for a signal followed by a call. The compiler and azeroth-tsc locate the extra text.
 - Division after a TypeScript non-null assertion, update operator or type argument
   now preserves following markup and component declarations. Regex statements in
   handlers preserve the following reactive block, including a `batch` whose opening
-  brace is on the next line. Editor projections also retain the complete spread
-  attribute when its expression contains a brace in a regex or comment.
+  brace is on the next line. The type-checking projection also retains the complete
+  spread attribute when its expression contains a brace in a regex or comment.
 - Compiled tables with bare rows now keep reactive cells and controls working on
   client mounts and hydration fallback. Consecutive rows with a known table
   structure share a `tbody`. Use explicit sections when a direct expression can
@@ -276,16 +276,15 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - **`azeroth upgrade` no longer moves a `create-azeroth` pin to the framework version**, since the
   two no longer share one.
 
-### Removed (eslint-plugin, compiler, language-server, create-azeroth) - `@azerothjs/eslint-plugin` is no longer part of AzerothJS - BREAKING
+### Removed (eslint-plugin, compiler, create-azeroth) - `@azerothjs/eslint-plugin` is no longer part of AzerothJS - BREAKING
 
 - **`@azerothjs/eslint-plugin` is removed and gets no further releases.** Its rules
   `azeroth/no-self-write-in-effect`, `azeroth/require-effect-disposal` and `azeroth/handler-call`,
   and its `.azeroth` processor and parser, are gone. By maintainer decision this skips the
   deprecation cycle that [VERSIONING.md](VERSIONING.md) describes. The versions already on npm stay
-  installable, but they import two `@azerothjs/language-server` exports this release removes, so
-  they cannot load beside it. Every `create-azeroth` project up to 2.1.0 lists the plugin: frontend
-  projects and fullstack applications since 1.0.0-beta.1, backend projects and fullstack servers
-  since 1.1.0.
+  installable, but they depend on `@azerothjs/language-server`, which this release also removes.
+  Every `create-azeroth` project up to 2.1.0 lists the plugin: frontend projects and fullstack
+  applications since 1.0.0-beta.1, backend projects and fullstack servers since 1.1.0.
 
 - **Remove the plugin before you upgrade.** In each package that lists it (both `application/` and
   `server/` in a fullstack project):
@@ -315,9 +314,6 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   `azeroth check` no longer reports `azeroth/markup-indent`. The Vite plugin still warns about it
   during dev and build.
 
-- **`@azerothjs/language-server/language-service` no longer exports `AzerothProject` and
-  `toVirtualFile`.** They existed for the plugin's parser, and nothing replaces them.
-
 - **`@azerothjs/compiler` lint warnings no longer carry a fix.** `LintWarning.fix` and the `LintFix`
   type are gone. `lintSource` and `lintMarkup` report the same codes, messages and spans. The fix
   existed so the plugin could apply markup lint fixes through `eslint --fix`.
@@ -341,13 +337,12 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 - **The VS Code extension and the JetBrains plugin are no longer part of AzerothJS.** Their
   sources are gone, releases no longer build or attach a `.vsix` or a plugin `.zip`, and they get
-  no further updates. `azeroth-language-server` from `@azerothjs/language-server` still serves
-  `.azeroth` to any editor with an LSP client; register it in your editor's settings. The compiler
-  still publishes its TextMate grammar as `@azerothjs/compiler/azeroth.tmLanguage.json`.
+  no further updates. The compiler still publishes its TextMate grammar as
+  `@azerothjs/compiler/azeroth.tmLanguage.json`.
 
 - **`azeroth doctor` no longer compares an installed VS Code extension with the compiler.**
 
-### Removed (typescript-plugin, language-server) - the TypeScript server plugin - BREAKING
+### Removed (typescript-plugin) - the TypeScript server plugin - BREAKING
 
 - **`@azerothjs/typescript-plugin` is removed and gets no further releases.** It let an editor's
   TypeScript server resolve `.azeroth` imports inside `.ts` files. By maintainer decision this
@@ -357,15 +352,62 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   with their real types.
 
 - **Remove the plugin before you upgrade.** Every `create-azeroth` frontend project and fullstack
-  `application/` since 1.0.0 lists it. In each package that does, remove
+  `application/` since 1.0.0-beta.1 lists it. In each package that does, remove
   `@azerothjs/typescript-plugin` from `devDependencies` and its entry from
   `compilerOptions.plugins` in `tsconfig.json`. `azeroth upgrade` otherwise fails with ETARGET on
   it, as described for `@azerothjs/eslint-plugin` above.
 
-- **`@azerothjs/language-server/language-service` no longer exports `generateVirtualCode`,
-  `VirtualCode`, `CodeMapping` and `containedSibling`.** They existed for the plugin.
-  `generateVirtualCode`, `CodeMapping` and the `VirtualCode` type remain exported by
-  `@azerothjs/compiler`; nothing replaces `containedSibling`.
+### Removed (language-server, compiler, azerothjs, cli) - the language server; `azeroth-tsc` moves into `@azerothjs/compiler` - BREAKING
+
+- **`@azerothjs/language-server` is removed and gets no further releases.** The
+  `azeroth-language-server` LSP server and its editor features (completion, hover, navigation,
+  rename, formatting, semantic highlighting, inlay hints, code lenses, colours, and the HTML and CSS
+  services) are gone, together with its `./cli`, `./tsc`, `./docgen` and `./language-service`
+  exports. By maintainer decision this skips the deprecation cycle that
+  [VERSIONING.md](VERSIONING.md) describes. AzerothJS no longer provides editor intelligence for
+  `.azeroth` files.
+
+- **`azeroth-tsc` now ships with `@azerothjs/compiler`.** The command and its flags are unchanged,
+  and `azeroth check` runs it from there. `runTsc`, `watchTsc`, `parseArgs` and the `TscOptions`,
+  `TscResult` and `TscWatcher` types move to `@azerothjs/compiler/check`. `azeroth check` now
+  type-checks every frontend that has `@azerothjs/compiler` installed; one without the language
+  server used to skip the type check with a note.
+
+- **`azeroth-tsc` now type-checks with the project's own `typescript`**, the compiler's peer
+  (`>=5 <7`), where the language server installed TypeScript 6 for it. On TypeScript 6 its output
+  and exit codes are unchanged. A project on TypeScript 5.5 or later now gets TypeScript 5's checks
+  and defaults; earlier 5.x releases cannot load the compiler at all. TypeScript 6 changed several
+  defaults that apply when the tsconfig leaves an option unset, among them `strict`,
+  `noUncheckedSideEffectImports` and `esModuleInterop` (now on) and `types` (no longer every
+  `@types` package), so such a project can see different errors. Move to TypeScript 6 to keep the
+  earlier results. On TypeScript 5, setting those options narrows the difference but does not
+  remove it: TypeScript 5 has its own lib files, codes and messages, and
+  `noUncheckedSideEffectImports` needs TypeScript 5.6 or later.
+
+- **Remove the language server before you upgrade.** Every `create-azeroth` frontend project and
+  fullstack `application/` since 1.0.0-beta.1 lists `@azerothjs/language-server` in
+  `devDependencies`; remove it there. Those projects already list `@azerothjs/compiler`.
+  `azeroth upgrade` otherwise fails with ETARGET on it, as described for `@azerothjs/eslint-plugin`
+  above.
+
+- **`azeroth-docgen` is removed without a replacement**, along with `runDocgen`, `DocgenOptions`,
+  `DocgenResult` and `generateComponentDocs`.
+
+- **`@azerothjs/compiler` no longer exports the scanner toolkit, two parser helpers and the
+  checker's internals.** The language server used them, or nothing did: `findMarkupStart`,
+  `isWhitespace`, `isIdentStart`, `isIdentPart`, `skipBalanced`, `skipString`, `skipTemplate`,
+  `skipRegex`, `skipLineComment`, `skipBlockComment`, `findConstructs`, `declaredName`,
+  `loadNativeTs`, `adaptDiagnostics`, `AZEROTH_HANDLER_DECL`, `AZEROTH_REF_DECL`,
+  `isRefTypeFailure` and the `NativeApi`, `NativeSnapshot`, `NativeProject`, `NativeProgram`,
+  `NativeDiagnostic`, `NativeFileSystem`, `NativeUpdateParams` and `AdaptedDiagnostic` types.
+  `CodeMapping.toGeneratedRange` is gone too. `createMarkupSearch`, `parseMarkup`,
+  `generateVirtualCode`, the `VirtualCode` type and the rest of `CodeMapping` stay.
+
+- **`azerothjs/semantics` no longer exports `EVENT_HANDLER_NAMES`**, the handler names the
+  language server offered as completions.
+
+- **The syntax stability policy no longer lists editor tooling** among what a new keyword updates
+  in one change (`packages/compiler/STABILITY.md`, section 2.1, rule 4).
 
 ### Fixed
 
@@ -574,7 +616,7 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   `<Show>`, `<Match>` or `<For>` that declared `let=` or `index=` beside a lone function child
   (`{ () => ... }`) whose body read the declared name threw `ReferenceError: <name> is not defined`
   the first time the branch or row rendered, because the function never receives the name. The
-  compiler, the language server and azeroth-tsc refuse a lone function child beside a
+  compiler and azeroth-tsc refuse a lone function child beside a
   declared name as `azeroth/callback-children-removed`, and the message names the declared name and
   says to write the content directly inside the tag and read the name bare. A lone function child
   that never reads the name rendered before and is refused too: unwrap it, or drop the unused
@@ -734,9 +776,7 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   value or a `with` option, and in the body of `class Name`, `class Name<T>`, an anonymous `class`
   with no type parameters or a class with a heritage such as `extends Base` or `extends mix(Base)`,
   it is left as written instead of being rewritten into an effect that broke the module, in the
-  component body, in markup and in the editor, and hovering it shows the method, except in a `with`
-  option of a `state`, `derived`, `deferred`, `resource`, `stream`, `store`, `selector` or `effect`,
-  where the hover shows nothing. Four forms are still rewritten and still break the module: a class
+  component body and in markup. Four forms are still rewritten and still break the module: a class
   whose heritage holds a class expression, an anonymous class with type parameters or one that a
   class field holds after `=>` or `new`, an object after a conditional whose first branch has a
   return type, and an object after `>`, `>>`, `>>>` or `void`. GRAMMAR.md lists them. A generic
@@ -803,7 +843,7 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   itself, as `extra = k;` after `state` is. The keyword is then a plain name at run time: the page
   throws that `batch` or `state` is not defined, or, where the module lowers another `batch` or
   `untrack` and so imports the helper of that name, the block runs with no error, its writes not
-  batched or its reads tracked. The editor reports the unknown name; the build's type check does
+  batched or its reads tracked. azeroth-tsc reports the unknown name; the build's type check does
   not. Code that built before can end up this way in three cases: after the cast with such a second
   `/`, after the divided regular expression, and after a regular expression that is read as a
   division. Write the `;` that `let seen: boolean` lacks, put the regular expression in parentheses,

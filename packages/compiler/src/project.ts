@@ -62,9 +62,9 @@ const RUNTIME_MODULE = 'azerothjs';
  * null/undefined/false for "no handler" - attachEvent's exact accepted set, as GRAMMAR
  * documents it) and the EVENT type, mapping a camelCase event prop to the right DOM event (via lib.dom's
  * GlobalEventHandlersEventMap), so a host handler `<button onClick={(e) => ...}>` infers `e: MouseEvent`
- * without imposing strict attribute checking the permissive `h()` runtime doesn't. Exported so the
- * language server's ambient intrinsics carry the SAME text - two hand-maintained copies of a type
- * that encodes the handler-name rule would be two owners of it.
+ * without imposing strict attribute checking the permissive `h()` runtime doesn't. Exported so
+ * azeroth-tsc's ambient intrinsics carry the SAME text - two hand-maintained copies of a type that
+ * encodes the handler-name rule would be two owners of it.
  */
 export const AZEROTH_HANDLER_DECL: string =
     'type AzerothHandler<N extends string> = (N extends `on${infer E}`'
@@ -98,8 +98,8 @@ export const AZEROTH_REF_DECL: string =
 
 /**
  * Whether a TS 1360 (`satisfies` failure) came from the REF contract rather than the handler
- * one. The projection emits exactly two `satisfies` forms, so its consumers (the azeroth-tsc
- * gate and the language server) dispatch the diagnostic's label and anchor on this - keyed
+ * one. The projection emits exactly two `satisfies` forms, so its consumers (the build's type
+ * check and azeroth-tsc) dispatch the diagnostic's label and anchor on this - keyed
  * here, beside the decl that owns the name, so they can never drift from it.
  */
 export function isRefTypeFailure(flattenedMessage: string): boolean
@@ -289,7 +289,7 @@ export function generateVirtualCode(source: string): VirtualCode
                     throw error;
                 }
                 // Incomplete markup mid-edit: copy the remainder verbatim so the rest of the module stays
-                // analysable (the diagnostics provider surfaces the markup error from the parser separately).
+                // analysable (azeroth-tsc reports the parser's markup error separately).
                 builder.copy(m, end, kind);
                 break;
             }
@@ -312,7 +312,7 @@ export function generateVirtualCode(source: string): VirtualCode
         )
         {
             // A spread must stay bare (`(...x)` is not an expression). Everything else is emitted in
-            // GENERATED parens, which keep the language server's parameter-name inlay hints out of markup.
+            // GENERATED parens; computed-literal-bindings.spec.ts pins that shape.
             if (code.startsWith('...'))
             {
                 emitCode(span.start, span.end);
@@ -497,7 +497,7 @@ export function generateVirtualCode(source: string): VirtualCode
      * Emits a component's MARKUP children as a function VALUE (a slot's content thunk, a `Show`/`Match` body)
      * handed to the type-neutral `__azRender(...)`. This is NOT the `children` prop (that is the sound
      * `...__children` spread); its purpose is to PROJECT the child markup - so imports used only inside
-     * children count as used and the child gets IntelliSense - without checking it against the parent's
+     * children count as used and the child's own expressions are checked - without checking it against the parent's
      * `children` type. A RENDER-CALLBACK child does not come here at all: `emitNode` passes it as the real
      * typed `children:` prop so its parameters infer from the component's signature (e.g. `For`'s
      * `(item, index)`). So the only values `__azRender` receives are no-arg markup thunks (`() => unknown`).
@@ -658,14 +658,14 @@ export function generateVirtualCode(source: string): VirtualCode
         if (node.isComponent)
         {
             const hasChildren = node.children.length > 0;
-            // Copy the tag identifier verbatim so go-to-definition, hover, and rename resolve the
-            // component symbol through TypeScript.
+            // Copy the tag identifier verbatim so TypeScript resolves the component symbol at the
+            // span the author wrote, where its diagnostics anchor.
             const tagStart = node.start + 1;
 
             // A single render-callback child is passed as the REAL `children:` prop so TypeScript contextually
             // types its parameters from the component's declared children signature (e.g. `For`'s
             // `(item: T, index) => HTMLElement`), instead of the type-neutral __azRender projection that widens
-            // them to `any`. The callback BODY is still projected (imports register, IntelliSense works) since
+            // them to `any`. The callback BODY is still projected (imports register, its code is checked) since
             // it is emitted in place. A component that does not declare a callable `children` correctly rejects
             // a render-callback child. Markup children stay on the loose path below.
             const renderChild = hasChildren ? onlyRenderCallback(node.children) : null;
@@ -674,7 +674,7 @@ export function generateVirtualCode(source: string): VirtualCode
                 // <For>'s runtime children receives GETTERS ((item: () => T, index: () => number)),
                 // but markup reads the params as VALUES (codegen appends the calls). __azRow is the
                 // typed adapter that keeps the author's arrow value-typed while satisfying the
-                // getter-typed children prop - the row var hovers as T, not () => T. The `each`
+                // getter-typed children prop - the row var types as T, not () => T. The `each`
                 // expression is passed THROUGH the adapter so T infers from a value argument
                 // (contextual-return inference through an adapter is not reliable); re-emitting a
                 // source span is precedented by the form initial's doubled emission.
@@ -714,8 +714,7 @@ export function generateVirtualCode(source: string): VirtualCode
             // Binding attributes (`let=` / `index=`, vocabulary-gated by tag) declare subtree
             // names. They are NOT props: their identifiers become the parameters of a typed
             // adapter so the name INFERS its narrowed type from `when`/`each` - the same
-            // pass-the-source-through-a-value-argument device as `__azRow` - and rename/GTD
-            // resolve through the real TS binding the parameter is.
+            // pass-the-source-through-a-value-argument device as `__azRow`.
             const letAttr = node.attributes.find(a => !a.spread && a.name === 'let'
                 && isBindingAttr(node.tag, 'let') && a.value.kind === 'expression');
             const indexAttr = node.attributes.find(a => !a.spread && a.name === 'index'
@@ -1065,7 +1064,7 @@ export function generateVirtualCode(source: string): VirtualCode
         builder.emit(' = (undefined as unknown as ' + propsTypeText + ')) {\n');
 
         // Destructured props are readonly aliases. Type their defaults in parameter scope and keep
-        // the original binding span for hover and rename. The body needs its own function scope:
+        // the original binding span, where their diagnostics anchor. The body needs its own function scope:
         // even its var and function declarations cannot shadow a name used by a parameter default.
         if (param.patternSpan)
         {
@@ -1120,9 +1119,9 @@ export function generateVirtualCode(source: string): VirtualCode
         for (const item of module.items)
         {
             // The style section projects to NOTHING, so its offsets carry no mapping. That is what
-            // makes every downstream tool correct without knowing the section exists: their shared
-            // rule for an unmapped region is already "drop it", so TypeScript never sees CSS,
-            // formatting leaves it alone, and no diagnostic, hint or lens can land inside it.
+            // makes the checker correct without knowing the section exists: its rule for an
+            // unmapped region is already "drop it", so TypeScript never sees CSS and no diagnostic
+            // can land inside it.
             if (item.kind === 'style')
             {
                 continue;
@@ -1200,7 +1199,7 @@ function finalize(builder: Builder, source: string, usedRuntime: Set<string>, us
     }
     if (usedRender)
     {
-        // Projects a component's MARKUP children (for import-usage + IntelliSense) without type-checking them
+        // Projects a component's MARKUP children (for import usage and their own checks) without type-checking them
         // against the parent's `children` type. A render-callback child does NOT go through here - it is
         // passed as the real typed `children:` prop so its parameters infer from the component's signature -
         // so the only values reaching __azRender are markup thunks / narrowing guards, hence `() => unknown`.
@@ -1227,7 +1226,7 @@ function finalize(builder: Builder, source: string, usedRuntime: Set<string>, us
     if (usedRow)
     {
         // Projection-only adapter for <For> render callbacks: the author's arrow keeps VALUE-typed
-        // params (`item.name` type-checks, hover shows T) while the returned function satisfies the
+        // params (`item.name` type-checks against T) while the returned function satisfies the
         // runtime's getter-typed children prop. Mirrors codegen's rewrite of row reads to `item()`.
         // T infers from the passed-through `each` VALUE (argument inference is deterministic where
         // contextual-return inference through an adapter is not); NoInfer keeps the untyped author

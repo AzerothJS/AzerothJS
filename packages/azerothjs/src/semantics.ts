@@ -7,8 +7,8 @@
 
 /**
  * The language's shared vocabulary: the single owner of every markup fact that more than one implementation consumes: the
- * compiler (lowering, diagnostics, the editor projection), the runtime (h(), the SSR
- * serializer, hydration, delegation), and the language server.
+ * compiler (lowering, diagnostics, the type-checking projection) and the runtime (h(), the SSR
+ * serializer, hydration, delegation).
  * A rule defined here is defined NOWHERE else; two backends that each restate a
  * language rule can drift into assigning one program two meanings, and one module cannot.
  *
@@ -499,33 +499,7 @@ export function isDelegatedEvent(type: string): boolean
     return DELEGATED_EVENTS.has(type);
 }
 
-/**
- * The canonical handler-name vocabulary for completions and docs: the camelCase authoring
- * names for the DOM events users actually write handlers for. The DOM event type derives
- * mechanically via {@link hostEventType}; the reverse (interior capitalization,
- * `dblclick` -> `onDblClick`) does not, so the camel forms are decided once, here.
- * Presentation data, not a gate - handler-form names outside this list are still valid.
- */
-export const EVENT_HANDLER_NAMES: readonly string[] = [
-    'onClick', 'onDblClick', 'onContextMenu',
-    'onInput', 'onChange', 'onSubmit', 'onReset', 'onInvalid',
-    'onKeyDown', 'onKeyUp', 'onKeyPress',
-    'onFocus', 'onBlur', 'onFocusIn', 'onFocusOut',
-    'onMouseDown', 'onMouseUp', 'onMouseMove', 'onMouseOver', 'onMouseOut', 'onMouseEnter', 'onMouseLeave',
-    'onPointerDown', 'onPointerUp', 'onPointerMove', 'onPointerEnter', 'onPointerLeave', 'onPointerCancel',
-    'onTouchStart', 'onTouchEnd', 'onTouchMove', 'onTouchCancel',
-    'onWheel', 'onScroll',
-    'onDrag', 'onDragStart', 'onDragEnd', 'onDragEnter', 'onDragLeave', 'onDragOver', 'onDrop',
-    'onCopy', 'onCut', 'onPaste',
-    'onLoad', 'onError', 'onAbort',
-    'onAnimationStart', 'onAnimationEnd', 'onAnimationIteration', 'onTransitionEnd',
-    'onPlay', 'onPause', 'onEnded', 'onCanPlay', 'onTimeUpdate', 'onVolumeChange'
-];
-
-/**
- * The built-in components the compiler auto-imports and the tooling documents. Order is
- * presentation order for completions.
- */
+/** The built-in components the compiler auto-imports. */
 export const BUILTIN_COMPONENTS: readonly string[] = [
     'Show', 'For', 'Switch', 'Match', 'Portal', 'Dynamic',
     'Suspense', 'ErrorBoundary', 'Transition', 'Outlet'

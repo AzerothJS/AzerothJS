@@ -50,7 +50,7 @@ body:
             multiple: true
             options:
                 - "azerothjs (reactivity, renderer, control flow, router, forms, SSR)"
-                - "@azerothjs/compiler (.azeroth syntax / IR / emitter / Vite plugin)"
+                - "@azerothjs/compiler (.azeroth syntax / IR / emitter / Vite plugin / azeroth-tsc)"
                 - "@azerothjs/kit (SSR, prerendering, hydration, production builds)"
                 - "@azerothjs/http (server kernel; contracts at @azerothjs/http/api)"
                 - "@azerothjs/schema (validation)"
@@ -60,7 +60,6 @@ body:
                 - "@azerothjs/cli (the azeroth command)"
                 - "@azerothjs/testing"
                 - "@azerothjs/devtools"
-                - "@azerothjs/language-server (LSP + azeroth-tsc)"
                 - "Cross-cutting / not sure"
         validations:
             required: true

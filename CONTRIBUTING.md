@@ -33,14 +33,13 @@ There is no top-level `src/` or `test/` directory - each package owns its own
 | `packages/azerothjs` | THE frontend framework, one real package (`npm i azerothjs`): `src/reactivity` (signals/memos/effects/owner), `src/component` (teardown, ErrorBoundary), `src/renderer` (DOM + control flow), `src/ssr`, `src/router`, `src/form`. |
 | `packages/schema` | Validation shared by both halves (forms client-side, request boundaries server-side). |
 | `packages/http` `packages/ws` `packages/cron` `packages/logger` | The backend stack: HTTP kernel (with the typed contracts + OpenAPI at `src/api`), WebSockets, scheduling, logging. |
-| `packages/compiler` | The `.azeroth` single-file-component compiler and the Vite plugin. |
+| `packages/compiler` | The `.azeroth` single-file-component compiler, the Vite plugin and the `azeroth-tsc` checker (`src/check`). |
 | `packages/cli` | The `azeroth` command. The `npm create azeroth` scaffolder lives in its own repository. |
 | `packages/testing` | Test helpers (`renderTest`, `cleanup`, `leakGuard`, `fire`). |
-| `packages/language-server` | Editor tooling (the language service itself is `language-server/src/language-service`). |
 | `packages/devtools` | Browser devtools panel/agent. |
 
 The compiler's `src/project.ts` (`generateVirtualCode`) is the single `.azeroth`
-to TypeScript lowering; the language service and declaration emit are thin
+to TypeScript lowering; the `azeroth-tsc` checker and declaration emit are thin
 adapters over it. If you touch `.azeroth`
 type-checking, that is where to look.
 
@@ -126,11 +125,11 @@ name - it names where the change lives:
 | Scope | Used for | Example |
 | --- | --- | --- |
 | `packages/<name>` | one package | `feat(packages/form): field arrays and async validation` |
-| `packages` | a change spanning several packages | `feat(packages): editor plugins, declaration maps, and reactive highlighting` |
+| `packages` | a change spanning several packages | `feat(packages): typed route params and form field arrays` |
 | `ci` / `actions` | workflows | `chore(ci): GitHub Actions to latest versions` |
 | `scripts` | repo scripts | `chore(scripts): support resuming interrupted version bumps` |
 | `build` | build wiring (tsconfig, build order) | `fix(build): missing packages to tsconfig and build order` |
-| `deps` / `deps-dev` | dependency bumps (dependabot's prefixes) | `chore(deps): bump vscode-languageserver to 10.0.1` |
+| `deps` / `deps-dev` | dependency bumps (dependabot's prefixes) | `chore(deps): bump vite to 8.1.5` |
 | `github` | issue/PR templates and community health files | `chore(github): refresh the affected-package lists` |
 | `hooks` | the git hooks in `.husky/` | `feat(hooks): enforce Conventional Commits on commit-msg` |
 | `changelog` / `readme` / `contributing` | one root document | `docs(changelog): promote the 1.1.0 section` |

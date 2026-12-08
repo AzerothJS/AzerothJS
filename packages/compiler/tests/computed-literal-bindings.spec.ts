@@ -84,7 +84,7 @@ it.each(['render', 'client', 'hydrate'] as const)('updates a joined class in a b
     }
 });
 
-describe('the editor projection uses the same value shapes', () =>
+describe('the type-checking projection uses the same value shapes', () =>
 {
     it.each(cases)('wraps the computed child %s', expr =>
     {

@@ -14,7 +14,7 @@
  *   - azeroth/interpolation-spacing - spacing inside markup expression braces ({ expr }, not
  *     {expr}). The braces are markup punctuation, invisible to any TypeScript-based rule (the
  *     projection lowers them away), so this is the ONLY layer that can enforce it - the
- *     build and the editors both surface it from here;
+ *     build and azeroth-tsc both surface it from here;
  *   - azeroth/unsafe-narrow-in-show - `guard()!.x` inside a `<Show when={ guard() }>` that
  *     does NOT declare a binding name. `guard()` here is a second, independent read of the
  *     same nullable value `when` already checked - it can observe null even while the branch

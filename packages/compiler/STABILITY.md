@@ -34,9 +34,8 @@ A candidate construct must pass ALL of:
 3. **Shape-gated, never reserved.** The word stays a legal identifier everywhere
    except its exact position + shape (GRAMMAR.md §7).
 4. **One runtime helper.** It maps to exactly one entry in `keyword-spec.ts` -
-   the tables, all three emitters, the projection style, editor tooling (semantic
-   tokens, keyword docs) land in ONE change, with a GRAMMAR.md
-   diff and empirical parser probes.
+   the tables, all three emitters and the projection style land in ONE change,
+   with a GRAMMAR.md diff and empirical parser probes.
 5. **Capture analysis.** Because contextual keywords claim a shape, adding one can
    re-interpret pathological existing code (`kw {` as an expression statement
    followed by a block). An addition must show the captured shape is not meaningful

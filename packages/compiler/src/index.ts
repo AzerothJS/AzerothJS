@@ -27,19 +27,7 @@
 
 export { lintMarkup, lintSource, type LintWarning, type LintOptions } from './lint.ts';
 export { CompileError, parseMarkup } from './markup-parser.ts';
-export {
-    findMarkupStart,
-    createMarkupSearch,
-    isWhitespace,
-    isIdentStart,
-    isIdentPart,
-    skipBalanced,
-    skipString,
-    skipTemplate,
-    skipLineComment,
-    skipBlockComment,
-    skipRegex
-} from './scanner.ts';
+export { createMarkupSearch } from './scanner.ts';
 // Language facts live in the shared semantics module (azerothjs/semantics); these two are
 // re-exported here because they predate it on this package's public surface.
 export { VOID_ELEMENTS, BUILTIN_COMPONENTS } from 'azerothjs/semantics';
@@ -47,9 +35,7 @@ export { walkComponentTags } from './markup-util.ts';
 export { azeroth, type AzerothPluginOptions } from './vite.ts';
 
 // The component pipeline: the parser/analysis/codegen for `component` syntax.
-export { parseModule, declaredName } from './parser.ts';
-// The keyword-construct scan every writer shares; the keyword hover asks it too.
-export { findConstructs } from './lower-reactive.ts';
+export { parseModule } from './parser.ts';
 export type { Module, ModuleItem, OpaqueRegion, ComponentDecl, StateDecl, DerivedDecl, MarkupOutput, OpaqueStatements } from './ast.ts';
 // NOTE: this pipeline (and `diagnoseModule`) pulls the TypeScript-backed analysis
 // into this index; the compiler requires `typescript` as a peer dep.
@@ -58,28 +44,13 @@ export { diagnoseModule, diagnoseUnusedImports, type AzerothDiagnostic } from '.
 // default (a non-function handler or a wrong/missing component prop fails the build); createIncrementalChecker
 // is the incremental form that binds the lib once and is reused across every file in a build.
 export { typeCheckModuleTS, createIncrementalChecker, type AzerothTypeChecker, type TypeCheckOptions } from './typecheck-ts.ts';
-// The loader/adapter for the NATIVE TypeScript compiler's API (TypeScript 7+). Tooling that only needs
-// raw diagnostics (the command-line checker) runs on the native engine when it is installed; everything
-// returns null without it and callers keep their classic path.
-export {
-    loadNativeTs,
-    adaptDiagnostics,
-    type NativeApi,
-    type NativeSnapshot,
-    type NativeProject,
-    type NativeProgram,
-    type NativeDiagnostic,
-    type NativeFileSystem,
-    type NativeUpdateParams,
-    type AdaptedDiagnostic
-} from './native-ts.ts';
 // Emits a `.d.ts` for an `.azeroth` module so plain TypeScript (`tsc` and editors) can resolve and
 // type-check `.azeroth` imports from `.ts` files.
 export { emitDeclarations, emitDeclarationsWithMap, type DeclarationOutput } from './declarations.ts';
 export { RUNTIME_FN, WRAPPER_FN, DECLARATION_KEYWORDS, SECTION_WORDS, type ConstructKind } from './keyword-spec.ts';
 // THE single Azeroth -> TypeScript projection. Every tool that type-checks `.azeroth` lowers it to
 // TypeScript through this one function.
-export { generateVirtualCode, AZEROTH_HANDLER_DECL, AZEROTH_REF_DECL, isRefTypeFailure, type VirtualCode } from './project.ts';
+export { generateVirtualCode, type VirtualCode } from './project.ts';
 export { CodeMapping, type MappingSegment, type MappingKind } from './mapping.ts';
 export {
     vlqEncode,

@@ -398,12 +398,12 @@ ships no codec dependency to do it.
 <Image src="/hero.png" alt="Hero" width={ 1200 } sizes="100vw" optimize={ true } />
 ```
 
-## Editor support
+## Type checking
 
-- **Any LSP editor** - `azeroth-language-server` (from `@azerothjs/language-server`) serves
-  completion, hover docs for every keyword, navigation and semantic highlighting for `.azeroth`.
-- **CI** - `azeroth-tsc` (from `@azerothjs/language-server`) type-checks `.ts` + `.azeroth` in one
-  program, the `vue-tsc` equivalent.
+`azeroth-tsc` (from `@azerothjs/compiler`) type-checks `.ts` and `.azeroth` files in one program,
+the `vue-tsc` equivalent, and `azeroth check` runs it. An editor's own TypeScript server does not
+read `.azeroth` files, so it reports their imports in `.ts` files as unresolved; `azeroth-tsc` is
+the check that sees both sides.
 
 ---
 
@@ -417,7 +417,7 @@ The canon is one rule per side of the wire:
 | Schemas / validation shared by both halves | `@azerothjs/schema` |
 | The server - routes, middleware, contracts | `@azerothjs/http` (contracts at `@azerothjs/http/api`) (+ `@azerothjs/ws`, `@azerothjs/cron`, `@azerothjs/logger`) |
 | The browser half of a typed API contract | `@azerothjs/http/api/shared` (client-safe; never drags server code into a bundle) |
-| Tests / dev tooling | `@azerothjs/testing`, `@azerothjs/devtools`; dev-deps: `@azerothjs/compiler`, `@azerothjs/cli`, the editor tooling |
+| Tests / dev tooling | `@azerothjs/testing`, `@azerothjs/devtools`; dev-deps: `@azerothjs/compiler`, `@azerothjs/cli` |
 
 Three things are deliberately NOT application API: `azerothjs/internal` (the compiled-output
 runtime contract - generated `.azeroth` code imports it, you never do), `@azerothjs/http/internal`

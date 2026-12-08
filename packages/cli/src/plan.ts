@@ -80,7 +80,7 @@ export class PlanError extends Error
 const VITE = 'vite/bin/vite.js';
 const TSC = 'typescript/bin/tsc';
 const ESLINT = 'eslint/bin/eslint.js';
-const AZEROTH_TSC = '@azerothjs/language-server/dist/tsc-cli.js';
+const AZEROTH_TSC = '@azerothjs/compiler/dist/check/tsc-cli.js';
 const VITEST = 'vitest/vitest.mjs';
 const KIT_PRERENDER = '@azerothjs/kit/dist/prerender-cli.js';
 
@@ -225,7 +225,7 @@ function checkSteps(dir: string, label: string, shape: 'frontend' | 'backend', n
         }
         else
         {
-            notes.push({ level: 'info', text: `${ label }: azeroth-tsc not installed (add @azerothjs/language-server as a devDependency) - typecheck skipped` });
+            notes.push({ level: 'info', text: `${ label }: azeroth-tsc not installed (add @azerothjs/compiler as a devDependency) - typecheck skipped` });
         }
     }
     else

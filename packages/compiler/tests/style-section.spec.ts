@@ -277,8 +277,8 @@ describe('the projection hands TypeScript no CSS', () =>
 
     it('projects the UNSCOPED class, so the author sees the name they wrote', () =>
     {
-        // The projection is what hover, rename and navigation read. Showing `form_1a2b3c`
-        // there would surface a compiler-internal name the author never typed.
+        // The projection mirrors the author's source. Showing `form_1a2b3c` there would
+        // surface a compiler-internal name the author never typed.
         expect(generateVirtualCode(SIGN_IN).code).toContain('class: \'form wide\'');
     });
 });

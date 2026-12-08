@@ -473,8 +473,8 @@ describe('diagnoseModule - azeroth/bind-target-not-reactive', () =>
 
     it('reports a derived bind as read-only, so every surface sees it before codegen throws', () =>
     {
-        // The rewrite guard only fires during CODEGEN, which the language server never runs - so
-        // `bind:value={derived}` showed no diagnostic in the editor and then failed the build.
+        // The rewrite guard only fires during CODEGEN, which azeroth-tsc never runs - so
+        // `bind:value={derived}` passed the check and then failed the build.
         // The coded rule reports it first; the guard stays as the backstop for plain assignments.
         const found = find('component C { state a = 1; derived d = a + 1; <input bind:value={d} /> }',
             'azeroth/bind-target-not-reactive');

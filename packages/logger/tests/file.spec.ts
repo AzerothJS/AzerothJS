@@ -267,7 +267,7 @@ describe('crash safety', () =>
 {
     // Spawns a real node child compiling the src natively (~1s solo); under the fully
     // parallel suite the 5s default can flake on a loaded machine - same class and same
-    // medicine as language-server's tsc.spec.
+    // medicine as the compiler's tsc.spec.
     it('buffered lines land on process exit without an explicit flush (the exit tail-write)', { timeout: 30_000 }, () =>
     {
         const path = join(root(), 'exit.ndjson');

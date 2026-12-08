@@ -4,7 +4,7 @@
 
 # @azerothjs/compiler
 
-**The `.azeroth` single-file-component compiler (markup to `h()` calls) and the `azeroth()` Vite plugin.**
+**The `.azeroth` single-file-component compiler (markup to `h()` calls), the `azeroth()` Vite plugin and the `azeroth-tsc` type checker.**
 
 [![npm](https://img.shields.io/npm/v/%40azerothjs%2Fcompiler?color=2ea44f)](https://www.npmjs.com/package/@azerothjs/compiler)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/AzerothJS/AzerothJS/blob/main/LICENSE)
@@ -94,15 +94,14 @@ The supported entry point is the Vite plugin; the lower-level pieces are exporte
 - `lintSource(source)` / `lintMarkup(node)` - markup lint (duplicate attributes, lowercase event
   names).
 - `parseMarkup(source, start)` / `CompileError` - parse one markup region beginning at a `<`.
-- `findMarkupStart` and the scanner helpers (`skipString`, `skipTemplate`, `skipBalanced`,
-  `skipRegex`, `isIdentStart`, `isIdentPart`, `isWhitespace`, comment skippers) - markup-region
-  scanning over arbitrary JS/TS.
 - `createMarkupSearch(source, start, end, expression?)` returns a search function for
   successive regions. Call it first with `start`, then with the end returned by
   `parseMarkup`. It remembers the preceding markup operand across a division or comparison.
 - `walkComponentTags(node, visit)` - visit the component tags in a markup tree.
 - Source-map helpers (`vlqEncode`, `buildLineStarts`, `locationFor`, `encodeMappings`) and the markup
   AST types (`Span`, `MarkupElement`, ...).
+- `@azerothjs/compiler/check` - `runTsc`, `watchTsc` and `parseArgs`, the API behind the
+  `azeroth-tsc` command ([below](#type-checking-azeroth-tsc)).
 
 Every exported symbol is documented at its definition.
 
@@ -392,6 +391,54 @@ every runtime child shape exactly would risk the false positives this layer prom
 produce. It is enabled by default; turn it off with `typeCheck: false` if you want to skip it. The
 (immutable) TypeScript lib files are parsed once and reused across files; `createIncrementalChecker`
 binds the lib a single time and reuses one checker across every file in a build.
+
+---
+
+## Type checking: `azeroth-tsc`
+
+`tsc` cannot parse `.azeroth`, so the compiler ships `azeroth-tsc`. It builds one TypeScript
+program from the project's `.ts` files and every `.azeroth` file under the working directory,
+each `.azeroth` file presented as its projected TypeScript module. Because both live in the same
+program:
+
+- a `.ts` file importing `./Card.azeroth` is checked against the component's real default, named
+  and type exports, with no `declare module '*.azeroth'` shim;
+- imports resolve in both directions between `.ts` and `.azeroth`;
+- component scripts, markup expressions and component tags are type-checked, together with markup
+  parse errors, markup lint, the compiler's semantic rules and unknown `with` options;
+- diagnostics map back to the original `.ts` and `.azeroth` positions, printed in `tsc`'s
+  `file(line,col): error TSnnnn: message` format, and the process exits 1 when any error is found.
+
+It is a `--noEmit` gate: the Vite plugin owns emit. `azeroth check` runs it in a frontend project.
+
+```sh
+npx azeroth-tsc            # check the project in the current directory
+npx azeroth-tsc -p tsconfig.json
+npx azeroth-tsc --watch    # re-check on change (alias: -w)
+```
+
+A build can gate on it:
+
+```json
+{
+    "scripts": {
+        "build": "azeroth-tsc && vite build",
+        "typecheck": "azeroth-tsc"
+    }
+}
+```
+
+With Vite installed, a project needs no `vite-env.d.ts` or `"types": ["vite/client"]` entry for
+the checker: `import.meta.env`, `*.png` and `?url` asset imports, and cross-file `.azeroth` types
+all resolve.
+
+The same check is available as an API:
+
+```ts
+import { runTsc } from '@azerothjs/compiler/check';
+
+const { fileCount, errorCount } = runTsc({ cwd: 'app' });
+```
 
 ---
 

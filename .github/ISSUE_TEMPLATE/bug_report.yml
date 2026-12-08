@@ -60,7 +60,7 @@ body:
             description: The package the bug appears to live in (pick the closest match).
             options:
                 - "azerothjs - the framework: signals, memos, effects, renderer, control flow, router, forms, SSR"
-                - "@azerothjs/compiler - the .azeroth compiler and the azeroth() Vite plugin"
+                - "@azerothjs/compiler - the .azeroth compiler, the azeroth() Vite plugin and the azeroth-tsc type checker"
                 - "@azerothjs/kit - per-route SSR, static prerendering, hydration, production builds"
                 - "@azerothjs/http - the HTTP server kernel (typed contracts at @azerothjs/http/api)"
                 - "@azerothjs/schema - validation combinators and inferred types"
@@ -70,7 +70,6 @@ body:
                 - "@azerothjs/cli - the azeroth command: dev, check, build, test, doctor, info"
                 - "@azerothjs/testing - renderTest, cleanup, leakGuard, fire"
                 - "@azerothjs/devtools - the in-page reactive inspector"
-                - "@azerothjs/language-server - the language server and the azeroth-tsc type checker"
                 - "Not sure"
         validations:
             required: true

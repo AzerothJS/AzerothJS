@@ -23,7 +23,7 @@ concurrency:
 env:
     NODE_VERSION: 24
 
-# Job layout note: the full 12-package build is deliberately DUPLICATED in the test
+# Job layout note: the full 11-package build is deliberately DUPLICATED in the test
 # and build jobs instead of shared via artifacts. Measured locally: the build takes
 # ~15s, which is less than an artifact upload+download round trip would cost - and
 # sharing would serialize jobs that currently run in parallel. Revisit only if the

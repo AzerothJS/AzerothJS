@@ -158,7 +158,6 @@ const PUBLISH_ORDER =
     '@azerothjs/devtools',
     '@azerothjs/kit',
     '@azerothjs/compiler',
-    '@azerothjs/language-server',
     '@azerothjs/cli'
 ];
 

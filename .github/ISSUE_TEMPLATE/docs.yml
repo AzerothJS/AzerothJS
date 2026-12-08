@@ -5,8 +5,8 @@ body:
     -   type: markdown
         attributes:
             value: |
-                Documentation lives in the package READMEs, CONTRIBUTING.md, and the doc comments the
-                editor shows on hover - a fix to any of them belongs here. If code behaves differently
+                Documentation lives in the package READMEs, CONTRIBUTING.md, and the doc comments in the
+                source - a fix to any of them belongs here. If code behaves differently
                 from what the docs promise, prefer the bug report: that is a defect, not a doc gap.
 
     -   type: dropdown

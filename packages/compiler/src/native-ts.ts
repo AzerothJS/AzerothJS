@@ -45,7 +45,6 @@ export interface NativeDiagnostic
     /** Same numeric values as the classic DiagnosticCategory (Warning 0, Error 1, Suggestion 2, Message 3). */
     readonly category: number;
     readonly text: string;
-    readonly relatedInformation?: readonly NativeDiagnostic[] | undefined;
 }
 
 /** The per-file diagnostic surface of a native program. */
@@ -105,7 +104,6 @@ export interface AdaptedDiagnostic
     code: number;
     category: number;
     messageText: string;
-    relatedInformation?: AdaptedDiagnostic[];
 }
 
 // The module is loaded once per process and the result (including failure) is sticky: if the
@@ -130,13 +128,7 @@ export function loadNativeTs(): NativeModule | null
         cached = null;
         return cached;
     }
-    // Anchor createRequire at THIS module's URL when available (ESM), else the cwd - so a CJS
-    // bundle (the editor language-server ships one), where `import.meta.url` is empty, still
-    // resolves against the real node_modules instead of throwing on an empty specifier base.
-    const base = import.meta.url && import.meta.url.length > 0
-        ? import.meta.url
-        : `${ process.cwd().replace(/\\/g, '/') }/index.js`;
-    const require = createRequire(base);
+    const require = createRequire(import.meta.url);
     for (const specifier of ['tsc7/unstable/sync', 'typescript/unstable/sync'])
     {
         try
@@ -186,25 +178,14 @@ export function adaptDiagnostics(
         return shim;
     };
 
-    const adaptOne = (diagnostic: NativeDiagnostic): AdaptedDiagnostic =>
-    {
-        const adapted: AdaptedDiagnostic =
-        {
-            file: shimFor(diagnostic.fileName),
-            start: diagnostic.pos,
-            length: diagnostic.end - diagnostic.pos,
-            code: diagnostic.code,
-            category: diagnostic.category,
-            messageText: diagnostic.text
-        };
-        if (diagnostic.relatedInformation !== undefined && diagnostic.relatedInformation.length > 0)
-        {
-            adapted.relatedInformation = diagnostic.relatedInformation.map(adaptOne);
-        }
-        return adapted;
-    };
-
-    return diagnostics.map(adaptOne);
+    return diagnostics.map((diagnostic) => ({
+        file: shimFor(diagnostic.fileName),
+        start: diagnostic.pos,
+        length: diagnostic.end - diagnostic.pos,
+        code: diagnostic.code,
+        category: diagnostic.category,
+        messageText: diagnostic.text
+    }));
 }
 
 /** A minimal SourceFile stand-in: file name plus offset -> line/character over known content. */

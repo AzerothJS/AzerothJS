@@ -13,9 +13,8 @@ import {
     skipString,
     skipTemplate,
     skipLineComment,
-    skipBlockComment,
-    skipRegex
-} from '@azerothjs/compiler';
+    skipBlockComment
+} from '../src/scanner.ts';
 
 describe('scanner - character predicates', () =>
 {
@@ -83,13 +82,6 @@ describe('scanner - skip helpers', () =>
         const end = skipTemplate(src, 3);
         expect(src[end - 1]).toBe('`');
         expect(src.slice(end)).toBe(' + d');
-    });
-
-    it('skipRegex consumes the body, a character class, and trailing flags', () =>
-    {
-        const src = 'x = /a[/]b/gi;';
-        const end = skipRegex(src, 4);
-        expect(src.slice(4, end)).toBe('/a[/]b/gi');
     });
 
     it('skipBalanced matches nested brackets across strings and comments', () =>
@@ -170,7 +162,7 @@ describe('findMarkupStart - expression position detection', () =>
     it('finds markup after a block close (the effect{}/dispose{} then render shape)', () =>
     {
         // A reactive block closes with `}`, and the trailing markup must read as markup -
-        // not as a less-than off the `}`. This is what the editor's markup model relies on.
+        // not as a less-than off the `}`.
         const src = 'effect { run(); } <div>hi</div>';
         expect(src[findMarkupStart(src, 0)]).toBe('<');
         expect(findMarkupStart(src, 0)).toBe(src.indexOf('<div>'));

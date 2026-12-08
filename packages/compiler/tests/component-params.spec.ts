@@ -11,7 +11,7 @@
 //
 // This locks the three guarantees the spec calls out: inline object types and named interfaces behave
 // IDENTICALLY; default values keep their runtime semantics (`?? default`); and destructuring keeps the
-// projection binding (so types/hover/rename work) while the runtime rewrites to reactive `props.<name>`.
+// projection binding (so types resolve at the authored name) while the runtime rewrites to reactive `props.<name>`.
 import { describe, it, expect } from 'vitest';
 import { generateVirtualCode } from '@azerothjs/compiler';
 import { generateModule } from '../src/codegen.ts';

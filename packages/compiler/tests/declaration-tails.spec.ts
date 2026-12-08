@@ -131,7 +131,7 @@ describe('reactive declarations consume one complete binding', () =>
         expect(errors(component(body))).toEqual([]);
     });
 
-    it('blocks client and server output while keeping the editor projection available for repair', () =>
+    it('blocks client and server output while keeping the type-checking projection available', () =>
     {
         const bad = component('state open\nmark();');
         for (const ssr of [false, true])

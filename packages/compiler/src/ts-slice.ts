@@ -347,7 +347,7 @@ interface FactoryOptionSpans
     rest: Span[];
 }
 
-/** Splits off the source initializer, keeping the original ranges for editor diagnostics and hover. */
+/** Splits off the source initializer, keeping the original ranges for diagnostics. */
 function parseFactoryOptions(optionsText: string): FactoryOptionSpans | null
 {
     const prefix = 'const __o = ';

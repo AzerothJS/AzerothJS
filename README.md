@@ -17,8 +17,7 @@
   <b><a href="#quick-start">Quick start</a></b> |
   <b><a href="#why-azerothjs">Why</a></b> |
   <b><a href="#architecture">Architecture</a></b> |
-  <b><a href="#packages">Packages</a></b> |
-  <b><a href="#editor-support">Editors</a></b>
+  <b><a href="#packages">Packages</a></b>
 </p>
 
 </div>
@@ -109,10 +108,9 @@ TypeScript type checking. `azerothjs` is the only runtime import an application 
   stays HTML, CSS stays CSS, TypeScript stays TypeScript; the file only composes them.
 - **One artifact, three modes.** Client render, server serialization and hydration come from one
   emitter over one IR, so the hydration markers line up by construction rather than by review.
-- **Editor tooling at framework grade.** A compiler-powered language server drives both editor
-  integrations: completion, hover documentation for every keyword, definition and references
-  across the `.ts` and `.azeroth` boundary, cross-file rename, and semantic highlighting that
-  colours reactive names distinctly.
+- **One type check across the boundary.** `azeroth-tsc` checks a project's `.ts` and `.azeroth`
+  files in a single TypeScript program, so component props, the markup's expressions and a `.ts`
+  file importing a component are all checked against real types.
 - **No hidden runtime.** The signal graph, the renderer, the compiler and the server stack are
   written from scratch with no third-party dependencies, and are small enough to read when you
   need to know exactly what runs.
@@ -148,12 +146,11 @@ Every package ships from this repository and is versioned in lockstep under the 
 | --- | --- |
 | [`azerothjs`](packages/azerothjs) | The framework: signals, memos and effects with an owner tree, `h()` and the control-flow components, stores, forms, the router, and SSR. |
 
-**Compiler and editor tooling**
+**Compiler and tooling**
 
 | Package | Purpose |
 | --- | --- |
-| [`@azerothjs/compiler`](packages/compiler) | The `.azeroth` compiler and the `azeroth()` Vite plugin. A dev dependency. |
-| [`@azerothjs/language-server`](packages/language-server) | LSP server plus the `azeroth-tsc` command-line type checker. |
+| [`@azerothjs/compiler`](packages/compiler) | The `.azeroth` compiler, the `azeroth()` Vite plugin and the `azeroth-tsc` type checker. A dev dependency. |
 | [`@azerothjs/devtools`](packages/devtools) | Dev-only in-page panel: reactive tree, dependency graph, timeline. |
 
 **Server and fullstack**
@@ -174,16 +171,6 @@ Every package ships from this repository and is versioned in lockstep under the 
 | [`@azerothjs/cli`](packages/cli) | The `azeroth` command: `dev`, `check`, `build`, `test`, `upgrade`, `doctor`, `info`. It detects the project shape, with no config file. |
 | [`create-azeroth`](https://www.npmjs.com/package/create-azeroth) | `npm create azeroth` - frontend, backend and fullstack templates, versioned in its own repository. |
 | [`@azerothjs/testing`](packages/testing) | `renderTest`, `cleanup`, `leakGuard` and `fire` for application tests. |
-
----
-
-<a id="editor-support"></a>
-
-## Editor support
-
-| Tool | What you get |
-| --- | --- |
-| [`@azerothjs/language-server`](packages/language-server) | `azeroth-language-server`, an LSP server for `.azeroth` that any editor with an LSP client can run: completion, hover, navigation, semantic highlighting, inlay hints, formatting. It also ships `azeroth-tsc`. |
 
 ---
 

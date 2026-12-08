@@ -1,10 +1,11 @@
 // @vitest-environment node
 //
 // The shared language vocabulary's own invariants. Every backend consumes these facts, so
-// the facts themselves carry the contracts: classifier round-trips, the delegated set being
-// a subset of the documented vocabulary, and the name-domain boundaries.
+// the facts themselves carry the contracts: classifier round-trips, the pinned delegated
+// event set, and the name-domain boundaries.
 import { describe, it, expect } from 'vitest';
 import {
+    DELEGATED_EVENTS,
     hostEventType,
     isReservedHostAttribute,
     isEventNamespace,
@@ -23,9 +24,7 @@ import {
     textValue,
     isTextValueProperty,
     isChildResolvedProperty,
-    DELEGATED_EVENTS,
     isDelegatedEvent,
-    EVENT_HANDLER_NAMES,
     BUILTIN_COMPONENTS,
     BUILTIN_SET,
     isComponentTag,
@@ -86,30 +85,29 @@ describe('the reserved namespace', () =>
     });
 });
 
-describe('the delegated set is part of the documented vocabulary', () =>
+describe('the delegated event set', () =>
 {
-    it('every delegated type has a canonical handler name in EVENT_HANDLER_NAMES', () =>
-    {
-        const knownTypes = new Set(EVENT_HANDLER_NAMES.map((name) => hostEventType(name)));
-        for (const type of DELEGATED_EVENTS)
-        {
-            expect(knownTypes.has(type)).toBe(true);
-        }
-    });
-
-    it('every documented handler name IS handler-form', () =>
-    {
-        for (const name of EVENT_HANDLER_NAMES)
-        {
-            expect(hostEventType(name)).not.toBeNull();
-        }
-    });
-
     it('isDelegatedEvent mirrors the set', () =>
     {
         expect(isDelegatedEvent('click')).toBe(true);
         expect(isDelegatedEvent('focus')).toBe(false);
         expect(isDelegatedEvent('scroll')).toBe(false);
+    });
+
+    it('holds the documented bubbling types, each a lowercase host event type', () =>
+    {
+        expect([...DELEGATED_EVENTS]).toEqual([
+            'click', 'dblclick', 'contextmenu',
+            'input', 'change',
+            'keydown', 'keyup', 'keypress',
+            'mousedown', 'mouseup', 'mousemove', 'mouseover', 'mouseout',
+            'pointerdown', 'pointerup', 'pointermove',
+            'touchstart', 'touchend', 'touchmove'
+        ]);
+        for (const type of DELEGATED_EVENTS)
+        {
+            expect(hostEventType(canonicalHandlerName(type))).toBe(type);
+        }
     });
 });
 
@@ -214,7 +212,7 @@ describe('tag domain and builtins', () =>
         // Every re-implementation of this rule found in the tree tested `/^[A-Z]/` or
         // its `/^[a-z]/` inverse, which answer differently from the owner on a tag that
         // starts with neither. Pinned here so the next copy fails a test instead of
-        // splitting hover, navigation and the parser three ways.
+        // splitting the compiler, the runtime and the parser three ways.
         expect(isComponentTag('')).toBe(false);
         expect(isComponentTag('_private')).toBe(false);
         expect(isComponentTag('9lives')).toBe(false);

@@ -19,8 +19,8 @@
  * balanced-brace capture for `{...}` holes and `(...)`/`[...]`).
  *
  * The predicates (isWhitespace/isIdentStart/isIdentPart) and skip helpers (skipString/skipTemplate/
- * skipRegex/skipLineComment/skipBlockComment/skipBalanced) are a family of small public utilities;
- * {@link findMarkupStart} is the substantive entry point.
+ * skipLineComment/skipBlockComment/skipBalanced) are internal utilities shared with the parser.
+ * {@link findMarkupStart} is the substantive entry point; the package exports createMarkupSearch.
  *
  * @see {@link findMarkupStart}
  */
@@ -240,55 +240,6 @@ export function skipTemplate(src: string, i: number, context?: MarkupContext): n
             i = skipBalanced(src, i + 1, context);
             continue;
         }
-        i++;
-    }
-    return i;
-}
-
-/**
- * Skips a regex literal (including trailing flags); `i` points at the leading `/`.
- * Returns the index just after the last flag.
- *
- * @example
- * ```ts
- * const src = 'x = /ab+/gi;';
- * skipRegex(src, 4); // 11 (just past the 'gi' flags)
- * ```
- */
-export function skipRegex(src: string, i: number): number
-{
-    i++; // past /
-    let inClass = false;
-    while (i < src.length)
-    {
-        const ch = src[i];
-        if (ch === '\\')
-        {
-            i += 2;
-            continue;
-        }
-        if (ch === '[')
-        {
-            inClass = true;
-        }
-        else if (ch === ']')
-        {
-            inClass = false;
-        }
-        else if (ch === '/' && !inClass)
-        {
-            i++;
-            break;
-        }
-        else if (lineEnd.test(ch as string))
-        {
-            break; // unterminated - bail rather than run away
-        }
-        i++;
-    }
-    // Trailing flags (g, i, m, ...).
-    while (i < src.length && isIdentPart(src[i]))
-    {
         i++;
     }
     return i;

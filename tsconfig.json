@@ -84,13 +84,6 @@
             [
                 "./packages/compiler/src/index.ts"
             ],
-            "@azerothjs/language-server/language-service": [
-                "./packages/language-server/src/language-service/index.ts"
-            ],
-            "@azerothjs/language-server":
-            [
-                "./packages/language-server/src/index.ts"
-            ],
             "@azerothjs/testing":
             [
                 "./packages/testing/src/index.ts"

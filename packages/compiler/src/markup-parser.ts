@@ -584,7 +584,7 @@ class MarkupParser
         // shape makes a newline-free whitespace run quadratic - the leading quantifier consumes the
         // whole run at every start offset and hands it back one character at a time. Measured at
         // 160000 spaces: 4.6s for the pattern form, 0.2ms for this one. It matters because lintSource
-        // and generateVirtualCode re-normalise the region on every keystroke.
+        // and generateVirtualCode re-normalise the region on every edit.
         return decodeEntities(raw.replace(/\s+/g, run => run.includes('\n') ? ' ' : run));
     }
 

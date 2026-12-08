@@ -1,7 +1,7 @@
 // @vitest-environment node
 //
 // The name-preservation invariant for component callback props: a component attribute is a
-// props-object KEY, so every backend (codegen, the editor projection) must emit it under its
+// props-object KEY, so every backend (codegen, the type-checking projection) must emit it under its
 // AUTHORED name - for every name the event classifier matches, not for any blessed list.
 // Host elements are the contrast case: there `on*` denotes a DOM event TYPE, a lowercase
 // value domain, and the lowering is intentionally lossy.

@@ -113,7 +113,7 @@ const COMPILER_OPTIONS: ts.CompilerOptions =
  *   2741 Property P is missing in type X              (one missing component prop, member-level report)
  *   2769 No overload matches this call                (overloaded handler/prop signatures)
  * 2739/2741 are the same missing-prop failure as 2345 reported at member level - which engine picks which
- * wording differs (the native checker favors the member-level codes), and the editor's component-prop set
+ * wording differs (the native checker favors the member-level codes), and azeroth-tsc's COMPONENT_PROP_CODES
  * enforces all three, so the gate must too. Everything else (e.g. "cannot find name" projection-gap noise,
  * "property does not exist") is dropped, so the checker stays sound (no false positives) at the cost of
  * some false negatives, by design.
@@ -437,7 +437,7 @@ function mapDiagnostics(diagnostics: readonly DiagnosticLike[], mapping: CodeMap
  * parse error is unconditionally fatal) and need no prop/handler anchoring: the failing token maps
  * straight back through the verbatim segment it sits in. Diagnostics that land purely in generated
  * scaffolding (no source mapping and no preceding source segment) are dropped - they reflect an
- * internal projection issue, not the user's code, and surface via the editor's own checks.
+ * internal projection issue, not the user's code.
  */
 function mapSyntacticDiagnostics(diagnostics: readonly DiagnosticLike[], mapping: CodeMapping): AzerothDiagnostic[]
 {
