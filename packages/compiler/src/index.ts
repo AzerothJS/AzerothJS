@@ -28,9 +28,6 @@
 export { lintMarkup, lintSource, type LintWarning, type LintOptions } from './lint.ts';
 export { CompileError, parseMarkup } from './markup-parser.ts';
 export { createMarkupSearch } from './scanner.ts';
-// Language facts live in the shared semantics module (azerothjs/semantics); these two are
-// re-exported here because they predate it on this package's public surface.
-export { VOID_ELEMENTS, BUILTIN_COMPONENTS } from 'azerothjs/semantics';
 export { walkComponentTags } from './markup-util.ts';
 export { azeroth, type AzerothPluginOptions } from './vite.ts';
 
@@ -47,7 +44,6 @@ export { typeCheckModuleTS, createIncrementalChecker, type AzerothTypeChecker, t
 // Emits a `.d.ts` for an `.azeroth` module so plain TypeScript (`tsc` and editors) can resolve and
 // type-check `.azeroth` imports from `.ts` files.
 export { emitDeclarations, emitDeclarationsWithMap, type DeclarationOutput } from './declarations.ts';
-export { RUNTIME_FN, WRAPPER_FN, DECLARATION_KEYWORDS, SECTION_WORDS, type ConstructKind } from './keyword-spec.ts';
 // THE single Azeroth -> TypeScript projection. Every tool that type-checks `.azeroth` lowers it to
 // TypeScript through this one function.
 export { generateVirtualCode, type VirtualCode } from './project.ts';

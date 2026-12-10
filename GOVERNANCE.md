@@ -24,8 +24,8 @@ every release, and changing a policy is itself a documented decision:
   ad-hoc shims or legacy aliases; a rename or fold lands complete, with its
   migration path stated in the changelog.
 - **The test suite as executable specification** - behavioral guarantees
-  (hydration markers, escaping, the reactive semantics, kernel purity, grammar
-  sync) are welded by tests that must be deleted knowingly to change them.
+  (hydration markers, escaping, the reactive semantics and kernel purity) are
+  welded by tests that must be deleted knowingly to change them.
 
 ## How changes happen
 

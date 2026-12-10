@@ -12,7 +12,7 @@
 import { describe, it, expect } from 'vitest';
 import { generateVirtualCode } from '@azerothjs/compiler';
 import { generateModule } from '../src/codegen.ts';
-import { RUNTIME_FN, RUNTIME_FN_FIELD_ARRAY, PROJECTION_STYLE, DECLARATION_KEYWORDS, type ConstructKind } from '../src/keyword-spec.ts';
+import { RUNTIME_FN, RUNTIME_FN_FIELD_ARRAY, PROJECTION_STYLE, DECLARATION_KEYWORDS, WRAPPER_FN, type ConstructKind } from '../src/keyword-spec.ts';
 import { splitTopLevelCommas, splitTopLevelCommaSpans } from '../src/lower-reactive.ts';
 
 // One component exercising every ConstructKind (plus the array form and a nested keyword).
@@ -102,6 +102,17 @@ describe('keyword drift guard', () =>
         for (const kind of Object.keys(PROJECTION_STYLE) as ConstructKind[])
         {
             proofs[PROJECTION_STYLE[kind]]();
+        }
+    });
+
+    it('every RUNTIME_FN kind has a surface keyword the parser recognizes', () =>
+    {
+        // `watch` is the `effect (deps)` form, so its surface keyword is `effect`.
+        const surfaces = new Set<string>([...DECLARATION_KEYWORDS, 'effect', ...Object.keys(WRAPPER_FN)]);
+        for (const kind of Object.keys(RUNTIME_FN))
+        {
+            const surface = kind === 'watch' ? 'effect' : kind;
+            expect(surfaces.has(surface), `RUNTIME_FN kind '${ kind }' has no surface keyword`).toBe(true);
         }
     });
 

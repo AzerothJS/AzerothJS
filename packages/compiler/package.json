@@ -31,12 +31,10 @@
             "import": "./dist/check/index.js",
             "default": "./dist/check/index.js"
         },
-        "./azeroth.tmLanguage.json": "./syntaxes/azeroth.tmLanguage.json",
         "./package.json": "./package.json"
     },
     "files": [
         "dist",
-        "syntaxes",
         "GRAMMAR.md",
         "STABILITY.md",
         "!dist/**/*.map"

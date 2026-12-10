@@ -337,8 +337,7 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 - **The VS Code extension and the JetBrains plugin are no longer part of AzerothJS.** Their
   sources are gone, releases no longer build or attach a `.vsix` or a plugin `.zip`, and they get
-  no further updates. The compiler still publishes its TextMate grammar as
-  `@azerothjs/compiler/azeroth.tmLanguage.json`.
+  no further updates.
 
 - **`azeroth doctor` no longer compares an installed VS Code extension with the compiler.**
 
@@ -408,6 +407,20 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 - **The syntax stability policy no longer lists editor tooling** among what a new keyword updates
   in one change (`packages/compiler/STABILITY.md`, section 2.1, rule 4).
+
+### Removed (compiler) - the TextMate grammar - BREAKING
+
+- **`@azerothjs/compiler/azeroth.tmLanguage.json` is removed.** The compiler no longer ships a
+  TextMate grammar for `.azeroth`, and its package no longer includes `syntaxes/`. By maintainer
+  decision this skips the deprecation cycle that [VERSIONING.md](VERSIONING.md) describes. A Shiki or
+  documentation setup that imported it can keep the copy published in `@azerothjs/compiler@2.1.0`.
+  This removes only the highlighting grammar; the language specification, `GRAMMAR.md`, still
+  ships with the package.
+
+- **`@azerothjs/compiler` no longer exports its keyword tables** `RUNTIME_FN`, `WRAPPER_FN`,
+  `DECLARATION_KEYWORDS`, `SECTION_WORDS` and the `ConstructKind` type, nor its re-export of
+  `VOID_ELEMENTS` and `BUILTIN_COMPONENTS`. They existed for the grammar and the language server.
+  `VOID_ELEMENTS` and `BUILTIN_COMPONENTS` remain exported by `azerothjs/semantics`.
 
 ### Fixed
 
