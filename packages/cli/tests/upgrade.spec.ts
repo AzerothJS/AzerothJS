@@ -5,7 +5,7 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { collectManifests, npmCli, rewritePins, runNpm, runUpgrade } from '../src/upgrade.ts';
 import { planTest } from '../src/plan.ts';
@@ -140,20 +140,25 @@ describe('npm runs through process.execPath, shell-free', () =>
 
 describe('collectManifests', () =>
 {
-    const root = mkdtempSync(join(tmpdir(), 'az-upgrade-'));
-    afterAll(() => rmSync(root, { recursive: true, force: true }));
-
     it('finds the root plus explicit and one-level-glob workspace members', () =>
     {
-        writeFileSync(join(root, 'package.json'), JSON.stringify({ workspaces: ['application', 'packages/*'] }));
-        mkdirSync(join(root, 'application'));
-        writeFileSync(join(root, 'application', 'package.json'), '{}');
-        mkdirSync(join(root, 'packages', 'one'), { recursive: true });
-        writeFileSync(join(root, 'packages', 'one', 'package.json'), '{}');
-        mkdirSync(join(root, 'packages', 'no-manifest'));
+        const root = mkdtempSync(join(tmpdir(), 'az-upgrade-'));
+        try
+        {
+            writeFileSync(join(root, 'package.json'), JSON.stringify({ workspaces: ['application', 'packages/*'] }));
+            mkdirSync(join(root, 'application'));
+            writeFileSync(join(root, 'application', 'package.json'), '{}');
+            mkdirSync(join(root, 'packages', 'one'), { recursive: true });
+            writeFileSync(join(root, 'packages', 'one', 'package.json'), '{}');
+            mkdirSync(join(root, 'packages', 'no-manifest'));
 
-        const found = collectManifests(root).map((f) => f.slice(root.length + 1).replace(/\\/g, '/'));
-        expect(found).toEqual(['package.json', 'application/package.json', 'packages/one/package.json']);
+            const found = collectManifests(root).map((f) => f.slice(root.length + 1).replace(/\\/g, '/'));
+            expect(found).toEqual(['package.json', 'application/package.json', 'packages/one/package.json']);
+        }
+        finally
+        {
+            rmSync(root, { recursive: true, force: true });
+        }
     });
 });
 

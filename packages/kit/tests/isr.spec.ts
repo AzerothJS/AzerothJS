@@ -502,8 +502,9 @@ describe('a broken page cache costs performance, never correctness', () =>
         // "the correct degradation". It was describing a defect: an absent directory is trivially
         // fixable, the class promises a cache "surviving restarts", and every write was failing
         // while requests still answered 200, so the loss was invisible outside the logs.
-        const missing = join(mkdtempSync(join(tmpdir(), 'az-missing-')), 'nested', 'pages');
-        dirs.push(missing);
+        const base = mkdtempSync(join(tmpdir(), 'az-missing-'));
+        dirs.push(base);
+        const missing = join(base, 'nested', 'pages');
         const rig = withCache(new FilePageCache(missing));
         for (const _attempt of [1, 2, 3])
         {
@@ -758,8 +759,9 @@ describe('FilePageCache creates the directory it was given', () =>
 
     it('round trips against a directory that does not exist yet', async () =>
     {
-        const dir = join(mkdtempSync(join(tmpdir(), 'az-isr-mk-')), 'nested', 'cache');
-        dirs.push(dir);
+        const base = mkdtempSync(join(tmpdir(), 'az-isr-mk-'));
+        dirs.push(base);
+        const dir = join(base, 'nested', 'cache');
 
         const cache = new FilePageCache(dir);
         await cache.set('/p', { html: '<p>fresh</p>', status: 200, createdAt: Date.now(), build: 'b1' });
@@ -768,8 +770,9 @@ describe('FilePageCache creates the directory it was given', () =>
 
     it('recovers when the directory is removed while the server is running', async () =>
     {
-        const dir = join(mkdtempSync(join(tmpdir(), 'az-isr-rm-')), 'cache');
-        dirs.push(dir);
+        const base = mkdtempSync(join(tmpdir(), 'az-isr-rm-'));
+        dirs.push(base);
+        const dir = join(base, 'cache');
 
         const cache = new FilePageCache(dir);
         await cache.set('/p', { html: '<p>one</p>', status: 200, createdAt: Date.now(), build: 'b1' });

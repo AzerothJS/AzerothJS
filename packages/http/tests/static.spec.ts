@@ -260,9 +260,10 @@ describe('traversal safety: secret.txt sits one level ABOVE the root', () =>
 describe('hidden files stay hidden under every spelling the filesystem answers to', () =>
 {
     /** A throwaway root holding what a leak actually costs: a .env and a .git. */
-    async function secretRoot(): Promise<string>
+    async function secretRoot(onTestFinished: (cleanup: () => Promise<void>) => void): Promise<string>
     {
         const root = await mkdtemp(path.join(tmpdir(), 'azeroth-static-'));
+        onTestFinished(() => rm(root, { recursive: true, force: true }));
         await writeFile(path.join(root, '.env'), 'DB_PASSWORD=hunter2');
         await mkdir(path.join(root, '.git'));
         await writeFile(path.join(root, '.git', 'config'), '[remote "origin"]');
@@ -279,7 +280,7 @@ describe('hidden files stay hidden under every spelling the filesystem answers t
 
     it('a Windows 8.3 short name is not a way around the dotfile rule', async (context) =>
     {
-        const root = await secretRoot();
+        const root = await secretRoot(context.onTestFinished);
         // 8.3 alias generation is a per-volume Windows setting: where it is off there is no
         // alias to attack, and nothing here to assert.
         if (await realpath(path.join(root, 'ENV~1')).catch(() => null) === null)
@@ -301,7 +302,7 @@ describe('hidden files stay hidden under every spelling the filesystem answers t
 
     it('dotfiles: true opts back in, alias and all', async (context) =>
     {
-        const root = await secretRoot();
+        const root = await secretRoot(context.onTestFinished);
         if (await realpath(path.join(root, 'ENV~1')).catch(() => null) === null)
         {
             context.skip();
@@ -315,9 +316,10 @@ describe('hidden files stay hidden under every spelling the filesystem answers t
 
 describe('a mount at the volume root', () =>
 {
-    it('serves files when the root IS the volume root (its prefix already ends in the separator)', async () =>
+    it('serves files when the root IS the volume root (its prefix already ends in the separator)', async ({ onTestFinished }) =>
     {
         const dir = await mkdtemp(path.join(tmpdir(), 'azeroth-root-'));
+        onTestFinished(() => rm(dir, { recursive: true, force: true }));
         await writeFile(path.join(dir, 'hello.txt'), 'from the volume root');
         const volume = path.parse(dir).root;
 
@@ -403,13 +405,14 @@ describe('a download the client abandons', () =>
         const nodeUrl = pathToFileURL(path.join(here, '..', 'src', 'node.ts')).href;
         const source = `
 import { connect } from 'node:net';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { App } from ${ JSON.stringify(appUrl) };
 import { serve, staticFiles } from ${ JSON.stringify(nodeUrl) };
 
-const dir = mkdtempSync(join(tmpdir(), 'azeroth-static-cancel-'));
+// The parent removes this folder however the child exits.
+const dir = join(import.meta.dirname, 'files');
+mkdirSync(dir);
 // Large enough that the socket cannot swallow it, so the producer must park on backpressure.
 writeFileSync(join(dir, 'big.bin'), Buffer.alloc(64 * 1024 * 1024, 7));
 const app = new App({ onError: () => undefined });
@@ -457,7 +460,6 @@ socket.destroy();
 await new Promise((resolve) => setTimeout(resolve, 500));
 console.log('SURVIVED');
 await served.shutdown({ gracePeriodMs: 200 }).catch(() => undefined);
-rmSync(dir, { recursive: true, force: true });
 `;
         const dir = await mkdtemp(path.join(tmpdir(), 'azeroth-static-'));
         try

@@ -500,12 +500,13 @@ describe('a body that fails mid-stream', () =>
     const compressUrl = pathToFileURL(
         path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'compress.ts')).href;
 
-    it('rejects the reader instead of killing the process', async () =>
+    it('rejects the reader instead of killing the process', async ({ onTestFinished }) =>
     {
         // A source error must not reach an EventEmitter with no 'error' listener - that is an
         // immediate process exit, so ONE failed report stream would take the whole server with
         // it. Only a separate process can prove the difference, hence the child.
         const dir = await mkdtemp(path.join(tmpdir(), 'azeroth-compress-'));
+        onTestFinished(() => rm(dir, { recursive: true, force: true }));
         const script = path.join(dir, 'mid-stream-failure.mjs');
         await writeFile(script, `
 import { compressResponse } from ${ JSON.stringify(compressUrl) };
@@ -537,9 +538,10 @@ catch
         expect(run.status).toBe(0);
     }, 20_000);
 
-    it('cancelling the compressed body tears the SOURCE down (one leaked fd per aborted download otherwise)', async () =>
+    it('cancelling the compressed body tears the SOURCE down (one leaked fd per aborted download otherwise)', async ({ onTestFinished }) =>
     {
         const dir = await mkdtemp(path.join(tmpdir(), 'azeroth-compress-'));
+        onTestFinished(() => rm(dir, { recursive: true, force: true }));
         const file = path.join(dir, 'download.bin');
         await writeFile(file, randomBytes(2 * 1024 * 1024)); // incompressible, so zlib emits promptly
         const fileStream = createReadStream(file);
@@ -557,7 +559,7 @@ catch
         await vi.waitFor(() => expect(fileStream.destroyed).toBe(true));
     });
 
-    it('a client that stalls mid-download and then disconnects cannot kill the process', async () =>
+    it('a client that stalls mid-download and then disconnects cannot kill the process', async ({ onTestFinished }) =>
     {
         // The one shape that reaches the race: a real socket, read far enough to fill the pipe,
         // then STALL until the producer parks on backpressure, then destroy. A zlib stream
@@ -572,6 +574,7 @@ catch
         // in-process cancel does NOT reproduce it (measured): the socket is what leaves the
         // producer parked with a chunk still to come.
         const dir = await mkdtemp(path.join(tmpdir(), 'azeroth-compress-'));
+        onTestFinished(() => rm(dir, { recursive: true, force: true }));
         const script = path.join(dir, 'stall-then-disconnect.mjs');
         const here = path.dirname(fileURLToPath(import.meta.url));
         const nodeUrl = pathToFileURL(path.join(here, '..', 'src', 'node.ts')).href;
