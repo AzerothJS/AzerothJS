@@ -78,17 +78,19 @@ describe('encodeMappings', () =>
 
     it('encodes genColumn relative within a line and source fields relative across the file', () =>
     {
+        // Line 2 restarts genColumn and carries a negative source-column delta (31 to 8).
         const result = encodeMappings([
             [
                 { genColumn: 0, sourceLine: 0, sourceColumn: 0 },
-                { genColumn: 4, sourceLine: 0, sourceColumn: 4 }
+                { genColumn: 15, sourceLine: 0, sourceColumn: 31 }
+            ],
+            [],
+            [
+                { genColumn: 4, sourceLine: 2, sourceColumn: 8 },
+                { genColumn: 9, sourceLine: 5, sourceColumn: 3 }
             ]
         ]);
-        // Two comma-separated segments on one line.
-        expect(result.split(';')).toHaveLength(1);
-        expect(result.split(',')).toHaveLength(2);
-        // First segment is the all-zero AAAA; second carries deltas.
-        expect(result.startsWith('AAAA,')).toBe(true);
+        expect(result).toBe('AAAA,eAA+B;;IAEvB,KAGL');
     });
 
     it('produces an empty string for no lines', () =>

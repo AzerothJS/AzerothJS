@@ -21,9 +21,9 @@
  * @see {@link azeroth} - the plugin factory
  */
 
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, type Dirent } from 'node:fs';
+import { readdirSync, readFileSync, type Dirent } from 'node:fs';
 import { networkInterfaces } from 'node:os';
-import { join, relative, dirname, basename, isAbsolute, sep } from 'node:path';
+import { join, dirname } from 'node:path';
 
 import type { Logger as ViteLogger, LogLevel as ViteLogLevel, Plugin } from 'vite';
 
@@ -32,7 +32,6 @@ import { buildLineStarts, locationFor } from './sourcemap.ts';
 import { generateModule } from './codegen.ts';
 import { diagnoseModule, diagnoseUnusedImports, escapeRegExp } from './diagnostics.ts';
 import { createIncrementalChecker, type AzerothTypeChecker } from './typecheck-ts.ts';
-import { emitDeclarationsWithMap, type DeclarationOutput } from './declarations.ts';
 import { CompileError } from './markup-parser.ts';
 import { azerothViteLogger } from './vite-logger.ts';
 import { printBanner } from '@azerothjs/logger';
@@ -72,12 +71,6 @@ type MaybeCtx = {
     environment?: { name?: string };
 } | undefined;
 
-/**
- * Directory (under the project root) that holds the generated `.azeroth` type projections. Nested
- * under `.azeroth/` so that folder can namespace other generated `.azeroth` tooling output in future.
- */
-const DECLARATIONS_DIR = '.azeroth/types';
-
 /** Options for the AzerothJS Vite plugin. */
 export interface AzerothPluginOptions
 {
@@ -110,25 +103,6 @@ export interface AzerothPluginOptions
     markupIndent?: number;
 
     /**
-     * Emit a TypeScript projection of every `.azeroth` file so `.ts`/`.js` files that import them
-     * resolve and type-check WITHOUT any editor plugin - in WebStorm/JetBrains as well as plain `tsc`.
-     * **Default: `false`.**
-     *
-     * This is the same technique Vue (Volar) and Svelte (`svelte2tsx`) use - a TypeScript view of each
-     * component that carries its real exported types - except those keep it in memory inside a language
-     * server the IDE ships. WebStorm exposes no third-party API to feed such a projection in-memory, so
-     * this writes the identical {@link emitDeclarations} projection to a hidden `.azeroth/types/` mirror
-     * under the project root. Point TypeScript at it with `rootDirs` so imports resolve across the two:
-     *
-     *     // tsconfig.json
-     *     { "compilerOptions": { "rootDirs": [".", "./.azeroth/types"] } }
-     *
-     * The mirror is generated - add `.azeroth/` to `.gitignore`. It is refreshed at `buildStart` and on
-     * every transform/HMR edit, and only written when a projection actually changes.
-     */
-    emitDeclarations?: boolean;
-
-    /**
      * Emit components for SSR/hydration as well as the client. **Default: `true`.**
      *
      * Set `false` for a client-only app: each compiled component drops its
@@ -149,95 +123,6 @@ export interface AzerothPluginOptions
      * `server.forwardConsole` wins. Dev server only.
      */
     clientLogs?: 'all' | 'errors' | false;
-}
-
-/** True when `path` is `dir` itself or sits under it (no `..` escape, no other root/drive). */
-function contains(dir: string, path: string): boolean
-{
-    const rel = relative(dir, path);
-    return rel !== '..' && !rel.startsWith('..' + sep) && !isAbsolute(rel);
-}
-
-/**
- * Writes `content` to `dtsPath` only when it differs, so the dev-server watcher does not churn.
- * `mirrorRoot` is re-checked here because this is the only place the compiler writes into a user's
- * tree: every derived name (both import forms, each `.d.ts` and its `.d.ts.map`) passes through it, so
- * a path that escaped the mirror can never reach writeFileSync.
- */
-function writeIfChanged(dtsPath: string, content: string, mirrorRoot: string): void
-{
-    if (!contains(mirrorRoot, dtsPath))
-    {
-        return;
-    }
-    let prev: string | null;
-    try
-    {
-        prev = readFileSync(dtsPath, 'utf8');
-    }
-    catch
-    {
-        prev = null;
-    }
-    if (prev !== content)
-    {
-        writeFileSync(dtsPath, content);
-    }
-}
-
-/**
- * Writes the TypeScript projection for one `.azeroth` module into the hidden `.azeroth/types/` mirror,
- * preserving its path relative to the project root so `rootDirs` lines the two trees up. Two names are
- * written so both import conventions resolve (a project uses one; the other is inert):
- *   - `<mirror>/<rel>.d.ts`          resolves EXTENSIONLESS imports      - `import X from './x'`
- *   - `<mirror>/<rel>.azeroth.d.ts`  resolves EXPLICIT-extension imports - `import X from './x.azeroth'`
- * Each declaration gets a `.d.ts.map` pointing into the real `.azeroth` SOURCE (the emit remaps
- * TypeScript's declaration map through the projection), so an editor's go-to-definition follows it
- * onto the component declaration instead of stopping inside the generated mirror. A malformed source
- * (already reported with a located error by the compile/type-check gate) is swallowed so declaration
- * emit never crashes the build; any prior projection is left untouched.
- *
- * Returns whether the module HAS a path inside the mirror. A module resolved outside the root does
- * not, so nothing is written for it and importers get no types - the caller surfaces that, because
- * from the user's side the only symptom is `tsc` failing to see a component that runs fine.
- */
-function writeDeclarationMirror(source: string, azerothFile: string, root: string, extension: string): boolean
-{
-    const mirrorRoot = join(root, DECLARATIONS_DIR);
-    const rel = relative(root, azerothFile);
-    const mirrorStem = join(mirrorRoot, rel.slice(0, -extension.length));
-    // A module resolved OUTSIDE the root (a monorepo sibling, a linked workspace, a hoisted
-    // node_modules copy) makes `rel` start with `..` segments, which join() normalises away - eating
-    // `.azeroth/types` and then climbing past the root, where the write would land on a real file of the
-    // user's. Emit only what stays inside the mirror; anything else has no mirror path and is skipped.
-    if (!contains(mirrorRoot, mirrorStem))
-    {
-        return false;
-    }
-    let output: DeclarationOutput;
-    try
-    {
-        output = emitDeclarationsWithMap(source, azerothFile);
-    }
-    catch
-    {
-        return true;
-    }
-    mkdirSync(dirname(mirrorStem), { recursive: true });
-    // The map's `sources` must be relative to the map's own directory (the mirror folder).
-    const sourceRel = relative(dirname(mirrorStem), azerothFile).replace(/\\/g, '/');
-    for (const stem of [mirrorStem, mirrorStem + extension])
-    {
-        const dtsName = basename(stem) + '.d.ts';
-        if (output.map === null)
-        {
-            writeIfChanged(stem + '.d.ts', output.dts, mirrorRoot);
-            continue;
-        }
-        writeIfChanged(stem + '.d.ts', `${ output.dts }//# sourceMappingURL=${ dtsName }.map\n`, mirrorRoot);
-        writeIfChanged(stem + '.d.ts.map', JSON.stringify({ ...output.map, file: dtsName, sources: [sourceRel] }), mirrorRoot);
-    }
-    return true;
 }
 
 let cachedVersion: string | undefined | null = null;
@@ -386,7 +271,6 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
 {
     const extension = options.extension ?? '.azeroth';
     const typeCheck = options.typeCheck ?? true;
-    const emitDecls = options.emitDeclarations ?? false;
     const markupIndent = options.markupIndent ?? 4;
     const clientLogs = options.clientLogs ?? 'errors';
     // ONE incremental type-checker for the whole build: it binds lib.d.ts once and reuses it across
@@ -404,9 +288,6 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
     const cycleName = (ctx: MaybeCtx): string => ctx?.environment?.name ?? 'client';
     let root = process.cwd();
     let dev = false;
-    // Modules already reported as having no mirror path: the notice fires once per file per
-    // build, not on every HMR re-transform of the same file.
-    const mirrorlessWarned = new Set<string>();
 
     return {
         name: 'azerothjs',
@@ -572,16 +453,12 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
         // buildEnd constructs the one Program over that set.
         buildStart()
         {
-            // Discover every `.azeroth` file once, then share the list between priming the checker and
-            // seeding the projection mirror - so a project-wide type-view exists before any `.ts` import
-            // resolves (WebStorm/tsc see it without waiting for each file to be transformed).
-            const files = ((typeCheck && dev) || emitDecls) ? collectFiles(root, extension) : [];
             if (typeCheck && dev)
             {
-                // DEV SERVER only: one long-lived incremental checker, primed up front, checking
-                // inline at transform for immediate feedback.
+                // DEV SERVER only: one long-lived incremental checker, primed up front with every
+                // `.azeroth` file, checking inline at transform for immediate feedback.
                 checker = createIncrementalChecker();
-                checker.prime(files);
+                checker.prime(collectFiles(root, extension));
             }
             if (typeCheck && !dev)
             {
@@ -589,13 +466,6 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
                 // compiles, and buildEnd primes THAT set once - so the whole build constructs one
                 // Program over precisely the compiled files, wherever they live on disk.
                 cycles.set(cycleName(this), { pending: new Map(), checker: createIncrementalChecker() });
-            }
-            if (emitDecls)
-            {
-                for (const file of files)
-                {
-                    writeDeclarationMirror(readFileSync(file, 'utf8'), file, root, extension);
-                }
             }
         },
 
@@ -687,16 +557,6 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
             if (code.charCodeAt(0) === 0xFEFF)
             {
                 code = code.slice(1);
-            }
-
-            // Keep the projection mirror fresh on every edit (HMR), from the live source so it reflects
-            // the in-flight change. Only writes when the projection text actually changes. A module
-            // outside the root has no mirror path, so it serves fine but its importers see no types;
-            // say so once, or the missing projection is invisible.
-            if (emitDecls && !writeDeclarationMirror(code, filename, root, extension) && !mirrorlessWarned.has(filename))
-            {
-                mirrorlessWarned.add(filename);
-                (this as MaybeCtx)?.warn?.(`azeroth/declarations-out-of-root: ${ filename } resolves outside the project root, so emitDeclarations wrote no .azeroth/types projection for it - imports of it work at runtime but carry no types`);
             }
 
             // Lint before compiling: the rules catch mistakes the type

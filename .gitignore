@@ -29,9 +29,6 @@ coverage/
 .claude/
 .codex/
 
-# Generated .azeroth type mirrors (vite emitDeclarations; wired via tsconfig rootDirs)
-.azeroth/
-
 # Playwright artifacts
 test-results/
 playwright-report/

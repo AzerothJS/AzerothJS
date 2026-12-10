@@ -10,13 +10,13 @@
  *
  * Every check here is traceable to a real incident that cost real debugging hours:
  * strip-only Node meeting a decorator ORM, the TS2591 flood from a missing @types/node,
- * a stale .azeroth/types mirror, version skew between the halves of a fullstack app.
+ * version skew between the halves of a fullstack app.
  * Doctor diagnoses; it never mutates.
  * Checks are best-effort by design - an unreadable file is a skip, not a crash - and
  * only 'fail' results make the exit code non-zero.
  */
 
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
@@ -173,71 +173,6 @@ function checkVersionSkew(app: FrontendProject, server: BackendProject): DoctorR
         status: 'warn',
         detail: `@azerothjs/* ranges differ across the app (${ [...ranges].join(' vs ') }) - the framework versions in lockstep; align them`
     };
-}
-
-function newestMtime(dir: string, matches: (name: string) => boolean, depth: number): number
-{
-    if (depth === 0)
-    {
-        return 0;
-    }
-    let newest = 0;
-    let entries;
-    try
-    {
-        entries = readdirSync(dir, { withFileTypes: true });
-    }
-    catch
-    {
-        return 0;
-    }
-    for (const entry of entries)
-    {
-        if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.name === 'dist')
-        {
-            continue;
-        }
-        const path = join(dir, entry.name);
-        if (entry.isDirectory())
-        {
-            newest = Math.max(newest, newestMtime(path, matches, depth - 1));
-        }
-        else if (matches(entry.name))
-        {
-            try
-            {
-                newest = Math.max(newest, statSync(path).mtimeMs);
-            }
-            catch
-            {
-                // A vanished file mid-scan is not a diagnosis.
-            }
-        }
-    }
-    return newest;
-}
-
-function checkAzerothTypesMirror(app: FrontendProject): DoctorResult
-{
-    // `.azeroth/types`, not `.azeroth-types`: the compiler's DECLARATIONS_DIR
-    // (packages/compiler/src/vite.ts). A check against any other path can only ever
-    // report "no mirror in use", so this must track that constant.
-    const mirror = join(app.dir, '.azeroth', 'types');
-    if (!existsSync(mirror))
-    {
-        return { name: '.azeroth/types mirror', status: 'skip', detail: 'no mirror in use' };
-    }
-    const newestSource = newestMtime(join(app.dir, 'src'), (name) => name.endsWith('.azeroth'), 8);
-    const newestMirror = newestMtime(mirror, () => true, 8);
-    if (newestSource > newestMirror)
-    {
-        return {
-            name: '.azeroth/types mirror',
-            status: 'warn',
-            detail: 'stale: a .azeroth source is newer than every mirrored declaration - run the dev server (or build) to regenerate, or editors resolve outdated types'
-        };
-    }
-    return { name: '.azeroth/types mirror', status: 'ok', detail: 'mirror is at least as new as the sources' };
 }
 
 function checkViteRange(app: FrontendProject): DoctorResult
@@ -438,7 +373,6 @@ export function runDoctor(project: Project): DoctorResult[]
     }
     for (const app of apps)
     {
-        results.push(checkAzerothTypesMirror(app));
         results.push(checkViteRange(app));
     }
     if (project.kind === 'fullstack')

@@ -1043,8 +1043,7 @@ export function generateVirtualCode(source: string): VirtualCode
         // prop-less component can write `App()`, and `App` is assignable to a zero/one-arg component type -
         // WITHOUT typing `props` as `P | undefined` (so `props.x` reads in the body still type-check). A
         // required prop is still enforced because a `<Card/>` projects to `Card({})` and `{}` is checked
-        // against the (required-membered) props type. Declaration emit turns the defaulted parameter into
-        // `props?: P` in the `.d.ts`.
+        // against the (required-membered) props type.
         const param = component.propsParam
             ? parseComponentParam(source.slice(component.propsParam.start, component.propsParam.end), component.propsParam.start)
             : { typeSpan: null, patternSpan: null };

@@ -39,8 +39,7 @@ There is no top-level `src/` or `test/` directory - each package owns its own
 | `packages/devtools` | Browser devtools panel/agent. |
 
 The compiler's `src/project.ts` (`generateVirtualCode`) is the single `.azeroth`
-to TypeScript lowering; the `azeroth-tsc` checker and declaration emit are thin
-adapters over it. If you touch `.azeroth`
+to TypeScript lowering; the `azeroth-tsc` checker is a thin adapter over it. If you touch `.azeroth`
 type-checking, that is where to look.
 
 ## Everyday commands

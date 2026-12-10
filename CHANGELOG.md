@@ -422,6 +422,21 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   `VOID_ELEMENTS` and `BUILTIN_COMPONENTS`. They existed for the grammar and the language server.
   `VOID_ELEMENTS` and `BUILTIN_COMPONENTS` remain exported by `azerothjs/semantics`.
 
+### Removed (compiler, cli) - the declaration emitter and the `.azeroth/types` mirror - BREAKING
+
+- **The Vite plugin's `emitDeclarations` option is removed**, with the hidden `.azeroth/types` mirror
+  it wrote and its `azeroth/declarations-out-of-root` warning. The mirror let an editor or plain
+  `tsc` see `.azeroth` types; `azeroth-tsc` checks `.ts` and `.azeroth` files together without it.
+  By maintainer decision this skips the deprecation cycle that [VERSIONING.md](VERSIONING.md)
+  describes. Remove the option from `vite.config`, delete the `.azeroth/` directory and its
+  `.gitignore` line, and drop `./.azeroth/types` from `compilerOptions.rootDirs`: nothing refreshes
+  a mirror left behind, and a stale one shadows the real component types of extensionless imports.
+
+- **`@azerothjs/compiler` no longer exports `emitDeclarations`, `emitDeclarationsWithMap`, the
+  `DeclarationOutput` type or `decodeMappings`.** Nothing replaces them.
+
+- **`azeroth doctor` no longer checks the `.azeroth/types` mirror.**
+
 ### Fixed
 
 - Compiled component slots now mount text and numbers on client navigation, update

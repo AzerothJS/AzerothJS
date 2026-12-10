@@ -40,6 +40,11 @@ describe('generateVirtualCode - component signature', () =>
         expect(out).toContain('= (undefined as unknown as');
     });
 
+    it('keeps the type parameters of a generic component', () =>
+    {
+        expect(code('export default component List<T>(props: { items: T[] }) { <ul>x</ul> }')).toContain('function List<T>(props: {');
+    });
+
     it('carries the leading export form (default) onto the projected function', () =>
     {
         expect(code('export default component App { <p>x</p> }')).toContain('export default function App(');

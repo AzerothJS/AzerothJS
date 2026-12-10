@@ -41,9 +41,6 @@ export { diagnoseModule, diagnoseUnusedImports, type AzerothDiagnostic } from '.
 // default (a non-function handler or a wrong/missing component prop fails the build); createIncrementalChecker
 // is the incremental form that binds the lib once and is reused across every file in a build.
 export { typeCheckModuleTS, createIncrementalChecker, type AzerothTypeChecker, type TypeCheckOptions } from './typecheck-ts.ts';
-// Emits a `.d.ts` for an `.azeroth` module so plain TypeScript (`tsc` and editors) can resolve and
-// type-check `.azeroth` imports from `.ts` files.
-export { emitDeclarations, emitDeclarationsWithMap, type DeclarationOutput } from './declarations.ts';
 // THE single Azeroth -> TypeScript projection. Every tool that type-checks `.azeroth` lowers it to
 // TypeScript through this one function.
 export { generateVirtualCode, type VirtualCode } from './project.ts';
@@ -53,7 +50,6 @@ export {
     buildLineStarts,
     locationFor,
     encodeMappings,
-    decodeMappings,
     type SourceMapV3,
     type RawSegment
 } from './sourcemap.ts';

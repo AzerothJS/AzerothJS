@@ -25,7 +25,7 @@ import { printBanner } from '@azerothjs/logger';
 import { canonicalCwd, detectProject, type Project } from './detect.ts';
 import { PlanError, formatStep, isRunnable, planBuild, planCheck, planDev, planTest, type Plan } from './plan.ts';
 import { printNotes, runDev, runToCompletion } from './run.ts';
-import { runDoctor } from './doctor.ts';
+import { runDoctor, type DoctorResult } from './doctor.ts';
 import { runUpgrade } from './upgrade.ts';
 import { renderInfo } from './info.ts';
 import { bold, brand, dim, fail, mark, print, statusMark, verdictGlyph } from './terminal.ts';
@@ -123,6 +123,15 @@ function printPlan(plan: Plan): void
     }
 }
 
+function printDoctorResults(results: readonly DoctorResult[]): void
+{
+    const width = Math.max(0, ...results.map((result) => result.name.length));
+    for (const result of results)
+    {
+        print(`${ statusMark(result.status) } ${ result.name.padEnd(width) } ${ result.detail }`);
+    }
+}
+
 function shapeEntries(project: Project): Array<readonly [string, string]>
 {
     if (project.kind === 'fullstack')
@@ -216,10 +225,7 @@ async function main(): Promise<number>
                 doctor: () =>
                 {
                     const results = runDoctor(detectProject(cwd, { app, server }));
-                    for (const result of results)
-                    {
-                        print(`${ statusMark(result.status) } ${ result.name.padEnd(22) } ${ result.detail }`);
-                    }
+                    printDoctorResults(results);
                     return results.some((result) => result.status === 'fail') ? 1 : 0;
                 }
             });
@@ -228,10 +234,7 @@ async function main(): Promise<number>
         {
             const project = detectProject(cwd, { app, server });
             const results = runDoctor(project);
-            for (const result of results)
-            {
-                print(`${ statusMark(result.status) } ${ result.name.padEnd(22) } ${ result.detail }`);
-            }
+            printDoctorResults(results);
             const count = (status: string): number => results.filter((result) => result.status === status).length;
             const plural = (n: number, word: string): string => `${ n } ${ word }${ n === 1 ? '' : 's' }`;
             print(`${ verdictGlyph() } ${ count('ok') } ok · ${ plural(count('warn'), 'warning') } · ${ plural(count('fail'), 'failure') }`);
