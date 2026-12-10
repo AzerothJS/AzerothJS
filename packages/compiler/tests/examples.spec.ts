@@ -1,21 +1,24 @@
 // @vitest-environment node
 //
-// Smoke coverage for the shipped `examples/*.azeroth`: each must compile (generateModule) and type-check
-// (typeCheckModuleTS) cleanly, so an example in the README/docs is never stale or broken. This is also
-// the regression guard for the Showcase, which exercises real component parameters end-to-end.
+// Smoke coverage for the repository's `examples/*.azeroth`, which are not published: each must compile
+// (generateModule) and type-check (typeCheckModuleTS) cleanly. This is also the regression guard for the
+// Showcase, which exercises real component parameters end-to-end. typeCheckModuleTS reports only the
+// prop, handler and ref codes it enforces, so azeroth-tsc also checks the examples as one project.
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { generateModule } from '../src/codegen.ts';
 import { typeCheckModuleTS } from '../src/typecheck-ts.ts';
+import { runTsc } from '../src/check/tsc.ts';
 
 const examplesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'examples');
 const examples = readdirSync(examplesDir).filter(f => f.endsWith('.azeroth'));
 
 describe('examples/*.azeroth compile and type-check', () =>
 {
-    it('finds the shipped examples', () =>
+    it('finds the examples', () =>
     {
         expect(examples.length).toBeGreaterThan(0);
     });
@@ -33,4 +36,28 @@ describe('examples/*.azeroth compile and type-check', () =>
             expect(typeCheckModuleTS(src, { fileName })).toEqual([]);
         });
     }
+
+    it('type-check as one project with azeroth-tsc', { timeout: 60_000 }, () =>
+    {
+        // The config sits outside examples/ so no .ts file joins the program.
+        const configDir = mkdtempSync(path.join(tmpdir(), 'azeroth-examples-'));
+        try
+        {
+            const project = path.join(configDir, 'tsconfig.json');
+            writeFileSync(project, JSON.stringify({
+                compilerOptions: { strict: true, noEmit: true, skipLibCheck: true, target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler' }
+            }));
+            const chunks: string[] = [];
+            const result = runTsc({ cwd: examplesDir, project, write: (text) =>
+            {
+                chunks.push(text);
+            } });
+            expect(chunks.join('')).toContain(`Checked ${ examples.length } file(s) (${ examples.length } .azeroth, 0 .ts); no type errors.`);
+            expect(result).toMatchObject({ errorCount: 0, fileCount: examples.length });
+        }
+        finally
+        {
+            rmSync(configDir, { recursive: true, force: true });
+        }
+    });
 });

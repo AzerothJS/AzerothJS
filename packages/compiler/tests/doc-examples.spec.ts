@@ -1,7 +1,8 @@
 // @vitest-environment node
 //
-// The `.azeroth` examples printed in the shipped documentation, run through the SAME
-// compile + type-check the examples/ directory gets. A guide's example is the first code a
+// The `.azeroth` examples printed in the shipped documentation, run through the same compile and
+// per-module type-check (typeCheckModuleTS) the examples/ directory gets, without its azeroth-tsc
+// project pass: some snippets import modules the docs leave out. A guide's example is the first code a
 // reader writes, and one that does not compile costs them a debugging session before they
 // have written anything of their own - which is how the nested-layout example in the router
 // guide came to be reported: `props: { children?: unknown }` yields TS2322 at `<Outlet>`.

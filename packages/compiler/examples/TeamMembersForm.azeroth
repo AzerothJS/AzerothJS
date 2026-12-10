@@ -45,7 +45,7 @@ export default component TeamMembersForm(props: { onSave: (members: Member[]) =>
                     <input type="email" placeholder="Email" bind:value={member.email} />
                     <Show when={member.form.touched().email}><span class="field-error">{member.form.errors().email}</span></Show>
 
-                    <button type="button" onClick={() => members.remove(index())}>Remove</button>
+                    <button type="button" onClick={ () => members.remove(index) }>Remove</button>
                 </fieldset>
         </For>
 
