@@ -166,12 +166,14 @@ describe('planCheck', () =>
         const dir = root();
         installTools(dir);
         write(dir, 'eslint.config.js', 'export default []');
+        write(dir, 'src/App.azeroth', '');
         const plan = planCheck(frontend(dir));
         expect(plan.steps.map((step) => step.label)).toEqual(['web typecheck', 'web lint']);
         expect(plan.steps[0]?.script).toContain('tsc-cli');
+        expect(plan.notes).toHaveLength(0);
     });
 
-    it('a missing azeroth-tsc is an honest note, never a silent skip', () =>
+    it('a missing azeroth-tsc is a note when the app has no .azeroth files', () =>
     {
         const dir = root();
         const plan = planCheck(frontend(dir));
@@ -180,6 +182,36 @@ describe('planCheck', () =>
         expect(text).toContain('azeroth-tsc');
         expect(text).toContain('@azerothjs/compiler');
         expect(text).not.toContain('language-server');
+    });
+
+    it.each(['App.azeroth', 'components/forms/Field.azeroth', 'src/routes/admin/Page.azeroth'])('a missing azeroth-tsc fails the plan when the app has %s', (file) =>
+    {
+        const dir = root();
+        write(dir, file, '');
+        const project = frontend(dir);
+        expect(() => planCheck(project)).toThrow(PlanError);
+        expect(() => planCheck(project)).toThrow('web: azeroth-tsc is not installed, so the .azeroth files cannot be type-checked - add @azerothjs/compiler as a devDependency');
+    });
+
+    it('a fullstack check fails before its server typecheck when the app cannot be checked', () =>
+    {
+        const dir = root();
+        write(dir, 'server/node_modules/typescript/bin/tsc', '');
+        write(dir, 'application/src/App.azeroth', '');
+        const project = fullstackRoot(dir, {});
+        expect(() => planCheck(project)).toThrow(PlanError);
+        expect(() => planCheck(project)).toThrow(/^web: azeroth-tsc is not installed/);
+    });
+
+    it('ignores .azeroth files under node_modules, dist and dot-directories at any depth', () =>
+    {
+        const dir = root();
+        for (const file of ['node_modules/ui/Button.azeroth', 'dist/App.azeroth', '.cache/App.azeroth',
+            'packages/ui/node_modules/lib/Button.azeroth', 'packages/ui/dist/App.azeroth', 'packages/ui/.cache/App.azeroth'])
+        {
+            write(dir, file, '');
+        }
+        expect(planCheck(frontend(dir)).steps).toHaveLength(0);
     });
 
     it('backend typecheck is tsc --noEmit, not azeroth-tsc', () =>

@@ -20,7 +20,7 @@
  * the user installed, it ships none of its own.
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, type Dirent } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 import type { BackendProject, FrontendProject, FullstackProject, Project } from './detect.ts';
@@ -213,6 +213,36 @@ export function planDev(project: FrontendProject | BackendProject | FullstackPro
     }
 }
 
+/** True when `dir` holds a `.azeroth` file outside node_modules, dist and dot-directories. */
+function hasAzerothSource(dir: string): boolean
+{
+    const pending = [dir];
+    for (let current = pending.pop(); current !== undefined; current = pending.pop())
+    {
+        let entries: Dirent[];
+        try
+        {
+            entries = readdirSync(current, { withFileTypes: true });
+        }
+        catch
+        {
+            continue;
+        }
+        for (const entry of entries)
+        {
+            if (entry.isFile() && entry.name.endsWith('.azeroth'))
+            {
+                return true;
+            }
+            if (entry.isDirectory() && !entry.name.startsWith('.') && entry.name !== 'node_modules' && entry.name !== 'dist')
+            {
+                pending.push(join(current, entry.name));
+            }
+        }
+    }
+    return false;
+}
+
 function checkSteps(dir: string, label: string, shape: 'frontend' | 'backend', notes: PlanNote[]): Step[]
 {
     const steps: Step[] = [];
@@ -222,6 +252,10 @@ function checkSteps(dir: string, label: string, shape: 'frontend' | 'backend', n
         if (azTsc !== null)
         {
             steps.push(step({ label: `${ label } typecheck`, cwd: dir, script: azTsc, args: [], longRunning: false }));
+        }
+        else if (hasAzerothSource(dir))
+        {
+            throw new PlanError(`${ label }: azeroth-tsc is not installed, so the .azeroth files cannot be type-checked - add @azerothjs/compiler as a devDependency`);
         }
         else
         {
@@ -287,7 +321,10 @@ export function planTest(project: FrontendProject | BackendProject | FullstackPr
  * Every quality gate the project's shape demands - azeroth-tsc for a frontend,
  * `tsc --noEmit` for a backend, eslint wherever a config exists; a fullstack app
  * checks its server half first (fail-fast on the cheaper gate). A missing tool is
- * never a silent skip: it becomes a printed note.
+ * never a silent skip: it becomes a printed note, or a PlanError when a frontend's
+ * `.azeroth` files would go unchecked.
+ *
+ * @throws PlanError when a frontend has `.azeroth` files and azeroth-tsc is not installed.
  */
 export function planCheck(project: FrontendProject | BackendProject | FullstackProject): Plan
 {

@@ -12,6 +12,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 ### Changed
 
+- `azeroth check` now fails when a frontend has `.azeroth` files and `azeroth-tsc` is not
+  installed, and names the package to add. It printed a note, skipped the type check and exited 0,
+  so a fullstack project reported every check passed after only the server's `tsc`. A frontend
+  without `.azeroth` files still gets the note.
 - HTTP middleware can use `routedPath(request)` for the same path identity as
   `context.path`. Embedded delimiters and literal percent signs in a parameter
   stay escaped in that identity. The parameter value itself remains decoded.
