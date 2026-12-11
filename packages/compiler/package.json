@@ -2,7 +2,7 @@
     "name": "@azerothjs/compiler",
     "version": "2.1.1",
     "engines": {
-        "node": ">=22"
+        "node": ">=22.3"
     },
     "description": "AzerothJS compiler - .azeroth single-file-component compiler (markup to h() calls), Vite plugin and azeroth-tsc project type checker",
     "keywords": [
@@ -41,7 +41,8 @@
     ],
     "sideEffects": false,
     "dependencies": {
-        "@azerothjs/logger": "^2.1.1"
+        "@azerothjs/logger": "^2.1.1",
+        "typescript7": "npm:typescript@7.1.1-rc"
     },
     "peerDependencies": {
         "azerothjs": "^2.1.1",

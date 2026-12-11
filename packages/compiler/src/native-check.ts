@@ -27,6 +27,7 @@ import { existsSync } from 'node:fs';
 
 import { loadNativeTs, adaptDiagnostics, type AdaptedDiagnostic, type NativeApi, type NativeProject } from './native-ts.ts';
 import { generateVirtualCode } from './project.ts';
+import { ParseServerError, rethrowParseServerError } from './ts-parser.ts';
 
 /** Raw (unmapped) diagnostics for one checked module, in classic field shape. */
 export interface NativeCheckResult
@@ -73,6 +74,20 @@ interface Session
     readAzeroth: ReadAzeroth;
     /** Projections computed for this session, keyed by virtual `.ts` path. */
     projections: Map<string, string | undefined>;
+
+    /** A parse-server failure met inside a filesystem callback, thrown once the request returns. */
+    failure?: ParseServerError;
+}
+
+/** Throws the parse-server failure a filesystem callback recorded during the session's request. */
+function throwRecordedFailure(session: Session): void
+{
+    const failure = session.failure;
+    if (failure !== undefined)
+    {
+        delete session.failure;
+        throw failure;
+    }
 }
 
 let api: NativeApi | null | undefined;
@@ -93,8 +108,15 @@ function projectionFor(session: Session, tsPath: string, azerothPath: string): s
         {
             code = generateVirtualCode(source).code;
         }
-        catch
+        catch (error)
         {
+            // A filesystem callback must not throw: the server would fail every later request.
+            // The failure is not cached, and the request's caller throws it.
+            if (error instanceof ParseServerError)
+            {
+                session.failure ??= error;
+                return undefined;
+            }
             // A malformed dependency projects to nothing -> its imports type as `any` (a false
             // negative), never a false error in the file under check.
             code = undefined;
@@ -246,14 +268,12 @@ export function nativeCheckOnce(mainTsPath: string, mainCode: string, readAzerot
         try
         {
             const project = snapshot.getProject(configPath) ?? findProject(snapshot.getProjects(), configPath);
-            if (project === undefined)
-            {
-                return null;
-            }
-            return {
+            const result = project === undefined ? null : {
                 syntactic: adaptDiagnostics(project.program.getSyntacticDiagnostics(main)),
                 semantic: adaptDiagnostics(project.program.getSemanticDiagnostics(main))
             };
+            throwRecordedFailure(session);
+            return result;
         }
         finally
         {
@@ -261,8 +281,9 @@ export function nativeCheckOnce(mainTsPath: string, mainCode: string, readAzerot
             client.updateSnapshot({ closeProjects: [configPath] }).dispose();
         }
     }
-    catch
+    catch (error)
     {
+        rethrowParseServerError(error);
         // Any failure downgrades to the classic path for the rest of the process; behavior is
         // identical there, so nothing is lost but speed.
         disableNative();
@@ -315,6 +336,16 @@ export function createNativeIncrementalBackend(readAzeroth: ReadAzeroth): Native
     // Files invalidated between checks (a dependency edited on disk). Reported as `changed`
     // on the next updateSnapshot so the server re-reads them; cleared once delivered.
     const pendingChanged = new Set<string>();
+
+    // A failed read was answered as a missing file, and the server keeps that answer; the next check rereads everything.
+    const throwFailure = (): void =>
+    {
+        if (session.failure !== undefined)
+        {
+            rootsDirty = true;
+            throwRecordedFailure(session);
+        }
+    };
 
     const syncConfig = (firstRoot: string): string =>
     {
@@ -374,22 +405,21 @@ export function createNativeIncrementalBackend(readAzeroth: ReadAzeroth): Native
                 try
                 {
                     const project = snapshot.getProject(config) ?? findProject(snapshot.getProjects(), config);
-                    if (project === undefined)
-                    {
-                        return null;
-                    }
-                    return {
+                    const result = project === undefined ? null : {
                         syntactic: adaptDiagnostics(project.program.getSyntacticDiagnostics(name)),
                         semantic: adaptDiagnostics(project.program.getSemanticDiagnostics(name))
                     };
+                    throwFailure();
+                    return result;
                 }
                 finally
                 {
                     snapshot.dispose();
                 }
             }
-            catch
+            catch (error)
             {
+                rethrowParseServerError(error);
                 disableNative();
                 return null;
             }

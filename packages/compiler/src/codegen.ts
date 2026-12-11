@@ -52,6 +52,7 @@ import { lowerStatements, lowerExpression, watchDepGetters } from './lower-react
 import { renderSources, type ReactiveSources } from './dep.ts';
 import type { ComponentDecl } from './ast.ts';
 import { htmlTagOf, isTableLiteral, isReactive, type RenderPlan, type TemplateNode, type TemplateElement, type Binding, type TextBinding, type BindBinding, type EventBinding, type ClassBinding, type StyleBinding, type ReactiveExpr, type ComponentBinding, type ComponentChildren, type LetBinding, type PropEntry } from './ir.ts';
+import { rethrowParseServerError } from './ts-parser.ts';
 
 const RUNTIME_MODULE = 'azerothjs/internal';
 
@@ -1752,6 +1753,7 @@ function projectMarkup(code: string, emit: Emit, sources: ReactiveSources, base 
         }
         catch (err)
         {
+            rethrowParseServerError(err);
             // A generic or comparison may resemble markup. Once an opening tag was
             // recognized, its parse error belongs to this source expression.
             if (err instanceof CompileError && err.depthExceeded)

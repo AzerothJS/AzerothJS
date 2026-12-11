@@ -113,6 +113,7 @@ import { createMarkupSearch, findMarkupStart, isIdentStart, isIdentPart, isWhite
 import { traverseReactive } from './walk.ts';
 import { isSetupHandler, setupHandlerMessage } from './handler.ts';
 import { assignToDerivedMessage } from './rewrite.ts';
+import { rethrowParseServerError } from './ts-parser.ts';
 
 /** One AzerothJS semantic diagnostic over the original source. */
 export interface AzerothDiagnostic
@@ -1660,8 +1661,9 @@ function diagnoseBindTargets(
             expression = ts.isParenthesizedExpression(statement.expression)
                 ? statement.expression.expression : statement.expression;
         }
-        catch
+        catch (error)
         {
+            rethrowParseServerError(error);
             return null;
         }
         // Author wrappers around the whole target.
@@ -1907,8 +1909,9 @@ function diagnoseBindTargets(
             {
                 parsed = parseMarkup(source, at);
             }
-            catch
+            catch (error)
             {
+                rethrowParseServerError(error);
                 // Malformed markup is another rule's finding; this one must not crash on it.
                 return;
             }
@@ -2365,8 +2368,9 @@ function isSpellableField(text: string): boolean
         return ts.isPropertyAccessExpression(expression) && ts.isIdentifier(expression.name)
             && expression.name.text === text;
     }
-    catch
+    catch (error)
     {
+        rethrowParseServerError(error);
         return false;
     }
 }
@@ -2464,8 +2468,9 @@ function canonicalDottedChain(text: string): { canonical: string; wrapped: boole
         parts.unshift(node.text);
         return { canonical: parts.join('.'), wrapped };
     }
-    catch
+    catch (error)
     {
+        rethrowParseServerError(error);
         return null;
     }
 }
@@ -2624,8 +2629,9 @@ function* embeddedMarkupExpressions(code: string, expression = false): Generator
         {
             parsed = parseMarkup(code, at);
         }
-        catch
+        catch (error)
         {
+            rethrowParseServerError(error);
             return;
         }
         yield* collectMarkupExpressions(code, parsed.node);
@@ -2720,6 +2726,7 @@ function walkEmbeddedMarkup(source: string, start: number, end: number, visit: (
         }
         catch (error)
         {
+            rethrowParseServerError(error);
             if (error instanceof CompileError && error.committed)
             {
                 syntax?.push({ code: 'azeroth/syntax', severity: 'error', message: error.message, start: error.offset, end: Math.min(source.length, error.offset + 1) });

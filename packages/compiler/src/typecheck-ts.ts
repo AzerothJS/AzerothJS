@@ -55,6 +55,7 @@ import type { AzerothDiagnostic } from './diagnostics.ts';
 import { parseModule } from './parser.ts';
 import { generateVirtualCode, isRefTypeFailure } from './project.ts';
 import { nativeCheckOnce, createNativeIncrementalBackend } from './native-check.ts';
+import { rethrowParseServerError } from './ts-parser.ts';
 
 /**
  * The diagnostic fields the mappers consume. Both the classic `ts.Diagnostic` and the
@@ -204,8 +205,9 @@ function createHost(mainAzerothPath: string, mainProjected: string, options: Typ
             {
                 projected = generateVirtualCode(depSource).code;
             }
-            catch
+            catch (error)
             {
+                rethrowParseServerError(error);
                 // A malformed dependency resolves to nothing -> imported symbols become `any` (a false
                 // negative), never a false error in the file under check.
                 projected = undefined;
@@ -545,8 +547,9 @@ export function createIncrementalChecker(options: TypeCheckOptions = {}): Azerot
             {
                 code = generateVirtualCode(depSource).code;
             }
-            catch
+            catch (error)
             {
+                rethrowParseServerError(error);
                 // A malformed dependency resolves to nothing -> imported symbols become `any` (a false
                 // negative), never a false error in the file under check.
                 code = undefined;

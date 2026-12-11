@@ -53,6 +53,7 @@ import { parseDeclarationSlice, factoryPlan, parseComponentParam } from './ts-sl
 import { componentPropNames } from './prop-aliases.ts';
 import { RUNTIME_FN, RUNTIME_FN_FIELD_ARRAY } from './keyword-spec.ts';
 import { CodeMapping, type MappingSegment, type MappingKind } from './mapping.ts';
+import { rethrowParseServerError } from './ts-parser.ts';
 
 /** Module the auto-injected runtime bindings point at (matches the compiler's codegen). */
 const RUNTIME_MODULE = 'azerothjs';
@@ -284,6 +285,7 @@ export function generateVirtualCode(source: string): VirtualCode
             }
             catch (error)
             {
+                rethrowParseServerError(error);
                 if (error instanceof CompileError && error.depthExceeded)
                 {
                     throw error;

@@ -20,6 +20,7 @@
 
 import ts from 'typescript';
 import { loadNativeTs, adaptDiagnostics, type NativeApi, type NativeSnapshot, type NativeProject } from '../native-ts.ts';
+import { ParseServerError, rethrowParseServerError } from '../ts-parser.ts';
 
 /** The diagnostic fields the checker reads; see {@link AzerothProject.rawTsDiagnostics}. */
 export interface RawTsDiagnostic
@@ -83,8 +84,9 @@ export function createNativeLsBackend(host: NativeBackendHost): NativeLsBackend 
 
     const configPath = `${ normalizeSlashes(host.currentDirectory).replace(/\/$/, '') }/__azeroth_native_tsc__.json`;
     let configContent = '';
+    let failure: ParseServerError | undefined;
 
-    const virtualRead = (fileName: string): string | undefined =>
+    const virtualContentOf = (fileName: string): string | undefined =>
     {
         const name = normalizeSlashes(fileName);
         if (name === configPath)
@@ -104,6 +106,25 @@ export function createNativeLsBackend(host: NativeBackendHost): NativeLsBackend 
             return host.virtualContent(`${ name.slice(0, -'.ts'.length) }.azeroth.ts`);
         }
         return undefined;
+    };
+
+    // A filesystem callback must not throw: the server would fail every later request. A parse-server
+    // failure is kept instead, and diagnosticsFor throws it once the request returns.
+    const virtualRead = (fileName: string): string | undefined =>
+    {
+        try
+        {
+            return virtualContentOf(fileName);
+        }
+        catch (error)
+        {
+            if (!(error instanceof ParseServerError))
+            {
+                throw error;
+            }
+            failure ??= error;
+            return undefined;
+        }
     };
 
     let api: NativeApi | null;
@@ -126,6 +147,19 @@ export function createNativeLsBackend(host: NativeBackendHost): NativeLsBackend 
     let project: NativeProject | null = null;
     let syncedVersion = -1;
     let syncedRootsKey = '';
+
+    // A failed read was answered as a missing file, and the server keeps that answer; the next request resyncs.
+    const throwRecordedFailure = (): void =>
+    {
+        const recorded = failure;
+        if (recorded !== undefined)
+        {
+            failure = undefined;
+            project = null;
+            syncedVersion = -1;
+            throw recorded;
+        }
+    };
 
     const close = (): void =>
     {
@@ -223,20 +257,21 @@ export function createNativeLsBackend(host: NativeBackendHost): NativeLsBackend 
             try
             {
                 const current = sync();
-                if (current === null)
-                {
-                    close();
-                    return null;
-                }
                 const name = normalizeSlashes(fileName);
-                const raw = [
+                const diagnostics = current === null ? null : adaptDiagnostics([
                     ...current.program.getSyntacticDiagnostics(name),
                     ...current.program.getSemanticDiagnostics(name)
-                ];
-                return adaptDiagnostics(raw, contentOf);
+                ], contentOf);
+                throwRecordedFailure();
+                if (diagnostics === null)
+                {
+                    close();
+                }
+                return diagnostics;
             }
-            catch
+            catch (error)
             {
+                rethrowParseServerError(error);
                 // A dead server or protocol failure ends the backend; the caller falls back to
                 // the classic service with identical results.
                 close();

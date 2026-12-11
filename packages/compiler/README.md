@@ -29,7 +29,7 @@ artifact and copies everything outside a component (imports, types, helpers) thr
 ## Install
 
 > [!NOTE]
-> ESM-only, Node >= 22. `typescript` (`>=5 <7`) is a required peer - it parses and type-checks component
+> ESM-only, Node >= 22.3. `typescript` (`>=5 <7`) is a required peer - it parses and type-checks component
 > expressions. `vite` (`>=8`) is an optional peer, loaded only at transform time; install it to use the
 > `azeroth()` plugin (a Vite project already has it):
 

@@ -36,6 +36,7 @@ import { createMarkupSearch } from './scanner.ts';
 import { parseMarkup } from './markup-parser.ts';
 import { isBindingAttr } from 'azerothjs/semantics';
 import { loneFunctionChild } from './markup-util.ts';
+import { rethrowParseServerError } from './ts-parser.ts';
 
 /** One lint finding. Warning severity - lint never fails a build. */
 export interface LintWarning
@@ -512,8 +513,9 @@ export function lintSource(source: string, options?: LintOptions): LintWarning[]
             warnings.push(...lintMarkup(node, source, options));
             i = end;
         }
-        catch
+        catch (error)
         {
+            rethrowParseServerError(error);
             break;
         }
     }

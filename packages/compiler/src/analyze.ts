@@ -39,6 +39,7 @@ import { attributeMarkupContext, markupBindingName } from './markup-util.ts';
 import { parseDeclarationSlice, parseStatementsSlice, parseExpressionSlice, parseComponentParam, formFieldKeys } from './ts-slice.ts';
 import { collectReads } from './resolve.ts';
 import { componentPropAliases } from './prop-aliases.ts';
+import { rethrowParseServerError } from './ts-parser.ts';
 
 /** A reactive source declared by the component. */
 export interface ReactiveSourceInfo
@@ -329,8 +330,9 @@ function collectEmbeddedRowForms(
             collectRowForms(source, parsed.node, arrayForms, rowForms);
             pos = parsed.end;
         }
-        catch
+        catch (error)
         {
+            rethrowParseServerError(error);
             return;
         }
     }
@@ -626,6 +628,7 @@ const projectMarkup = (code: string, holeDepth = 0, anchor = 0, namespace?: Mark
         }
         catch (err)
         {
+            rethrowParseServerError(err);
             if (err instanceof CompileError && err.depthExceeded)
             {
                 throw err;

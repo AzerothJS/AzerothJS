@@ -182,6 +182,29 @@ console.log('import OK:', Object.keys(azerothjs).length, 'azerothjs exports,', O
     }
     console.log('azeroth-tsc OK: a clean project passes and a seeded type error fails');
 
+    // Only the TypeScript 7 parser can tell that the slash after `}!` divides, so the markup after it is found only
+    // when its native server, started from this install's platform package, answers.
+    const projection = `
+import { generateVirtualCode } from '@azerothjs/compiler';
+const source = [
+    'export default component Later()',
+    '{',
+    '    let a = 1;',
+    "    const f = function () { return 1; }! / 2; const s = '/';",
+    '    <p>{ s }</p>',
+    '}',
+    ''
+].join(String.fromCharCode(10));
+const { code } = generateVirtualCode(source);
+if (!code.includes("h('p'"))
+{
+    throw new Error('the markup was not found: ' + code);
+}
+console.log('projection OK: markup that only the TypeScript 7 parser can find is lowered');
+`;
+    writeFileSync(path.join(consumer, 'projection.mjs'), projection);
+    run('node projection.mjs', consumer);
+
     // No installed file may reference a sourcemap: the tarballs exclude
     // `dist/**/*.map`, so ANY surviving `sourceMappingURL` comment is a dangling
     // reference that consumer tooling (vitest stack mapping, editors) chases into

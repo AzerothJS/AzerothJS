@@ -274,6 +274,16 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   revalidates its own key after an await, which waited for itself or refetched without end in an app
   without a router, now does the same in an app with one.
 
+### Changed (compiler) - TypeScript 7 reads component code
+
+- The compiler's code scanner, and the parser it asks whether a `/` or `<` starts a regular expression or markup,
+  now come from TypeScript 7.1. The parser runs as a native process: one per thread, started by the first parse
+  that needs it, and ended with the process. It needs Node.js 22.3 or later (the compiler's engines field says so).
+  If it cannot start, every compile in that process fails until the process restarts; if it stops answering, the
+  compile fails and the next one starts a new process. Either way the message names TypeScript and the cause, and
+  the failure is never reported as an error in the component. Environments that cannot start native processes cannot
+  run it.
+
 ### Changed (create-azeroth, cli) - `create-azeroth` moves to its own repository and versions on its own
 
 - **`create-azeroth` is developed and released from its own repository, on its own version

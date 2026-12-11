@@ -30,6 +30,7 @@ import { DiagnosticSeverity, type Diagnostic, type DiagnosticSeverityValue } fro
 import { keywordOptions } from './keyword-options.ts';
 import type { AzerothProject } from './ts-project.ts';
 import type { LineIndex } from './text.ts';
+import { rethrowParseServerError } from '../ts-parser.ts';
 
 /** Everything the diagnostics pipeline needs about one document. */
 export interface DocumentContext
@@ -71,8 +72,9 @@ function semanticDiagnostics(ctx: DocumentContext): Diagnostic[]
     {
         findings = diagnoseModule(ctx.source);
     }
-    catch
+    catch (error)
     {
+        rethrowParseServerError(error);
         // A mid-edit source that trips the analyzer must not take the whole diagnostics
         // pass down with it; the parse/type layers still report their own findings.
         return [];
@@ -99,8 +101,9 @@ function withOptionDiagnostics(ctx: DocumentContext): Diagnostic[]
     {
         module = parseModule(ctx.source);
     }
-    catch
+    catch (error)
     {
+        rethrowParseServerError(error);
         return [];
     }
 
@@ -210,6 +213,7 @@ function markupDiagnostics(ctx: DocumentContext): { errors: Diagnostic[]; warnin
         }
         catch (err)
         {
+            rethrowParseServerError(err);
             if (err instanceof CompileError)
             {
                 const at = Math.min(err.offset, ctx.source.length);

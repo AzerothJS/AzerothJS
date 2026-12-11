@@ -53,6 +53,7 @@ import { parseMarkup, CompileError } from './markup-parser.ts';
 import { DECLARATION_KEYWORDS, WRAPPER_FN } from './keyword-spec.ts';
 
 import { maskMarkupOperand, type Step } from './code-walker.ts';
+import { rethrowParseServerError } from './ts-parser.ts';
 export type { Step, StepKind } from './code-walker.ts';
 
 /** Structural cursor using the committed markup parser and the shared JS lexical goal. */
@@ -536,6 +537,7 @@ export function tryParseConstruct(source: string, p: number, limit: number): Bod
         }
         catch (e)
         {
+            rethrowParseServerError(e);
             // Malformed markup the parser COMMITTED to is a hard, located error - never
             // silently degraded to opaque TS passthrough. An uncommitted failure is a generic
             // arrow (`<T,>(v) => v`), which legitimately falls through. (Angle-bracket casts are
@@ -833,6 +835,7 @@ function tryConsumeMarkup(source: string, at: number): number
     }
     catch (e)
     {
+        rethrowParseServerError(e);
         if (e instanceof CompileError && e.committed)
         {
             throw e;

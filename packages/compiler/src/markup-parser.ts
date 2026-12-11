@@ -33,6 +33,7 @@ import {
     skipBalanced,
     skipString
 } from './scanner.ts';
+import { rethrowParseServerError } from './ts-parser.ts';
 import {
     VOID_ELEMENTS, contentModel, elementNamespace, hostChildContext, hostNamespaceForTag,
     isComponentTag, resolveMarkupContext, voidChildrenMessage, type MarkupContext
@@ -733,8 +734,9 @@ export function blankMarkupRegions(source: string, start: number, end: number): 
         {
             regionEnd = parseMarkup(source, at).end;
         }
-        catch
+        catch (error)
         {
+            rethrowParseServerError(error);
             return out;
         }
         const stop = Math.min(regionEnd, end);

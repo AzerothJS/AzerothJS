@@ -34,6 +34,7 @@ import { diagnoseModule, diagnoseUnusedImports, escapeRegExp } from './diagnosti
 import { createIncrementalChecker, type AzerothTypeChecker } from './typecheck-ts.ts';
 import { CompileError } from './markup-parser.ts';
 import { azerothViteLogger } from './vite-logger.ts';
+import { rethrowParseServerError } from './ts-parser.ts';
 import { printBanner } from '@azerothjs/logger';
 
 /**
@@ -245,8 +246,9 @@ export function azerothDepScanPlugin(extension: string, ssr: boolean):
                     const source = readFileSync(id, 'utf-8');
                     return { code: generateModule(source, id.replace(/\\/g, '/'), { ssr, dev: true }).code, moduleType: 'ts' };
                 }
-                catch
+                catch (error)
                 {
+                    rethrowParseServerError(error);
                     return { code: '', moduleType: 'js' };
                 }
             }
@@ -497,8 +499,9 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
                 {
                     results = cycle.checker.check(file, source);
                 }
-                catch
+                catch (error)
                 {
+                    rethrowParseServerError(error);
                     // A file whose transform ALREADY failed (err is set) can make the checker
                     // throw on the same malformed input; the compile error is the real
                     // diagnostic and must reach the user intact, so the thrower is skipped.
@@ -583,8 +586,9 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
             {
                 moduleFindings = diagnoseModule(code);
             }
-            catch
+            catch (error)
             {
+                rethrowParseServerError(error);
                 moduleFindings = [];
             }
             for (const finding of moduleFindings)
@@ -655,6 +659,7 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
             }
             catch (err)
             {
+                rethrowParseServerError(err);
                 const offset = err instanceof CompileError ? err.offset : 0;
                 const loc = locationFor(offset, lineStarts);
                 const message = err instanceof Error ? err.message : String(err);

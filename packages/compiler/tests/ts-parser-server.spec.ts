@@ -1,0 +1,226 @@
+// @vitest-environment node
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { ScriptKind } from 'typescript7/ast';
+
+// Each server's first request is the facade's own start-up request; the callers' texts follow it.
+const state = vi.hoisted(() => ({
+    servers: [] as { closed: boolean; released: number; sent: string[] }[],
+    failConstruct: 0,
+    failTexts: [] as string[],
+    rangeTexts: [] as string[],
+    failRelease: 0
+}));
+
+vi.mock('typescript7/sync', () => ({
+    API: class
+    {
+        closed = false;
+        released = 0;
+        sent: string[] = [];
+
+        constructor()
+        {
+            if (state.failConstruct > 0)
+            {
+                state.failConstruct--;
+                throw new Error('spawn failed');
+            }
+            state.servers.push(this);
+        }
+
+        createSourceFile(_name: string, text: string): { sourceFile: { text: string }; dispose: () => void }
+        {
+            const failing = state.failTexts.indexOf(text);
+            if (failing !== -1)
+            {
+                state.failTexts.splice(failing, 1);
+                throw new Error('pipe closed');
+            }
+            const ranging = state.rangeTexts.indexOf(text);
+            if (ranging !== -1)
+            {
+                state.rangeTexts.splice(ranging, 1);
+                throw new RangeError('Maximum call stack size exceeded');
+            }
+            this.sent.push(text);
+            return {
+                sourceFile: { text },
+                dispose: (): void =>
+                {
+                    if (state.failRelease > 0)
+                    {
+                        state.failRelease--;
+                        throw new Error('release failed');
+                    }
+                    this.released++;
+                }
+            };
+        }
+
+        close(): void
+        {
+            this.closed = true;
+        }
+    }
+}));
+
+const load = async (): Promise<typeof import('../src/ts-parser.ts')> =>
+{
+    vi.resetModules();
+    return import('../src/ts-parser.ts');
+};
+
+const thrown = (run: () => unknown): unknown =>
+{
+    try
+    {
+        run();
+    }
+    catch (error)
+    {
+        return error;
+    }
+    return undefined;
+};
+
+beforeEach(() =>
+{
+    state.servers.length = 0;
+    state.failConstruct = 0;
+    state.failTexts = [];
+    state.rangeTexts = [];
+    state.failRelease = 0;
+});
+
+describe('the parse server', () =>
+{
+    it('starts on the first parse, answers a start-up request, and serves every later parse', async () =>
+    {
+        const { parseSource } = await load();
+        expect(state.servers).toHaveLength(0);
+        parseSource('a', ScriptKind.TS);
+        parseSource('b', ScriptKind.TSX);
+        parseSource('a', ScriptKind.TS);
+        expect(state.servers).toHaveLength(1);
+        expect(state.servers[0]?.sent).toEqual(['', 'a', 'b']);
+    });
+
+    it('releases its copy of each parsed file once, and a cached text does not reach it again', async () =>
+    {
+        const { parseSource } = await load();
+        parseSource('a', ScriptKind.TS);
+        parseSource('a', ScriptKind.TS);
+        parseSource('b', ScriptKind.TS);
+        expect(state.servers[0]?.released).toBe(3);
+    });
+
+    it('fails every later parse when the server could not start, with the same cause and without starting it again', async () =>
+    {
+        const { parseSource, ParseServerError } = await load();
+        state.failConstruct = 1;
+        const first = thrown(() => parseSource('a', ScriptKind.TS));
+        expect(first).toBeInstanceOf(ParseServerError);
+        expect((first as Error).message).toMatch(/^AzerothJS could not parse with TypeScript \S+: spawn failed$/);
+        expect(((first as Error).cause as Error).message).toBe('spawn failed');
+        const later = thrown(() => parseSource('b', ScriptKind.TS));
+        const last = thrown(() => parseSource('c', ScriptKind.TS));
+        // A new error each time, so a host can attach it to the file that needed the parse.
+        expect(later).toBeInstanceOf(ParseServerError);
+        expect(later).not.toBe(first);
+        expect(last).not.toBe(later);
+        expect((later as Error).message).toBe((first as Error).message);
+        expect((later as Error).cause).toBe((first as Error).cause);
+        expect((last as Error).cause).toBe((first as Error).cause);
+        expect(state.servers).toHaveLength(0);
+    });
+
+    it('treats a server that fails its start-up request as one that could not start, and closes it', async () =>
+    {
+        const { parseSource, ParseServerError } = await load();
+        state.failTexts = [''];
+        expect(thrown(() => parseSource('a', ScriptKind.TS))).toBeInstanceOf(ParseServerError);
+        expect(thrown(() => parseSource('b', ScriptKind.TS))).toBeInstanceOf(ParseServerError);
+        expect(state.servers).toHaveLength(1);
+        expect(state.servers[0]?.closed).toBe(true);
+    });
+
+    it('replaces a server that started but failed on the caller\'s text, so one bad text does not stop the process', async () =>
+    {
+        const { parseSource, ParseServerError } = await load();
+        state.failTexts = ['bad'];
+        const failure = thrown(() => parseSource('bad', ScriptKind.TS));
+        expect(failure).toBeInstanceOf(ParseServerError);
+        expect(((failure as Error).cause as Error).message).toBe('pipe closed');
+        expect(state.servers[0]?.closed).toBe(true);
+        expect(parseSource('good', ScriptKind.TS)).toEqual({ text: 'good' });
+        expect(state.servers).toHaveLength(2);
+    });
+
+    it('keeps a replacement that cannot start as a start-up failure', async () =>
+    {
+        const { parseSource, ParseServerError } = await load();
+        parseSource('a', ScriptKind.TS);
+        state.failTexts = ['b'];
+        expect(thrown(() => parseSource('b', ScriptKind.TS))).toBeInstanceOf(ParseServerError);
+        state.failConstruct = 1;
+        expect(thrown(() => parseSource('c', ScriptKind.TS))).toBeInstanceOf(ParseServerError);
+        expect(thrown(() => parseSource('d', ScriptKind.TS))).toBeInstanceOf(ParseServerError);
+        expect(state.servers).toHaveLength(1);
+    });
+
+    it('lets a RangeError from the caller\'s stack through unchanged and starts over on the next parse', async () =>
+    {
+        const { parseSource } = await load();
+        parseSource('a', ScriptKind.TS);
+        state.rangeTexts = ['deep'];
+        const error = thrown(() => parseSource('deep', ScriptKind.TS));
+        expect(error).toBeInstanceOf(RangeError);
+        expect(state.servers[0]?.closed).toBe(true);
+        expect(parseSource('deep', ScriptKind.TS)).toEqual({ text: 'deep' });
+        expect(state.servers).toHaveLength(2);
+    });
+
+    it('lets a RangeError during start-up through without keeping it as a start-up failure', async () =>
+    {
+        const { parseSource } = await load();
+        state.rangeTexts = [''];
+        expect(thrown(() => parseSource('a', ScriptKind.TS))).toBeInstanceOf(RangeError);
+        expect(parseSource('a', ScriptKind.TS)).toEqual({ text: 'a' });
+        expect(state.servers).toHaveLength(2);
+        expect(state.servers[0]?.closed).toBe(true);
+    });
+
+    it('keeps the tree when releasing it fails, and replaces the server', async () =>
+    {
+        const { parseSource } = await load();
+        parseSource('a', ScriptKind.TS);
+        state.failRelease = 1;
+        expect(parseSource('b', ScriptKind.TS)).toEqual({ text: 'b' });
+        expect(state.servers[0]?.closed).toBe(true);
+        parseSource('c', ScriptKind.TS);
+        expect(state.servers).toHaveLength(2);
+        expect(state.servers[1]?.released).toBe(2);
+    });
+
+    it('sends U+FFFD for a lone surrogate and a space for a leading byte-order mark, nowhere else', async () =>
+    {
+        const { parseSource } = await load();
+        const high = String.fromCharCode(0xD800);
+        const low = String.fromCharCode(0xDC00);
+        const bom = String.fromCharCode(0xFEFF);
+        const pair = String.fromCodePoint(0x1F600);
+        const replacement = String.fromCharCode(0xFFFD);
+        parseSource(`a${ high }b${ low }c${ pair }`, ScriptKind.TS);
+        parseSource(`${ bom }let a = '${ bom }';`, ScriptKind.TS);
+        expect(state.servers[0]?.sent).toEqual(['', `a${ replacement }b${ replacement }c${ pair }`, ` let a = '${ bom }';`]);
+    });
+
+    it('lets only its own error through rethrowParseServerError', async () =>
+    {
+        const { ParseServerError, rethrowParseServerError } = await load();
+        const own = new ParseServerError(new Error('gone'));
+        expect(() => rethrowParseServerError(own)).toThrow(own);
+        expect(() => rethrowParseServerError(new Error('other'))).not.toThrow();
+        expect(() => rethrowParseServerError('text')).not.toThrow();
+    });
+});

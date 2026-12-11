@@ -4,7 +4,22 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import ts from 'typescript';
+import {
+    createScanner,
+    isBinaryExpression,
+    isJsxOpeningElement,
+    isJsxOpeningFragment,
+    isJsxSelfClosingElement,
+    isNonNullExpression,
+    isPostfixUnaryExpression,
+    isPrefixUnaryExpression,
+    LanguageVariant,
+    ScriptKind,
+    SyntaxKind,
+    type Node
+} from 'typescript7/ast';
+
+import { parseSource } from './ts-parser.ts';
 
 export type StepKind = 'trivia' | 'literal' | 'identifier' | 'markup' | 'open' | 'close' | 'punct';
 export interface Step
@@ -21,10 +36,9 @@ export interface Step
     headClosed: boolean;
 }
 
-// The TypeScript scanner builds dozens of closures. Reuse its token decoder across short
-// markup holes. Each synchronous scan sets the complete input and releases it before any
-// nested parser runs. All traversal state (including regex goals) belongs to each walk.
-const decoder = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard);
+// One scanner serves every walk. Each synchronous scan sets the complete input and releases it
+// before any nested parser runs. All traversal state (including regex goals) belongs to each walk.
+const decoder = createScanner(false, LanguageVariant.Standard);
 // These statement forms can end at a newline even after an identifier (a type, a
 // declarator, or a break/continue label). Ordinary expression holes need no TS parse.
 const ASI_STATEMENTS = new Set(['let', 'const', 'var', 'type', 'interface', 'declare', 'debugger', 'break', 'continue']);
@@ -33,6 +47,21 @@ const BLOCK_WORDS = new Set(['do', 'else', 'try', 'finally', 'catch']);
 const HEADS = new Set(['if', 'while', 'for', 'with', 'switch', 'catch']);
 const PREFIX = new Set(['return', 'typeof', 'instanceof', 'in', 'do', 'else', 'yield', 'await', 'case', 'delete', 'void', 'new', 'throw', 'default', 'extends']);
 const lineEnd = /[\r\n\u2028\u2029]/;
+
+/** Scans the token at `i`, as a regular expression when `regex` is set. Its end is always past `i`. */
+export function scanToken(source: string, i: number, regex: boolean): { token: SyntaxKind; next: number }
+{
+    decoder.setText(source, i);
+    const token = decoder.scan();
+    if (regex)
+    {
+        decoder.reScanSlashToken();
+    }
+    // TypeScript 7.1 returns an empty token for a `#` that starts no private name; consume it as TypeScript 6 did.
+    const next = Math.max(decoder.getTokenEnd(), i + 1);
+    decoder.setText(undefined);
+    return { token, next };
+}
 
 /** Represent a consumed markup tree as one TS operand with the same offsets and line breaks.
  * Keeping the padding inside parentheses also keeps its newlines inside the operand for ASI. */
@@ -53,7 +82,6 @@ function lexicalFacts(source: string, start: number, end: number, markup: number
     // spelling. Mask only such spans so TS still parses the entire variable list, including
     // commas inside type arguments. Padding preserves every subsequent token offset.
     let region = prefix;
-    const offset = start - prefix.length;
     let at = start;
     for (let i = firstMarkup; i < markup.length; i += 2)
     {
@@ -66,32 +94,39 @@ function lexicalFacts(source: string, start: number, end: number, markup: number
         region += source.slice(at, open) + maskMarkupOperand(source, open, close);
         at = close;
     }
-    const file = ts.createSourceFile('region.tsx', region + source.slice(at, end), ts.ScriptTarget.Latest, false, ts.ScriptKind.TSX);
+    return regionFacts(region + source.slice(at, end), start - prefix.length);
+}
+
+/** What the TSX grammar reads in `region`, keyed by `offset` plus the position: true where a regex,
+ * markup or a prefix operator starts, false at a division, a comparison or a postfix operator. */
+export function regionFacts(region: string, offset: number): Map<number, boolean>
+{
+    const file = parseSource(region, ScriptKind.TSX);
     const facts = new Map<number, boolean>();
-    const pending: ts.Node[] = [file];
+    const pending: Node[] = [file];
     while (pending.length > 0)
     {
-        const node = pending.pop() as ts.Node;
-        if (node.kind === ts.SyntaxKind.RegularExpressionLiteral || ts.isJsxOpeningElement(node)
-            || ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningFragment(node))
+        const node = pending.pop() as Node;
+        if (node.kind === SyntaxKind.RegularExpressionLiteral || isJsxOpeningElement(node)
+            || isJsxSelfClosingElement(node) || isJsxOpeningFragment(node))
         {
             facts.set(offset + node.getStart(file), true);
         }
-        else if (ts.isBinaryExpression(node) && (node.operatorToken.kind === ts.SyntaxKind.SlashToken
-            || node.operatorToken.kind === ts.SyntaxKind.SlashEqualsToken || node.operatorToken.kind === ts.SyntaxKind.LessThanToken))
+        else if (isBinaryExpression(node) && (node.operatorToken.kind === SyntaxKind.SlashToken
+            || node.operatorToken.kind === SyntaxKind.SlashEqualsToken || node.operatorToken.kind === SyntaxKind.LessThanToken))
         {
             facts.set(offset + node.operatorToken.getStart(file), false);
         }
-        else if (ts.isPrefixUnaryExpression(node) && (node.operator === ts.SyntaxKind.ExclamationToken
-            || node.operator === ts.SyntaxKind.PlusPlusToken || node.operator === ts.SyntaxKind.MinusMinusToken))
+        else if (isPrefixUnaryExpression(node) && (node.operator === SyntaxKind.ExclamationToken
+            || node.operator === SyntaxKind.PlusPlusToken || node.operator === SyntaxKind.MinusMinusToken))
         {
             facts.set(offset + node.getStart(file), true);
         }
-        else if (ts.isNonNullExpression(node) || ts.isPostfixUnaryExpression(node))
+        else if (isNonNullExpression(node) || isPostfixUnaryExpression(node))
         {
-            facts.set(offset + node.end - (ts.isNonNullExpression(node) ? 1 : 2), false);
+            facts.set(offset + node.end - (isNonNullExpression(node) ? 1 : 2), false);
         }
-        ts.forEachChild(node, child =>
+        node.forEachChild(child =>
         {
             pending.push(child);
         });
@@ -199,24 +234,17 @@ export function codeWalker(source: string, from: number, limit: number, expressi
                 || last.text === '>' && compound !== '=>';
             regex = ambiguous ? consult(i, !last.endsOperand) : !last.endsOperand;
         }
-        let token: ts.SyntaxKind = ts.SyntaxKind.Unknown;
+        let token: SyntaxKind = SyntaxKind.Unknown;
         next = i + 1;
         if (ch === ' ' || ch === '\n' || ch === '\t' || ch === '\r' || ch === '\u2028' || ch === '\u2029')
         {
-            token = ts.SyntaxKind.WhitespaceTrivia;
+            token = SyntaxKind.WhitespaceTrivia;
         }
         else if (!'()[]{};,:'.includes(ch) && !(ch === '/' && !regex && !'/*='.includes(source[next] ?? '')))
         {
-            decoder.setText(source, i);
-            token = decoder.scan();
-            if (regex)
-            {
-                decoder.reScanSlashToken();
-            }
-            next = decoder.getTokenEnd();
-            decoder.setText(undefined);
+            ({ token, next } = scanToken(source, i, regex));
         }
-        if (token >= ts.SyntaxKind.FirstTriviaToken && token <= ts.SyntaxKind.LastTriviaToken)
+        if (token >= SyntaxKind.FirstTriviaToken && token <= SyntaxKind.LastTriviaToken)
         {
             lineBreak ||= lineEnd.test(source.slice(i, next));
             return { ...last, next, kind: 'trivia', text: '' };
@@ -258,7 +286,7 @@ export function codeWalker(source: string, from: number, limit: number, expressi
                 }
             }
         }
-        else if (token === ts.SyntaxKind.Identifier || (token >= ts.SyntaxKind.FirstKeyword && token <= ts.SyntaxKind.LastKeyword))
+        else if (token === SyntaxKind.Identifier || (token >= SyntaxKind.FirstKeyword && token <= SyntaxKind.LastKeyword))
         {
             kind = 'identifier';
             text = source.slice(i, next);
@@ -267,8 +295,8 @@ export function codeWalker(source: string, from: number, limit: number, expressi
                 && last.prevWord !== 'let' && last.prevWord !== 'const' && last.prevWord !== 'var';
             endsOperand = member || (!PREFIX.has(text) && !ofOperator);
         }
-        else if (token === ts.SyntaxKind.StringLiteral || token === ts.SyntaxKind.NumericLiteral
-            || token === ts.SyntaxKind.BigIntLiteral || token === ts.SyntaxKind.PrivateIdentifier)
+        else if (token === SyntaxKind.StringLiteral || token === SyntaxKind.NumericLiteral
+            || token === SyntaxKind.BigIntLiteral || token === SyntaxKind.PrivateIdentifier)
         {
             kind = 'literal';
         }
@@ -364,7 +392,7 @@ export function codeWalker(source: string, from: number, limit: number, expressi
             prefix = '';
             declaration = null;
         }
-        const prevChar = kind === 'literal' && (token === ts.SyntaxKind.NumericLiteral || token === ts.SyntaxKind.BigIntLiteral)
+        const prevChar = kind === 'literal' && (token === SyntaxKind.NumericLiteral || token === SyntaxKind.BigIntLiteral)
             ? '0' : kind === 'markup' ? '>' : kind === 'identifier' ? source[next - 1] as string : text || ch;
         last = { kind, text, next, prevChar, prevWord: kind === 'identifier' ? text : '', endsOperand, member, postfix, spread, headClosed };
         lineBreak = false;
