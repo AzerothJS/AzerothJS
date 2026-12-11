@@ -65,6 +65,8 @@ export default defineConfig({
         hookTimeout: 15000,
         clearMocks: true,
         restoreMocks: true,
+        // A run in its own temp directory fails if a spec leaves a temp folder or file behind.
+        globalSetup: ['./scripts/vitest-temp-guard.mjs'],
         // Two projects, because ONE spec needs the opposite of the alias table above. The dev
         // session hands its fixture to a real vite, and vite loads `azerothjs` from
         // node_modules - so the spec must bind that same installed (BUILT) package, or the
