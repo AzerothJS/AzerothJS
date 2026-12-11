@@ -8,75 +8,53 @@
 /**
  * The checker's trust boundary.
  *
- * A `.azeroth` file inside a repository someone cloned is untrusted input, exactly like a request
- * path. A module resolver that hands `path.resolve(dirname(importer), specifier)` straight to
- * `ts.sys.readFile` lets `import x from '../../../../secrets.azeroth'` read - and compile, and
- * surface in a diagnostic - a file outside the project. This check closes that, shaped after the one
- * `@azerothjs/http`'s static handler applies to a request path: containment on the RESOLVED
- * string, then containment again on what the filesystem actually resolved, so an in-tree
- * symlink cannot point out of the tree.
+ * A `.azeroth` file in a cloned repository is untrusted input, exactly like a request path: its
+ * imports, reference directives and tsconfig entries can name any file on the machine. The checker
+ * reads a `.azeroth` source only when the file's real path lies inside the real path of the
+ * directory it checks, so a traversal, an absolute spelling or an in-root link cannot read, compile
+ * or surface in a diagnostic a file outside the project. Both sides go through the native realpath,
+ * which follows links and gives one spelling for short names and case.
  */
 
 import { realpathSync } from 'node:fs';
 
-/** Forward slashes, no trailing separator - the form TypeScript uses internally. */
-function normalize(value: string): string
+/** The native real path of an existing file, forward-slashed, or null. */
+function realPath(file: string): string | null
 {
-    const slashed = value.replace(/\\/g, '/');
-    return slashed.length > 1 && slashed.endsWith('/') ? slashed.slice(0, -1) : slashed;
-}
-
-/**
- * Whether `candidate` is `root` or sits underneath it. Compared case-insensitively on Windows,
- * where `C:/Project` and `c:/project` are the same directory and a case-flipped spelling would
- * otherwise walk straight past a case-sensitive prefix test.
- */
-function isUnder(candidate: string, root: string): boolean
-{
-    const a = process.platform === 'win32' ? candidate.toLowerCase() : candidate;
-    const b = process.platform === 'win32' ? root.toLowerCase() : root;
-    return a === b || a.startsWith(`${ b }/`);
-}
-
-/**
- * The resolved path if it stays inside `root`, else null.
- *
- * The string check proves the LOGICAL path is contained; `realpath` then proves the REAL one is,
- * which is what stops an in-root symlink from serving a file outside. A path that does not exist
- * yet has no real path to check, so the string result stands - it cannot be read anyway.
- *
- * @param root - The project root the checker is allowed to read from.
- * @param candidate - An already-resolved absolute path.
- */
-export function containedPath(root: string, candidate: string): string | null
-{
-    const normalizedRoot = normalize(root);
-    const resolved = normalize(candidate);
-
-    if (normalizedRoot === '' || !isUnder(resolved, normalizedRoot))
+    try
+    {
+        return realpathSync.native(file).replace(/\\/g, '/');
+    }
+    catch
     {
         return null;
     }
+}
 
-    let real: string;
-    try
-    {
-        real = normalize(realpathSync(resolved));
-    }
-    catch
-    {
-        return resolved; // does not exist: nothing to disclose
-    }
-
+/**
+ * A test for "this file exists and its real path lies inside `root`". The root resolves once; each
+ * file resolves on every call, so a file replaced by a link is judged by where it points now.
+ *
+ * @param root - The directory the checker may read `.azeroth` sources from.
+ * @throws When the root exists but its real path cannot be resolved, rather than check nothing.
+ */
+export function containedIn(root: string): (file: string) => boolean
+{
     let realRoot: string;
     try
     {
-        realRoot = normalize(realpathSync(normalizedRoot));
+        realRoot = realpathSync.native(root).replace(/\\/g, '/');
     }
-    catch
+    catch (error)
     {
-        realRoot = normalizedRoot;
+        // A missing root holds no file.
+        const code = (error as NodeJS.ErrnoException).code;
+        if (code === 'ENOENT' || code === 'ENOTDIR')
+        {
+            return () => false;
+        }
+        throw error;
     }
-
-    return isUnder(real, realRoot) ? resolved : null;
+    const prefix = realRoot.endsWith('/') ? realRoot : `${ realRoot }/`;
+    return (file) => realPath(file)?.startsWith(prefix) ?? false;
 }

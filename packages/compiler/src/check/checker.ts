@@ -82,6 +82,18 @@ export class AzerothChecker
         return out;
     }
 
+    /** The `.azeroth` files inside the root that a check pass covers. */
+    public getWorkspaceFiles(): readonly string[]
+    {
+        return this.#project.getWorkspaceFiles();
+    }
+
+    /** A `.azeroth` file's content on disk, read only inside the root; open documents are not consulted. */
+    public readWorkspaceFile(azerothPath: string): string | undefined
+    {
+        return this.#project.readWorkspaceFile(azerothPath);
+    }
+
     /** Opens a document, or replaces its content. */
     public didChange(uri: string, source: string): void
     {

@@ -21,8 +21,6 @@
 import path from 'node:path';
 import { watch as fsWatch, type FSWatcher } from 'node:fs';
 
-import ts from 'typescript';
-
 import { AzerothChecker } from './checker.ts';
 import { pathToUri } from './uri.ts';
 import { DiagnosticSeverity } from './types.ts';
@@ -137,20 +135,8 @@ function checkPass(
     open: Set<string>
 ): TscResult
 {
-    const files = ts.sys.readDirectory(
-        cwd,
-        ['.azeroth'],
-        ['**/node_modules/**', '**/dist/**', '**/.git/**'],
-        ['**/*.azeroth']
-    );
-
-    // On a reused service (watch), a file created or deleted since the last pass
-    // changes the program's root set; refresh discovery so cross-file resolution
-    // stays correct. Skipped on the first pass - the constructor just discovered.
-    if (open.size > 0 && files.length !== open.size)
-    {
-        service.refreshWorkspace();
-    }
+    // The project owns discovery and containment, so a pass checks exactly the files its program holds.
+    const files = service.getWorkspaceFiles();
 
     const seen = new Set<string>();
     let errorCount = 0;
@@ -160,7 +146,7 @@ function checkPass(
     const opened: Array<[file: string, uri: string]> = [];
     for (const file of files)
     {
-        const source = ts.sys.readFile(file);
+        const source = service.readWorkspaceFile(file);
         if (source === undefined)
         {
             continue;
@@ -263,16 +249,16 @@ export function watchTsc(options: TscOptions = {}): TscWatcher
     // nativeDiagnostics: the raw type check runs on the native compiler when installed.
     const service = new AzerothChecker(cwd, options.project, { rootProjectFiles: true, nativeDiagnostics: true });
     const open = new Set<string>();
+    let passes = 0;
 
     const recheck = (): TscResult =>
     {
         write('\n[azeroth-tsc] checking...\n');
         try
         {
-            // Re-scan + bump the project version so on-disk edits to BOTH
-            // `.ts` and `.azeroth` files are re-read this pass (the first pass
-            // skips it - the constructor just discovered).
-            if (open.size > 0)
+            // Re-scan and bump the project version so created, deleted and edited files are seen
+            // (the first pass skips it - the constructor just discovered).
+            if (passes++ > 0)
             {
                 service.refreshWorkspace();
             }

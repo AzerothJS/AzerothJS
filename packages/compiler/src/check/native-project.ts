@@ -52,9 +52,6 @@ export interface NativeBackendHost
 
     /** Virtual file contents: the intrinsics file and `<path>.azeroth.ts` projection twins. */
     virtualContent(fileName: string): string | undefined;
-
-    /** Reads a `.azeroth` source (open buffer or disk); backs the extensionless-import fallback. */
-    azerothSource(azerothPath: string): string | undefined;
 }
 
 /** A live native diagnostics backend; any failure returns null once and the backend is done. */
@@ -104,11 +101,7 @@ export function createNativeLsBackend(host: NativeBackendHost): NativeLsBackend 
         // falling through to the real filesystem.
         if (name.endsWith('.ts') && !name.endsWith('.d.ts') && !name.endsWith('.azeroth.ts') && !ts.sys.fileExists(fileName))
         {
-            const sibling = `${ name.slice(0, -'.ts'.length) }.azeroth`;
-            if (host.azerothSource(sibling) !== undefined)
-            {
-                return host.virtualContent(`${ sibling }.ts`);
-            }
+            return host.virtualContent(`${ name.slice(0, -'.ts'.length) }.azeroth.ts`);
         }
         return undefined;
     };

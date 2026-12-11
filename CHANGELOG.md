@@ -448,6 +448,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 ### Fixed
 
+- `azeroth-tsc` on TypeScript 6 resolves a component that an in-project package re-exports from
+  `node_modules` when the project directory is reached through a link or spelled with Windows
+  short (8.3) names.
+
 - `azeroth-tsc --watch` now checks each file against the files currently on disk. A pass checked a
   file against the content an imported component had in the previous pass when that component sorts
   after it, and a deleted component stayed importable until the next pass, so a type error from a
@@ -994,6 +998,17 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   holds it, as no client can tell without server versions.
 
 ### Security
+
+- **azeroth-tsc read and printed `.azeroth` files from outside the directory it checks.** The
+  native engine compiled any `.azeroth` file an import named, and on both engines a reference
+  directive, a `types` entry, `libReplacement`, a tsconfig `files` entry, discovery through a link
+  or a file swapped for a link during a check could bring one in, so its types appeared in
+  diagnostics. A `.azeroth` file is now read only when its real path is inside the checked
+  directory: an import of an outside file reports TS2307 and a reference TS6053, exactly as for a
+  missing file. A monorepo that checks components across sibling packages has to run azeroth-tsc
+  from a directory that contains them. The checked directory, its tsconfig and its installed
+  packages are trusted; `.ts`, `.d.ts` and JSON files outside it, or linked into it, are read as
+  `tsc` reads them.
 
 - **An ISR page whose renderer guarded it kept serving its prerendered file to every visitor.**
   When the renderer's route table guarded a page that the table given to `mountPages` did not (a

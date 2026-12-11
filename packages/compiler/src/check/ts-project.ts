@@ -16,14 +16,16 @@
 //   - imports of other `.azeroth` files are resolved to their virtual twin, so
 //     types flow across `.azeroth` modules;
 //   - every real file (the runtime packages, node_modules, lib.d.ts) is read
-//     from disk through ts.sys.
+//     from disk through ts.sys;
+//   - a `.azeroth` source is read only when its real path is inside the root
+//     (containment.ts), whichever engine or TypeScript feature names it.
 //
 // Callers work in original `.azeroth` offsets; the CodeMapping returned by
 // `getVirtual` translates to and from the virtual offsets TS understands.
 
 import ts from 'typescript';
 import { AZEROTH_HANDLER_DECL, AZEROTH_REF_DECL, generateVirtualCode, type VirtualCode } from '../project.ts';
-import { containedPath } from './containment.ts';
+import { containedIn } from './containment.ts';
 import { createNativeLsBackend, type NativeLsBackend, type RawTsDiagnostic } from './native-project.ts';
 
 /** Suffix that marks a synthetic virtual file backing a `.azeroth` module. */
@@ -152,6 +154,9 @@ export class AzerothProject
 
     readonly #currentDirectory: string;
 
+    /** Whether a file exists inside the root; gates discovery and every `.azeroth` disk read. */
+    readonly #inRoot: (file: string) => boolean;
+
     constructor(
         currentDirectory: string,
         configPath?: string,
@@ -159,6 +164,7 @@ export class AzerothProject
     )
     {
         this.#currentDirectory = currentDirectory;
+        this.#inRoot = containedIn(currentDirectory);
         const resolved = AzerothProject.#resolveProject(currentDirectory, configPath);
         this.#options = resolved.options;
         this.#ambientFiles = resolved.ambientFiles;
@@ -176,8 +182,7 @@ export class AzerothProject
                 baseOptions: resolved.baseOptions,
                 rootNames: () => this.#programRootNames(),
                 version: () => this.#projectVersion,
-                virtualContent: (fileName) => this.#nativeVirtualContent(fileName),
-                azerothSource: (azerothPath) => this.#readAzeroth(azerothPath)
+                virtualContent: (fileName) => this.#nativeVirtualContent(fileName)
             });
         }
     }
@@ -249,12 +254,25 @@ export class AzerothProject
                 ['**/node_modules/**', '**/dist/**', '**/.git/**'],
                 ['**/*.azeroth']
             );
-            return files.map(toVirtualFile);
+            // readDirectory follows links; a linked file outside the root is not the project's.
+            return files.filter((file) => this.#inRoot(file)).map(toVirtualFile);
         }
         catch
         {
             return [];
         }
+    }
+
+    /** The `.azeroth` files discovered inside the root. */
+    public getWorkspaceFiles(): string[]
+    {
+        return this.#discovered.map(toAzerothPath);
+    }
+
+    /** A `.azeroth` file's content on disk, read only inside the root; open documents are not consulted. */
+    public readWorkspaceFile(azerothPath: string): string | undefined
+    {
+        return this.#readDisk(azerothPath);
     }
 
     /** Registers/updates an open `.azeroth` document. */
@@ -325,7 +343,13 @@ export class AzerothProject
         {
             return doc.source;
         }
-        return ts.sys.readFile(azerothPath);
+        return this.#readDisk(azerothPath);
+    }
+
+    /** The only `.azeroth` disk read: imports, references, tsconfig entries and native probes can name any path. */
+    #readDisk(azerothPath: string): string | undefined
+    {
+        return this.#inRoot(azerothPath) ? ts.sys.readFile(azerothPath) : undefined;
     }
 
     /**
@@ -447,7 +471,7 @@ export class AzerothProject
         return host;
     }
 
-    /** fileExists that also reports the synthetic virtual twins as present. */
+    /** fileExists that reports a twin as present when its source is open or readable inside the root. */
     #hostFileExists(fileName: string): boolean
     {
         if (fileName === this.#intrinsicsFile)
@@ -458,7 +482,7 @@ export class AzerothProject
         if (isVirtualFile(fileName))
         {
             const azerothPath = toSlashes(toAzerothPath(fileName));
-            return this.#open.has(azerothPath) || ts.sys.fileExists(azerothPath);
+            return this.#open.has(azerothPath) || (ts.sys.fileExists(azerothPath) && this.#inRoot(azerothPath));
         }
 
         return ts.sys.fileExists(fileName);
@@ -512,14 +536,11 @@ export class AzerothProject
             const text = literal.text;
             const relative = text.startsWith('.') || text.startsWith('/');
 
-            // Explicit `./x.azeroth`. Contained against the project root: the specifier comes
-            // out of a `.azeroth` file, so in an untrusted repo it is attacker-chosen, and
-            // without the check `'../../../../secret.azeroth'` was read and compiled, and its
-            // contents could surface in a diagnostic.
+            // Explicit `./x.azeroth`; #hostFileExists admits only a file inside the root.
             if (relative && text.endsWith('.azeroth'))
             {
-                const candidate = containedPath(this.#currentDirectory, toSlashes(ts.sys.resolvePath(`${ dir }/${ text }`)));
-                if (candidate !== null && this.#hostFileExists(toVirtualFile(candidate)))
+                const candidate = toSlashes(ts.sys.resolvePath(`${ dir }/${ text }`));
+                if (this.#hostFileExists(toVirtualFile(candidate)))
                 {
                     return asAzeroth(candidate);
                 }
@@ -532,8 +553,8 @@ export class AzerothProject
             // resolution runs first, so a real `.ts` of the same name wins.
             if (!base.resolvedModule && relative && !text.endsWith('.azeroth'))
             {
-                const candidate = containedPath(this.#currentDirectory, toSlashes(ts.sys.resolvePath(`${ dir }/${ text }.azeroth`)));
-                if (candidate !== null && this.#hostFileExists(toVirtualFile(candidate)))
+                const candidate = toSlashes(ts.sys.resolvePath(`${ dir }/${ text }.azeroth`));
+                if (this.#hostFileExists(toVirtualFile(candidate)))
                 {
                     return asAzeroth(candidate);
                 }

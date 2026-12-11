@@ -390,6 +390,12 @@ program:
 
 It is a `--noEmit` gate: the Vite plugin owns emit. `azeroth check` runs it in a frontend project.
 
+`azeroth-tsc` reads `.azeroth` files only from inside the directory it checks. An import or a
+reference that leaves it reports TS2307 or TS6053 even when the file exists, so a monorepo whose
+packages import each other's components runs it from a directory that contains them all. The
+directory, its tsconfig and its installed packages are trusted; `.ts` and declaration files outside
+it, or linked into it, are read as `tsc` reads them.
+
 ```sh
 npx azeroth-tsc            # check the project in the current directory
 npx azeroth-tsc -p tsconfig.json
