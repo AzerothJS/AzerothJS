@@ -12,6 +12,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 ### Changed
 
+- `azeroth-tsc` opens every `.azeroth` file before it checks the first one, so a check pass builds
+  the program once instead of once per file and reads each file from disk once. On a 150-component
+  project a check took 11 s and now takes under 1 s with TypeScript 6. An error TypeScript reports
+  once per program, such as TS2589 on a deep recursive type that several components use, now appears
+  once per pass instead of once per component.
 - `azeroth check` now fails when a frontend has `.azeroth` files and `azeroth-tsc` is not
   installed, and names the package to add. It printed a note, skipped the type check and exited 0,
   so a fullstack project reported every check passed after only the server's `tsc`. A frontend
@@ -442,6 +447,12 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - **`azeroth doctor` no longer checks the `.azeroth/types` mirror.**
 
 ### Fixed
+
+- `azeroth-tsc --watch` now checks each file against the files currently on disk. A pass checked a
+  file against the content an imported component had in the previous pass when that component sorts
+  after it, and a deleted component stayed importable until the next pass, so a type error from a
+  changed prop or a broken import showed one pass late. A file that cannot be read between discovery
+  and the check is no longer counted as checked.
 
 - Compiled component slots now mount text and numbers on client navigation, update
   getter results in place, and retain DOM nodes returned from another window.

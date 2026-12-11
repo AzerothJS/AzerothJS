@@ -125,9 +125,10 @@ export function runTsc(options: TscOptions = {}): TscResult
 /**
  * Runs one diagnostic pass over every `.azeroth` file under `cwd` using the
  * given (possibly long-lived) service. `open` tracks which document URIs were
- * open after the previous pass so files deleted since then are closed - this is
- * what lets a single service be reused across watch passes without leaking
- * stale documents. On return, `open` holds exactly the URIs seen this pass.
+ * open after the previous pass so files deleted since then are closed before the
+ * first diagnosis - this is what lets a single service be reused across watch
+ * passes without serving stale documents. On return, `open` holds exactly the
+ * URIs opened this pass.
  */
 function checkPass(
     service: AzerothChecker,
@@ -154,7 +155,9 @@ function checkPass(
     const seen = new Set<string>();
     let errorCount = 0;
 
-    // 1) The `.azeroth` files: diagnostics map back to original markup positions.
+    // Every file is opened, and every vanished one closed, before the first diagnosis, so the
+    // pass builds the program once and checks each file against the current content of the others.
+    const opened: Array<[file: string, uri: string]> = [];
     for (const file of files)
     {
         const source = ts.sys.readFile(file);
@@ -167,7 +170,26 @@ function checkPass(
         // didChange opens-or-updates: it bumps the version and invalidates just
         // this file's virtual cache, so the reused service always reflects disk.
         service.didChange(uri, source);
+        opened.push([file, uri]);
+    }
 
+    // Drop documents whose files vanished since the previous pass.
+    for (const uri of open)
+    {
+        if (!seen.has(uri))
+        {
+            service.didClose(uri);
+        }
+    }
+    open.clear();
+    for (const uri of seen)
+    {
+        open.add(uri);
+    }
+
+    // 1) The `.azeroth` files: diagnostics map back to original markup positions.
+    for (const [file, uri] of opened)
+    {
         for (const diag of service.getDiagnostics(uri))
         {
             const isError = diag.severity === DiagnosticSeverity.Error;
@@ -197,28 +219,15 @@ function checkPass(
         }
     }
 
-    // Drop documents whose files vanished since the previous pass.
-    for (const uri of open)
-    {
-        if (!seen.has(uri))
-        {
-            service.didClose(uri);
-        }
-    }
-    open.clear();
-    for (const uri of seen)
-    {
-        open.add(uri);
-    }
-
-    const total = files.length + tsFiles.length;
+    // A file that vanished or could not be read between discovery and read was not checked.
+    const total = opened.length + tsFiles.length;
     if (errorCount === 0)
     {
-        write(`Checked ${ total } file(s) (${ files.length } .azeroth, ${ tsFiles.length } .ts); no type errors.\n`);
+        write(`Checked ${ total } file(s) (${ opened.length } .azeroth, ${ tsFiles.length } .ts); no type errors.\n`);
     }
     else
     {
-        write(`\nFound ${ errorCount } error(s) across ${ total } file(s) (${ files.length } .azeroth, ${ tsFiles.length } .ts).\n`);
+        write(`\nFound ${ errorCount } error(s) across ${ total } file(s) (${ opened.length } .azeroth, ${ tsFiles.length } .ts).\n`);
     }
 
     return { fileCount: total, errorCount };
@@ -226,9 +235,9 @@ function checkPass(
 
 /**
  * Runs an initial check, then re-checks whenever a `.azeroth` file under `cwd`
- * changes. A single language service is reused across passes (each pass re-reads
- * changed files from disk and bumps their version), so unchanged files and the
- * lib/node_modules program are not re-parsed every time. Returns a handle:
+ * changes. A single language service is reused across passes: each pass re-reads
+ * and re-projects every `.azeroth` file, while lib.d.ts and node_modules stay
+ * parsed. Returns a handle:
  * `recheck()` forces a pass (used by tests and the file watcher); `close()`
  * stops watching. The returned watcher keeps the process alive via the
  * underlying fs watcher.
@@ -247,10 +256,10 @@ export function watchTsc(options: TscOptions = {}): TscWatcher
         process.stdout.write(text);
     });
 
-    // One service for the whole session: lib.d.ts, node_modules and unchanged
-    // `.azeroth` files are parsed once and reused across passes via the document
-    // registry, instead of building a fresh program on every change. `open`
-    // tracks the open document set so deleted files are closed between passes.
+    // One service for the whole session: lib.d.ts and node_modules are parsed once
+    // and reused across passes via the document registry, instead of building a
+    // fresh program on every change. `open` tracks the open document set so
+    // deleted files are closed between passes.
     // nativeDiagnostics: the raw type check runs on the native compiler when installed.
     const service = new AzerothChecker(cwd, options.project, { rootProjectFiles: true, nativeDiagnostics: true });
     const open = new Set<string>();
