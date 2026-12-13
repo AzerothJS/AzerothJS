@@ -202,17 +202,36 @@ describe('the parse server', () =>
         expect(state.servers[1]?.released).toBe(2);
     });
 
-    it('sends U+FFFD for a lone surrogate and a space for a leading byte-order mark, nowhere else', async () =>
+    it('sends U+E000 for a lone surrogate and a space for a leading byte-order mark, nowhere else', async () =>
     {
         const { parseSource } = await load();
         const high = String.fromCharCode(0xD800);
         const low = String.fromCharCode(0xDC00);
         const bom = String.fromCharCode(0xFEFF);
         const pair = String.fromCodePoint(0x1F600);
-        const replacement = String.fromCharCode(0xFFFD);
-        parseSource(`a${ high }b${ low }c${ pair }`, ScriptKind.TS);
+        const standIn = String.fromCharCode(0xE000);
+        parseSource(`a${ high }b${ low }c${ pair }${ low }${ high }`, ScriptKind.TS);
         parseSource(`${ bom }let a = '${ bom }';`, ScriptKind.TS);
-        expect(state.servers[0]?.sent).toEqual(['', `a${ replacement }b${ replacement }c${ pair }`, ` let a = '${ bom }';`]);
+        expect(state.servers[0]?.sent).toEqual(['', `a${ standIn }b${ standIn }c${ pair }${ standIn }${ standIn }`, ` let a = '${ bom }';`]);
+    });
+
+    it('keeps every surrogate pair at the range boundaries and replaces each lone surrogate', async () =>
+    {
+        const { parseSource } = await load();
+        const ch = (...codes: number[]): string => String.fromCharCode(...codes);
+        parseSource(ch(0xD800, 0xDC00, 0xDBFF, 0xDFFF, 0xD801, 0xDC00, 0xD800, 0xDFFF, 0xDFFF, 0xDC00, 0xDC00, 0xDBFF), ScriptKind.TS);
+        expect(state.servers[0]?.sent[1]).toBe(ch(0xD800, 0xDC00, 0xDBFF, 0xDFFF, 0xD801, 0xDC00, 0xD800, 0xDFFF, 0xE000, 0xE000, 0xE000, 0xE000));
+    });
+
+    it('takes a caller error in the text for what it is, not for a server failure', async () =>
+    {
+        const { parseSource, ParseServerError } = await load();
+        parseSource('a', ScriptKind.TS);
+        const error = thrown(() => parseSource(undefined as unknown as string, ScriptKind.TS));
+        expect(error).toBeInstanceOf(TypeError);
+        expect(error).not.toBeInstanceOf(ParseServerError);
+        expect(state.servers).toHaveLength(1);
+        expect(state.servers[0]?.closed).toBe(false);
     });
 
     it('lets only its own error through rethrowParseServerError', async () =>

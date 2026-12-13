@@ -82,4 +82,11 @@ describe('parseSource on the TypeScript 7 server', () =>
         const file = parseSource(`let s = "a${ lone }b"; let t = 1;`, ScriptKind.TS);
         expect(file.statements.map((statement) => [statement.pos, statement.end])).toEqual([[0, 14], [14, 25]]);
     });
+
+    it('parses past a lone surrogate in code, as TypeScript 6 did', () =>
+    {
+        // TypeScript reads U+FFFD in code as a binary file and stops; the stand-in reads as one invalid character.
+        const file = parseSource(`x${ String.fromCharCode(0xD800) } = 1; let t = 1;`, ScriptKind.TS);
+        expect(file.statements).toHaveLength(3);
+    });
 });

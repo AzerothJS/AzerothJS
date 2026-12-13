@@ -44,7 +44,7 @@ const DIVERGENCES = {
     D2: 'An implements entry and an interface extends entry are TypeReference nodes in TypeScript 7 (TypeScript 6: ExpressionWithTypeArguments).',
     D3: 'TypeScript 7 parses defer and source phase imports and scans `source` as a keyword.',
     D5: 'The JavaScript tables of TypeScript 7.1 swap U+1680 (a space) and U+1685 (an Ogham letter): scanner and getStart.',
-    D6: 'A lone surrogate reaches TypeScript 7 as U+FFFD (its server reads JSON), so a literal holding one reads U+FFFD.',
+    D6: 'A lone surrogate reaches TypeScript 7 as U+E000 (its server reads JSON), so a literal holding one reads U+E000.',
     D8: 'The TypeScript 7 scanner reports a shebang as Unknown (TypeScript 6: ShebangTrivia).',
     D9: 'The TypeScript 7 parser reads U+2028 and U+2029 as part of a regular expression; TypeScript 6 ends it there (TS1161), as ECMAScript requires.',
     RE: 'TypeScript 6 overflowed its stack on this input; the TypeScript 7 result was reviewed by hand.'
@@ -153,6 +153,12 @@ const classify = (text, six, seven) =>
     {
         if (a[i] === b[i])
         {
+            continue;
+        }
+        // D6: a lone surrogate in a literal's text reads U+E000, nothing else on the line.
+        if (/\\ud[89a-f][0-9a-f]{2}/.test(a[i]) && a[i].replace(/\\ud[89a-f][0-9a-f]{2}/g, '\uE000') === b[i])
+        {
+            ids.add('D6');
             continue;
         }
         if (a[i].replace(/^OmittedExpression /, 'BindingElement ') === b[i])
@@ -316,7 +322,7 @@ for (const input of inputs.values())
     }
     else if (six.tree !== seven.tree || six.error !== seven.error)
     {
-        const id = classify(input.text, six, seven) ?? (['D3', 'D6', 'D9'].includes(input.reviewed) ? input.reviewed : null);
+        const id = classify(input.text, six, seven) ?? (['D3', 'D9'].includes(input.reviewed) ? input.reviewed : null);
         if (id === null)
         {
             unclassified.push({ text: input.text.slice(0, 60), error6: six.error, error7: seven.error });

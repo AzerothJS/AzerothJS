@@ -142,6 +142,14 @@ describe('regionFacts against the TypeScript 6 baseline', () =>
         expect(golden.entries).toHaveLength(56);
         expect(failures.length, report(failures)).toBe(0);
     });
+
+    it('reads a region with a lone surrogate in code as its ASCII twin', () =>
+    {
+        const region = (unit: string): string => `x${ unit }; if (a) {}\n/[}]/.test("}")`;
+        const twin = [...regionFacts(region('q'), 0)];
+        expect(twin).not.toEqual([]);
+        expect([...regionFacts(region(String.fromCharCode(0xD800)), 0)]).toEqual(twin);
+    });
 });
 
 describe('the code walker against the TypeScript 6 baseline', () =>

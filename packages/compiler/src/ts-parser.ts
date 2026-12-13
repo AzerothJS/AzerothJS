@@ -64,6 +64,37 @@ let startFailure: { cause: unknown } | undefined;
 const cache = new Map<string, SourceFile>();
 let cached = 0;
 
+// Sent for a lone surrogate: the server parses it as TypeScript 6 parsed the surrogate, in one code unit.
+const STAND_IN = String.fromCharCode(0xE000);
+
+/** The text as the server can read it: JSON cannot carry a lone surrogate. */
+function wellFormed(text: string): string
+{
+    if (text.isWellFormed())
+    {
+        return text;
+    }
+    let sent = '';
+    for (let i = 0; i < text.length; i++)
+    {
+        const code = text.charCodeAt(i);
+        if (code < 0xD800 || code > 0xDFFF)
+        {
+            sent += text[i];
+        }
+        else if (code <= 0xDBFF && i + 1 < text.length && text.charCodeAt(i + 1) >= 0xDC00 && text.charCodeAt(i + 1) <= 0xDFFF)
+        {
+            sent += text.slice(i, i + 2);
+            i++;
+        }
+        else
+        {
+            sent += STAND_IN;
+        }
+    }
+    return sent;
+}
+
 function closeQuietly(api: API | undefined): void
 {
     try
@@ -130,14 +161,14 @@ export function parseSource(text: string, kind: ScriptKind.TS | ScriptKind.TSX):
         cache.set(key, hit);
         return hit;
     }
+    // The server drops a leading byte-order mark from the text while keeping it in node positions. The stand-ins are
+    // one code unit each, so every position in the tree stays the same. Prepared outside the request, so a caller's
+    // error is not taken for a server failure.
+    const sent = wellFormed(text.charCodeAt(0) === 0xFEFF ? ` ${ text.slice(1) }` : text);
     server ??= startServer();
     let lease: RetainedSourceFile;
     try
     {
-        // The server reads requests as JSON, which cannot carry a lone surrogate, and drops a leading byte-order
-        // mark from the text while keeping it in node positions. U+FFFD and a space are one code unit each, so
-        // every position in the tree stays the same.
-        const sent = (text.charCodeAt(0) === 0xFEFF ? ` ${ text.slice(1) }` : text).toWellFormed();
         lease = server.createSourceFile(kind === ScriptKind.TSX ? '/azeroth-slice.tsx' : '/azeroth-slice.ts', sent, { scriptKind: kind });
     }
     catch (cause)

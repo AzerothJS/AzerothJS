@@ -70,7 +70,7 @@ const ALLOWED = new Map<string, string>([
     ['project.ts > generateVirtualCode > emitCode', 'rethrows everything but a RangeError, which it reports'],
     ['ts-parser.ts > closeQuietly > close', 'closes a server that already failed'],
     ['ts-parser.ts > startServer > dispose', 'turns a start-up failure into the ParseServerError, or lets a RangeError through'],
-    ['ts-parser.ts > parseSource > toWellFormed', 'turns a request failure into the ParseServerError, or lets a RangeError through'],
+    ['ts-parser.ts > parseSource > createSourceFile', 'turns a request failure into the ParseServerError, or lets a RangeError through'],
     ['ts-parser.ts > parseSource > dispose', 'a failed release keeps the complete tree and replaces the server'],
     ['vite.ts > compilerVersion > parse', 'reads a manifest'],
     ['vite.ts > collectFiles > readdirSync', 'reads a directory listing']
