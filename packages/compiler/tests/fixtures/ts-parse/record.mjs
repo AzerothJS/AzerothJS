@@ -7,7 +7,9 @@
 // Expected values come from TypeScript 6 (`typescript`, in process), which the compiler parsed with before TypeScript
 // 7. Every input is also parsed by the compiler's own parser (src/ts-parser.ts) and scanned by its scanToken; where
 // the two differ, the difference must be one of the known divergences below, applied exactly, and the entry then
-// expects the TypeScript 7 result with the TypeScript 6 result kept beside it. Anything else aborts.
+// expects the TypeScript 7 result with the TypeScript 6 result kept beside it. Anything else aborts. Each entry ends
+// with its parse-error starts: TypeScript 6's, which the facade's parseErrorPositions must give, or under a divergence
+// that explains them, { seven, six }.
 // The walker and facts goldens (walker-golden.json, facts-golden.json) were recorded once from the TypeScript 6
 // walker before the switch and are not written here.
 import { createRequire, registerHooks } from 'node:module';
@@ -33,7 +35,7 @@ if (checkAt !== -1)
 }
 const require = createRequire(import.meta.url);
 const ts6 = require('typescript');
-const { parseSource } = await import(pathToFileURL(path.join(here, '../../../src/ts-parser.ts')).href);
+const { parseErrorPositions, parseSource } = await import(pathToFileURL(path.join(here, '../../../src/ts-parser.ts')).href);
 const { scanToken } = await import(pathToFileURL(path.join(here, '../../../src/code-walker.ts')).href);
 const ast7 = await import('typescript7/ast');
 const { kindNamer, serializeTree, treeHash } = await import(pathToFileURL(path.join(here, 'serialize.ts')).href);
@@ -44,11 +46,16 @@ const DIVERGENCES = {
     D2: 'An implements entry and an interface extends entry are TypeReference nodes in TypeScript 7 (TypeScript 6: ExpressionWithTypeArguments).',
     D3: 'TypeScript 7 parses defer and source phase imports and scans `source` as a keyword.',
     D5: 'The JavaScript tables of TypeScript 7.1 swap U+1680 (a space) and U+1685 (an Ogham letter): scanner and getStart.',
-    D6: 'A lone surrogate reaches TypeScript 7 as U+E000 (its server reads JSON), so a literal holding one reads U+E000.',
+    D6: 'A lone surrogate reaches TypeScript 7 as a private-use stand-in, U+E000 unless the text holds it (its server reads JSON), so a literal holding one reads the stand-in.',
     D8: 'The TypeScript 7 scanner reports a shebang as Unknown (TypeScript 6: ShebangTrivia).',
     D9: 'The TypeScript 7 parser reads U+2028 and U+2029 as part of a regular expression; TypeScript 6 ends it there (TS1161), as ECMAScript requires.',
     RE: 'TypeScript 6 overflowed its stack on this input; the TypeScript 7 result was reviewed by hand.'
 };
+
+/** The divergences that also move parse-error starts: D3 and D9 parse where TypeScript 6 reported errors. */
+const ERROR_START_DIVERGENCES = new Set(['D3', 'D9', 'RE']);
+
+const sameStarts = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Hand-written inputs. `id` marks a base whose difference is reviewed (D3, D6) and applies to its variants too. */
 const TARGETED = [
@@ -117,7 +124,8 @@ const parse6 = (text, tsx) =>
     try
     {
         const file = ts6.createSourceFile('/azeroth-slice.ts', text, ts6.ScriptTarget.Latest, true, tsx ? ts6.ScriptKind.TSX : ts6.ScriptKind.TS);
-        return { tree: serializeTree(file, name6, ts6.NodeFlags), error: (file.parseDiagnostics ?? []).length > 0 };
+        const starts = [...new Set((file.parseDiagnostics ?? []).map((d) => d.start))].sort((a, b) => a - b);
+        return { tree: serializeTree(file, name6, ts6.NodeFlags), error: (file.parseDiagnostics ?? []).length > 0, starts };
     }
     catch (error)
     {
@@ -132,7 +140,7 @@ const parse6 = (text, tsx) =>
 const parse7 = (text, tsx) =>
 {
     const file = parseSource(text, tsx ? ast7.ScriptKind.TSX : ast7.ScriptKind.TS);
-    return { tree: serializeTree(file, name7, ast7.NodeFlags), error: (file.flags & ast7.NodeFlags.ThisNodeOrAnySubNodesHasError) !== 0 };
+    return { tree: serializeTree(file, name7, ast7.NodeFlags), error: (file.flags & ast7.NodeFlags.ThisNodeOrAnySubNodesHasError) !== 0, starts: parseErrorPositions(file) };
 };
 
 /** The divergence that turns TypeScript 6's result into 7's exactly, or null. */
@@ -155,8 +163,9 @@ const classify = (text, six, seven) =>
         {
             continue;
         }
-        // D6: a lone surrogate in a literal's text reads U+E000, nothing else on the line.
-        if (/\\ud[89a-f][0-9a-f]{2}/.test(a[i]) && a[i].replace(/\\ud[89a-f][0-9a-f]{2}/g, '\uE000') === b[i])
+        // D6: a lone surrogate in a literal's text reads the stand-in, nothing else on the line.
+        const standIn = [...b[i]].find((c) => c >= '\uE000' && c <= '\uF8FF' && !a[i].includes(c));
+        if (standIn !== undefined && /\\ud[89a-f][0-9a-f]{2}/.test(a[i]) && a[i].replace(/\\ud[89a-f][0-9a-f]{2}/g, standIn) === b[i])
         {
             ids.add('D6');
             continue;
@@ -199,17 +208,18 @@ if (checkAt !== -1)
     // Every committed expectation against the other install; TypeScript 6 is not needed.
     const fixture = JSON.parse(readFileSync(parseFixture, 'utf8'));
     const decoded = [
-        ...fixture.bases.map(([text, tsx, origin, error, tree]) => ({ text, tsx, origin, error, tree })),
-        ...fixture.edits.map(([base, prefix, inserted, suffix, origin, error, tree]) =>
+        ...fixture.bases.map((row) => ({ text: row[0], tsx: row[1], origin: row[2], error: row[3], tree: row[4], starts: row.at(-1) })),
+        ...fixture.edits.map((row) =>
         {
-            const [text, tsx] = fixture.bases[base];
-            return { text: text.slice(0, prefix) + inserted + text.slice(text.length - suffix), tsx, origin, error, tree };
+            const [text, tsx] = fixture.bases[row[0]];
+            return { text: text.slice(0, row[1]) + row[2] + text.slice(text.length - row[3]), tsx, origin: row[4], error: row[5], tree: row[6], starts: row.at(-1) };
         })
     ];
     const parseMismatches = decoded.filter((entry) =>
     {
         const seven = parse7(entry.text, entry.tsx === 1);
-        return treeHash(seven.tree) !== entry.tree || (seven.error ? 1 : 0) !== entry.error;
+        return treeHash(seven.tree) !== entry.tree || (seven.error ? 1 : 0) !== entry.error
+            || !sameStarts(seven.starts, Array.isArray(entry.starts) ? entry.starts : entry.starts.seven);
     });
     const scan = JSON.parse(readFileSync(scanFixture, 'utf8'));
     const scanMismatches = [];
@@ -319,6 +329,7 @@ for (const input of inputs.values())
             continue;
         }
         row.divergence = 'RE';
+        row.starts = { seven: seven.starts, six: null };
     }
     else if (six.tree !== seven.tree || six.error !== seven.error)
     {
@@ -329,6 +340,22 @@ for (const input of inputs.values())
             continue;
         }
         Object.assign(row, { error: seven.error, tree: treeHash(seven.tree), divergence: id, error6: six.error, tree6: treeHash(six.tree) });
+    }
+    if (six !== null)
+    {
+        if (sameStarts(six.starts, seven.starts))
+        {
+            row.starts = six.starts;
+        }
+        else if (ERROR_START_DIVERGENCES.has(row.divergence))
+        {
+            row.starts = { seven: seven.starts, six: six.starts };
+        }
+        else
+        {
+            unclassified.push({ text: input.text.slice(0, 60), reason: 'error starts differ', six: six.starts, seven: seven.starts });
+            continue;
+        }
     }
     entries.push(row);
 }
@@ -374,7 +401,7 @@ for (const entry of entries.filter((e) => !isBase(e)))
     {
         throw new Error(`no single edit of a base reproduces ${ JSON.stringify(entry.text.slice(0, 40)) }`);
     }
-    edits.push([best.index, best.prefix, best.inserted, best.suffix, entry.origin, ...expected(entry)]);
+    edits.push([best.index, best.prefix, best.inserted, best.suffix, entry.origin, ...expected(entry), entry.starts]);
 }
 
 // ---- scan corpus: committed texts and steps (or the bootstrap record), plus every token start of the targeted texts
@@ -510,7 +537,8 @@ const header = {
     recordedWith: `typescript ${ ts6.version } in process, checked against the compiler's TypeScript 7 parser and scanner`,
     note: 'Expected values from TypeScript 6. An entry with a divergence id expects TypeScript 7; the TypeScript 6 values follow the id.'
 };
-writeFileSync(parseFixture, asciiJson({ ...header, divergences: DIVERGENCES, bases: bases.map((e) => [e.text, e.tsx ? 1 : 0, e.origin, ...expected(e)]), edits }));
+const parseNote = `${ header.note } The last value is the parse-error starts, or { seven, six } where the divergence moves them.`;
+writeFileSync(parseFixture, asciiJson({ ...header, note: parseNote, divergences: DIVERGENCES, bases: bases.map((e) => [e.text, e.tsx ? 1 : 0, e.origin, ...expected(e), e.starts]), edits }));
 writeFileSync(scanFixture, asciiJson({ ...header, divergences: DIVERGENCES, kinds: kindList, texts: perText }));
 const byOrigin = {};
 for (const entry of entries)

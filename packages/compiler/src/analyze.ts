@@ -25,7 +25,7 @@
  * @internal Compiler analysis stage; not part of the package's public API.
  */
 
-import * as ts from 'typescript';
+import * as ts from 'typescript7/ast';
 
 import type { MarkupContext, Span, MarkupElement, MarkupFragment, MarkupChild } from './types.ts';
 import type { ComponentDecl } from './ast.ts';
@@ -397,8 +397,7 @@ export function arrayFormEachName(
         // the rows wire; only the EMPTY alternative is admitted, because any other branch could
         // contribute foreign elements.
         const isEmptyArray = (candidate: ts.Expression): boolean =>
-            ts.isArrayLiteralExpression(unwrap(candidate)) && unwrap(candidate).getChildCount() >= 0
-            && (unwrap(candidate) as ts.ArrayLiteralExpression).elements.length === 0;
+            ts.isArrayLiteralExpression(unwrap(candidate)) && (unwrap(candidate) as ts.ArrayLiteralExpression).elements.length === 0;
         if (ts.isConditionalExpression(node))
         {
             const whenTrue = unwrap(node.whenTrue);
@@ -794,7 +793,7 @@ function isPure(node: ts.Node): boolean
             pure = false;
             return;
         }
-        ts.forEachChild(n, visit);
+        n.forEachChild(visit);
     };
     visit(node);
     return pure;

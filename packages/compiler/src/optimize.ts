@@ -19,11 +19,12 @@
  * @internal Compiler optimization stage; not part of the package's public API.
  */
 
-import * as ts from 'typescript';
+import * as ts from 'typescript7/ast';
 
 import type { RenderPlan, TemplateNode, StaticAttr, Binding } from './ir.ts';
 
 import { CONTENT_PROPERTIES, isAriaStateAttribute, isChildResolvedProperty, isTextValueProperty } from 'azerothjs/semantics';
+import { literalText } from './ts-parser.ts';
 import { parseExpressionSlice } from './ts-slice.ts';
 
 /**
@@ -231,11 +232,11 @@ function evalConst(node: ts.Expression): { value: string | number | boolean } | 
 {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
     {
-        return { value: node.text };
+        return { value: literalText(node) };
     }
     if (ts.isNumericLiteral(node))
     {
-        return { value: Number(node.text) };
+        return { value: Number(literalText(node)) };
     }
     if (node.kind === ts.SyntaxKind.TrueKeyword)
     {

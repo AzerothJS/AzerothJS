@@ -4,7 +4,8 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import * as ts from 'typescript';
+import * as ts from 'typescript7/ast';
+import { nodeStart, nodeText } from './ts-parser.ts';
 import { rewritePropDefault } from './rewrite.ts';
 import { parsePropsPattern } from './ts-slice.ts';
 import { isPropDefaultWrite } from './prop-default-write.ts';
@@ -55,13 +56,13 @@ export function componentPropAliases(source: string, component: ComponentDecl, p
     function containsName(node: ts.Node): boolean
     {
         return ts.isIdentifier(node) || node.kind === ts.SyntaxKind.ThisKeyword
-            || ts.forEachChild(node, child => containsName(child) || undefined) === true;
+            || node.forEachChild(child => containsName(child) || undefined) === true;
     }
 
     // First assign the spelling of every alias, without expanding its initializer into its users.
     const propAliases = parsePropsPattern(source.slice(pattern.start, pattern.end), propReceiver, (expr, earlier, offset) =>
     {
-        const raw = expr.getText();
+        const raw = nodeText(expr);
         if (!containsName(expr))
         {
             return raw;
@@ -79,13 +80,13 @@ export function componentPropAliases(source: string, component: ComponentDecl, p
             const binding = bindings.get(id.text);
             if (!binding)
             {
-                return id.getText();
+                return nodeText(id);
             }
             if (isPropDefaultWrite(id))
             {
                 // The expression parser surrounds this source slice with one opening parenthesis.
-                propDefaultWrites.push({ name: id.text, start: fallback.start + id.getStart() - 1, end: fallback.start + id.end - 1 });
-                return id.getText();
+                propDefaultWrites.push({ name: id.text, start: fallback.start + nodeStart(id) - 1, end: fallback.start + id.end - 1 });
+                return nodeText(id);
             }
             binding.usedEarly ||= binding.order >= fallback.earlier;
             binding.reader ??= fresh('__azRead');

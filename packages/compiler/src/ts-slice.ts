@@ -12,7 +12,7 @@
  * ONE slice at a time (a declaration, an effect block, or a markup hole/attribute expression) rather
  * than projecting the whole body.
  *
- * `ts.createSourceFile` is parser-only (no Program, no type checker) and is error-tolerant: it never
+ * The TypeScript parser ({@link parseSource}) builds no program and runs no type checker, and it never
  * throws on malformed input, returning a tree with error nodes instead. Each helper also returns
  * `mapPos`, which translates a position inside the parsed slice back to an offset in the original
  * source - a CONSTANT shift, because the slice is parsed verbatim or wrapped in a fixed-length prefix.
@@ -22,7 +22,9 @@
  * @internal Compiler analysis support; not part of the package's public API.
  */
 
-import * as ts from 'typescript';
+import * as ts from 'typescript7/ast';
+
+import { hasParseError, literalText, nodeStart, nodeText, parseSource } from './ts-parser.ts';
 
 import type { StateDecl, DerivedDecl, DeferredDecl, ResourceDecl, StreamDecl, StoreDecl, SelectorDecl, FormDecl } from './ast.ts';
 import type { Span } from './types.ts';
@@ -58,8 +60,7 @@ export interface ParsedDeclaration extends ParsedSlice
     /**
      * True when the slice parsed without recovery. False means every node here may be an
      * error-recovery artifact - an ABSENT initializer then does not mean "none written",
-     * it means TypeScript could not see one. `parseDiagnostics` is internal API, so an
-     * undefined read degrades to clean rather than guessing dirty.
+     * it means TypeScript could not see one.
      */
     clean: boolean;
 }
@@ -67,7 +68,7 @@ export interface ParsedDeclaration extends ParsedSlice
 /** Common parse options - latest syntax, parent pointers on (so `getText` works). */
 function parse(text: string): ts.SourceFile
 {
-    return ts.createSourceFile('azeroth-slice.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    return parseSource(text, ts.ScriptKind.TS);
 }
 
 /** The constant prefix that makes a value expression a parseable statement. */
@@ -137,10 +138,9 @@ function readValueEnd(code: string): { end: number; dirty: boolean }
         ? statement.declarationList.declarations[0]
         : undefined;
     const initializer = declaration?.initializer;
-    const parseDiagnostics = (sourceFile as unknown as { parseDiagnostics?: unknown[] }).parseDiagnostics;
     return {
         end: initializer !== undefined ? initializer.getEnd() - VALUE_PREFIX.length : code.length,
-        dirty: parseDiagnostics !== undefined && parseDiagnostics.length > 0
+        dirty: hasParseError(sourceFile)
     };
 }
 
@@ -254,16 +254,15 @@ export function parseDeclarationSlice(
         return null;
     }
 
-    const parseDiagnostics = (sourceFile as unknown as { parseDiagnostics?: unknown[] }).parseDiagnostics;
     return {
         sourceFile,
         mapPos,
-        name: declaration.name.getText(sourceFile),
+        name: nodeText(declaration.name, sourceFile),
         firstEnd: declaration.initializer ? mapPos(declaration.initializer.end)
             : declaration.type ? mapPos(declaration.type.end) : nameEnd,
         type: declaration.type,
         initializer: declaration.initializer,
-        clean: parseDiagnostics === undefined || parseDiagnostics.length === 0
+        clean: !hasParseError(sourceFile)
     };
 }
 
@@ -275,7 +274,7 @@ export function declarationTail(source: string, decl: Parameters<typeof parseDec
     {
         // Raw TS can end a value inside markup text, or run through a later comma.
         // Mask complete markup operands before asking the emitter's value parser for its end.
-        const start = parsed.mapPos(parsed.initializer.getStart(parsed.sourceFile));
+        const start = parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile));
         const raw = source.slice(start, decl.valueEnd);
         if (raw.includes('<') || raw.includes('{'))
         {
@@ -328,9 +327,13 @@ export function formFieldKeys(source: string, decl: FormDecl): { keys: string[];
             continue;
         }
         const name = property.name;
-        if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name))
+        if (ts.isIdentifier(name))
         {
             keys.push(name.text);
+        }
+        else if (ts.isStringLiteral(name) || ts.isNumericLiteral(name))
+        {
+            keys.push(literalText(name));
         }
         else
         {
@@ -360,12 +363,12 @@ function parseFactoryOptions(optionsText: string): FactoryOptionSpans | null
     {
         return null;
     }
-    const span = (node: ts.Node): Span => ({ start: node.getStart(sf) - prefix.length, end: node.getEnd() - prefix.length });
+    const span = (node: ts.Node): Span => ({ start: nodeStart(node, sf) - prefix.length, end: node.getEnd() - prefix.length });
     let source: Span | null = null;
     const rest: Span[] = [];
     for (const prop of init.properties)
     {
-        if (ts.isPropertyAssignment(prop) && prop.name.getText(sf) === 'source')
+        if (ts.isPropertyAssignment(prop) && nodeText(prop.name, sf) === 'source')
         {
             source = span(prop.initializer);
         }
@@ -497,11 +500,11 @@ export function parseComponentParam(paramText: string, base: number): ComponentP
     }
     const shift = base - PARAM_WRAPPER_PREFIX.length;
     const typeSpan = param.type !== undefined
-        ? { start: param.type.getStart(sf) + shift, end: param.type.getEnd() + shift }
+        ? { start: nodeStart(param.type, sf) + shift, end: param.type.getEnd() + shift }
         : null;
     const isPattern = ts.isObjectBindingPattern(param.name);
     const patternSpan = isPattern
-        ? { start: param.name.getStart(sf) + shift, end: param.name.getEnd() + shift }
+        ? { start: nodeStart(param.name, sf) + shift, end: param.name.getEnd() + shift }
         : null;
     const identName = ts.isIdentifier(param.name) ? param.name.text : null;
     const hasRest = ts.isObjectBindingPattern(param.name)
@@ -521,7 +524,7 @@ export function parseComponentParam(paramText: string, base: number): ComponentP
  * @internal
  */
 export function parsePropsPattern(patternText: string, receiver = 'props',
-    defaultValue: (expr: ts.Expression, earlierBindings: number, offset: number) => string = expr => expr.getText()): Map<string, string>
+    defaultValue: (expr: ts.Expression, earlierBindings: number, offset: number) => string = expr => nodeText(expr)): Map<string, string>
 {
     const aliases = new Map<string, string>();
     const sf = parse(`const ${ patternText } = __props;`);
@@ -546,17 +549,23 @@ export function parsePropsPattern(patternText: string, receiver = 'props',
             {
                 continue; // rest element - handled by a codegen diagnostic
             }
+            // An object pattern element always has a name; only an array hole has none.
+            const name = element.name as ts.BindingName;
             let prop: string | null = null;
             if (element.propertyName !== undefined)
             {
-                if (ts.isIdentifier(element.propertyName) || ts.isStringLiteralLike(element.propertyName) || ts.isNumericLiteral(element.propertyName))
+                if (ts.isIdentifier(element.propertyName))
                 {
                     prop = element.propertyName.text;
                 }
+                else if (ts.isStringLiteralLikeNode(element.propertyName) || ts.isNumericLiteral(element.propertyName))
+                {
+                    prop = literalText(element.propertyName);
+                }
             }
-            else if (ts.isIdentifier(element.name))
+            else if (ts.isIdentifier(name))
             {
-                prop = element.name.text;
+                prop = name.text;
             }
             if (prop === null || !/^[A-Za-z_$][\w$]*$/.test(prop))
             {
@@ -566,19 +575,19 @@ export function parsePropsPattern(patternText: string, receiver = 'props',
             if (element.initializer !== undefined)
             {
                 const expr = element.initializer;
-                const fallback = defaultValue(expr, aliases.size, expr.getStart(sf) - 'const '.length);
+                const fallback = defaultValue(expr, aliases.size, nodeStart(expr, sf) - 'const '.length);
                 read = `(${ read } ?? (${ fallback }))`;
             }
-            if (ts.isObjectBindingPattern(element.name))
+            if (ts.isObjectBindingPattern(name))
             {
-                walk(element.name, read); // nested: descend with the extended accessor
+                walk(name, read); // nested: descend with the extended accessor
                 continue;
             }
-            if (!ts.isIdentifier(element.name))
+            if (!ts.isIdentifier(name))
             {
                 continue; // array pattern or other - not aliased
             }
-            aliases.set(element.name.text, read);
+            aliases.set(name.text, read);
         }
     };
     walk(decl.name, receiver);

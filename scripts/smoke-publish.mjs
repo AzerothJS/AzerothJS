@@ -205,6 +205,37 @@ console.log('projection OK: markup that only the TypeScript 7 parser can find is
     writeFileSync(path.join(consumer, 'projection.mjs'), projection);
     run('node projection.mjs', consumer);
 
+    // The code inside a component is read by the same parser: an array hole in a handler binds nothing and the state
+    // read beside it is still rewritten, and a destructured prop default reads the prop. generateModule is internal, so
+    // it is imported from the installed dist by path, as the checker is above.
+    const lowering = `
+import { generateModule } from './node_modules/@azerothjs/compiler/dist/codegen.js';
+const source = [
+    "export default component Pairs({ label = 'none' }: { label?: string })",
+    '{',
+    '    state pair = [1, 2];',
+    '    function take()',
+    '    {',
+    '        const [, second] = pair;',
+    '        console.log(second);',
+    '    }',
+    '    <button onClick={ take }>{ label }</button>',
+    '}',
+    ''
+].join(String.fromCharCode(10));
+const { code } = generateModule(source, 'pairs.azeroth');
+for (const expected of ['const [, second] = pair();', "props.label ?? ('none')"])
+{
+    if (!code.includes(expected))
+    {
+        throw new Error('the lowered component lacks ' + expected + ': ' + code);
+    }
+}
+console.log('lowering OK: an array hole in a handler and a prop default');
+`;
+    writeFileSync(path.join(consumer, 'lowering.mjs'), lowering);
+    run('node lowering.mjs', consumer);
+
     // No installed file may reference a sourcemap: the tarballs exclude
     // `dist/**/*.map`, so ANY surviving `sourceMappingURL` comment is a dangling
     // reference that consumer tooling (vitest stack mapping, editors) chases into

@@ -5,11 +5,12 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import * as ts from 'typescript';
+import * as ts from 'typescript7/ast';
 import type { AzerothDiagnostic } from './diagnostics.ts';
 import { DECLARATION_KEYWORDS, SOURCE_KINDS } from './keyword-spec.ts';
 import { visitStatementListExpressions } from './lower-reactive.ts';
 import { declaredName, skipTrivia } from './parser.ts';
+import { nodeStart, nodeText, parseErrorPositions } from './ts-parser.ts';
 
 const SOURCE_WORDS: ReadonlySet<string> = SOURCE_KINDS;
 // A comment may separate either word. The parsed statement establishes actual ownership.
@@ -43,7 +44,7 @@ function computedNameEnd(node: ts.Node, position: number): number | undefined
     {
         return undefined;
     }
-    return ts.isComputedPropertyName(node) ? node.end : ts.forEachChild(node, child => computedNameEnd(child, position));
+    return ts.isComputedPropertyName(node) ? node.end : node.forEachChild(child => computedNameEnd(child, position));
 }
 
 /** Locate malformed operator-name declarations left opaque by the parser's valid-declaration gate. */
@@ -64,7 +65,7 @@ export function diagnoseOperatorDeclarationTails(
         {
             return;
         }
-        const keyword = word.getText(sourceFile);
+        const keyword = nodeText(word, sourceFile);
         const allowed = componentBody && ts.isSourceFile(owner) ? DECLARATION_KEYWORDS : SOURCE_WORDS;
         if (!allowed.has(keyword))
         {
@@ -84,8 +85,7 @@ export function diagnoseOperatorDeclarationTails(
         }
         if (errors === undefined)
         {
-            const parsed = sourceFile as ts.SourceFile & { parseDiagnostics?: readonly ts.DiagnosticWithLocation[] };
-            errors = (parsed.parseDiagnostics ?? []).map(d => mapPos(d.start)).sort((a, b) => a - b);
+            errors = parseErrorPositions(sourceFile).map(p => mapPos(p)).sort((a, b) => a - b);
         }
         let last = statement;
         let successor = owner.statements[index + 1];
@@ -109,8 +109,9 @@ export function diagnoseOperatorDeclarationTails(
                 error = nextError(errors, mapPos(computedEnd));
             }
             const sameLineError = error === afterType && !/[\r\n\u2028\u2029]/.test(code.slice(typeEnd, afterType));
+            // A prefix ?T or !T: its operand starts after the node does.
             const jsdoc = cast.type.kind === ts.SyntaxKind.JSDocAllType
-                || ((ts.isJSDocNonNullableType(cast.type) || ts.isJSDocNullableType(cast.type)) && !cast.type.postfix);
+                || ((ts.isJSDocNonNullableType(cast.type) || ts.isJSDocNullableType(cast.type)) && cast.type.type.pos !== cast.type.pos);
             if (!jsdoc && error !== tail && error >= typeEnd && !sameLineError)
             {
                 return;
@@ -124,7 +125,7 @@ export function diagnoseOperatorDeclarationTails(
             {
                 return;
             }
-            if (!successor || !ts.isExpressionStatement(successor) || mapPos(successor.getStart(sourceFile)) !== nameAt)
+            if (!successor || !ts.isExpressionStatement(successor) || mapPos(nodeStart(successor, sourceFile)) !== nameAt)
             {
                 return;
             }
@@ -146,7 +147,7 @@ export function diagnoseOperatorDeclarationTails(
         let end = Math.min(code.length, mapPos(last.end));
         const boundary = skipTrivia(code, end);
         if (successor && code[end - 1] !== ';' && nextError(errors, boundary) === boundary
-            && !/[\r\n\u2028\u2029]/.test(code.slice(end, mapPos(successor.getStart(sourceFile)))))
+            && !/[\r\n\u2028\u2029]/.test(code.slice(end, mapPos(nodeStart(successor, sourceFile)))))
         {
             end = Math.min(code.length, mapPos(successor.end));
         }

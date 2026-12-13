@@ -61,7 +61,7 @@
  * @see {@link diagnoseModule} - diagnose a whole module
  */
 
-import * as ts from 'typescript';
+import * as ts from 'typescript7/ast';
 
 import type { MarkupAttribute, MarkupElement, MarkupFragment } from './types.ts';
 import type { ComponentDecl, ModuleItem } from './ast.ts';
@@ -113,7 +113,7 @@ import { createMarkupSearch, findMarkupStart, isIdentStart, isIdentPart, isWhite
 import { traverseReactive } from './walk.ts';
 import { isSetupHandler, setupHandlerMessage } from './handler.ts';
 import { assignToDerivedMessage } from './rewrite.ts';
-import { rethrowParseServerError } from './ts-parser.ts';
+import { literalText, nodeStart, nodeText, parseSource, rethrowParseServerError } from './ts-parser.ts';
 
 /** One AzerothJS semantic diagnostic over the original source. */
 export interface AzerothDiagnostic
@@ -431,20 +431,20 @@ export function diagnoseUnusedImports(source: string, compiledJs: string): Azero
     // (1) value usages, from the compiled JS AST (excluding the compiled import declarations themselves).
     const declared = new Set(bindings.map(b => b.name));
     const valueUsed = new Set<string>();
-    const sf = ts.createSourceFile('m.ts', compiledJs, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const sf = parseSource(compiledJs, ts.ScriptKind.TS);
     const visit = (n: ts.Node): void =>
     {
         if (ts.isImportDeclaration(n))
         {
             return; // an import binding referencing itself is not a use
         }
-        if (ts.isIdentifier(n) && declared.has(n.text) && !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n))
+        if (ts.isIdentifier(n) && declared.has(n.text) && !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) && !isDottedHeritageName(n))
         {
             valueUsed.add(n.text);
         }
-        ts.forEachChild(n, visit);
+        n.forEachChild(visit);
     };
-    ts.forEachChild(sf, visit);
+    sf.forEachChild(visit);
 
     const out: AzerothDiagnostic[] = [];
     for (const b of bindings)
@@ -665,7 +665,7 @@ function* embeddedSpans(source: string, component: ComponentDecl): Generator<[nu
             const parsed = parseDeclarationSlice(source, decl);
             if (parsed?.initializer)
             {
-                yield [parsed.mapPos(parsed.initializer.getStart(parsed.sourceFile)), decl.end];
+                yield [parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile)), decl.end];
             }
             else if (decl.optionsStart !== null && decl.optionsEnd !== null)
             {
@@ -797,7 +797,7 @@ function diagnoseDeclarationSlips(source: string, component: ComponentDecl, out:
             const parsed = parseDeclarationSlice(source, item);
             if (parsed?.initializer)
             {
-                const start = parsed.mapPos(parsed.initializer.getStart(parsed.sourceFile));
+                const start = parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile));
                 const end = source[item.valueEnd - 1] === ';' ? item.valueEnd - 1 : item.valueEnd;
                 flagged.push(...shapeDeclarations(source.slice(start, end), start, true, out));
             }
@@ -888,7 +888,7 @@ function diagnoseDeclarationShape(
     }
     const parsed = parseDeclarationSlice(source, decl);
     const init = parsed?.initializer;
-    const artifact = init && (init.getStart(parsed.sourceFile) === init.end || init.getText(parsed.sourceFile).startsWith('='));
+    const artifact = init && (nodeStart(init, parsed.sourceFile) === init.end || nodeText(init, parsed.sourceFile).startsWith('='));
     const tail = checkTail && parsed && !artifact ? declarationTail(source, decl, parsed) : null;
     if (tail)
     {
@@ -1203,7 +1203,7 @@ function diagnoseSelfWriteEffects(source: string, component: ComponentDecl, reac
                     code: 'azeroth/self-write-in-effect',
                     severity: 'warning',
                     message: `This \`effect\` updates \`${ target.text }\` from its own value - a synchronous feedback loop (the write re-triggers the effect). Compute the value with \`derived\`, or update a different state.`,
-                    start: mapPos(target.getStart(sourceFile)),
+                    start: mapPos(nodeStart(target, sourceFile)),
                     end: mapPos(target.getEnd())
                 });
             }
@@ -1714,7 +1714,7 @@ function diagnoseBindTargets(
                     const argument = node.argumentExpression;
                     if (ts.isStringLiteral(argument) || ts.isNoSubstitutionTemplateLiteral(argument))
                     {
-                        bracketKey = argument.text;
+                        bracketKey = literalText(argument);
                     }
                     else
                     {
@@ -1787,7 +1787,7 @@ function diagnoseBindTargets(
                 code: 'azeroth/row-name-collision',
                 severity: 'error',
                 message,
-                start: sliceStart + node.getStart(sourceFile),
+                start: sliceStart + nodeStart(node, sourceFile),
                 end: sliceStart + node.getEnd()
             });
         };
@@ -1825,7 +1825,7 @@ function diagnoseBindTargets(
             {
                 const rowName = node.expression.text;
                 const link = scope.rows.get(rowName) ?? null;
-                const field = node.argumentExpression.text;
+                const field = literalText(node.argumentExpression);
                 if (link !== null && !link.open && link.keys.has(field) && !keywords.has(rowName))
                 {
                     report(node, '`' + rowName + '["' + field + '"]` is not rewritten to the field '
@@ -1861,7 +1861,7 @@ function diagnoseBindTargets(
                     }
                 }
             }
-            ts.forEachChild(node, visitRead);
+            node.forEachChild(visitRead);
         };
         visitRead(sourceFile);
     };
@@ -2109,7 +2109,7 @@ function diagnoseReusedMarkupValues(source: string, component: ComponentDecl, ou
                 {
                     continue;
                 }
-                const at = item.start + initializer.getStart(sourceFile);
+                const at = item.start + nodeStart(initializer, sourceFile);
                 if (findMarkupStart(source, at) === at)
                 {
                     markupLocals.add(declaration.name.text);
@@ -2252,7 +2252,7 @@ export function moduleBindScope(source: string, items: readonly ModuleItem[], di
                     const local = spec.propertyName ?? spec.name;
                     if (!spec.isTypeOnly && ts.isIdentifier(local))
                     {
-                        localExports.push({ name: local.text, start: mapPos(local.getStart(sourceFile)), end: mapPos(local.end) });
+                        localExports.push({ name: local.text, start: mapPos(nodeStart(local, sourceFile)), end: mapPos(local.end) });
                     }
                 }
             }
@@ -2260,7 +2260,7 @@ export function moduleBindScope(source: string, items: readonly ModuleItem[], di
             {
                 // TypeScript parses the keyword of `state n = ...` as a standalone identifier.
                 // Only an actual declaration found by the lowerer at this position can match.
-                starts.add(statement.getStart(sourceFile));
+                starts.add(nodeStart(statement, sourceFile));
             }
             if (ts.isImportDeclaration(statement) && statement.importClause !== undefined
                 && statement.importClause.phaseModifier !== ts.SyntaxKind.TypeKeyword)
@@ -2270,7 +2270,7 @@ export function moduleBindScope(source: string, items: readonly ModuleItem[], di
                 {
                     imports.add(name);
                     if (BUILTIN_SET.has(name) && ts.isStringLiteral(statement.moduleSpecifier)
-                        && statement.moduleSpecifier.text !== 'azerothjs')
+                        && literalText(statement.moduleSpecifier) !== 'azerothjs')
                     {
                         shadowed.add(name);
                     }
@@ -2375,6 +2375,21 @@ function isSpellableField(text: string): boolean
     }
 }
 
+/** `B` in `implements a.B` or `interface I extends a.B`: a member of `a`, not a use of an import named `B`. */
+function isDottedHeritageName(id: ts.Identifier): boolean
+{
+    if (!ts.isQualifiedName(id.parent) || id.parent.right !== id)
+    {
+        return false;
+    }
+    let name: ts.Node = id.parent;
+    while (ts.isQualifiedName(name.parent))
+    {
+        name = name.parent;
+    }
+    return ts.isTypeReferenceNode(name.parent) && ts.isHeritageClause(name.parent.parent);
+}
+
 /** Adds every name a binding pattern declares (identifier, object or array pattern) to `into`. */
 function collectBoundNames(name: ts.BindingName, into: Set<string>): void
 {
@@ -2385,7 +2400,7 @@ function collectBoundNames(name: ts.BindingName, into: Set<string>): void
     }
     for (const element of name.elements)
     {
-        if (ts.isBindingElement(element))
+        if (element.name !== undefined)
         {
             collectBoundNames(element.name, into);
         }
@@ -2450,12 +2465,12 @@ function canonicalDottedChain(text: string): { canonical: string; wrapped: boole
                 const argument = node.argumentExpression;
                 const literal = ts.isStringLiteral(argument) || ts.isNoSubstitutionTemplateLiteral(argument);
                 if (node.questionDotToken !== undefined || !literal
-                    || !isSpellableField((argument).text))
+                    || !isSpellableField(literalText(argument)))
                 {
                     return null;
                 }
                 wrapped = true;
-                parts.unshift(argument.text);
+                parts.unshift(literalText(argument));
                 node = unwrap(node.expression);
                 continue;
             }
@@ -2519,7 +2534,7 @@ function regionScopeAt(sourceFile: ts.SourceFile, pos: number): Map<string, 'par
         {
             fromStatements(node.statements);
         }
-        else if (ts.isFunctionLike(node))
+        else if (ts.isSignatureDeclaration(node))
         {
             for (const parameter of node.parameters)
             {
@@ -2538,7 +2553,7 @@ function regionScopeAt(sourceFile: ts.SourceFile, pos: number): Map<string, 'par
         {
             declare(node.variableDeclaration.name, 'local');
         }
-        ts.forEachChild(node, visit);
+        node.forEachChild(visit);
     };
     visit(sourceFile);
     return scope;
@@ -2569,7 +2584,7 @@ function diagnoseDerivedWrites(source: string, component: ComponentDecl, analysi
                     code: 'azeroth/assign-to-derived',
                     severity: 'error',
                     message: assignToDerivedMessage(target.text, kind),
-                    start: mapPos(target.getStart(sourceFile)),
+                    start: mapPos(nodeStart(target, sourceFile)),
                     end: mapPos(target.getEnd())
                 });
             }

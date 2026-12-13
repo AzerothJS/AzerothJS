@@ -156,14 +156,16 @@ describe('dotted heritage names', () =>
         expect(unused("import * as a from './y.ts';\nclass X implements a.B {}\nexport const x = new X();\nexport component C()\n{\n    <p>x</p>\n}\n")).toEqual([]);
     });
 
-    it('report a row name in an implements clause as a read of the row', () =>
+    // TypeScript 7 parses a heritage name as a type (a QualifiedName), which reads nothing at run time; TypeScript 6
+    // parsed it as an expression and so reported a collision for erased syntax.
+    it('read a row name in a class expression, but not in its erased implements clause', () =>
     {
         const rows = (hole: string): number => diagnoseModule('export default component C() { form a[] = { x: "1" }; form b[] = { y: "2" };'
             + ` <div><For each={a.rows()} key={(row) => row.key} let={ row }><i>{${ hole }}</i></For>`
             + '<For each={b.rows()} key={(row) => row.key} let={ row }><b>{row.y}</b></For></div> }').filter((d) => d.code === 'azeroth/row-name-collision').length;
         expect(rows('row.x')).toBe(1);
         expect(rows(' (class extends row.x {}, 1) ')).toBe(1);
-        expect(rows(' (class implements row.x {}, 1) ')).toBe(1);
+        expect(rows(' (class implements row.x {}, 1) ')).toBe(0);
     });
 });
 
@@ -198,6 +200,71 @@ describe('JSDoc types in a declaration tail', () =>
         expect(projected('state x: /*c*/ ?number = 1;')).toBe('let x: /*c*/ ?number = (1 as /*c*/ ?number);');
         expect(projected('state x: /*c*/ number! = 1;')).toBe('let x: /*c*/ number! = (1 as /*c*/ number!);');
         expect(projected('state x: /*c*/ number = 1;')).toBe('let x: /*c*/ number = (1 as number);');
+    });
+});
+
+// None of these is valid TypeScript, and TypeScript 7 reads each differently from TypeScript 6.
+describe('malformed declarations TypeScript 7 reads differently', () =>
+{
+    const source = (line: string): string => `export component C()\n{\n    state count = 0;\n    ${ line }\n    <p>{ count }</p>\n}\n`;
+    const codes = (line: string): string[] => diagnoseModule(source(line)).map((d) => d.code);
+    const compiled = (line: string): string => attempt(() => generateModule(source(line), 'c.azeroth').code);
+
+    // TypeScript 6 read JSDoc types here, and @@ as two decorators: generateModule crashed with a TypeError on the cast
+    // and the effect, dropped the derived's type, and emitted the others for the bundler to reject.
+    it.each([
+        'state as function(string): number;',
+        'effect { state x: function(string): number = 1; }',
+        'state f: function(string): number = null;',
+        'derived g: function(): void = () => count;',
+        'state x: ?() => void = null;',
+        'state x = @@dec class {};'
+    ])('%j is a malformed declaration', (line) =>
+    {
+        expect(codes(line)).toEqual(['azeroth/malformed-declaration']);
+        expect(compiled(line)).toMatch(/^throws azeroth\/malformed-declaration: /);
+    });
+
+    // TypeScript 6 ended this value before the arrow and reported the rest as dropped. TypeScript 7 parses it to its end,
+    // so the output keeps it and the bundler rejects it, as it rejects `state x = 1 +;`.
+    it('a decorator in a declaration value reaches the output', () =>
+    {
+        expect(codes('state x = @ () => 1;')).toEqual([]);
+        expect(compiled('state x = @ () => 1;')).toContain('createSignal(@ () => 1)');
+    });
+});
+
+// TypeScript 6 parsed a source-phase import as a malformed import-equals declaration; TypeScript 7 parses the import.
+describe('a source-phase import', () =>
+{
+    it('is an import: binding to it is reported, as binding to any import is', () =>
+    {
+        const source = "import source wasm from './x.wasm';\nexport component C()\n{\n    <input bind:value={wasm} />\n}\n";
+        expect(diagnoseModule(source).map((d) => d.code)).toEqual(['azeroth/bind-target-not-reactive']);
+    });
+
+    it('shadows a builtin of the same name, as any import does', () =>
+    {
+        const source = "import source Show from './show.wasm';\nexport component C()\n{\n    state on = true;\n    <Show when={on}><p>x</p></Show>\n}\n";
+        const header = generateModule(source, 'c.azeroth').code.split('\n')[0] as string;
+        expect(header).toContain("from 'azerothjs/internal'");
+        expect(header).not.toContain('Show');
+    });
+});
+
+// The code walker parses a region whose first token is a numeral the server could not carry before the facade
+// respelled it.
+describe('a numeral at the start of a region the walker parses', () =>
+{
+    it.each([
+        ['a markup hole', "export component C(props: { s: string })\n{\n    <p>{ 1e6 > /x/.test(props.s) ? 'a' : 'b' }</p>\n}\n", "1e6 > /x/.test(props.s) ? 'a' : 'b'"],
+        ['a statement', 'export component C(props: { s: string })\n{\n    1e6 > /x/.test(props.s);\n    <p>x</p>\n}\n', '1e6 > /x/.test(props.s);'],
+        ['a statement, with 16 digits that round up', 'export component C(props: { s: string })\n{\n    9999999999999999 > /x/.test(props.s);\n    <p>x</p>\n}\n', '9999999999999999 > /x/.test(props.s);'],
+        ['a markup hole, with a point before the exponent', "export component C(props: { s: string })\n{\n    <p>{ 1.e6 > /x/.test(props.s) ? 'a' : 'b' }</p>\n}\n", "1.e6 > /x/.test(props.s) ? 'a' : 'b'"]
+    ])('compiles in %s', (_shape, source, kept) =>
+    {
+        expect(diagnoseModule(source)).toEqual([]);
+        expect(generateModule(source, 'c.azeroth').code).toContain(kept);
     });
 });
 

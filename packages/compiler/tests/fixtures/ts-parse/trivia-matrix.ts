@@ -55,6 +55,24 @@ export function triviaTexts(): TriviaText[]
         out.push({ label: `conflict ${ JSON.stringify(marker.slice(0, 7)) }`, text: `${ marker }a;` });
         out.push({ label: `conflict mid ${ JSON.stringify(marker.slice(0, 7)) }`, text: `let x = 1;\n${ marker }a;` });
     }
+    // Near misses: a marker only counts at the start of a line, as a run of seven, with text after it.
+    for (const [label, text] of [
+        ['mid-line after a comment', 'let a = 1 /* c */ <<<<<<< x;'],
+        ['mid-line equals', 'let a = 1; x =======\nb;'],
+        ['mid-line greater', 'f(a, /*c*/ >>>>>>> b);'],
+        ['equals ending the text', 'let a = 1\n======='],
+        ['greater ending the text', 'let a = 1\n>>>>>>>'],
+        ['less ending the text', 'let a = 1\n<<<<<<<'],
+        ['six equals', 'let a = 1\n====== b;'],
+        ['six less', 'let a = 1\n<<<<<< b;'],
+        ['after LS', `let a = 1${ cp(0x2028) }>>>>>>> x\nb;`],
+        ['after PS', `let a = 1${ cp(0x2029) }<<<<<<< x\nb;`],
+        ['after CR', 'let a = 1\r======= x\nb;'],
+        ['after CRLF', 'let a = 1\r\n||||||| x\n=======\nb;']
+    ] as const)
+    {
+        out.push({ label: `conflict near miss ${ label }`, text });
+    }
     for (const bang of ['#!/usr/bin/env node\n', `#!x${ cp(0x2028) }`, '#!x\r\n', '#!'])
     {
         out.push({ label: `shebang ${ JSON.stringify(bang) }`, text: `${ bang }a;` });

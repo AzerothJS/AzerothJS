@@ -52,7 +52,7 @@ import { lowerStatements, lowerExpression, watchDepGetters } from './lower-react
 import { renderSources, type ReactiveSources } from './dep.ts';
 import type { ComponentDecl } from './ast.ts';
 import { htmlTagOf, isTableLiteral, isReactive, type RenderPlan, type TemplateNode, type TemplateElement, type Binding, type TextBinding, type BindBinding, type EventBinding, type ClassBinding, type StyleBinding, type ReactiveExpr, type ComponentBinding, type ComponentChildren, type LetBinding, type PropEntry } from './ir.ts';
-import { rethrowParseServerError } from './ts-parser.ts';
+import { nodeStart, nodeText, rethrowParseServerError } from './ts-parser.ts';
 
 const RUNTIME_MODULE = 'azerothjs/internal';
 
@@ -461,8 +461,8 @@ function generateComponent(source: string, component: ComponentDecl, emit: Emit)
         if (item.kind === 'state')
         {
             const parsed = parseDeclarationSlice(source, item);
-            const init = parsed?.initializer ? projectedSpan(source, parsed.mapPos(parsed.initializer.getStart(parsed.sourceFile)), item.valueEnd, sources, emit, true) : 'undefined';
-            const typeArg = parsed?.type ? `<${ parsed.type.getText(parsed.sourceFile) }>` : '';
+            const init = parsed?.initializer ? projectedSpan(source, parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile)), item.valueEnd, sources, emit, true) : 'undefined';
+            const typeArg = parsed?.type ? `<${ nodeText(parsed.type, parsed.sourceFile) }>` : '';
             const rawOpts = item.optionsStart !== null && item.optionsEnd !== null ? projectedSpan(source, item.optionsStart, item.optionsEnd, sources, emit, false) : null;
             emit.used.add(RUNTIME_FN.state);
             line(`const [${ item.name }, ${ setterName(item.name) }] = ${ RUNTIME_FN.state }${ typeArg }(${ init }${ namedOptions(rawOpts, item.name, emit) });`, item.nameStart);
@@ -470,7 +470,7 @@ function generateComponent(source: string, component: ComponentDecl, emit: Emit)
         else if (item.kind === 'derived' || item.kind === 'deferred')
         {
             const parsed = parseDeclarationSlice(source, item);
-            const init = parsed?.initializer ? projectedSpan(source, parsed.mapPos(parsed.initializer.getStart(parsed.sourceFile)), item.valueEnd, sources, emit, true) : 'undefined';
+            const init = parsed?.initializer ? projectedSpan(source, parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile)), item.valueEnd, sources, emit, true) : 'undefined';
             const rawOpts = item.optionsStart !== null && item.optionsEnd !== null ? projectedSpan(source, item.optionsStart, item.optionsEnd, sources, emit, false) : null;
             const fn = RUNTIME_FN[item.kind];
             emit.used.add(fn);
@@ -484,7 +484,7 @@ function generateComponent(source: string, component: ComponentDecl, emit: Emit)
             // them becomes a getter call. Read explicitly for now (NAME.values()/NAME.setValue); the
             // field-access sugar that makes `bind:value={NAME.field}` work is layered on in the rewrite.
             const parsed = parseDeclarationSlice(source, item);
-            const initial = parsed?.initializer ? projectedSpan(source, parsed.mapPos(parsed.initializer.getStart(parsed.sourceFile)), item.valueEnd, sources, emit, true) : '{}';
+            const initial = parsed?.initializer ? projectedSpan(source, parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile)), item.valueEnd, sources, emit, true) : '{}';
             const withObj = item.optionsStart !== null && item.optionsEnd !== null
                 ? projectedSpan(source, item.optionsStart, item.optionsEnd, sources, emit, false)
                 : null;
@@ -515,7 +515,7 @@ function generateComponent(source: string, component: ComponentDecl, emit: Emit)
             // shared argument-shape decision (source split / value wrap / trailing options); here we render
             // it as runtime JS, applying the reactive rewrite to the value and the with-clause pieces.
             const parsed = parseDeclarationSlice(source, item);
-            const value = parsed?.initializer ? projectedSpan(source, parsed.mapPos(parsed.initializer.getStart(parsed.sourceFile)), item.valueEnd, sources, emit, true) : 'undefined';
+            const value = parsed?.initializer ? projectedSpan(source, parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile)), item.valueEnd, sources, emit, true) : 'undefined';
             // The clause is projected BEFORE the split, so factoryPlan divides TypeScript with no markup
             // in it and each piece is rewritten once.
             const optsText = item.optionsStart !== null && item.optionsEnd !== null

@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import * as ts from 'typescript';
+import * as ts from 'typescript7/ast';
 
 /**
  * Whether a resolved parameter alias is itself the target of a write. Follow the
@@ -37,7 +37,7 @@ export function isPropDefaultWrite(id: ts.Identifier): boolean
             return !inPattern && (parent.operator === ts.SyntaxKind.PlusPlusToken || parent.operator === ts.SyntaxKind.MinusMinusToken);
         }
         if ((ts.isParenthesizedExpression(parent) || ts.isAsExpression(parent) || ts.isNonNullExpression(parent)
-            || ts.isTypeAssertionExpression(parent) || ts.isSatisfiesExpression(parent)) && parent.expression === part)
+            || ts.isTypeAssertion(parent) || ts.isSatisfiesExpression(parent)) && parent.expression === part)
         {
             part = parent;
             continue;

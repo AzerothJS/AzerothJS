@@ -25,11 +25,12 @@
  * @internal Compiler analysis primitive; not part of the package's public API.
  */
 
-import * as ts from 'typescript';
+import * as ts from 'typescript7/ast';
 
 import type { ReactiveSources } from './dep.ts';
 
 import { MARKER_MEMO, MARKER_SIGNAL, MARKER_DEFERRED, MARKER_ROW } from './markers.ts';
+import { literalText } from './ts-parser.ts';
 
 /** Callbacks invoked as {@link traverseReactive} walks reactive references. */
 export interface ReactiveHooks
@@ -221,7 +222,7 @@ export function traverseReactive(root: ts.Node, sources: ReactiveSources, hooks:
         if (callee === MARKER_SIGNAL && ts.isArrayBindingPattern(n.name))
         {
             const first = n.name.elements[0];
-            if (first !== undefined && ts.isBindingElement(first) && ts.isIdentifier(first.name))
+            if (first?.name !== undefined && ts.isIdentifier(first.name))
             {
                 addScoped(first.name.text, true);
             }
@@ -230,8 +231,13 @@ export function traverseReactive(root: ts.Node, sources: ReactiveSources, hooks:
         return false;
     };
 
-    const visitBinding = (name: ts.BindingName, declare?: (name: string) => void, read?: (expr: ts.Expression) => void): void =>
+    // An array binding hole (`[, b]`) is an element without a name: it binds and reads nothing.
+    const visitBinding = (name: ts.BindingName | undefined, declare?: (name: string) => void, read?: (expr: ts.Expression) => void): void =>
     {
+        if (name === undefined)
+        {
+            return;
+        }
         if (ts.isIdentifier(name))
         {
             declare?.(name.text);
@@ -239,23 +245,20 @@ export function traverseReactive(root: ts.Node, sources: ReactiveSources, hooks:
         }
         for (const element of name.elements)
         {
-            if (ts.isBindingElement(element))
+            // A computed property name in an object pattern (`{ [key]: a }`) is an
+            // EXPRESSION evaluated where the pattern sits - it reads, so traverse it.
+            if (element.propertyName !== undefined && ts.isComputedPropertyName(element.propertyName))
             {
-                // A computed property name in an object pattern (`{ [key]: a }`) is an
-                // EXPRESSION evaluated where the pattern sits - it reads, so traverse it.
-                if (element.propertyName !== undefined && ts.isComputedPropertyName(element.propertyName))
-                {
-                    read?.(element.propertyName.expression);
-                }
-                visitBinding(element.name, declare, read);
-                // A default value (`{ a = x }`, `[a = x]`) is an expression evaluated when
-                // the bound value is missing; reads inside it (e.g. a `state` read) must be
-                // detected and rewritten just like any other read. Without this they leak
-                // through unrewritten - a reactive false negative.
-                if (element.initializer !== undefined)
-                {
-                    read?.(element.initializer);
-                }
+                read?.(element.propertyName.expression);
+            }
+            visitBinding(element.name, declare, read);
+            // A default value (`{ a = x }`, `[a = x]`) is an expression evaluated when
+            // the bound value is missing; reads inside it (e.g. a `state` read) must be
+            // detected and rewritten just like any other read. Without this they leak
+            // through unrewritten - a reactive false negative.
+            if (element.initializer !== undefined)
+            {
+                read?.(element.initializer);
             }
         }
     };
@@ -333,7 +336,7 @@ export function traverseReactive(root: ts.Node, sources: ReactiveSources, hooks:
     const hasVar = /\bvar\b/.test(root.getSourceFile().text);
     const bindVars = (n: ts.Node): void =>
     {
-        if (ts.isFunctionLike(n) || ts.isClassLike(n) || ts.isModuleDeclaration(n))
+        if (ts.isFunctionLike(n) || ts.isClassLikeDeclaration(n) || ts.isModuleDeclaration(n))
         {
             return;
         }
@@ -348,7 +351,7 @@ export function traverseReactive(root: ts.Node, sources: ReactiveSources, hooks:
             }
             return;
         }
-        ts.forEachChild(n, bindVars);
+        n.forEachChild(bindVars);
     };
 
     const visit = (n: ts.Node): void =>
@@ -487,7 +490,7 @@ export function traverseReactive(root: ts.Node, sources: ReactiveSources, hooks:
         }
         if (ts.isShorthandPropertyAssignment(n))
         {
-            reference(n.name);
+            reference(n.name as ts.Identifier);
             if (n.objectAssignmentInitializer)
             {
                 visit(n.objectAssignmentInitializer);
@@ -495,7 +498,7 @@ export function traverseReactive(root: ts.Node, sources: ReactiveSources, hooks:
             return;
         }
 
-        if (ts.isVariableDeclaration(n) || ts.isParameter(n) || ts.isBindingElement(n))
+        if (ts.isVariableDeclaration(n) || ts.isParameterDeclaration(n) || ts.isBindingElement(n))
         {
             // A nested keyword marker (`const x = __azMemo(...)` / `const [x, setX] = __azSignal(...)`)
             // registers x as a scoped reactive source instead of a shadowing local.
@@ -551,7 +554,7 @@ export function traverseReactive(root: ts.Node, sources: ReactiveSources, hooks:
             }
             return;
         }
-        if (ts.isClassLike(n))
+        if (ts.isClassLikeDeclaration(n))
         {
             if (ts.isClassDeclaration(n) && n.name)
             {
@@ -562,7 +565,7 @@ export function traverseReactive(root: ts.Node, sources: ReactiveSources, hooks:
             {
                 bind(n.name.text);
             }
-            ts.forEachChild(n, child =>
+            n.forEachChild(child =>
             {
                 if (child !== n.name)
                 {
@@ -579,13 +582,17 @@ export function traverseReactive(root: ts.Node, sources: ReactiveSources, hooks:
             for (const member of n.members)
             {
                 const name = member.name;
-                if (ts.isIdentifier(name) || ts.isStringLiteral(name))
+                if (ts.isIdentifier(name))
                 {
                     bind(name.text);
                 }
-                else if (ts.isComputedPropertyName(name) && ts.isStringLiteralLike(name.expression))
+                else if (ts.isStringLiteral(name))
                 {
-                    bind(name.expression.text);
+                    bind(literalText(name));
+                }
+                else if (ts.isComputedPropertyName(name) && ts.isStringLiteralLikeNode(name.expression))
+                {
+                    bind(literalText(name.expression));
                 }
             }
             for (const member of n.members)
@@ -604,12 +611,12 @@ export function traverseReactive(root: ts.Node, sources: ReactiveSources, hooks:
             // A method decorator evaluates in the enclosing scope, before its parameters bind.
             if (ts.canHaveDecorators(n))
             {
-                for (const decorator of ts.getDecorators(n) ?? [])
+                for (const decorator of n.modifiers?.filter(ts.isDecorator) ?? [])
                 {
                     visit(decorator.expression);
                 }
             }
-            if (n.name && ts.isComputedPropertyName(n.name))
+            if ((ts.isMethodDeclaration(n) || ts.isAccessorDeclaration(n)) && ts.isComputedPropertyName(n.name))
             {
                 visit(n.name.expression);
             }
@@ -692,12 +699,12 @@ export function traverseReactive(root: ts.Node, sources: ReactiveSources, hooks:
             {
                 bindLexicalList(n.initializer);
             }
-            ts.forEachChild(n, visit);
+            n.forEachChild(visit);
             scopeStack.pop();
             return;
         }
 
-        ts.forEachChild(n, visit);
+        n.forEachChild(visit);
     };
 
     scopeStack.push({ shadows: new Set(sources.locals), scoped: new Map(), rows: new Set() });
@@ -709,6 +716,6 @@ export function traverseReactive(root: ts.Node, sources: ReactiveSources, hooks:
             bindVars(root);
         }
     }
-    ts.forEachChild(root, visit);
+    root.forEachChild(visit);
     scopeStack.pop();
 }

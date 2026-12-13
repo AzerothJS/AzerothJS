@@ -1,0 +1,30 @@
+[
+    {
+        "id": "eb981131e067",
+        "divergence": "D9",
+        "reason": "a U+2028 or U+2029 inside a regular expression in a declaration value: TypeScript 6 ended the literal there and reported a malformed declaration; TypeScript 7 keeps the character in the literal, so the module compiles and the Vite build then rejects the unterminated regular expression",
+        "before": "4f53cda191312b366beb285c6beb285c6beb285c6beb285c--------e371cc88",
+        "after": "4f53cda14f53cda109213958afb65efd4dbb409b9847bb2a4f53cda14f08601e"
+    },
+    {
+        "id": "db589f6f2dea",
+        "divergence": "D9",
+        "reason": "a U+2028 or U+2029 inside a regular expression in a declaration value: TypeScript 6 ended the literal there and reported a malformed declaration; TypeScript 7 keeps the character in the literal, so the module compiles and the Vite build then rejects the unterminated regular expression",
+        "before": "4f53cda191312b366beb285c6beb285c6beb285c6beb285c--------52528947",
+        "after": "4f53cda14f53cda18afcaa07217ba9396a50f8fd889afb104f53cda180afac42"
+    },
+    {
+        "id": "30c0d0d809df",
+        "divergence": "D9",
+        "reason": "a U+2028 or U+2029 inside a regular expression in a declaration value: TypeScript 6 ended the literal there and reported a malformed declaration; TypeScript 7 keeps the character in the literal, so the module compiles and the Vite build then rejects the unterminated regular expression",
+        "before": "4f53cda191312b366beb285c6beb285c6beb285c6beb285c--------4b9a50e8",
+        "after": "4f53cda14f53cda1187ef9c4915412f5fcf3c591aa7c1dd04f53cda151c1b123"
+    },
+    {
+        "id": "c1f45de1aa99",
+        "divergence": "D9",
+        "reason": "a U+2028 or U+2029 inside a regular expression in a declaration value: TypeScript 6 ended the literal there and reported a malformed declaration; TypeScript 7 keeps the character in the literal, so the module compiles and the Vite build then rejects the unterminated regular expression",
+        "before": "4f53cda191312b366beb285c6beb285c6beb285c6beb285c--------351eb846",
+        "after": "4f53cda14f53cda18d8669268d8669262d9206702d9206704f53cda1a55bbf36"
+    }
+]

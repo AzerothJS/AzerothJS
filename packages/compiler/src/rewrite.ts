@@ -25,7 +25,8 @@
  * @internal Compiler codegen-support stage; not part of the package's public API.
  */
 
-import * as ts from 'typescript';
+import * as ts from 'typescript7/ast';
+import { nodeStart, nodeText, sourceTextOf } from './ts-parser.ts';
 
 import type { ReactiveSources } from './dep.ts';
 
@@ -135,8 +136,8 @@ function memberAccess(key: string): string
  */
 export function rewriteReactive(code: string, sources: ReactiveSources, offset = 0): string
 {
-    const { sourceFile } = parseExpressionSlice(code, 0); // text is `(${ code })`
-    const rewritten = applyEdits(sourceFile.text, collectEdits(sourceFile, sources, offset));
+    const { sourceFile } = parseExpressionSlice(code, 0);
+    const rewritten = applyEdits(sourceTextOf(sourceFile), collectEdits(sourceFile, sources, offset));
     // Strip the wrapping parens added by parseExpressionSlice.
     return rewritten.slice(1, -1);
 }
@@ -159,7 +160,7 @@ export function rewriteReactive(code: string, sources: ReactiveSources, offset =
 export function rewriteStatements(code: string, sources: ReactiveSources, offset = 0): string
 {
     const { sourceFile } = parseStatementsSlice(code, 0);
-    return applyEdits(sourceFile.text, collectEdits(sourceFile, sources, offset));
+    return applyEdits(sourceTextOf(sourceFile), collectEdits(sourceFile, sources, offset));
 }
 
 // The shorthand name is both the key and the value. A read in a destructuring
@@ -170,10 +171,10 @@ function identifierRead(sourceFile: ts.SourceFile, id: ts.Identifier, value: str
     if (ts.isShorthandPropertyAssignment(id.parent) && id.parent.name === id)
     {
         // A shorthand __proto__ creates an own property. Its literal colon form is special.
-        const key = id.text === '__proto__' ? '["__proto__"]' : id.getText(sourceFile);
+        const key = id.text === '__proto__' ? '["__proto__"]' : nodeText(id, sourceFile);
         text = `${ key }: ${ value }`;
     }
-    return { start: id.getStart(sourceFile), end: id.getEnd(), text };
+    return { start: nodeStart(id, sourceFile), end: id.getEnd(), text };
 }
 
 /** Parameter initializers are authored TypeScript. Only reads of their lexical prop aliases are rewritten. */
@@ -191,7 +192,7 @@ export function rewritePropDefault(code: string, aliases: ReadonlyMap<string, st
             }
         }
     }, false);
-    return applyEdits(sourceFile.text, edits).slice(1, -1);
+    return applyEdits(sourceTextOf(sourceFile), edits).slice(1, -1);
 }
 
 /**
@@ -213,7 +214,7 @@ function collectEdits(sourceFile: ts.SourceFile, sources: ReactiveSources, offse
 
     const getterRead = (id: ts.Identifier): void =>
     {
-        edits.push(identifierRead(sourceFile, id, `${ id.getText(sourceFile) }()`));
+        edits.push(identifierRead(sourceFile, id, `${ nodeText(id, sourceFile) }()`));
     };
 
     traverseReactive(sourceFile, sources, {
@@ -245,11 +246,11 @@ function collectEdits(sourceFile: ts.SourceFile, sources: ReactiveSources, offse
             }
 
             const set = setterName(target.text);
-            const lhsStart = target.getStart(sourceFile);
+            const lhsStart = nodeStart(target, sourceFile);
 
             if (ts.isBinaryExpression(expression))
             {
-                const rightStart = expression.right.getStart(sourceFile);
+                const rightStart = nodeStart(expression.right, sourceFile);
                 const rightEnd = expression.right.getEnd();
                 // A direct write stores the right-hand side as given, a function included, through
                 // the setter's raw-store form; a compound or update write derives it from `__p`.
@@ -270,7 +271,7 @@ function collectEdits(sourceFile: ts.SourceFile, sources: ReactiveSources, offse
             // Postfix/prefix `++`/`--` (statement-position form).
             const update = expression as ts.PostfixUnaryExpression | ts.PrefixUnaryExpression;
             const op = update.operator === ts.SyntaxKind.PlusPlusToken ? '+' : '-';
-            edits.push({ start: update.getStart(sourceFile), end: update.getEnd(), text: `${ set }(${ PREV } => ${ PREV } ${ op } 1)` });
+            edits.push({ start: nodeStart(update, sourceFile), end: update.getEnd(), text: `${ set }(${ PREV } => ${ PREV } ${ op } 1)` });
         },
         // A `form` FIELD read `f.name` -> `f.values().name`: insert `.values()` between the form and the
         // field. (Non-field members like `f.errors` are not reported here, so they stay as real FormApi.)
@@ -282,13 +283,13 @@ function collectEdits(sourceFile: ts.SourceFile, sources: ReactiveSources, offse
         // `f.n += e` / `f.n++` read the current value via `values()` and set the computed result.
         formWrite: (target, expression) =>
         {
-            const form = target.expression.getText(sourceFile);
+            const form = nodeText(target.expression, sourceFile);
             const field = target.name.text;
-            const lhsStart = target.getStart(sourceFile);
+            const lhsStart = nodeStart(target, sourceFile);
 
             if (ts.isBinaryExpression(expression))
             {
-                const rightStart = expression.right.getStart(sourceFile);
+                const rightStart = nodeStart(expression.right, sourceFile);
                 const rightEnd = expression.right.getEnd();
                 if (expression.operatorToken.kind === ts.SyntaxKind.EqualsToken)
                 {
@@ -306,7 +307,7 @@ function collectEdits(sourceFile: ts.SourceFile, sources: ReactiveSources, offse
 
             const update = expression as ts.PostfixUnaryExpression | ts.PrefixUnaryExpression;
             const op = update.operator === ts.SyntaxKind.PlusPlusToken ? '+' : '-';
-            edits.push({ start: update.getStart(sourceFile), end: update.getEnd(), text: `${ form }.setValue(${ JSON.stringify(field) }, ${ form }.values()${ memberAccess(field) } ${ op } 1)` });
+            edits.push({ start: nodeStart(update, sourceFile), end: update.getEnd(), text: `${ form }.setValue(${ JSON.stringify(field) }, ${ form }.values()${ memberAccess(field) } ${ op } 1)` });
         },
         // An array-form ROW FIELD read `row.name` -> `row.form.values().name`, through the getter call
         // (`row().form.values().name`) when the row var is a `<For>` getter param. Outside the row
@@ -321,14 +322,14 @@ function collectEdits(sourceFile: ts.SourceFile, sources: ReactiveSources, offse
         // compound/`++` read the current value via `row.form.values()`.
         rowFieldWrite: (target, expression, viaGetter) =>
         {
-            const rowVar = target.expression.getText(sourceFile);
+            const rowVar = nodeText(target.expression, sourceFile);
             const form = `${ rowVar }${ viaGetter ? '()' : '' }.form`;
             const field = target.name.text;
-            const lhsStart = target.getStart(sourceFile);
+            const lhsStart = nodeStart(target, sourceFile);
 
             if (ts.isBinaryExpression(expression))
             {
-                const rightStart = expression.right.getStart(sourceFile);
+                const rightStart = nodeStart(expression.right, sourceFile);
                 const rightEnd = expression.right.getEnd();
                 if (expression.operatorToken.kind === ts.SyntaxKind.EqualsToken)
                 {
@@ -346,7 +347,7 @@ function collectEdits(sourceFile: ts.SourceFile, sources: ReactiveSources, offse
 
             const update = expression as ts.PostfixUnaryExpression | ts.PrefixUnaryExpression;
             const op = update.operator === ts.SyntaxKind.PlusPlusToken ? '+' : '-';
-            edits.push({ start: update.getStart(sourceFile), end: update.getEnd(), text: `${ form }.setValue(${ JSON.stringify(field) }, ${ form }.values()${ memberAccess(field) } ${ op } 1)` });
+            edits.push({ start: nodeStart(update, sourceFile), end: update.getEnd(), text: `${ form }.setValue(${ JSON.stringify(field) }, ${ form }.values()${ memberAccess(field) } ${ op } 1)` });
         },
         // A `<For>` row-item getter read - bare `item` or the `item` of `item.name` - gains the call
         // (`item()` / `item().name`), so the CURRENT item flows into the binding, not the one the row
@@ -364,7 +365,7 @@ function collectEdits(sourceFile: ts.SourceFile, sources: ReactiveSources, offse
             {
                 return;
             }
-            edits.push({ start: call.getStart(sourceFile), end: wrapped.getStart(sourceFile), text: '' });
+            edits.push({ start: nodeStart(call, sourceFile), end: nodeStart(wrapped, sourceFile), text: '' });
             edits.push({ start: call.getEnd() - 1, end: call.getEnd(), text: '' });
         }
     });

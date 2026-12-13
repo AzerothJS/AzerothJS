@@ -1,7 +1,8 @@
 // @vitest-environment node
 /**
  * A parse-server failure reaches the caller of every compiler entry point, whatever catches lie on the way. The
- * mocked server parses for real; a clean run counts the requests an entry makes, then each request in turn fails once
+ * mocked server parses for real; a clean run counts the requests an entry makes (parses and error-position requests),
+ * then each request in turn fails once
  * while every other one is answered, and each run must end in ParseServerError. Failing only once matters: a catch
  * that swallowed the failure would otherwise meet it again later, outside any catch, and hide the defect.
  */
@@ -11,7 +12,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { ScriptKind } from 'typescript7/ast';
 
-const state = vi.hoisted(() => ({ counting: false, requests: 0, failAt: 0, servers: [] as { close(): void }[] }));
+const state = vi.hoisted(() => ({ counting: false, requests: 0, failAt: 0, transpiles: 0, servers: [] as { close(): void }[] }));
 
 vi.mock('typescript7/sync', async (importOriginal) =>
 {
@@ -37,6 +38,16 @@ vi.mock('typescript7/sync', async (importOriginal) =>
                 return this.#api.createSourceFile(name, text, options);
             }
 
+            transpileModule(text: string, options: Parameters<InstanceType<typeof real.API>['transpileModule']>[1]): ReturnType<InstanceType<typeof real.API>['transpileModule']>
+            {
+                state.transpiles++;
+                if (state.counting && ++state.requests === state.failAt)
+                {
+                    throw new Error('server gone');
+                }
+                return this.#api.transpileModule(text, options);
+            }
+
             close(): void
             {
                 this.#api.close();
@@ -46,10 +57,12 @@ vi.mock('typescript7/sync', async (importOriginal) =>
 });
 
 // Each slash after `}` or a comparison makes the walker ask the parser: at statement level, in a markup hole, in a
-// hole nested in markup held by a declaration, and in an attribute.
-const COMPONENT = `export component Child(props: { s: string; n: number })
+// hole nested in markup held by a declaration, and in an attribute. The import makes the Vite transform parse the
+// compiled JavaScript for unused imports.
+const COMPONENT = `import { mark } from './mark';
+export component Child(props: { s: string; n: number })
 {
-    function local() {}
+    function local() { mark(); }
     /x/.test(props.s);
     const badge = props.n > 1 ? <b>{ props.n > /y/.test(props.s) ? 'many' : 'one' }</b> : null;
     <section>
@@ -62,6 +75,14 @@ const PARENT = `import { Child } from './child.azeroth';
 export component Parent
 {
     <Child s={42} n={1} />
+}`;
+
+// A declaration named like an operator with a malformed tail: its slice is asked for its parse-error positions.
+const MALFORMED = `export component Tail()
+{
+    state count = 0;
+    effect { state as + 1; }
+    <p>{ count }</p>
 }`;
 
 const readFile = (file: string): string | undefined => (file.replace(/\\/g, '/').endsWith('/proj/child.azeroth') ? COMPONENT : undefined);
@@ -101,6 +122,7 @@ const ENTRIES: [string, string, Entry][] = [
     ['generateModule', 'native', async () => (await import('../src/codegen.ts')).generateModule(COMPONENT)],
     ['generateVirtualCode', 'native', async () => (await import('../src/project.ts')).generateVirtualCode(COMPONENT)],
     ['diagnoseModule', 'native', async () => (await import('../src/diagnostics.ts')).diagnoseModule(COMPONENT)],
+    ['diagnoseModule on a malformed operator declaration', 'native', async () => (await import('../src/diagnostics.ts')).diagnoseModule(MALFORMED)],
     ['lintSource', 'native', async () => (await import('../src/lint.ts')).lintSource(COMPONENT)],
     ['the Vite transform', 'native', async () =>
     {
@@ -158,6 +180,15 @@ describe('a parse-server failure', () =>
         }
         expect(escaped).toEqual([]);
     }, 120_000);
+
+    it('asks for error positions on the malformed operator declaration', async () =>
+    {
+        vi.stubEnv('AZEROTH_NATIVE_TS', '1');
+        await fresh();
+        state.transpiles = 0;
+        (await import('../src/diagnostics.ts')).diagnoseModule(MALFORMED);
+        expect(state.transpiles).toBeGreaterThan(0);
+    });
 
     it('reaches the caller of azeroth-tsc\'s native backend when a projection fails inside its server', async () =>
     {

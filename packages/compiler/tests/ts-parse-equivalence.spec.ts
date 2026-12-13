@@ -6,16 +6,18 @@
  * parse-corpus.json and scan-corpus.json hold expected values from TypeScript 6; fixtures/ts-parse/record.mjs
  * re-records them and checks them against another TypeScript 7 install with --check. walker-golden.json and
  * facts-golden.json were recorded once from the TypeScript 6 compiler before the switch. An expectation with a
- * divergence id holds the TypeScript 7 result; each fixture's `divergences` says what changed.
+ * divergence id holds the TypeScript 7 result; each fixture's `divergences` says what changed. A parse entry ends with
+ * its parse-error starts, which parseErrorPositions must give.
  */
-import { describe, it, expect } from 'vitest';
+import { afterAll, describe, it, expect } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { NodeFlags, ScriptKind, SyntaxKind } from 'typescript7/ast';
+import { API, DiagnosticCategory } from 'typescript7/sync';
 
 import { regionFacts, scanToken } from '../src/code-walker.ts';
-import { parseSource } from '../src/ts-parser.ts';
+import { hasParseError, parseErrorPositions, parseSource } from '../src/ts-parser.ts';
 import { kindNamer, serializeTree, treeHash } from './fixtures/ts-parse/serialize.ts';
 
 const fixture = <T>(name: string): T => JSON.parse(readFileSync(new URL(`./fixtures/ts-parse/${ name }`, import.meta.url), 'utf8')) as T;
@@ -24,10 +26,14 @@ const kindName = kindNamer(SyntaxKind);
 /** At most a few failures in full, so a broad regression stays readable. */
 const report = (failures: string[]): string => `${ failures.length } failing\n\n${ failures.slice(0, 3).join('\n\n') }`;
 
+/** TypeScript 6's parse-error starts, or where a divergence moves them, TypeScript 7's beside them. */
+type ErrorStarts = number[] | { seven: number[]; six: number[] | null };
+
 interface ParseCorpus
 {
-    bases: [text: string, tsx: 0 | 1, origin: string, error: 0 | 1, tree: string, ...divergence: unknown[]][];
-    edits: [base: number, prefix: number, inserted: string, suffix: number, origin: string, error: 0 | 1, tree: string, ...divergence: unknown[]][];
+    divergences: Record<string, string>;
+    bases: [text: string, tsx: 0 | 1, origin: string, error: 0 | 1, tree: string, ...rest: unknown[]][];
+    edits: [base: number, prefix: number, inserted: string, suffix: number, origin: string, error: 0 | 1, tree: string, ...rest: unknown[]][];
 }
 
 interface ScanCorpus
@@ -45,13 +51,16 @@ describe('the TypeScript 7 parser against the TypeScript 6 baseline', () =>
 {
     const corpus = fixture<ParseCorpus>('parse-corpus.json');
     const inputs = [
-        ...corpus.bases.map(([text, tsx, origin, error, tree]) => ({ text, tsx, origin, error, tree })),
-        ...corpus.edits.map(([base, prefix, inserted, suffix, origin, error, tree]) =>
+        ...corpus.bases.map((row) => ({ text: row[0], tsx: row[1], origin: row[2], error: row[3], tree: row[4], divergence: row[5], starts: row.at(-1) as ErrorStarts })),
+        ...corpus.edits.map((row) =>
         {
-            const [text, tsx] = corpus.bases[base] ?? ['', 0];
-            return { text: text.slice(0, prefix) + inserted + text.slice(text.length - suffix), tsx, origin, error, tree };
+            const [text, tsx] = corpus.bases[row[0]] ?? ['', 0];
+            return { text: text.slice(0, row[1]) + row[2] + text.slice(text.length - row[3]), tsx, origin: row[4], error: row[5], tree: row[6], divergence: row[7], starts: row.at(-1) as ErrorStarts };
         })
     ];
+    // A second server, asked directly: the facade answers a tree without errors without asking.
+    const direct = new API({});
+    afterAll(() => direct.close());
 
     it.each([
         ['recorded', 189],
@@ -74,6 +83,51 @@ describe('the TypeScript 7 parser against the TypeScript 6 baseline', () =>
             }
         }
         expect(group).toHaveLength(count);
+        expect(failures.length, report(failures)).toBe(0);
+    });
+
+    it('reports the parse-error starts TypeScript 6 reported, unless a divergence moves them', () =>
+    {
+        const failures: string[] = [];
+        let moved = 0;
+        for (const { text, tsx, divergence, starts } of inputs)
+        {
+            const expected = Array.isArray(starts) ? starts : starts.seven;
+            if (!Array.isArray(starts))
+            {
+                moved++;
+                if (!['D3', 'D9', 'RE'].includes(divergence as string))
+                {
+                    failures.push(`${ JSON.stringify(text.slice(0, 80)) }: moved starts under ${ String(divergence) }`);
+                }
+            }
+            const actual = parseErrorPositions(parseSource(text, tsx === 1 ? ScriptKind.TSX : ScriptKind.TS));
+            if (JSON.stringify(actual) !== JSON.stringify(expected))
+            {
+                failures.push(`${ JSON.stringify(text.slice(0, 200)) }: ${ JSON.stringify(actual) }, expected ${ JSON.stringify(expected) }`);
+            }
+        }
+        expect(inputs).toHaveLength(2118);
+        expect(moved).toBe(14);
+        expect(failures.length, report(failures)).toBe(0);
+    });
+
+    it('flags a parse error exactly when a direct diagnostics request reports one', () =>
+    {
+        const failures: string[] = [];
+        let flagged = 0;
+        for (const { text, tsx } of inputs)
+        {
+            const file = parseSource(text, tsx === 1 ? ScriptKind.TSX : ScriptKind.TS);
+            const { diagnostics } = direct.transpileModule(file.text, { fileName: file.fileName, reportDiagnostics: true });
+            const reported = (diagnostics ?? []).some((d) => d.category === DiagnosticCategory.Error && d.fileName === file.fileName);
+            flagged += reported ? 1 : 0;
+            if (hasParseError(file) !== reported)
+            {
+                failures.push(`${ JSON.stringify(text.slice(0, 200)) }: flag ${ hasParseError(file) }, the request ${ reported ? 'reports' : 'does not report' } an error`);
+            }
+        }
+        expect(flagged).toBeGreaterThan(1000);
         expect(failures.length, report(failures)).toBe(0);
     });
 });

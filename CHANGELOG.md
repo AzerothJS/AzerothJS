@@ -283,6 +283,24 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   compile fails and the next one starts a new process. Either way the message names TypeScript and the cause, and
   the failure is never reported as an error in the component. Environments that cannot start native processes cannot
   run it.
+- The code inside a component (declarations, markup holes, handlers, prop defaults and effect bodies) is now parsed
+  by TypeScript 7.1 too. Compiled output and diagnostics are unchanged for valid code, with two exceptions. A
+  source-phase import (`import source x from ...`) now counts as an import: binding to it is reported, and importing a
+  builtin's name this way shadows the builtin; TypeScript 6 read it as a malformed declaration. Parentheses nested tens
+  of thousands deep, which TypeScript 6 could not parse, now get a type-check projection and a declaration's
+  diagnostics; generating the module still runs out of stack. Malformed code can differ:
+  - A U+2028 or U+2029 inside a regular expression in a declaration value, outside a character class, no longer ends
+    it. The compiler accepts the module and the bundler reports the unterminated regular expression, where the
+    compiler reported a malformed declaration.
+  - A declaration typed with a JSDoc function type (`function(string): number`, `?() => void`), or with `@@` in its
+    value, is reported as a malformed declaration. Before, a cast or an effect with a `function(...)` type crashed
+    the compiler with a TypeError, a `derived` with one in its annotation compiled with the type dropped, and the
+    rest reached the bundler, which rejected them. TypeScript rejects all of them too. Other JSDoc-only types, such
+    as `?number`, compile as before.
+  - A decorator in a declaration value, as in `state x = @ () => 1;`, is no longer reported as a malformed
+    declaration; it reaches the bundler, which rejects it.
+  - `implements row.x` in a class inside a `For` row is no longer reported as a row-name collision: it is a type,
+    erased at run time.
 
 ### Changed (create-azeroth, cli) - `create-azeroth` moves to its own repository and versions on its own
 

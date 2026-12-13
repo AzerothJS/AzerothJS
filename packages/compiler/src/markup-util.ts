@@ -29,7 +29,7 @@
  * package index.
  */
 
-import * as ts from 'typescript';
+import * as ts from 'typescript7/ast';
 import { isBindingAttr, type MarkupContext } from 'azerothjs/semantics';
 import { blankMarkupRegions } from './markup-parser.ts';
 import { attributeParsingContext } from './scanner.ts';
@@ -81,7 +81,7 @@ function literalKind(code: string): 'callback' | 'thunk' | 'collection' | undefi
     }
     let expr = statement.expression.expression;
     while (ts.isParenthesizedExpression(expr) || ts.isAsExpression(expr) || ts.isSatisfiesExpression(expr)
-        || ts.isNonNullExpression(expr) || ts.isTypeAssertionExpression(expr))
+        || ts.isNonNullExpression(expr) || ts.isTypeAssertion(expr))
     {
         expr = expr.expression;
     }

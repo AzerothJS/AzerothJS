@@ -29,7 +29,8 @@
  * @internal Compiler codegen-support stage; not part of the package's public API.
  */
 
-import * as ts from 'typescript';
+import * as ts from 'typescript7/ast';
+import { isTriviaSpace, nodeStart, nodeText } from './ts-parser.ts';
 import type { ReactiveSources } from './dep.ts';
 import type { BodyItem, StateDecl, DerivedDecl, DeferredDecl, EffectBlock, WatchBlock, WrapperBlock } from './ast.ts';
 
@@ -57,11 +58,11 @@ export function splitTopLevelCommaSpans(source: string, start: number, end: numb
 
     const push = (from: number, to: number): void =>
     {
-        while (from < to && ts.isWhiteSpaceLike(source.charCodeAt(from)))
+        while (from < to && isTriviaSpace(source.charCodeAt(from)))
         {
             from++;
         }
-        while (to > from && ts.isWhiteSpaceLike(source.charCodeAt(to - 1)))
+        while (to > from && isTriviaSpace(source.charCodeAt(to - 1)))
         {
             to--;
         }
@@ -169,9 +170,9 @@ export function visitStatementListExpressions(
     while (pending.length > 0)
     {
         const node = pending.pop() as ts.Node;
-        if (typeMembers && ts.isPropertySignature(node) && ts.isIdentifier(node.name))
+        if (typeMembers && ts.isPropertySignatureDeclaration(node) && ts.isIdentifier(node.name))
         {
-            typeMembers.add(parsed.mapPos(node.name.getStart(parsed.sourceFile)));
+            typeMembers.add(parsed.mapPos(nodeStart(node.name, parsed.sourceFile)));
         }
         if (ts.isBlock(node) || ts.isModuleBlock(node) || ts.isSourceFile(node) || ts.isCaseOrDefaultClause(node))
         {
@@ -183,7 +184,7 @@ export function visitStatementListExpressions(
                 }
             }
         }
-        ts.forEachChild(node, child =>
+        node.forEachChild(child =>
         {
             pending.push(child);
         });
@@ -197,7 +198,7 @@ function constructPositions(code: string, expression: boolean): { statements: Ma
     visitStatementListExpressions(code, expression, (node, owner, { sourceFile, mapPos }) =>
     {
         const list = ts.isCaseOrDefaultClause(owner) ? owner.parent : owner;
-        statements.set(mapPos(node.getStart(sourceFile)), ts.isSourceFile(list) ? -1 : mapPos(list.getStart(sourceFile)));
+        statements.set(mapPos(nodeStart(node, sourceFile)), ts.isSourceFile(list) ? -1 : mapPos(nodeStart(list, sourceFile)));
     }, typeMembers);
     return { statements, typeMembers };
 }
@@ -390,11 +391,11 @@ function stateEdits(code: string, decl: StateDecl): Edit[]
         return [];
     }
     const setter = setterName(decl.name);
-    const typeArg = parsed.type ? `<${ parsed.type.getText(parsed.sourceFile) }>` : '';
+    const typeArg = parsed.type ? `<${ nodeText(parsed.type, parsed.sourceFile) }>` : '';
     const header = { start: decl.start, text: `const [${ decl.name }, ${ setter }] = ${ MARKER_SIGNAL }${ typeArg }(` };
     if (parsed.initializer)
     {
-        const initStart = parsed.mapPos(parsed.initializer.getStart(parsed.sourceFile));
+        const initStart = parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile));
         const initEnd = parsed.mapPos(parsed.initializer.getEnd());
         // A `with { ... }` clause sits after the initializer; replace it (and the leading `with`) with a
         // second argument so the initializer text itself stays in place for any nested-keyword edits.
@@ -418,7 +419,7 @@ function memoEdits(code: string, decl: DerivedDecl | DeferredDecl, marker: strin
     {
         return [];
     }
-    const initStart = parsed.mapPos(parsed.initializer.getStart(parsed.sourceFile));
+    const initStart = parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile));
     const initEnd = parsed.mapPos(parsed.initializer.getEnd());
     const header = { start: decl.start, end: initStart, text: `const ${ decl.name } = ${ marker }(() => (` };
     if (decl.optionsStart !== null && decl.optionsEnd !== null)

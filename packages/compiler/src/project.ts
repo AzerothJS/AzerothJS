@@ -53,7 +53,7 @@ import { parseDeclarationSlice, factoryPlan, parseComponentParam } from './ts-sl
 import { componentPropNames } from './prop-aliases.ts';
 import { RUNTIME_FN, RUNTIME_FN_FIELD_ARRAY } from './keyword-spec.ts';
 import { CodeMapping, type MappingSegment, type MappingKind } from './mapping.ts';
-import { rethrowParseServerError } from './ts-parser.ts';
+import { nodeStart, nodeText, rethrowParseServerError } from './ts-parser.ts';
 
 /** Module the auto-injected runtime bindings point at (matches the compiler's codegen). */
 const RUNTIME_MODULE = 'azerothjs';
@@ -830,11 +830,11 @@ export function generateVirtualCode(source: string): VirtualCode
                 const parsed = parseDeclarationSlice(source, c);
                 if (parsed !== null && parsed.type !== undefined && parsed.initializer !== undefined)
                 {
-                    const typeText = parsed.type.getText(parsed.sourceFile);
+                    const typeText = nodeText(parsed.type, parsed.sourceFile);
                     builder.emit('let ');
                     builder.copy(c.nameStart, parsed.mapPos(parsed.type.getEnd()), 'script');
                     builder.emit(' = (');
-                    emitCode(parsed.mapPos(parsed.initializer.getStart(parsed.sourceFile)), parsed.mapPos(parsed.initializer.getEnd()));
+                    emitCode(parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile)), parsed.mapPos(parsed.initializer.getEnd()));
                     builder.emit(' as ' + typeText + ');\n');
                 }
                 else
@@ -861,7 +861,7 @@ export function generateVirtualCode(source: string): VirtualCode
                 // shape codegen produces by rewriting field reads/writes to values()/setValue. The projection
                 // is type-check-only, so the doubled initial costs nothing at runtime.
                 const parsed = parseDeclarationSlice(source, c);
-                const initStart = parsed?.initializer ? parsed.mapPos(parsed.initializer.getStart(parsed.sourceFile)) : null;
+                const initStart = parsed?.initializer ? parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile)) : null;
                 const initEnd = parsed?.initializer ? parsed.mapPos(parsed.initializer.getEnd()) : null;
                 const emitInitial = (): void =>
                 {
@@ -934,7 +934,7 @@ export function generateVirtualCode(source: string): VirtualCode
                 const plan = factoryPlan(c.kind, optsText, parsed?.initializer);
                 usedRuntime.add(plan.fn);
 
-                const valueStart = parsed?.initializer ? parsed.mapPos(parsed.initializer.getStart(parsed.sourceFile)) : c.nameEnd;
+                const valueStart = parsed?.initializer ? parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile)) : c.nameEnd;
                 const valueEnd = parsed?.initializer ? parsed.mapPos(parsed.initializer.getEnd()) : c.valueEnd;
 
                 builder.emit('const ');
