@@ -476,6 +476,13 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 ### Fixed
 
+- A Vite build now fails when its type check throws. The plugin skipped every module whose check
+  threw and the build passed without them; on TypeScript 6, one deeply nested expression could make
+  every check of the build throw, so type errors in other components shipped. The error names each
+  module whose check threw (one module can make the others throw) and lists the findings of the
+  checks that finished; `typeCheck: false` builds without the check. While the build is already
+  failing for another reason, that error is the one reported and the type check is a warning.
+
 - `azeroth-tsc` on TypeScript 6 resolves a component that an in-project package re-exports from
   `node_modules` when the project directory is reached through a link or spelled with Windows
   short (8.3) names.

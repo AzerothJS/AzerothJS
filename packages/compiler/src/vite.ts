@@ -66,7 +66,7 @@ function codeFrame(source: string, line: number, column: number): string
 type MaybeCtx = {
     warn?: (message: string, position?: { line: number; column: number }) => void;
     error?: (
-        message: string | { message: string; id?: string; loc?: { file?: string; line: number; column: number } },
+        message: string | { message: string; id?: string; loc?: { file?: string; line: number; column: number }; cause?: unknown },
         position?: { line: number; column: number }
     ) => void;
     environment?: { name?: string };
@@ -492,6 +492,9 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
 
             cycle.checker.prime([...cycle.pending.keys()]);
             const findings: { file: string; source: string; code: string; message: string; line: number; column: number }[] = [];
+            // Checks that threw, each with the module it was checking (one program spans every recorded module, so
+            // the cause may be another). Every module is still checked, and the throws fail the build with the findings.
+            const failures: { file: string; error: unknown }[] = [];
             for (const [file, source] of cycle.pending)
             {
                 let results;
@@ -501,10 +504,7 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
                 }
                 catch (error)
                 {
-                    rethrowParseServerError(error);
-                    // A file whose transform ALREADY failed (err is set) can make the checker
-                    // throw on the same malformed input; the compile error is the real
-                    // diagnostic and must reach the user intact, so the thrower is skipped.
+                    failures.push({ file, error });
                     continue;
                 }
                 for (const finding of results)
@@ -513,7 +513,10 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
                     findings.push({ file, source, code: finding.code, message: finding.message, line: loc.line + 1, column: loc.column });
                 }
             }
-            if (findings.length === 0)
+            // While the build is already failing, a module the compile refused is reported by the compile, and its check
+            // refusing the same text adds nothing.
+            const reported = err === undefined ? failures : failures.filter(({ error }) => !(error instanceof Error && error.name === 'CompileError'));
+            if (findings.length === 0 && reported.length === 0)
             {
                 return;
             }
@@ -524,27 +527,35 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
             // `frame` field is deliberately NOT passed (the host renders it once, misattributed
             // to the last finding) and positions are NOT left to `loc` alone (the host renders
             // no frames from it).
-            const body = findings
-                .map((f) => `${ f.file }:${ f.line }:${ f.column } ${ f.code }: ${ f.message }\n${ codeFrame(f.source, f.line, f.column) }`)
-                .join('\n\n');
-            const message = findings.length === 1 ? body : `${ findings.length } type errors:\n\n${ body }`;
+            const body = [
+                ...findings.map((f) => `${ f.file }:${ f.line }:${ f.column } ${ f.code }: ${ f.message }\n${ codeFrame(f.source, f.line, f.column) }`),
+                ...reported.map((f) => `${ f.file } azeroth/type-check-failed: the type check threw while checking this module (it reads every module of the build, so the cause may be another): ${ f.error instanceof Error ? `${ f.error.name }: ${ f.error.message }` : String(f.error) }`)
+            ].join('\n\n');
+            const counted = (n: number, noun: string): string => (n === 0 ? '' : `${ n } ${ noun }${ n === 1 ? '' : 's' }`);
+            const heading = [counted(findings.length, 'type error'), counted(reported.length, 'failed check')].filter((part) => part !== '').join(', ');
+            const listed = findings.length + reported.length === 1 ? body : `${ heading }:\n\n${ body }`;
             if (err !== undefined)
             {
                 // The build is already failing for a compile or lint reason the host will report
                 // with its own location; throwing here would make WHICH error surfaces
                 // nondeterministic. The findings are surfaced best-effort as one warning and
                 // return as build-failing errors on the next build, once compilation succeeds.
-                (this as MaybeCtx)?.warn?.(`azeroth/type-check (deferred while the build is failing): ${ message }`);
+                (this as MaybeCtx)?.warn?.(`azeroth/type-check (deferred while the build is failing): ${ listed }`);
                 return;
             }
+            const message = reported.length === 0 ? listed : `${ listed }\n\nSet typeCheck: false in the azeroth() options to build without the type check.`;
+            const cause = reported[0]?.error;
             const [first] = findings;
-            if (first !== undefined)
-            {
-                (this as MaybeCtx)?.error?.({ message, id: first.file, loc: { file: first.file, line: first.line, column: first.column } });
-            }
+            const id = first?.file ?? reported[0]?.file;
+            (this as MaybeCtx)?.error?.({
+                message,
+                ...(id === undefined ? {} : { id }),
+                ...(first === undefined ? {} : { loc: { file: first.file, line: first.line, column: first.column } }),
+                ...(cause === undefined ? {} : { cause })
+            });
             // Optional-chained on a cast context (hooks may run bare - see MaybeCtx): without the
             // rethrow, a bare invocation would discard every finding silently.
-            throw new Error(message);
+            throw cause === undefined ? new Error(message) : new Error(message, { cause });
         },
 
         async transform(code: string, id: string)

@@ -73,7 +73,8 @@ const ALLOWED = new Map<string, string>([
     ['ts-parser.ts > request > send', 'turns a request failure into the ParseServerError, or lets a RangeError through'],
     ['ts-parser.ts > release > dispose', 'a failed release keeps the complete tree and replaces the server'],
     ['vite.ts > compilerVersion > parse', 'reads a manifest'],
-    ['vite.ts > collectFiles > readdirSync', 'reads a directory listing']
+    ['vite.ts > collectFiles > readdirSync', 'reads a directory listing'],
+    ['vite.ts > buildEnd > check', 'reports every throw, a parse-server failure included, with the module it was checking, and fails the build unless it is already failing']
 ]);
 
 const SRC = fileURLToPath(new URL('../src/', import.meta.url));
