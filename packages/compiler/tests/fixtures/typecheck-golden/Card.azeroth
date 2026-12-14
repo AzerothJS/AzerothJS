@@ -1,0 +1,4 @@
+export component Card(props: { count: number })
+{
+    <span>{ props.count }</span>
+}

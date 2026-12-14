@@ -1,0 +1,1748 @@
+[
+ {
+  "id": "spec:0",
+  "source": "component Counter {\n    state count = 0;\n    <button onClick={count}>tick</button>\n}"
+ },
+ {
+  "id": "spec:1",
+  "source": "component C {\n    <button onClick={(e: MouseEvent) => e.preventDefault()}>x</button>\n}"
+ },
+ {
+  "id": "spec:2",
+  "source": "component C(props: { on: boolean }) { <button onClick={ props.on && (() => 1) }>x</button> }"
+ },
+ {
+  "id": "spec:3",
+  "source": "component C(props: { fn: (() => void) | null }) { <button onClick={ props.fn }>x</button> }"
+ },
+ {
+  "id": "spec:4",
+  "source": "component C(props: { on: boolean }) { <button onClick={ props.on }>x</button> }"
+ },
+ {
+  "id": "spec:5",
+  "source": "component Counter {\n    state count = 0;\n    <button onClick={() => count++}>tick</button>\n}"
+ },
+ {
+  "id": "spec:6",
+  "source": "component Counter {\n    state count = 0;\n    const onTick = () => { count++; };\n    <button onClick={onTick}>tick</button>\n}"
+ },
+ {
+  "id": "spec:7",
+  "source": "component Label {\n    state name = \"world\";\n    derived greeting = \"hello \" + name;\n    <button onClick={greeting}>go</button>\n}"
+ },
+ {
+  "id": "spec:8",
+  "source": "component Row(props: { onSelect: number }) {\n    <button onClick={props.onSelect}>pick</button>\n}"
+ },
+ {
+  "id": "spec:9",
+  "source": "component Row(props: { onSelect: (event: Event) => void }) {\n    <button onClick={props.onSelect}>pick</button>\n}"
+ },
+ {
+  "id": "spec:10",
+  "source": "component A {\n    state n = 1;\n    <button onClick={n}>a</button>\n}\ncomponent B {\n    state f = () => {};\n    <button onClick={f}>b</button>\n}"
+ },
+ {
+  "id": "spec:11",
+  "source": "component Static {\n    state count = 0;\n    <p>{count}</p>\n}"
+ },
+ {
+  "id": "spec:12",
+  "source": "component C {\n    state count = 0;\n    const read = 1;\n    <button onClick={() => (read, count++)}>x</button>\n}"
+ },
+ {
+  "id": "spec:13",
+  "source": "component Child(props: { count: number }) {\n    <p>{props.count}</p>\n}\ncomponent Parent {\n    <Child count={\"hello\"} />\n}"
+ },
+ {
+  "id": "spec:14",
+  "source": "component Child(props: { count: number }) {\n    <p>{props.count}</p>\n}\ncomponent Parent {\n    state n = 0;\n    <Child count={n} />\n}"
+ },
+ {
+  "id": "spec:15",
+  "source": "component Child(props: { count: number }) {\n    <p>{props.count}</p>\n}\ncomponent Parent {\n    <Child />\n}"
+ },
+ {
+  "id": "spec:16",
+  "source": "component Child(props: { onPick: (id: number) => void }) {\n    <button onClick={() => props.onPick(1)}>x</button>\n}\ncomponent Parent {\n    const pick = (id: number) => {};\n    <Child onPick={pick} />\n}"
+ },
+ {
+  "id": "spec:17",
+  "source": "component Child(props: { onPick: (id: number) => void }) {\n    <button onClick={() => props.onPick(1)}>x</button>\n}\ncomponent Parent {\n    <Child onPick={5} />\n}"
+ },
+ {
+  "id": "spec:18",
+  "source": "import { createForm, required, email, combine } from 'azerothjs';\ncomponent SignIn {\n    form login = { email: '', password: '' } with {\n        validate: { email: combine(required(), email()), password: required() },\n        onSubmit: async (values) => { console.log(values.email, values.password); }\n    };\n    <form onSubmit={login.handleSubmit}>\n        <input value={login.values().email} />\n        <p>{login.errors().email}</p>\n        <button disabled={login.submitting()}>Go</button>\n    </form>\n}"
+ },
+ {
+  "id": "spec:19",
+  "source": "import { createForm } from 'azerothjs';\ncomponent C {\n    form f = { name: '', age: 0 };\n    <p>{f.values().name}{f.values().age}</p>\n}"
+ },
+ {
+  "id": "spec:20",
+  "source": "import { createForm } from 'azerothjs';\ncomponent C {\n    form f = { name: '', count: 0 };\n    <form onSubmit={f.handleSubmit}>\n        <input bind:value={f.name} />\n        <p>{f.name}{f.count}</p>\n        <button disabled={f.submitting()}>Go</button>\n    </form>\n}"
+ },
+ {
+  "id": "spec:21",
+  "source": "component Field(props: { value: string; onInput?: (v: string) => void }) {\n    <input value={props.value} onInput={(e) => props.onInput?.((e.target as HTMLInputElement).value)} />\n}\ncomponent Parent {\n    state name = \"\";\n    <Field bind:value={name} />\n}"
+ },
+ {
+  "id": "spec:22",
+  "source": "component Field(props: { value: string; onInput?: (v: string) => void }) {\n    <input value={props.value} onInput={(e) => props.onInput?.((e.target as HTMLInputElement).value)} />\n}\ncomponent Parent {\n    state count = 0;\n    <Field bind:value={count} />\n}"
+ },
+ {
+  "id": "spec:23",
+  "source": "import { Child } from './child.azeroth';\ncomponent Parent {\n    <Child count={\"oops\"} />\n}",
+  "fileName": "/proj/parent.azeroth",
+  "files": {
+   "/proj/child.azeroth": "export component Child(props: { count: number }) {\n    <p>{props.count}</p>\n}",
+   "/proj/child.d.azeroth": null
+  }
+ },
+ {
+  "id": "spec:24",
+  "source": "import { Child } from './child.azeroth';\ncomponent Parent {\n    state n = 0;\n    <Child count={n} />\n}",
+  "fileName": "/proj/parent.azeroth",
+  "files": {
+   "/proj/child.azeroth": "export component Child(props: { count: number }) {\n    <p>{props.count}</p>\n}",
+   "/proj/child.d.azeroth": null
+  }
+ },
+ {
+  "id": "spec:25",
+  "source": "import { Child } from './child';\ncomponent Parent {\n    <Child count={\"x\"} />\n}",
+  "fileName": "/proj/parent.azeroth",
+  "files": {
+   "/proj/child.azeroth": "export component Child(props: { count: number }) {\n    <p>{props.count}</p>\n}"
+  }
+ },
+ {
+  "id": "spec:26",
+  "source": "import { Ghost } from './nope.azeroth';\ncomponent Parent {\n    <Ghost count={\"x\"} />\n}",
+  "fileName": "/proj/parent.azeroth",
+  "files": {
+   "/proj/nope.azeroth": null,
+   "/proj/nope.d.azeroth": null
+  }
+ },
+ {
+  "id": "spec:27",
+  "source": "component C { state list = [1, 2, 3]; <ul><For each={list}>{(i) => <li>{i}</li>}</For></ul> }"
+ },
+ {
+  "id": "spec:28",
+  "source": "component C {\n    state options: Array<{ id: string; label: string; icon?: string }> = [];\n    <ul><For each={options} key={(option) => option.id}>{(option, index) =>\n        <li>{ option.icon !== undefined ? option.icon : option.label }{ index }</li>\n    }</For></ul>\n}"
+ },
+ {
+  "id": "spec:29",
+  "source": "component Chip(props: { label: string; icon?: string }) {\n    <span>{props.label}</span>\n}\ncomponent C {\n    state options: Array<{ id: string; label: string; icon?: string }> = [];\n    <For each={options} key={(option) => option.id}>{(option) =>\n        <Chip label={ option.label } icon={ option.icon ?? '-' } />\n    }</For>\n}"
+ },
+ {
+  "id": "spec:30",
+  "source": "component C {\n    state value = 'a';\n    state options: Array<{ id: string; label: string; icon?: string }> = [];\n    derived selected = options.find((option) => option.id === value);\n    <div>\n        <Show when={ selected !== undefined && selected.icon !== undefined }>\n            <p>{ selected?.icon ?? '-' }</p>\n        </Show>\n        <span>{ selected?.label ?? 'none' }</span>\n    </div>\n}"
+ },
+ {
+  "id": "spec:31",
+  "source": "component C { state on = true; <Show when={on}><p>hi</p></Show> }"
+ },
+ {
+  "id": "spec:32",
+  "source": "component Card(props: { title: string }) {\n    <div>{props.title}</div>\n}\ncomponent App {\n    <Card title={\"x\"}>hello</Card>\n}"
+ },
+ {
+  "id": "spec:33",
+  "source": "component Box(props: { children: unknown }) {\n    <div>x</div>\n}\ncomponent App {\n    <Box>hi</Box>\n}"
+ },
+ {
+  "id": "spec:34",
+  "source": "component List(props: { rows: number[]; children: (n: number) => unknown }) {\n    <ul>x</ul>\n}\ncomponent App {\n    state rows = [1, 2, 3];\n    <List rows={rows}>{(n) => <li>{n}</li>}</List>\n}"
+ },
+ {
+  "id": "spec:35",
+  "source": "component Card(props: { children: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card>hello</Card>\n}"
+ },
+ {
+  "id": "spec:36",
+  "source": "component Card(props: { title: string }) {\n    <div>{props.title}</div>\n}\ncomponent App {\n    <Card />\n}"
+ },
+ {
+  "id": "spec:37",
+  "source": "component Card(props: { title: string }) {\n    <div>{props.title}</div>\n}\ncomponent App {\n    <Card>hello</Card>\n}"
+ },
+ {
+  "id": "spec:38",
+  "source": "component Box(props: { children: unknown }) {\n    <div>x</div>\n}\ncomponent App {\n    <Box />\n}"
+ },
+ {
+  "id": "spec:39",
+  "source": "import { Card } from './card.azeroth';\ncomponent App {\n    <Card />\n}",
+  "fileName": "/proj/app.azeroth",
+  "files": {
+   "/proj/card.azeroth": "export component Card(props: { title: string }) {\n    <div>{props.title}</div>\n}\n",
+   "/proj/parent.azeroth": null
+  }
+ },
+ {
+  "id": "spec:40",
+  "source": "component Child(props: { a: number; b: string }) {\n    <p>{props.a}</p>\n}\ncomponent App {\n    state rest = { a: 1, b: \"x\" };\n    <Child {...rest} />\n}"
+ },
+ {
+  "id": "spec:41",
+  "source": "component Child(props: { a?: number }) {\n    <p>x</p>\n}\ncomponent App {\n    <Child />\n}"
+ },
+ {
+  "id": "spec:42",
+  "source": "component Child(props: { label: string }) {\n    <p>{props.label}</p>\n}\ncomponent App {\n    <Child label=\"hi\" />\n}"
+ },
+ {
+  "id": "spec:43",
+  "source": "component Child(props: { disabled?: boolean }) {\n    <p>x</p>\n}\ncomponent App {\n    <Child disabled />\n}"
+ },
+ {
+  "id": "spec:44",
+  "source": "component Child(props: { size: \"sm\" | \"lg\" }) {\n    <p>x</p>\n}\ncomponent App {\n    <Child size=\"sm\" />\n}"
+ },
+ {
+  "id": "spec:45",
+  "source": "component Child(props: { count: number }) {\n    <p>{props.count}</p>\n}\ncomponent App {\n    <Child count=\"5\" />\n}"
+ },
+ {
+  "id": "spec:46",
+  "source": "component Child(props: { size: \"sm\" | \"lg\" }) {\n    <p>x</p>\n}\ncomponent App {\n    <Child size=\"xl\" />\n}"
+ },
+ {
+  "id": "spec:47",
+  "source": "component Child(props: { slot: unknown }) {\n    <p>x</p>\n}\ncomponent App {\n    <Child slot={<b>hi</b>} />\n}"
+ },
+ {
+  "id": "spec:48",
+  "source": "component C { <button onClick={() => render(<span>x</span>)}>go</button> }"
+ },
+ {
+  "id": "spec:49",
+  "source": "component Child(props: { title: string; slot: unknown }) {\n    <p>x</p>\n}\ncomponent App {\n    <Child slot={<b>hi</b>} />\n}"
+ },
+ {
+  "id": "spec:50",
+  "source": "component C {\n    state list = [1, 2, 3];\n    <ul><For each={list} key={(i: number) => i}>{(i: number) => <li>{i}</li>}</For></ul>\n}",
+  "fileName": "{repo}/packages/compiler/src/__typecheck_probe__.azeroth"
+ },
+ {
+  "id": "spec:51",
+  "source": "component C {\n    state list = [1, 2, 3];\n    <ul><For each={list}>{(i: number) => <li>{i}</li>}</For></ul>\n}",
+  "fileName": "{repo}/packages/compiler/src/__typecheck_probe__.azeroth"
+ },
+ {
+  "id": "spec:52",
+  "source": "component C {\n    <ul><For each={5} key={(i: number) => i}>{(i: number) => <li>{i}</li>}</For></ul>\n}",
+  "fileName": "{repo}/packages/compiler/src/__typecheck_probe__.azeroth"
+ },
+ {
+  "id": "spec:53",
+  "source": "component C {\n    <Show><p>hi</p></Show>\n}",
+  "fileName": "{repo}/packages/compiler/src/__typecheck_probe__.azeroth"
+ },
+ {
+  "id": "spec:54",
+  "source": "component C {\n    state on = true;\n    <Show when={on} fallback={document.createElement(\"p\")}><span>hi</span></Show>\n}",
+  "fileName": "{repo}/packages/compiler/src/__typecheck_probe__.azeroth"
+ },
+ {
+  "id": "spec:55",
+  "source": "component C {\n    state on = true;\n    <Show when={on} fallback={42}><span>hi</span></Show>\n}",
+  "fileName": "{repo}/packages/compiler/src/__typecheck_probe__.azeroth"
+ },
+ {
+  "id": "spec:56",
+  "source": "component For(props: { each: number }) {\n    <p>{props.each}</p>\n}\ncomponent C {\n    <For each={1} />\n}",
+  "fileName": "{repo}/packages/compiler/src/__typecheck_probe__.azeroth"
+ },
+ {
+  "id": "spec:57",
+  "source": "component C {\n    <ul><For each={5} key={(i: number) => i}>{(i: number) => <li>{i}</li>}</For></ul>\n}"
+ },
+ {
+  "id": "spec:58",
+  "source": "function makeHandler() { return () => {}; }\ncomponent C {\n    <button onClick={makeHandler()}>x</button>\n}"
+ },
+ {
+  "id": "spec:59",
+  "source": "const NOT_FN = 5;\ncomponent C {\n    <button onClick={NOT_FN}>x</button>\n}"
+ },
+ {
+  "id": "spec:60",
+  "source": "interface CardProps { title: string }\ncomponent Card(props: CardProps) { <h1>{props.title}</h1> }\ncomponent App { <Card title={\"hi\"} /> }"
+ },
+ {
+  "id": "spec:61",
+  "source": "interface CardProps { title: string }\ncomponent Card(props: CardProps) { <h1>{props.title}</h1> }\ncomponent App { <Card title={5} /> }"
+ },
+ {
+  "id": "spec:62",
+  "source": "interface CardProps { title: string }\ncomponent Card(props: CardProps) { <h1>{props.title}</h1> }\ncomponent App { <Card /> }"
+ },
+ {
+  "id": "spec:63",
+  "source": "interface BoxProps<T> { value: T; render: (v: T) => string }\ncomponent Box<T>(props: BoxProps<T>) { <p>{props.render(props.value)}</p> }\ncomponent App { <Box value={1} render={\"nope\"} /> }"
+ },
+ {
+  "id": "spec:64",
+  "source": "import { ErrorBoundary } from 'azerothjs';\ncomponent App {\n    <ErrorBoundary fallback={(error, reset) => <button onClick={() => reset()}>retry</button>}>\n        <p>content</p>\n    </ErrorBoundary>\n}"
+ },
+ {
+  "id": "spec:65",
+  "source": "import { Show } from 'azerothjs';\ncomponent App {\n    <Show when={true} fallback={() => <p>no</p>}>\n        <b>yes</b>\n    </Show>\n}"
+ },
+ {
+  "id": "spec:66",
+  "source": "component Card(props: { children: (row: number) => string }) {\n    <div>{props.children(1)}</div>\n}\ncomponent App {\n    <Card><p>static markup, not a render callback</p></Card>\n}"
+ },
+ {
+  "id": "spec:67",
+  "source": "component Card(props: { title: string; children?: unknown }) {\n    <div>{props.title}</div>\n}\ncomponent App {\n    <Card title={42}><p>hi</p></Card>\n}"
+ },
+ {
+  "id": "spec:68",
+  "source": "component C { state count = 0; <button onClick={count}>x</button> }"
+ },
+ {
+  "id": "spec:69",
+  "source": "component Child(props: { count: number }) {\n    <p>{props.count}</p>\n}\ncomponent Parent {\n    <Child count={\"nope\"} />\n}"
+ },
+ {
+  "id": "spec:70",
+  "source": "component C { state count = 0; <button onClick={(count, count++)}>x</button> }"
+ },
+ {
+  "id": "spec:71",
+  "source": "component C { let box = \"\"; <input ref={(element) => box = element.value} /> }"
+ },
+ {
+  "id": "spec:72",
+  "source": "component C { <input ref={(element: HTMLCanvasElement) => element.getContext(\"2d\")} /> }"
+ },
+ {
+  "id": "spec:73",
+  "source": "component C { <svg><a ref={(e: SVGAElement) => e}>t</a></svg> }"
+ },
+ {
+  "id": "spec:74",
+  "source": "component C { <svg><a ref={(e: HTMLAnchorElement) => e}>t</a></svg> }"
+ },
+ {
+  "id": "spec:75",
+  "source": "component C { let r = 0; <svg><circle ref={(element) => r = element.r.baseVal.value} /></svg> }"
+ },
+ {
+  "id": "spec:76",
+  "source": "component C { <svg><desc><a ref={(e: HTMLAnchorElement) => e}>route</a>{true ? <a ref={(e: HTMLAnchorElement) => e}>route</a> : null}</desc></svg> }"
+ },
+ {
+  "id": "spec:77",
+  "source": "component C { <svg><title><a ref={(e: HTMLAnchorElement) => e}>route</a>{true ? <a ref={(e: HTMLAnchorElement) => e}>route</a> : null}</title></svg> }"
+ },
+ {
+  "id": "spec:78",
+  "source": "component C { <svg><foreignObject><a ref={(e: HTMLAnchorElement) => e}>route</a>{true ? <a ref={(e: HTMLAnchorElement) => e}>route</a> : null}</foreignObject></svg> }"
+ },
+ {
+  "id": "spec:79",
+  "source": "component C { <svg><foreignObject><div ref={(e: HTMLDivElement) => e}>t</div></foreignObject></svg> }"
+ },
+ {
+  "id": "spec:80",
+  "source": "component C { <svg><lineargradient ref={(e: SVGLinearGradientElement) => e} /></svg> }"
+ },
+ {
+  "id": "spec:81",
+  "source": "component C { <math><mi>{true ? <mglyph ref={(e: MathMLElement) => e}/> : <a ref={(e: HTMLAnchorElement) => e}>label</a>}<Show when={true} fallback={<mglyph ref={(e: MathMLElement) => e}/>}/></mi><annotation-xml>{() => <svg ref={(e: SVGSVGElement) => e}/>}</annotation-xml></math> }"
+ },
+ {
+  "id": "spec:82",
+  "source": "component C { <svg><g onClick={() => <a ref={(e: HTMLAnchorElement) => e}>label</a>}/></svg> }"
+ },
+ {
+  "id": "spec:83",
+  "source": "component C { <math><mi ref={(e: MathMLElement) => e}>x</mi></math> }"
+ },
+ {
+  "id": "spec:84",
+  "source": "component C { <math><mi ref={(e: HTMLElement) => e}>x</mi></math> }"
+ },
+ {
+  "id": "spec:85",
+  "source": "component C { <math><mi><span ref={(e: HTMLSpanElement) => e}>x</span></mi></math> }"
+ },
+ {
+  "id": "spec:86",
+  "source": "component C { <math><annotation-xml encoding=\"text/html\"><span ref={(e: HTMLSpanElement) => e}>x</span></annotation-xml></math> }"
+ },
+ {
+  "id": "spec:87",
+  "source": "component C { <math><annotation-xml><thing ref={(e: MathMLElement) => e}>x</thing></annotation-xml></math> }"
+ },
+ {
+  "id": "spec:88",
+  "source": "component C { <my-widget ref={(e: HTMLElement) => e.style.color = \"red\"}>t</my-widget> }"
+ },
+ {
+  "id": "spec:89",
+  "source": "component C { <dIv ref={(e: HTMLDivElement) => e.id = \"x\"}>t</dIv> }"
+ },
+ {
+  "id": "spec:90",
+  "source": "component C(props: { on: boolean }) { <div ref={ props.on && ((e) => e.id = \"x\") }>t</div> }"
+ },
+ {
+  "id": "spec:91",
+  "source": "component C { const box = { current: null as HTMLInputElement | null }; <input ref={ box } /> }"
+ },
+ {
+  "id": "spec:92",
+  "source": "component C { const box = { current: null as HTMLCanvasElement | null }; <input ref={ box } /> }"
+ },
+ {
+  "id": "spec:93",
+  "source": "component C { <div ref={ 5 }>t</div> }"
+ },
+ {
+  "id": "spec:94",
+  "source": "component C { <button onClick={ 5 }>x</button> }"
+ },
+ {
+  "id": "spec:95",
+  "source": "\nexport default component Panel()\n{\n    state report = null as { n: number } | null;\n    state done = false;\n\n    <div>\n        <Show when={ done ? report : null } let={ report }>\n            <p>{ report.n }</p>\n        </Show>\n    </div>\n}\n"
+ },
+ {
+  "id": "spec:96",
+  "source": "\ncomponent Typed(props: { n: string })\n{\n    <b>{ props.n }</b>\n}\n\nexport default component Panel()\n{\n    state report = null as { n: number } | null;\n    state done = false;\n\n    <div>\n        <Show when={ done ? report : null } let={ report }>\n            <Typed n={ report.n } />\n        </Show>\n    </div>\n}\n"
+ },
+ {
+  "id": "spec:97",
+  "source": "\nexport default component List()\n{\n    state items = [] as { id: number; name: string }[];\n\n    <ul>\n        <For each={ items } key={ (t) => t.id } let={ item } index={ i }>\n            <li>{ item.name } { i.toFixed(0) }</li>\n        </For>\n    </ul>\n}\n"
+ },
+ {
+  "id": "spec:98",
+  "source": "\nexport default component Nested()\n{\n    state groups = null as { name: string; rows: { id: number; kind: string | null }[] }[] | null;\n\n    <div>\n        <Show when={ groups } let={ groups }>\n            <For each={ groups } key={ (g) => g.name } let={ group } index={ gi }>\n                <section title={ group.name + gi.toFixed(0) }>\n                    <Switch>\n                        <For each={ group.rows } key={ (r) => r.id } let={ row }>\n                            <li>\n                                <Match when={ row.kind } let={ kind }>\n                                    <p title={ kind }>{ row.id }</p>\n                                </Match>\n                            </li>\n                        </For>\n                    </Switch>\n                </section>\n            </For>\n        </Show>\n    </div>\n}\n"
+ },
+ {
+  "id": "spec:99",
+  "source": "\nexport default component Shadow()\n{\n    state pages = [] as { rows: { id: number }[] }[];\n\n    <div>\n        <For each={ pages } key={ (p) => p.rows.length } let={ item }>\n            <ul title={ String(item.rows.length) }>\n                <For each={ item.rows } key={ (r) => r.id } let={ item }>\n                    <li>{ item.id }</li>\n                </For>\n            </ul>\n        </For>\n    </div>\n}\n"
+ },
+ {
+  "id": "spec:100",
+  "source": "\nconst item = 'module-level';\n\nexport default component Collide()\n{\n    state items = [] as { id: number }[];\n\n    <div title={ item }>\n        <For each={ items } key={ (r) => r.id } let={ item }>\n            <li>{ item.id }</li>\n        </For>\n    </div>\n}\n"
+ },
+ {
+  "id": "spec:101",
+  "source": "component A { state x = \"abc; }"
+ },
+ {
+  "id": "spec:102",
+  "source": "component A { state x = 1; <p>{x}</p> }"
+ },
+ {
+  "id": "spec:109",
+  "source": "// ProfilePage.azeroth\nimport { useHead } from 'azerothjs';\n\nexport default component ProfilePage(props: { name: string; bio: string; handle: string })\n{\n    useHead({\n        title: `${ props.name } - Acme`,\n        meta: [{ name: 'description', content: props.bio }],\n        links: [{ rel: 'canonical', href: `https://acme.example/u/${ props.handle }` }]\n    });\n\n    <article>\n        <h1>{ props.name }</h1>\n    </article>\n}\n",
+  "fileName": "{repo}/packages/azerothjs/docs/ProfilePage.azeroth"
+ },
+ {
+  "id": "spec:110",
+  "source": "// Deferred.azeroth\nimport { useHead } from 'azerothjs';\n\nexport default component Deferred()\n{\n    resource article = () => fetch('/api/article').then(r => r.text());\n\n    <Suspense fallback={ <p>Loading</p> } on={ [article] }>\n        <Body text={ article.data() ?? '' } />\n    </Suspense>\n}\n\ncomponent Body(props: { text: string })\n{\n    // Inside the boundary: on a STREAMED route this never reaches the served head, because\n    // the shell was flushed while this component was still pending.\n    useHead({ title: 'Too late' });\n\n    <article>{ props.text }</article>\n}\n",
+  "fileName": "{repo}/packages/azerothjs/docs/Deferred.azeroth"
+ },
+ {
+  "id": "spec:111",
+  "source": "// app.azeroth\nimport { RouterProvider, Routes, createRouter } from 'azerothjs';\nimport { routes } from './routes';\n\nexport default component App()\n{\n    const router = createRouter({ routes });\n\n    <RouterProvider router={ router }>\n        <main>\n            <Routes fallback={ () => <h1>Not found</h1> }\n                    blocked={ (state) => <h1>{ state.status === 401 ? 'Sign in' : 'No access' }</h1> } />\n        </main>\n    </RouterProvider>\n}\n",
+  "fileName": "{repo}/packages/azerothjs/docs/app.azeroth"
+ },
+ {
+  "id": "spec:112",
+  "source": "// users-layout.azeroth\nimport { Outlet, type MountNode } from 'azerothjs';\n\nexport default component UsersLayout(props: { children?: MountNode })\n{\n    <section>\n        <h1>Users</h1>\n        <Outlet children={ props.children } />\n    </section>\n}\n",
+  "fileName": "{repo}/packages/azerothjs/docs/users-layout.azeroth"
+ },
+ {
+  "id": "spec:113",
+  "source": "// user-profile.azeroth\nimport { useLoader, useSearch, useNavigate } from 'azerothjs';\nimport { userRoute } from '../routes';\n\nexport default component UserProfile()\n{\n    const user = useLoader(userRoute);      // Resource<User> - typed, no cast\n    const search = useSearch(userRoute);    // { tab?: 'posts' | 'bio'; page?: number } - COERCED\n    const { navigate } = useNavigate();\n\n    <article>\n        <h1>{ user.data()?.name }</h1>\n        <button onClick={ () => navigate(userRoute.to({ id: '7' }, { search: { tab: 'bio' } })) }>\n            IntelligentQuantum's bio\n        </button>\n    </article>\n}\n",
+  "fileName": "{repo}/packages/azerothjs/docs/user-profile.azeroth"
+ },
+ {
+  "id": "spec:114",
+  "source": "// todo-page.azeroth\nimport { Form, useActionResult, useLoader } from 'azerothjs';\n\nexport default component TodoPage()\n{\n    const todos = useLoader();\n    const refusal = useActionResult();\n\n    <Form>\n        <input name=\"text\" />\n        <p class=\"error\">{ refusal()?.fields?.text }</p>\n        <button type=\"submit\">Add</button>\n    </Form>\n}\n",
+  "fileName": "{repo}/packages/azerothjs/docs/todo-page.azeroth"
+ },
+ {
+  "id": "tracked:packages/compiler/examples/AsyncUsernameForm.azeroth",
+  "source": "// Async validation. `validateAsync` holds per-field checks that need a server round-trip - here, \"is this\n// username taken?\". Each runs only AFTER the field's sync validators pass and the field has changed,\n// debounced by `asyncDebounceMs`, and receives an AbortSignal that is aborted when a newer keystroke\n// supersedes the request - forward it to fetch so the stale lookup is cancelled. While a check is in\n// flight `signup.validating().username` is true; on submit every async validator is awaited before\n// onSubmit runs, and `signup.isValidating()` is true while any check is pending.\nimport { required, minLength, pattern, combine } from 'azerothjs';\n\ninterface NewAccount\n{\n    username: string;\n}\n\nexport default component AsyncUsernameForm(props: { onCreate: (account: NewAccount) => Promise<void> })\n{\n    form signup = { username: '' } with\n    {\n        validate:\n        {\n            username: combine(\n                required('Username is required'),\n                minLength(3, 'At least 3 characters'),\n                pattern(/^[a-z0-9_]+$/, 'Lowercase letters, numbers, and underscores only')\n            )\n        },\n        validateAsync:\n        {\n            username: async (value, signal) =>\n            {\n                const response = await fetch(`/api/username-available?u=${ encodeURIComponent(value) }`, { signal });\n                const body = await response.json() as { available: boolean };\n                return body.available ? null : 'That username is taken';\n            }\n        },\n        asyncDebounceMs: 400,\n        onSubmit: async (values) =>\n        {\n            await props.onCreate(values);\n        }\n    };\n\n    <form onSubmit={ signup.handleSubmit }>\n        <label>\n            Username\n            <input type=\"text\" autocomplete=\"username\" bind:value={ signup.username } />\n            <Show when={ signup.validating().username }><span class=\"field-hint\">Checking availability...</span></Show>\n            <Show when={ signup.touched().username }><span class=\"field-error\">{ signup.errors().username }</span></Show>\n        </label>\n\n        <button type=\"submit\" disabled={ signup.submitting() || signup.isValidating() }>\n            { signup.submitting() ? 'Creating account...' : 'Create account' }\n        </button>\n    </form>\n}\n",
+  "fileName": "{repo}/packages/compiler/examples/AsyncUsernameForm.azeroth"
+ },
+ {
+  "id": "tracked:packages/compiler/examples/FormControls.azeroth",
+  "source": "import { required, minLength, combine } from 'azerothjs';\n\ntype Plan = 'free' | 'pro' | 'team';\n\ninterface PreferenceValues\n{\n    displayName: string;\n    bio: string;\n    age: number;\n    volume: number;\n    newsletter: boolean;\n    plan: Plan;\n    country: string;\n    theme: string;\n}\n\n// Replace with your real persistence (an API call, a store action, ...).\ndeclare function savePreferences(values: PreferenceValues): Promise<void>;\n\nexport default component Preferences\n{\n    form prefs =\n    {\n        displayName: '',\n        bio: '',\n        age: 18,\n        volume: 50,\n        newsletter: true,\n        plan: 'free' as Plan,\n        country: 'us',\n        theme: 'system'\n    }\n    with\n    {\n        validate:\n        {\n            displayName: combine(required('A display name is required'), minLength(2, 'Too short'))\n        },\n        onSubmit: async (values) =>\n        {\n            await savePreferences(values);\n        }\n    };\n\n    <form onSubmit={ prefs.handleSubmit }>\n        <label>\n            Display name\n            <input type=\"text\" bind:value={ prefs.displayName } />\n            <Show when={ prefs.touched().displayName }><span class=\"field-error\">{ prefs.errors().displayName }</span></Show>\n        </label>\n\n        <label>\n            Bio\n            <textarea bind:value={ prefs.bio }></textarea>\n        </label>\n\n        <label>Age <input type=\"number\" min=\"13\" bind:value={ prefs.age } /></label>\n\n        <label>Volume <input type=\"range\" min=\"0\" max=\"100\" bind:value={ prefs.volume } /></label>\n\n        <label>\n            <input type=\"checkbox\" bind:checked={ prefs.newsletter } />\n            Email me product updates\n        </label>\n\n        <fieldset>\n            <legend>Plan</legend>\n            <label><input type=\"radio\" name=\"plan\" checked={ prefs.plan === 'free' } onChange={ () => prefs.plan = 'free' } /> Free</label>\n            <label><input type=\"radio\" name=\"plan\" checked={ prefs.plan === 'pro' } onChange={ () => prefs.plan = 'pro' } /> Pro</label>\n            <label><input type=\"radio\" name=\"plan\" checked={ prefs.plan === 'team' } onChange={ () => prefs.plan = 'team' } /> Team</label>\n        </fieldset>\n\n        <label>\n            Country\n            <select onChange={ (e: Event) => prefs.country = (e.target as HTMLSelectElement).value }>\n                <option value=\"us\" selected={ prefs.country === 'us' }>United States</option>\n                <option value=\"de\" selected={ prefs.country === 'de' }>Germany</option>\n                <option value=\"jp\" selected={ prefs.country === 'jp' }>Japan</option>\n            </select>\n        </label>\n\n        <label>\n            Theme\n            <select onChange={ (e: Event) => prefs.theme = (e.target as HTMLSelectElement).value }>\n                <option value=\"system\" selected={ prefs.theme === 'system' }>System</option>\n                <option value=\"light\" selected={ prefs.theme === 'light' }>Light</option>\n                <option value=\"dark\" selected={ prefs.theme === 'dark' }>Dark</option>\n            </select>\n        </label>\n\n        <button type=\"submit\" disabled={ prefs.submitting() }>\n            { prefs.submitting() ? 'Saving...' : 'Save preferences' }\n        </button>\n    </form>\n}\n",
+  "fileName": "{repo}/packages/compiler/examples/FormControls.azeroth"
+ },
+ {
+  "id": "tracked:packages/compiler/examples/Showcase.azeroth",
+  "source": "interface Todo\n{\n    id: number;\n    text: string;\n    done: boolean;\n}\n\ntype Filter = 'all' | 'active' | 'done';\n\ninterface TodoRowProps\n{\n    todo: Todo;\n    onToggle: (id: number) => void;\n    onRemove: (id: number) => void;\n}\n\n// A local component, used as <TodoRow> below. Props are an ordinary typed parameter\n// read as plain values (`props.todo`); callbacks are just props too (`props.onToggle`).\ncomponent TodoRow(props: TodoRowProps)\n{\n    <li class=\"todo\" class:done={ props.todo.done }>\n        <label>\n            <input type=\"checkbox\" checked={ props.todo.done } onChange={ () => props.onToggle(props.todo.id) } />\n            <span class=\"text\">{ props.todo.text }</span>\n        </label>\n        <button class=\"remove\" title=\"Remove\" onClick={ () => props.onRemove(props.todo.id) }>\u2715</button>\n    </li>\n}\n\nexport default component Showcase(props: { heading: string })\n{\n\n    state todos = [] as Todo[];\n    state draft = '';\n    state filter = 'all' as Filter;\n\n    // Derived values: plain expressions that read reactive state.\n    derived remaining = todos.filter(t => !t.done).length;\n    derived visible = filter === 'active' ? todos.filter(t => !t.done) : filter === 'done' ? todos.filter(t => t.done) : todos;\n\n    // Plain helpers and locals live in the body too. Assignments to state are\n    // rewritten to setters; `nextId` is a non-reactive local.\n    let nextId = 1;\n    const addTodo = () =>\n    {\n        const text = draft.trim();\n        if (text === '')\n            return;\n\n        todos = [...todos, { id: nextId++, text, done: false }];\n        draft = '';\n    };\n    const toggle = (id: number) => { todos = todos.map(t => (t.id === id ? { ...t, done: !t.done } : t)); };\n    const remove = (id: number) => { todos = todos.filter(t => t.id !== id); };\n\n    // An effect re-runs when the state it reads changes.\n    effect\n    {\n        document.title = `${ remaining } left`;\n    }\n\n    <section class=\"showcase\">\n        <header>\n            <h1>{ props.heading }</h1>\n            <span class=\"count\" style=\"font-weight: bold\" style:color={ remaining === 0 ? '#080' : '#c00' }>\n                { remaining } remaining\n            </span>\n        </header>\n\n        <div class=\"add\">\n            <input\n                type=\"text\"\n                value={ draft }\n                placeholder=\"What needs doing?\"\n                onInput={ (e) => draft = (e.target as HTMLInputElement).value }\n                onKeyDown={ (e) => { if (e.key === 'Enter') addTodo(); } }\n            />\n            <button class=\"addBtn\" onClick={ () => addTodo() } disabled={ draft.trim() === '' }>Add</button>\n        </div>\n\n        <Show when={ todos.length === 0 } fallback={ <p class=\"hint\">{visible.length} shown</p> }>\n            <p class=\"empty\">Nothing yet - add one above.</p>\n        </Show>\n\n        <nav class=\"filters\">\n            <Switch>\n                <Match when={ filter === 'all' }><strong>All</strong></Match>\n                <Match when={ filter === 'active' }><strong>Active</strong></Match>\n                <Match when={ filter === 'done' }><strong>Done</strong></Match>\n            </Switch>\n            <button class=\"f-all\" onClick={ () => filter = 'all' }>All</button>\n            <button class=\"f-active\" onClick={ () => filter = 'active' }>Active</button>\n            <button class=\"f-done\" onClick={ () => filter = 'done' }>Done</button>\n        </nav>\n\n        <ul class=\"list\">\n            <For each={ visible } key={ (todo) => todo.id } let={ todo }>\n                <li>\n                    <TodoRow todo={todo} onToggle={toggle} onRemove={remove} />\n                </li>\n            </For>\n        </ul>\n    </section>\n}\n",
+  "fileName": "{repo}/packages/compiler/examples/Showcase.azeroth"
+ },
+ {
+  "id": "tracked:packages/compiler/examples/SignInForm.azeroth",
+  "source": "// The canonical AzerothJS form. The `form` keyword owns the fields, validation, and submit lifecycle;\n// `bind:value` / `bind:checked` two-way-bind an input straight to a field. A FIELD is read as `login.email`\n// and bound with `bind:value={login.email}`; the rest of the form API is explicit - `login.errors()`,\n// `login.touched()`, `login.submitting()`, `login.handleSubmit`, `login.setError(...)`.\nimport { required, email as emailRule, minLength, combine } from 'azerothjs';\n\n// The module's stylesheet. Plain CSS: nothing here is a dialect. `.field-error` becomes a\n// content-hashed class, and the `class=\"field-error\"` below becomes the same one - which is\n// the only thing the section does that an imported `.css` file could not.\nstyle\n{\n    .field-error\n    {\n        color: rgb(185, 28, 28);\n        font-size: .875rem;\n    }\n}\n\ninterface Credentials\n{\n    email: string;\n    password: string;\n}\n\nexport default component SignInForm(props: { onAuthenticate: (credentials: Credentials) => Promise<void> })\n{\n    form login = { email: '', password: '', remember: true } with\n    {\n        validate:\n        {\n            email: combine(required('Email is required'), emailRule('Enter a valid email address')),\n            password: combine(required('Password is required'), minLength(8, 'At least 8 characters'))\n        },\n        onSubmit: async (values) =>\n        {\n            // The submit handler runs only when every validator passes. A server rejection is surfaced on\n            // a field with `setError` - editing the field re-validates and clears it.\n            try\n            {\n                await props.onAuthenticate({ email: values.email, password: values.password });\n            }\n            catch\n            {\n                login.setError('password', 'Invalid email or password');\n            }\n        }\n    };\n\n    <form onSubmit={ login.handleSubmit }>\n        <label>\n            Email\n            <input type=\"email\" placeholder=\"name@example.com\" bind:value={ login.email } />\n            <Show when={ login.touched().email }><span class=\"field-error\">{ login.errors().email }</span></Show>\n        </label>\n\n        <label>\n            Password\n            <input type=\"password\" bind:value={ login.password } />\n            <Show when={ login.touched().password }><span class=\"field-error\">{ login.errors().password }</span></Show>\n        </label>\n\n        <label>\n            <input type=\"checkbox\" bind:checked={ login.remember } />\n            Stay signed in\n        </label>\n\n        <button type=\"submit\" disabled={ login.submitting() }>\n            { login.submitting() ? 'Signing in...' : 'Sign in' }\n        </button>\n    </form>\n}\n",
+  "fileName": "{repo}/packages/compiler/examples/SignInForm.azeroth"
+ },
+ {
+  "id": "tracked:packages/compiler/examples/SignUpForm.azeroth",
+  "source": "// Cross-field validation. A per-field `validate` entry checks ONE field in isolation; anything that spans\n// fields - here \"confirm must equal password\" - lives in `validateForm`, which receives the whole typed\n// values snapshot and returns a partial map of field -> error. It runs after the per-field validators, so a\n// field's own format error (\"At least 8 characters\") shows before the relationship error (\"Passwords must\n// match\"); return the key with `null` to clear once the constraint is satisfied. Editing EITHER field\n// re-runs `validateForm`, so confirm re-checks the moment password changes.\nimport { required, email as emailRule, minLength, combine } from 'azerothjs';\n\ninterface Registration\n{\n    email: string;\n    password: string;\n    confirm: string;\n}\n\nexport default component SignUpForm(props: { onRegister: (account: Registration) => Promise<void> })\n{\n    form signup = { email: '', password: '', confirm: '' } with\n    {\n        validate:\n        {\n            email: combine(required('Email is required'), emailRule('Enter a valid email address')),\n            password: combine(required('Password is required'), minLength(8, 'At least 8 characters')),\n            confirm: required('Confirm your password')\n        },\n        validateForm: (values) =>\n        ({\n            confirm: values.confirm !== values.password ? 'Passwords must match' : null\n        }),\n        onSubmit: async (values) =>\n        {\n            try\n            {\n                await props.onRegister(values);\n            }\n            catch\n            {\n                signup.setError('email', 'That email is already registered');\n            }\n        }\n    };\n\n    <form onSubmit={ signup.handleSubmit }>\n        <label>\n            Email\n            <input type=\"email\" placeholder=\"name@example.com\" bind:value={ signup.email } />\n            <Show when={ signup.touched().email }><span class=\"field-error\">{ signup.errors().email }</span></Show>\n        </label>\n\n        <label>\n            Password\n            <input type=\"password\" bind:value={ signup.password } />\n            <Show when={ signup.touched().password }><span class=\"field-error\">{ signup.errors().password }</span></Show>\n        </label>\n\n        <label>\n            Confirm password\n            <input type=\"password\" bind:value={ signup.confirm } />\n            <Show when={ signup.touched().confirm }><span class=\"field-error\">{ signup.errors().confirm }</span></Show>\n        </label>\n\n        <button type=\"submit\" disabled={ signup.submitting() || !signup.isValid() }>\n            { signup.submitting() ? 'Creating account...' : 'Create account' }\n        </button>\n    </form>\n}\n",
+  "fileName": "{repo}/packages/compiler/examples/SignUpForm.azeroth"
+ },
+ {
+  "id": "tracked:packages/compiler/examples/TeamMembersForm.azeroth",
+  "source": "// Field arrays. The `form NAME[]` keyword declares a DYNAMIC list of repeated sub-forms - it lowers to\n// createFieldArray (one createForm per row) with append/remove/move plus aggregated values()/isValid()/\n// error(). The `= { ... }` is the BLANK row; `with { ... }` carries `initial` rows, per-row `validate`, and\n// the array-level `validateArray`. The name is read explicitly (members.rows()/append()/values()). Rows\n// render through <For> (keyed by the stable `member.key`); a row field two-way-binds straight to an input\n// with `bind:value={member.field}`, while the rest of the row API is explicit through `member.form`\n// (`member.form.errors()`, `member.form.touched()`). validateAll() reveals every row's errors, gating submit.\nimport { required, email as emailRule, combine } from 'azerothjs';\n\ninterface Member\n{\n    name: string;\n    email: string;\n}\n\nexport default component TeamMembersForm(props: { onSave: (members: Member[]) => Promise<void> })\n{\n    form members[] = { name: '', email: '' } with\n    {\n        initial: [{ name: '', email: '' }],\n        validate:\n        {\n            name: required('Name is required'),\n            email: combine(required('Email is required'), emailRule('Enter a valid email address'))\n        },\n        validateArray: (rows) => rows.length === 0 ? 'Add at least one team member' : null\n    };\n\n    async function save(event: Event)\n    {\n        event.preventDefault();\n        if (!members.validateAll())\n        {\n            return;\n        }\n        await props.onSave(members.values());\n    }\n\n    <form onSubmit={save}>\n        <For each={ members.rows() } key={ (member) => member.key } let={ member } index={ index }>\n            <fieldset>\n                    <input placeholder=\"Name\" bind:value={member.name} />\n                    <Show when={member.form.touched().name}><span class=\"field-error\">{member.form.errors().name}</span></Show>\n\n                    <input type=\"email\" placeholder=\"Email\" bind:value={member.email} />\n                    <Show when={member.form.touched().email}><span class=\"field-error\">{member.form.errors().email}</span></Show>\n\n                    <button type=\"button\" onClick={ () => members.remove(index) }>Remove</button>\n                </fieldset>\n        </For>\n\n        <Show when={ members.error() }><p class=\"field-error\">{ members.error() }</p></Show>\n\n        <button type=\"button\" onClick={ () => members.append() }>Add member</button>\n        <button type=\"submit\" disabled={ !members.isValid() }>Save team</button>\n    </form>\n}\n",
+  "fileName": "{repo}/packages/compiler/examples/TeamMembersForm.azeroth"
+ },
+ {
+  "id": "tracked:packages/compiler/tests/browser/Inventory.azeroth",
+  "source": "export { render } from 'azerothjs';\n\nexport component Stock() {\n    state count = 1;\n    <table><tr><td>{count}</td><td><button onClick={() => count++}>Receive</button></td></tr></table>\n}\n\nexport component Summary() {\n    state total = false;\n    <table><tr><td><button onClick={() => total = !total}>Toggle total</button></td></tr>{total ? <tfoot><tr><td>Total</td></tr></tfoot> : null}</table>\n}\n\nexport component Warehouses() {\n    state total = false;\n    <main>\n        <For each={[1]} key={n => n} let={n}>\n            <table><tr><td>{n}</td><td><button onClick={() => total = !total}>Toggle total</button></td></tr>{total ? <tfoot><tr><td>Total</td></tr></tfoot> : null}</table>\n        </For>\n    </main>\n}\n\nexport component NativeContent() {\n    <table>\n        <col/>\n        <tr><td>One</td></tr>\n        <script type=\"application/json\">0</script>\n        <template id=\"card\"><b>Card</b></template>\n        <tr><td>Two</td></tr>\n    </table>\n}\n\nexport component LeadingSection() {\n    state total = false;\n    <main>\n        <template id=\"card\"><b>Card</b></template>\n        <form>\n            <input name=\"shelf\" value=\"stock\"/>\n            <table>{total ? <tfoot><tr><td>Total</td></tr></tfoot> : null}<tr><td><input type=\"checkbox\" checked/></td></tr></table>\n            <button type=\"button\" onClick={() => total = !total}>Toggle total</button>\n            <button type=\"reset\">Reset</button>\n        </form>\n    </main>\n}\n\nexport component StoredTable() {\n    <template>\n        <table><tr><td>One</td></tr>{''}{1 + 2}<aside><input value=\"stock\"/></aside></table>\n    </template>\n}\n",
+  "fileName": "{repo}/packages/compiler/tests/browser/Inventory.azeroth"
+ },
+ {
+  "id": "tracked:packages/compiler/tests/browser/Parcel.azeroth",
+  "source": "export { ErrorBoundary, createSignal, render } from 'azerothjs';\n\ncomponent Value(props: { value: unknown }) {\n    return props.value;\n}\n\nexport component Parcel(props: { value: unknown }) {\n    <section><i>L</i><Value value={props.value}/><i>R</i></section>\n}\n",
+  "fileName": "{repo}/packages/compiler/tests/browser/Parcel.azeroth"
+ },
+ {
+  "id": "tracked:packages/compiler/tests/check/fixtures/app/Widget.azeroth",
+  "source": "import { formatGold } from './util';\n\n/** Shows a labelled gold balance. */\nexport default component Widget(props: { label: string; amount?: number })\n{\n    const text: string = formatGold(props.amount ?? 0);\n    <div title={ props.label }>{ text }</div>\n}\n",
+  "fileName": "{repo}/packages/compiler/tests/check/fixtures/app/Widget.azeroth"
+ },
+ {
+  "id": "tracked:packages/compiler/tests/check/fixtures/broken/Broken.azeroth",
+  "source": "export default component Broken\n{\n    const wrong: number = 'not a number';\n    <div>{ wrong }</div>\n}\n",
+  "fileName": "{repo}/packages/compiler/tests/check/fixtures/broken/Broken.azeroth"
+ },
+ {
+  "id": "tracked:packages/kit/tests/fixtures/dev-app/src/App.azeroth",
+  "source": "// The fixture's shell: one Routes carrying the fallback an unrouted navigation renders and the\n// blocked UI a guarded page renders.\nimport { RouterProvider, Routes, createMemoryHistory, createRouter } from 'azerothjs';\nimport type { LoaderHandoff } from 'azerothjs';\nimport { routes } from './routes.ts';\n\nexport default component App(props: { url?: string; handoff?: LoaderHandoff })\n{\n    const router = createRouter\n    ({\n        routes,\n        history: props.url !== undefined ? createMemoryHistory(props.url) : undefined,\n        initialLoaderData: props.handoff\n    });\n\n    <RouterProvider router={ router }>\n        <div id=\"app\">\n            <Routes\n                fallback={ () => <h1 id=\"missing\">NOT FOUND</h1> }\n                blocked={ (state: { status: number }) => <h1 id=\"blocked\">NO ACCESS { state.status }</h1> }\n            />\n        </div>\n    </RouterProvider>\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/App.azeroth"
+ },
+ {
+  "id": "tracked:packages/kit/tests/fixtures/dev-app/src/pages/about.azeroth",
+  "source": "export default component About()\n{\n    <main id=\"about\">ABOUT PAGE</main>\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/about.azeroth"
+ },
+ {
+  "id": "tracked:packages/kit/tests/fixtures/dev-app/src/pages/forbidden.azeroth",
+  "source": "export default component Forbidden()\n{\n    <main id=\"forbidden\">THE FORBIDDEN PAGE</main>\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/forbidden.azeroth"
+ },
+ {
+  "id": "tracked:packages/kit/tests/fixtures/dev-app/src/pages/fresh.azeroth",
+  "source": "import { useLoader } from 'azerothjs';\n\nexport default component Fresh()\n{\n    const reading = useLoader<string>();\n\n    <main id=\"fresh\">{ reading.data() ?? '' }</main>\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/fresh.azeroth"
+ },
+ {
+  "id": "tracked:packages/kit/tests/fixtures/dev-app/src/pages/guarded.azeroth",
+  "source": "export default component Guarded()\n{\n    <main id=\"guarded\">THE PROTECTED PAGE</main>\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/guarded.azeroth"
+ },
+ {
+  "id": "tracked:packages/kit/tests/fixtures/dev-app/src/pages/home.azeroth",
+  "source": "export default component Home()\n{\n    <main id=\"home\">HOME PAGE</main>\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/home.azeroth"
+ },
+ {
+  "id": "tracked:packages/kit/tests/fixtures/dev-app/src/pages/item.azeroth",
+  "source": "import { useLoader } from 'azerothjs';\n\nexport default component Item()\n{\n    const item = useLoader<string>();\n\n    <main id=\"item\">{ item.data() ?? '' }</main>\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/item.azeroth"
+ },
+ {
+  "id": "tracked:packages/kit/tests/fixtures/dev-app/src/pages/missing.azeroth",
+  "source": "export default component Missing()\n{\n    <main id=\"missing-page\">THE MISSING PAGE</main>\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/missing.azeroth"
+ },
+ {
+  "id": "tracked:packages/kit/tests/fixtures/dev-app/src/pages/read.azeroth",
+  "source": "export default component Read()\n{\n    <main id=\"read\">READ ONLY PAGE</main>\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/read.azeroth"
+ },
+ {
+  "id": "tracked:packages/kit/tests/fixtures/dev-app/src/pages/sign.azeroth",
+  "source": "import { Form, useLoader } from 'azerothjs';\n\nexport default component Sign()\n{\n    const entries = useLoader<string[]>();\n\n    <main id=\"sign\">\n        <Form>\n            <input name=\"text\" value=\"\"/>\n            <button type=\"submit\">Sign</button>\n        </Form>\n        <p id=\"signed\">{ (entries.data() ?? []).join(',') }</p>\n    </main>\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/sign.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/compiler/examples/AsyncUsernameForm.azeroth",
+  "source": "// Async validation. `validateAsync` holds per-field checks that need a server round-trip - here, \"is this\n// username taken?\". Each runs only AFTER the field's sync validators pass and the field has changed,\n// debounced by `asyncDebounceMs`, and receives an AbortSignal that is aborted when a newer keystroke\n// supersedes the request - forward it to fetch so the stale lookup is cancelled. While a check is in\n// flight `signup.validating().username` is true; on submit every async validator is awaited before\n// onSubmit runs, and `signup.isValidating()` is true while any check is pending.\nimport { required, minLength, pattern, combine } from 'azerothjs';\n\ninterface NewAccount\n{\n    username: string;\n}\n\nexport default component AsyncUsernameForm(props: { onCreate: (account: NewAccount) => Promise<void> })\n{\n    form signup = { username: '' } with\n    {\n        validate:\n        {\n            username: combine(\n                required('Username is required'),\n                minLength(3, 'At least 3 characters'),\n                pattern(/^[a-z0-9_]+$/, 'Lowercase letters, numbers, and underscores only')\n            )\n        },\n        validateAsync:\n        {\n            username: async (value, signal) =>\n            {\n                const response = await fetch(`/api/username-available?u=${ encodeURIComponent(value) }`, { signal });\n                const body = await response.json() as { available: boolean };\n                return body.available ? null : 'That username is taken';\n            }\n        },\n        asyncDebounceMs: 400,\n        onSubmit: async (values) =>\n        {\n            await props.onCreate(values);\n        }\n    };\n\n    <form onSubmit={ signup.handleSubmit }>\n        <label>\n            Username\n            <input type=\"text\" autocomplete=\"username\" bind:value={ signup.username } />\n            <Show when={ signup.validating().username }><span class=\"field-hint\">Checking availability...</span></Show>\n            <Show when={ signup.touched().username }><span class=\"field-error\">{ signup.errors().username }</span></Show>\n        </label>\n\n        <button type=\"submit\" disabled={ signup.submitting() || signup.isValidating() }>\n            { signup.submitting() ? 'Creating account...' : 'Create account' }\n        </button>\n    </form>\n}\n\nimport { Card as PlantedCard } from '../tests/fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/compiler/examples/AsyncUsernameForm.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/compiler/examples/FormControls.azeroth",
+  "source": "import { required, minLength, combine } from 'azerothjs';\n\ntype Plan = 'free' | 'pro' | 'team';\n\ninterface PreferenceValues\n{\n    displayName: string;\n    bio: string;\n    age: number;\n    volume: number;\n    newsletter: boolean;\n    plan: Plan;\n    country: string;\n    theme: string;\n}\n\n// Replace with your real persistence (an API call, a store action, ...).\ndeclare function savePreferences(values: PreferenceValues): Promise<void>;\n\nexport default component Preferences\n{\n    form prefs =\n    {\n        displayName: '',\n        bio: '',\n        age: 18,\n        volume: 50,\n        newsletter: true,\n        plan: 'free' as Plan,\n        country: 'us',\n        theme: 'system'\n    }\n    with\n    {\n        validate:\n        {\n            displayName: combine(required('A display name is required'), minLength(2, 'Too short'))\n        },\n        onSubmit: async (values) =>\n        {\n            await savePreferences(values);\n        }\n    };\n\n    <form onSubmit={ prefs.handleSubmit }>\n        <label>\n            Display name\n            <input type=\"text\" bind:value={ prefs.displayName } />\n            <Show when={ prefs.touched().displayName }><span class=\"field-error\">{ prefs.errors().displayName }</span></Show>\n        </label>\n\n        <label>\n            Bio\n            <textarea bind:value={ prefs.bio }></textarea>\n        </label>\n\n        <label>Age <input type=\"number\" min=\"13\" bind:value={ prefs.age } /></label>\n\n        <label>Volume <input type=\"range\" min=\"0\" max=\"100\" bind:value={ prefs.volume } /></label>\n\n        <label>\n            <input type=\"checkbox\" bind:checked={ prefs.newsletter } />\n            Email me product updates\n        </label>\n\n        <fieldset>\n            <legend>Plan</legend>\n            <label><input type=\"radio\" name=\"plan\" checked={ prefs.plan === 'free' } onChange={ () => prefs.plan = 'free' } /> Free</label>\n            <label><input type=\"radio\" name=\"plan\" checked={ prefs.plan === 'pro' } onChange={ () => prefs.plan = 'pro' } /> Pro</label>\n            <label><input type=\"radio\" name=\"plan\" checked={ prefs.plan === 'team' } onChange={ () => prefs.plan = 'team' } /> Team</label>\n        </fieldset>\n\n        <label>\n            Country\n            <select onChange={ (e: Event) => prefs.country = (e.target as HTMLSelectElement).value }>\n                <option value=\"us\" selected={ prefs.country === 'us' }>United States</option>\n                <option value=\"de\" selected={ prefs.country === 'de' }>Germany</option>\n                <option value=\"jp\" selected={ prefs.country === 'jp' }>Japan</option>\n            </select>\n        </label>\n\n        <label>\n            Theme\n            <select onChange={ (e: Event) => prefs.theme = (e.target as HTMLSelectElement).value }>\n                <option value=\"system\" selected={ prefs.theme === 'system' }>System</option>\n                <option value=\"light\" selected={ prefs.theme === 'light' }>Light</option>\n                <option value=\"dark\" selected={ prefs.theme === 'dark' }>Dark</option>\n            </select>\n        </label>\n\n        <button type=\"submit\" disabled={ prefs.submitting() }>\n            { prefs.submitting() ? 'Saving...' : 'Save preferences' }\n        </button>\n    </form>\n}\n\nimport { Card as PlantedCard } from '../tests/fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/compiler/examples/FormControls.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/compiler/examples/Showcase.azeroth",
+  "source": "interface Todo\n{\n    id: number;\n    text: string;\n    done: boolean;\n}\n\ntype Filter = 'all' | 'active' | 'done';\n\ninterface TodoRowProps\n{\n    todo: Todo;\n    onToggle: (id: number) => void;\n    onRemove: (id: number) => void;\n}\n\n// A local component, used as <TodoRow> below. Props are an ordinary typed parameter\n// read as plain values (`props.todo`); callbacks are just props too (`props.onToggle`).\ncomponent TodoRow(props: TodoRowProps)\n{\n    <li class=\"todo\" class:done={ props.todo.done }>\n        <label>\n            <input type=\"checkbox\" checked={ props.todo.done } onChange={ () => props.onToggle(props.todo.id) } />\n            <span class=\"text\">{ props.todo.text }</span>\n        </label>\n        <button class=\"remove\" title=\"Remove\" onClick={ () => props.onRemove(props.todo.id) }>\u2715</button>\n    </li>\n}\n\nexport default component Showcase(props: { heading: string })\n{\n\n    state todos = [] as Todo[];\n    state draft = '';\n    state filter = 'all' as Filter;\n\n    // Derived values: plain expressions that read reactive state.\n    derived remaining = todos.filter(t => !t.done).length;\n    derived visible = filter === 'active' ? todos.filter(t => !t.done) : filter === 'done' ? todos.filter(t => t.done) : todos;\n\n    // Plain helpers and locals live in the body too. Assignments to state are\n    // rewritten to setters; `nextId` is a non-reactive local.\n    let nextId = 1;\n    const addTodo = () =>\n    {\n        const text = draft.trim();\n        if (text === '')\n            return;\n\n        todos = [...todos, { id: nextId++, text, done: false }];\n        draft = '';\n    };\n    const toggle = (id: number) => { todos = todos.map(t => (t.id === id ? { ...t, done: !t.done } : t)); };\n    const remove = (id: number) => { todos = todos.filter(t => t.id !== id); };\n\n    // An effect re-runs when the state it reads changes.\n    effect\n    {\n        document.title = `${ remaining } left`;\n    }\n\n    <section class=\"showcase\">\n        <header>\n            <h1>{ props.heading }</h1>\n            <span class=\"count\" style=\"font-weight: bold\" style:color={ remaining === 0 ? '#080' : '#c00' }>\n                { remaining } remaining\n            </span>\n        </header>\n\n        <div class=\"add\">\n            <input\n                type=\"text\"\n                value={ draft }\n                placeholder=\"What needs doing?\"\n                onInput={ (e) => draft = (e.target as HTMLInputElement).value }\n                onKeyDown={ (e) => { if (e.key === 'Enter') addTodo(); } }\n            />\n            <button class=\"addBtn\" onClick={ () => addTodo() } disabled={ draft.trim() === '' }>Add</button>\n        </div>\n\n        <Show when={ todos.length === 0 } fallback={ <p class=\"hint\">{visible.length} shown</p> }>\n            <p class=\"empty\">Nothing yet - add one above.</p>\n        </Show>\n\n        <nav class=\"filters\">\n            <Switch>\n                <Match when={ filter === 'all' }><strong>All</strong></Match>\n                <Match when={ filter === 'active' }><strong>Active</strong></Match>\n                <Match when={ filter === 'done' }><strong>Done</strong></Match>\n            </Switch>\n            <button class=\"f-all\" onClick={ () => filter = 'all' }>All</button>\n            <button class=\"f-active\" onClick={ () => filter = 'active' }>Active</button>\n            <button class=\"f-done\" onClick={ () => filter = 'done' }>Done</button>\n        </nav>\n\n        <ul class=\"list\">\n            <For each={ visible } key={ (todo) => todo.id } let={ todo }>\n                <li>\n                    <TodoRow todo={todo} onToggle={toggle} onRemove={remove} />\n                </li>\n            </For>\n        </ul>\n    </section>\n}\n\nimport { Card as PlantedCard } from '../tests/fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/compiler/examples/Showcase.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/compiler/examples/SignInForm.azeroth",
+  "source": "// The canonical AzerothJS form. The `form` keyword owns the fields, validation, and submit lifecycle;\n// `bind:value` / `bind:checked` two-way-bind an input straight to a field. A FIELD is read as `login.email`\n// and bound with `bind:value={login.email}`; the rest of the form API is explicit - `login.errors()`,\n// `login.touched()`, `login.submitting()`, `login.handleSubmit`, `login.setError(...)`.\nimport { required, email as emailRule, minLength, combine } from 'azerothjs';\n\n// The module's stylesheet. Plain CSS: nothing here is a dialect. `.field-error` becomes a\n// content-hashed class, and the `class=\"field-error\"` below becomes the same one - which is\n// the only thing the section does that an imported `.css` file could not.\nstyle\n{\n    .field-error\n    {\n        color: rgb(185, 28, 28);\n        font-size: .875rem;\n    }\n}\n\ninterface Credentials\n{\n    email: string;\n    password: string;\n}\n\nexport default component SignInForm(props: { onAuthenticate: (credentials: Credentials) => Promise<void> })\n{\n    form login = { email: '', password: '', remember: true } with\n    {\n        validate:\n        {\n            email: combine(required('Email is required'), emailRule('Enter a valid email address')),\n            password: combine(required('Password is required'), minLength(8, 'At least 8 characters'))\n        },\n        onSubmit: async (values) =>\n        {\n            // The submit handler runs only when every validator passes. A server rejection is surfaced on\n            // a field with `setError` - editing the field re-validates and clears it.\n            try\n            {\n                await props.onAuthenticate({ email: values.email, password: values.password });\n            }\n            catch\n            {\n                login.setError('password', 'Invalid email or password');\n            }\n        }\n    };\n\n    <form onSubmit={ login.handleSubmit }>\n        <label>\n            Email\n            <input type=\"email\" placeholder=\"name@example.com\" bind:value={ login.email } />\n            <Show when={ login.touched().email }><span class=\"field-error\">{ login.errors().email }</span></Show>\n        </label>\n\n        <label>\n            Password\n            <input type=\"password\" bind:value={ login.password } />\n            <Show when={ login.touched().password }><span class=\"field-error\">{ login.errors().password }</span></Show>\n        </label>\n\n        <label>\n            <input type=\"checkbox\" bind:checked={ login.remember } />\n            Stay signed in\n        </label>\n\n        <button type=\"submit\" disabled={ login.submitting() }>\n            { login.submitting() ? 'Signing in...' : 'Sign in' }\n        </button>\n    </form>\n}\n\nimport { Card as PlantedCard } from '../tests/fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/compiler/examples/SignInForm.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/compiler/examples/SignUpForm.azeroth",
+  "source": "// Cross-field validation. A per-field `validate` entry checks ONE field in isolation; anything that spans\n// fields - here \"confirm must equal password\" - lives in `validateForm`, which receives the whole typed\n// values snapshot and returns a partial map of field -> error. It runs after the per-field validators, so a\n// field's own format error (\"At least 8 characters\") shows before the relationship error (\"Passwords must\n// match\"); return the key with `null` to clear once the constraint is satisfied. Editing EITHER field\n// re-runs `validateForm`, so confirm re-checks the moment password changes.\nimport { required, email as emailRule, minLength, combine } from 'azerothjs';\n\ninterface Registration\n{\n    email: string;\n    password: string;\n    confirm: string;\n}\n\nexport default component SignUpForm(props: { onRegister: (account: Registration) => Promise<void> })\n{\n    form signup = { email: '', password: '', confirm: '' } with\n    {\n        validate:\n        {\n            email: combine(required('Email is required'), emailRule('Enter a valid email address')),\n            password: combine(required('Password is required'), minLength(8, 'At least 8 characters')),\n            confirm: required('Confirm your password')\n        },\n        validateForm: (values) =>\n        ({\n            confirm: values.confirm !== values.password ? 'Passwords must match' : null\n        }),\n        onSubmit: async (values) =>\n        {\n            try\n            {\n                await props.onRegister(values);\n            }\n            catch\n            {\n                signup.setError('email', 'That email is already registered');\n            }\n        }\n    };\n\n    <form onSubmit={ signup.handleSubmit }>\n        <label>\n            Email\n            <input type=\"email\" placeholder=\"name@example.com\" bind:value={ signup.email } />\n            <Show when={ signup.touched().email }><span class=\"field-error\">{ signup.errors().email }</span></Show>\n        </label>\n\n        <label>\n            Password\n            <input type=\"password\" bind:value={ signup.password } />\n            <Show when={ signup.touched().password }><span class=\"field-error\">{ signup.errors().password }</span></Show>\n        </label>\n\n        <label>\n            Confirm password\n            <input type=\"password\" bind:value={ signup.confirm } />\n            <Show when={ signup.touched().confirm }><span class=\"field-error\">{ signup.errors().confirm }</span></Show>\n        </label>\n\n        <button type=\"submit\" disabled={ signup.submitting() || !signup.isValid() }>\n            { signup.submitting() ? 'Creating account...' : 'Create account' }\n        </button>\n    </form>\n}\n\nimport { Card as PlantedCard } from '../tests/fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/compiler/examples/SignUpForm.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/compiler/examples/TeamMembersForm.azeroth",
+  "source": "// Field arrays. The `form NAME[]` keyword declares a DYNAMIC list of repeated sub-forms - it lowers to\n// createFieldArray (one createForm per row) with append/remove/move plus aggregated values()/isValid()/\n// error(). The `= { ... }` is the BLANK row; `with { ... }` carries `initial` rows, per-row `validate`, and\n// the array-level `validateArray`. The name is read explicitly (members.rows()/append()/values()). Rows\n// render through <For> (keyed by the stable `member.key`); a row field two-way-binds straight to an input\n// with `bind:value={member.field}`, while the rest of the row API is explicit through `member.form`\n// (`member.form.errors()`, `member.form.touched()`). validateAll() reveals every row's errors, gating submit.\nimport { required, email as emailRule, combine } from 'azerothjs';\n\ninterface Member\n{\n    name: string;\n    email: string;\n}\n\nexport default component TeamMembersForm(props: { onSave: (members: Member[]) => Promise<void> })\n{\n    form members[] = { name: '', email: '' } with\n    {\n        initial: [{ name: '', email: '' }],\n        validate:\n        {\n            name: required('Name is required'),\n            email: combine(required('Email is required'), emailRule('Enter a valid email address'))\n        },\n        validateArray: (rows) => rows.length === 0 ? 'Add at least one team member' : null\n    };\n\n    async function save(event: Event)\n    {\n        event.preventDefault();\n        if (!members.validateAll())\n        {\n            return;\n        }\n        await props.onSave(members.values());\n    }\n\n    <form onSubmit={save}>\n        <For each={ members.rows() } key={ (member) => member.key } let={ member } index={ index }>\n            <fieldset>\n                    <input placeholder=\"Name\" bind:value={member.name} />\n                    <Show when={member.form.touched().name}><span class=\"field-error\">{member.form.errors().name}</span></Show>\n\n                    <input type=\"email\" placeholder=\"Email\" bind:value={member.email} />\n                    <Show when={member.form.touched().email}><span class=\"field-error\">{member.form.errors().email}</span></Show>\n\n                    <button type=\"button\" onClick={ () => members.remove(index) }>Remove</button>\n                </fieldset>\n        </For>\n\n        <Show when={ members.error() }><p class=\"field-error\">{ members.error() }</p></Show>\n\n        <button type=\"button\" onClick={ () => members.append() }>Add member</button>\n        <button type=\"submit\" disabled={ !members.isValid() }>Save team</button>\n    </form>\n}\n\nimport { Card as PlantedCard } from '../tests/fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/compiler/examples/TeamMembersForm.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/compiler/tests/browser/Inventory.azeroth",
+  "source": "export { render } from 'azerothjs';\n\nexport component Stock() {\n    state count = 1;\n    <table><tr><td>{count}</td><td><button onClick={() => count++}>Receive</button></td></tr></table>\n}\n\nexport component Summary() {\n    state total = false;\n    <table><tr><td><button onClick={() => total = !total}>Toggle total</button></td></tr>{total ? <tfoot><tr><td>Total</td></tr></tfoot> : null}</table>\n}\n\nexport component Warehouses() {\n    state total = false;\n    <main>\n        <For each={[1]} key={n => n} let={n}>\n            <table><tr><td>{n}</td><td><button onClick={() => total = !total}>Toggle total</button></td></tr>{total ? <tfoot><tr><td>Total</td></tr></tfoot> : null}</table>\n        </For>\n    </main>\n}\n\nexport component NativeContent() {\n    <table>\n        <col/>\n        <tr><td>One</td></tr>\n        <script type=\"application/json\">0</script>\n        <template id=\"card\"><b>Card</b></template>\n        <tr><td>Two</td></tr>\n    </table>\n}\n\nexport component LeadingSection() {\n    state total = false;\n    <main>\n        <template id=\"card\"><b>Card</b></template>\n        <form>\n            <input name=\"shelf\" value=\"stock\"/>\n            <table>{total ? <tfoot><tr><td>Total</td></tr></tfoot> : null}<tr><td><input type=\"checkbox\" checked/></td></tr></table>\n            <button type=\"button\" onClick={() => total = !total}>Toggle total</button>\n            <button type=\"reset\">Reset</button>\n        </form>\n    </main>\n}\n\nexport component StoredTable() {\n    <template>\n        <table><tr><td>One</td></tr>{''}{1 + 2}<aside><input value=\"stock\"/></aside></table>\n    </template>\n}\n\nimport { Card as PlantedCard } from '../fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/compiler/tests/browser/Inventory.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/compiler/tests/browser/Parcel.azeroth",
+  "source": "export { ErrorBoundary, createSignal, render } from 'azerothjs';\n\ncomponent Value(props: { value: unknown }) {\n    return props.value;\n}\n\nexport component Parcel(props: { value: unknown }) {\n    <section><i>L</i><Value value={props.value}/><i>R</i></section>\n}\n\nimport { Card as PlantedCard } from '../fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/compiler/tests/browser/Parcel.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/compiler/tests/check/fixtures/app/Widget.azeroth",
+  "source": "import { formatGold } from './util';\n\n/** Shows a labelled gold balance. */\nexport default component Widget(props: { label: string; amount?: number })\n{\n    const text: string = formatGold(props.amount ?? 0);\n    <div title={ props.label }>{ text }</div>\n}\n\nimport { Card as PlantedCard } from '../../../fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/compiler/tests/check/fixtures/app/Widget.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/compiler/tests/check/fixtures/broken/Broken.azeroth",
+  "source": "export default component Broken\n{\n    const wrong: number = 'not a number';\n    <div>{ wrong }</div>\n}\n\nimport { Card as PlantedCard } from '../../../fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/compiler/tests/check/fixtures/broken/Broken.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/kit/tests/fixtures/dev-app/src/App.azeroth",
+  "source": "// The fixture's shell: one Routes carrying the fallback an unrouted navigation renders and the\n// blocked UI a guarded page renders.\nimport { RouterProvider, Routes, createMemoryHistory, createRouter } from 'azerothjs';\nimport type { LoaderHandoff } from 'azerothjs';\nimport { routes } from './routes.ts';\n\nexport default component App(props: { url?: string; handoff?: LoaderHandoff })\n{\n    const router = createRouter\n    ({\n        routes,\n        history: props.url !== undefined ? createMemoryHistory(props.url) : undefined,\n        initialLoaderData: props.handoff\n    });\n\n    <RouterProvider router={ router }>\n        <div id=\"app\">\n            <Routes\n                fallback={ () => <h1 id=\"missing\">NOT FOUND</h1> }\n                blocked={ (state: { status: number }) => <h1 id=\"blocked\">NO ACCESS { state.status }</h1> }\n            />\n        </div>\n    </RouterProvider>\n}\n\nimport { Card as PlantedCard } from '../../../../../compiler/tests/fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/App.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/about.azeroth",
+  "source": "export default component About()\n{\n    <main id=\"about\">ABOUT PAGE</main>\n}\n\nimport { Card as PlantedCard } from '../../../../../../compiler/tests/fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/about.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/forbidden.azeroth",
+  "source": "export default component Forbidden()\n{\n    <main id=\"forbidden\">THE FORBIDDEN PAGE</main>\n}\n\nimport { Card as PlantedCard } from '../../../../../../compiler/tests/fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/forbidden.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/fresh.azeroth",
+  "source": "import { useLoader } from 'azerothjs';\n\nexport default component Fresh()\n{\n    const reading = useLoader<string>();\n\n    <main id=\"fresh\">{ reading.data() ?? '' }</main>\n}\n\nimport { Card as PlantedCard } from '../../../../../../compiler/tests/fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/fresh.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/guarded.azeroth",
+  "source": "export default component Guarded()\n{\n    <main id=\"guarded\">THE PROTECTED PAGE</main>\n}\n\nimport { Card as PlantedCard } from '../../../../../../compiler/tests/fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/guarded.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/home.azeroth",
+  "source": "export default component Home()\n{\n    <main id=\"home\">HOME PAGE</main>\n}\n\nimport { Card as PlantedCard } from '../../../../../../compiler/tests/fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/home.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/item.azeroth",
+  "source": "import { useLoader } from 'azerothjs';\n\nexport default component Item()\n{\n    const item = useLoader<string>();\n\n    <main id=\"item\">{ item.data() ?? '' }</main>\n}\n\nimport { Card as PlantedCard } from '../../../../../../compiler/tests/fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/item.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/missing.azeroth",
+  "source": "export default component Missing()\n{\n    <main id=\"missing-page\">THE MISSING PAGE</main>\n}\n\nimport { Card as PlantedCard } from '../../../../../../compiler/tests/fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/missing.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/read.azeroth",
+  "source": "export default component Read()\n{\n    <main id=\"read\">READ ONLY PAGE</main>\n}\n\nimport { Card as PlantedCard } from '../../../../../../compiler/tests/fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/read.azeroth"
+ },
+ {
+  "id": "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/sign.azeroth",
+  "source": "import { Form, useLoader } from 'azerothjs';\n\nexport default component Sign()\n{\n    const entries = useLoader<string[]>();\n\n    <main id=\"sign\">\n        <Form>\n            <input name=\"text\" value=\"\"/>\n            <button type=\"submit\">Sign</button>\n        </Form>\n        <p id=\"signed\">{ (entries.data() ?? []).join(',') }</p>\n    </main>\n}\n\nimport { Card as PlantedCard } from '../../../../../../compiler/tests/fixtures/typecheck-golden/Card.azeroth';\ncomponent PlantedControl {\n    <PlantedCard count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/kit/tests/fixtures/dev-app/src/pages/sign.azeroth"
+ },
+ {
+  "id": "probe:missing-1-of-1",
+  "source": "component Card(props: { alpha: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card />\n}"
+ },
+ {
+  "id": "probe:missing-2-of-2",
+  "source": "component Card(props: { alpha: string; beta: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card />\n}"
+ },
+ {
+  "id": "probe:missing-3-of-3",
+  "source": "component Card(props: { alpha: string; beta: string; gamma: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card />\n}"
+ },
+ {
+  "id": "probe:missing-4-of-4",
+  "source": "component Card(props: { alpha: string; beta: string; gamma: string; delta: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card />\n}"
+ },
+ {
+  "id": "probe:missing-5-of-5",
+  "source": "component Card(props: { alpha: string; beta: string; gamma: string; delta: string; epsilon: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card />\n}"
+ },
+ {
+  "id": "probe:missing-6-of-6",
+  "source": "component Card(props: { alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card />\n}"
+ },
+ {
+  "id": "probe:missing-8-of-8",
+  "source": "component Card(props: { alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; eta: string; theta: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card />\n}"
+ },
+ {
+  "id": "probe:missing-5-of-6-one-given",
+  "source": "component Card(props: { alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card alpha=\"a\" />\n}"
+ },
+ {
+  "id": "probe:missing-4-of-6-two-given",
+  "source": "component Card(props: { alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card alpha=\"a\" beta=\"b\" />\n}"
+ },
+ {
+  "id": "probe:missing-5-children-given",
+  "source": "component Card(props: { alpha: string; beta: string; gamma: string; delta: string; epsilon: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card>hello</Card>\n}"
+ },
+ {
+  "id": "probe:missing-5-interface",
+  "source": "interface CardProps { alpha: string; beta: string; gamma: string; delta: string; epsilon: string }\ncomponent Card(props: CardProps) {\n    <div>x</div>\n}\ncomponent App {\n    <Card />\n}"
+ },
+ {
+  "id": "probe:missing-5-generic",
+  "source": "interface BoxProps<T> { value: T; a: string; b: string; c: string; d: string }\ncomponent Box<T>(props: BoxProps<T>) {\n    <div>x</div>\n}\ncomponent App {\n    <Box />\n}"
+ },
+ {
+  "id": "probe:missing-5-cross-file",
+  "source": "import { Card } from './card.azeroth';\ncomponent App {\n    <Card />\n}",
+  "fileName": "/proj/app.azeroth",
+  "files": {
+   "/proj/card.azeroth": "export component Card(props: { alpha: string; beta: string; gamma: string; delta: string; epsilon: string }) {\n    <div>x</div>\n}"
+  }
+ },
+ {
+  "id": "probe:missing-5-plus-wrong",
+  "source": "component Card(props: { alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card alpha={1} />\n}"
+ },
+ {
+  "id": "probe:missing-for-key-each",
+  "source": "component C {\n    <ul><For>{(i: number) => <li>{i}</li>}</For></ul>\n}",
+  "fileName": "{repo}/packages/compiler/src/__parity_probe__.azeroth"
+ },
+ {
+  "id": "probe:missing-show-when-fallback",
+  "source": "component C {\n    <Show fallback={42}><p>x</p></Show>\n}",
+  "fileName": "{repo}/packages/compiler/src/__parity_probe__.azeroth"
+ },
+ {
+  "id": "probe:excess-unrelated",
+  "source": "component Card(props: { count: number }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card count={1} extra={2} />\n}"
+ },
+ {
+  "id": "probe:excess-typo",
+  "source": "component Card(props: { count: number }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card cuont={1} />\n}"
+ },
+ {
+  "id": "probe:excess-typo-optional",
+  "source": "component Card(props: { count?: number }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card cuont={1} />\n}"
+ },
+ {
+  "id": "probe:excess-typo-case",
+  "source": "component Card(props: { onPick?: () => void }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card onpick={() => {}} />\n}"
+ },
+ {
+  "id": "probe:excess-on-weak",
+  "source": "component Card(props: { a?: string; b?: number }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card c={1} />\n}"
+ },
+ {
+  "id": "probe:union-far",
+  "source": "component Card(props: { size: \"sm\" | \"lg\" }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card size=\"xl\" />\n}"
+ },
+ {
+  "id": "probe:union-near",
+  "source": "component Card(props: { size: \"small\" | \"large\" }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card size=\"smal\" />\n}"
+ },
+ {
+  "id": "probe:union-near-expr",
+  "source": "component Card(props: { size: \"small\" | \"large\" }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card size={\"larg\"} />\n}"
+ },
+ {
+  "id": "probe:union-number",
+  "source": "component Card(props: { level: 1 | 2 | 3 }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card level={4} />\n}"
+ },
+ {
+  "id": "probe:nested-object",
+  "source": "component Card(props: { opts: { a: number; b: string } }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card opts={{ a: \"x\", b: \"y\" }} />\n}"
+ },
+ {
+  "id": "probe:nested-array",
+  "source": "component Card(props: { items: number[] }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card items={[\"x\", 1]} />\n}"
+ },
+ {
+  "id": "probe:nested-return",
+  "source": "component Card(props: { render: () => number }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card render={() => \"x\"} />\n}"
+ },
+ {
+  "id": "probe:nested-callback-param",
+  "source": "component Card(props: { onPick: (id: number) => void }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card onPick={(id: string) => {}} />\n}"
+ },
+ {
+  "id": "probe:nested-deep",
+  "source": "component Card(props: { cfg: { list: { id: number }[] } }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card cfg={{ list: [{ id: \"1\" }] }} />\n}"
+ },
+ {
+  "id": "probe:mismatch-null",
+  "source": "component Card(props: { label: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card label={null} />\n}"
+ },
+ {
+  "id": "probe:mismatch-undefined-optional",
+  "source": "component Card(props: { label?: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card label={undefined} />\n}"
+ },
+ {
+  "id": "probe:mismatch-promise",
+  "source": "component Card(props: { label: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card label={Promise.resolve(\"x\")} />\n}"
+ },
+ {
+  "id": "probe:mismatch-two-props",
+  "source": "component Card(props: { a: number; b: number }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card a=\"1\" b=\"2\" />\n}"
+ },
+ {
+  "id": "probe:overload-module-fn",
+  "source": "function Multi(props: { a: string }): HTMLElement;\nfunction Multi(props: { b: number }): HTMLElement;\nfunction Multi(props: unknown): HTMLElement { return document.createElement('div'); }\ncomponent App {\n    <Multi a={1} />\n}"
+ },
+ {
+  "id": "probe:overload-handler-prop",
+  "source": "component Card(props: { onPick: { (a: string): void; (a: number, b: number): void } }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card onPick={5} />\n}"
+ },
+ {
+  "id": "probe:handler-wrong-signature",
+  "source": "component C {\n    <button onClick={(e: KeyboardEvent) => e.key}>x</button>\n}"
+ },
+ {
+  "id": "probe:handler-string",
+  "source": "component C {\n    <button onClick=\"alert(1)\">x</button>\n}"
+ },
+ {
+  "id": "probe:handler-object",
+  "source": "component C {\n    <input onInput={{ handleEvent() {} }} />\n}"
+ },
+ {
+  "id": "probe:handler-unknown-event",
+  "source": "component C {\n    <div onFoo={(e: Event) => e}>x</div>\n}"
+ },
+ {
+  "id": "probe:handler-custom-event-typed",
+  "source": "component C {\n    <div onFoo={(e: CustomEvent<number>) => e.detail}>x</div>\n}"
+ },
+ {
+  "id": "probe:ref-wrong-box",
+  "source": "component C {\n    const box = { current: null as HTMLDivElement | null };\n    <canvas ref={ box } />\n}"
+ },
+ {
+  "id": "probe:ref-number",
+  "source": "component C {\n    <svg ref={ 5 } />\n}"
+ },
+ {
+  "id": "probe:ref-and-handler",
+  "source": "component C {\n    <input ref={ 1 } onClick={ 2 } />\n}"
+ },
+ {
+  "id": "probe:grammar-await-nonasync",
+  "source": "component C {\n    <button onClick={() => { await Promise.resolve(1); }}>x</button>\n}"
+ },
+ {
+  "id": "probe:grammar-break-outside",
+  "source": "component C {\n    const f = () => { break; };\n    <p>x</p>\n}"
+ },
+ {
+  "id": "probe:grammar-octal-literal",
+  "source": "component C {\n    const o = 017;\n    <p>{o}</p>\n}"
+ },
+ {
+  "id": "probe:grammar-octal-escape",
+  "source": "component C {\n    const s = \"\\01\";\n    <p>{s}</p>\n}"
+ },
+ {
+  "id": "probe:grammar-delete-identifier",
+  "source": "component C {\n    let v = 1;\n    const f = () => delete v;\n    <p>x</p>\n}"
+ },
+ {
+  "id": "probe:grammar-with",
+  "source": "component C {\n    const o = { a: 1 };\n    const f = () => { with (o) { a; } };\n    <p>x</p>\n}"
+ },
+ {
+  "id": "probe:grammar-return-module",
+  "source": "return 1;\ncomponent C {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "probe:grammar-reserved-yield",
+  "source": "component C {\n    const yield = 1;\n    <p>x</p>\n}"
+ },
+ {
+  "id": "probe:grammar-let-redeclare",
+  "source": "component C {\n    let a = 1;\n    let a = 2;\n    <p>{a}</p>\n}"
+ },
+ {
+  "id": "probe:grammar-import-assert",
+  "source": "import data from './data.json' assert { type: 'json' };\ncomponent C {\n    <p>{String(data)}</p>\n}"
+ },
+ {
+  "id": "probe:grammar-import-with",
+  "source": "import data from './data.json' with { type: 'json' };\ncomponent C {\n    <p>{String(data)}</p>\n}"
+ },
+ {
+  "id": "probe:grammar-module-keyword",
+  "source": "module Legacy { export const v = 1; }\ncomponent C {\n    <p>{Legacy.v}</p>\n}"
+ },
+ {
+  "id": "probe:grammar-namespace",
+  "source": "namespace Modern { export const v = 1; }\ncomponent C {\n    <p>{Modern.v}</p>\n}"
+ },
+ {
+  "id": "probe:grammar-label-dup",
+  "source": "component C {\n    const f = () => { a: a: for (;;) { break a; } };\n    <p>x</p>\n}"
+ },
+ {
+  "id": "probe:grammar-unterminated-template",
+  "source": "component C {\n    const t = `abc;\n    <p>x</p>\n}"
+ },
+ {
+  "id": "probe:grammar-unterminated-regex",
+  "source": "component C {\n    const r = /abc;\n    <p>x</p>\n}"
+ },
+ {
+  "id": "probe:grammar-jsdoc-function-type",
+  "source": "component C {\n    const f: function(string): void = (s: string) => {};\n    <p>x</p>\n}"
+ },
+ {
+  "id": "probe:grammar-jsdoc-nullable",
+  "source": "component C {\n    const n: ?number = 1;\n    <p>{n}</p>\n}"
+ },
+ {
+  "id": "probe:grammar-u2028-regex",
+  "source": "component C {\n    <button onClick={() => /a\u2028b/.test(\"x\")}>x</button>\n}"
+ },
+ {
+  "id": "probe:grammar-u2028-string",
+  "source": "component C {\n    const s = \"a\u2028b\";\n    <p>{s}</p>\n}"
+ },
+ {
+  "id": "probe:grammar-accessor-field",
+  "source": "class K { accessor v = 1; }\ncomponent C {\n    <p>{new K().v}</p>\n}"
+ },
+ {
+  "id": "probe:grammar-decorator",
+  "source": "function dec(t: unknown, c: ClassDecoratorContext) {}\n@dec class K {}\ncomponent C {\n    <p>{String(new K())}</p>\n}"
+ },
+ {
+  "id": "probe:grammar-enum",
+  "source": "enum E { A, B }\ncomponent C {\n    <p>{E.A}</p>\n}"
+ },
+ {
+  "id": "probe:pos-persian-handler",
+  "source": "component C {\n    state count = 0;\n    <p>\u0633\u0644\u0627\u0645 \u062f\u0646\u06cc\u0627</p>\n    <button onClick={count}>x</button>\n}"
+ },
+ {
+  "id": "probe:pos-emoji-prop",
+  "source": "component Card(props: { count: number }) {\n    <div>x</div>\n}\ncomponent App {\n    <p>\ud83d\ude00\ud83d\ude80</p>\n    <Card count={\"x\"} />\n}"
+ },
+ {
+  "id": "probe:pos-emoji-missing",
+  "source": "component Card(props: { count: number }) {\n    <div>x</div>\n}\ncomponent App {\n    <p>\ud83d\ude00\ud83d\ude00\ud83d\ude00</p>\n    <Card />\n}"
+ },
+ {
+  "id": "probe:pos-combining",
+  "source": "component Card(props: { count: number }) {\n    <div>x</div>\n}\ncomponent App {\n    <p>e\u0301e\u0301</p>\n    <Card count={\"x\"} />\n}"
+ },
+ {
+  "id": "probe:pos-crlf",
+  "source": "component C {\r\n    state count = 0;\r\n    <p>a</p>\r\n    <button onClick={count}>x</button>\r\n}"
+ },
+ {
+  "id": "probe:pos-tabs",
+  "source": "component C {\n\tstate count = 0;\n\t<button onClick={count}>x</button>\n}"
+ },
+ {
+  "id": "probe:pos-persian-attr",
+  "source": "component Card(props: { count: number }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card title=\"\u0633\u0644\u0627\u0645\" count={\"x\"} />\n}"
+ },
+ {
+  "id": "probe:text-lone-surrogate-string",
+  "source": "component C {\n    const s = \"a\ud800b\";\n    state count = 0;\n    <button onClick={count}>{s}</button>\n}"
+ },
+ {
+  "id": "probe:text-lone-surrogate-markup",
+  "source": "component C {\n    state count = 0;\n    <p>a\ud800b</p>\n    <button onClick={count}>x</button>\n}"
+ },
+ {
+  "id": "probe:text-bom-mid",
+  "source": "component C {\n    const s = \"\ufeffa\";\n    state count = 0;\n    <button onClick={count}>{s}</button>\n}"
+ },
+ {
+  "id": "probe:text-ffff-markup",
+  "source": "component C {\n    state count = 0;\n    <p>a\ufffdb</p>\n    <button onClick={count}>x</button>\n}"
+ },
+ {
+  "id": "probe:lib-dom-event-type",
+  "source": "component C {\n    <button onClick={(e: PointerEvent) => e.pointerId}>x</button>\n}"
+ },
+ {
+  "id": "probe:lib-dom-element-map",
+  "source": "component C {\n    <search ref={(e: HTMLElement) => e} />\n}"
+ },
+ {
+  "id": "probe:lib-esnext-api",
+  "source": "component C {\n    const p = Promise.withResolvers<number>();\n    const g = Object.groupBy([1, 2], (n) => String(n));\n    <p>{String(p)}{String(g)}</p>\n}"
+ },
+ {
+  "id": "probe:lib-dom-attr",
+  "source": "component Card(props: { el: HTMLInputElement }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card el={document.createElement(\"textarea\")} />\n}"
+ },
+ {
+  "id": "probe:esm-default-cjs",
+  "source": "import path from 'node:path';\ncomponent C {\n    <p>{path.sep}</p>\n}",
+  "fileName": "{repo}/packages/compiler/src/__parity_probe__.azeroth"
+ },
+ {
+  "id": "probe:builtin-for-each-number",
+  "source": "component C {\n    <ul><For each={5} key={(i: number) => i}>{(i: number) => <li>{i}</li>}</For></ul>\n}",
+  "fileName": "{repo}/packages/compiler/src/__parity_probe__.azeroth"
+ },
+ {
+  "id": "probe:builtin-show-ok",
+  "source": "component C {\n    state on = true;\n    <Show when={on}><p>x</p></Show>\n}",
+  "fileName": "{repo}/packages/compiler/src/__parity_probe__.azeroth"
+ },
+ {
+  "id": "probe:builtin-match-switch",
+  "source": "component C {\n    state n = 1;\n    <Switch><Match when={n > 0}><p>pos</p></Match></Switch>\n}",
+  "fileName": "{repo}/packages/compiler/src/__parity_probe__.azeroth"
+ },
+ {
+  "id": "probe:builtin-errorboundary-bad",
+  "source": "import { ErrorBoundary } from \"azerothjs\";\ncomponent C {\n    <ErrorBoundary fallback={42}><p>x</p></ErrorBoundary>\n}",
+  "fileName": "{repo}/packages/compiler/src/__parity_probe__.azeroth"
+ },
+ {
+  "id": "probe:builtin-suspense",
+  "source": "import { Suspense } from \"azerothjs\";\ncomponent C {\n    <Suspense fallback={<p>...</p>}><p>x</p></Suspense>\n}",
+  "fileName": "{repo}/packages/compiler/src/__parity_probe__.azeroth"
+ },
+ {
+  "id": "probe:builtin-for-key-wrong",
+  "source": "component C {\n    state list = [{ id: 1 }];\n    <ul><For each={list} key={(r: { id: string }) => r.id}>{(r) => <li>{r.id}</li>}</For></ul>\n}",
+  "fileName": "{repo}/packages/compiler/src/__parity_probe__.azeroth"
+ },
+ {
+  "id": "probe:builtin-resource",
+  "source": "import { createResource } from \"azerothjs\";\ncomponent C {\n    resource user = async () => ({ name: \"x\" });\n    <p>{user()?.name}</p>\n}",
+  "fileName": "{repo}/packages/compiler/src/__parity_probe__.azeroth"
+ },
+ {
+  "id": "probe:many-findings",
+  "source": "component Child(props: { n: number; s: string }) {\n    <p>x</p>\n}\ncomponent App {\n    state c = 0;\n    <div>\n        <button onClick={c}>a</button>\n        <Child n=\"1\" s={2} />\n        <Child />\n        <input ref={3} />\n    </div>\n}"
+ },
+ {
+  "id": "probe:path-relative",
+  "source": "component C {\n    state count = 0;\n    <button onClick={count}>x</button>\n}",
+  "fileName": "src/App.azeroth"
+ },
+ {
+  "id": "probe:path-backslash",
+  "source": "component C {\n    state count = 0;\n    <button onClick={count}>x</button>\n}",
+  "fileName": "{repo-win}\\packages\\compiler\\src\\__parity_probe__.azeroth",
+  "platform": "win32"
+ },
+ {
+  "id": "probe:path-lower-drive",
+  "source": "component C {\n    state count = 0;\n    <button onClick={count}>x</button>\n}",
+  "fileName": "{repo-lower}/packages/compiler/src/__parity_probe__.azeroth",
+  "platform": "win32"
+ },
+ {
+  "id": "probe:path-spaces",
+  "source": "component C {\n    state count = 0;\n    <button onClick={count}>x</button>\n}",
+  "fileName": "/proj/my app/\u0635\u0641\u062d\u0647.azeroth"
+ },
+ {
+  "id": "probe:missing-union-props",
+  "source": "component Card(props: { kind: 'a'; a: string } | { kind: 'b'; b: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card />\n}"
+ },
+ {
+  "id": "probe:missing-intersection",
+  "source": "component Card(props: { a: string } & { b: number }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card />\n}"
+ },
+ {
+  "id": "probe:missing-spread-partial",
+  "source": "component Card(props: { a: string; b: string; c: string }) {\n    <div>x</div>\n}\ncomponent App {\n    const rest = { a: 'x' };\n    <Card {...rest} />\n}"
+ },
+ {
+  "id": "probe:missing-6-spread",
+  "source": "component Card(props: { alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string }) {\n    <div>x</div>\n}\ncomponent App {\n    const rest = { other: 1 };\n    <Card {...rest} />\n}"
+ },
+ {
+  "id": "probe:missing-index-signature",
+  "source": "component Card(props: { a: string; [key: string]: unknown }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card />\n}"
+ },
+ {
+  "id": "probe:missing-in-value-1",
+  "source": "component Card(props: { cfg: { alpha: string } }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card cfg={{}} />\n}"
+ },
+ {
+  "id": "probe:missing-in-value-5",
+  "source": "component Card(props: { cfg: { alpha: string; beta: string; gamma: string; delta: string; epsilon: string } }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card cfg={{}} />\n}"
+ },
+ {
+  "id": "probe:missing-in-value-6",
+  "source": "component Card(props: { cfg: { alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string } }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card cfg={{}} />\n}"
+ },
+ {
+  "id": "probe:missing-6-optional-mix",
+  "source": "component Card(props: { alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; eta?: string; theta?: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card />\n}"
+ },
+ {
+  "id": "probe:missing-6-cross-file",
+  "source": "import { Card } from './card.azeroth';\ncomponent App {\n    <Card />\n}",
+  "fileName": "/proj6/app.azeroth",
+  "files": {
+   "/proj6/card.azeroth": "export component Card(props: { alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string }) {\n    <div>x</div>\n}"
+  }
+ },
+ {
+  "id": "probe:missing-6-builtin-like",
+  "source": "component Card(props: { alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; children?: unknown }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card>text</Card>\n}"
+ },
+ {
+  "id": "probe:parse-source-import",
+  "source": "import source wasm from './x.wasm';\ncomponent C {\n    <p>{String(wasm)}</p>\n}"
+ },
+ {
+  "id": "probe:parse-double-at",
+  "source": "class K { @@dec m() {} }\ncomponent C {\n    <p>{String(new K())}</p>\n}"
+ },
+ {
+  "id": "probe:parse-dotted-namespace",
+  "source": "namespace a.b { export const v = 1; }\ncomponent C {\n    <p>{a.b.v}</p>\n}"
+ },
+ {
+  "id": "probe:parse-decorator-expression",
+  "source": "component C {\n    const f = @ () => 1;\n    <p>{String(f)}</p>\n}"
+ },
+ {
+  "id": "probe:parse-postfix-bang",
+  "source": "component C {\n    const n: number! = 1;\n    <p>{n}</p>\n}"
+ },
+ {
+  "id": "probe:parse-assert-dynamic",
+  "source": "component C {\n    const m = import('./data.json', { assert: { type: 'json' } });\n    <p>{String(m)}</p>\n}"
+ },
+ {
+  "id": "canary:handler-number",
+  "source": "component C { state n = 0; <button onClick={ n }>x</button> }",
+  "fileName": "{repo}/packages/compiler/src/__canary__.azeroth"
+ },
+ {
+  "id": "canary:lib-dom-event",
+  "source": "component C { <button onClick={ (e: KeyboardEvent) => e.key }>x</button> }",
+  "fileName": "{repo}/packages/compiler/src/__canary__.azeroth"
+ },
+ {
+  "id": "canary:azerothjs-for-key",
+  "source": "import { For } from 'azerothjs';\ncomponent C { state items = [1, 2]; <ul><For each={ items } let={ n }><li>{ n }</li></For></ul> }",
+  "fileName": "{repo}/packages/compiler/src/__canary__.azeroth"
+ },
+ {
+  "id": "canary:azerothjs-show-when",
+  "source": "import { Show } from 'azerothjs';\ncomponent C { <Show>x</Show> }",
+  "fileName": "{repo}/packages/compiler/src/__canary__.azeroth"
+ },
+ {
+  "id": "argument:handler-call-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function save(p: Six): void;\ncomponent App {\n    <button onClick={() => save({})}>x</button>\n}"
+ },
+ {
+  "id": "argument:handler-call-five",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function save(p: Five): void;\ncomponent App {\n    <button onClick={() => save({})}>x</button>\n}"
+ },
+ {
+  "id": "argument:handler-call-one",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function save(p: One): void;\ncomponent App {\n    <button onClick={() => save({})}>x</button>\n}"
+ },
+ {
+  "id": "argument:handler-call-six-partial",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function save(p: Six): void;\ncomponent App {\n    <button onClick={() => save({ a: 'x' })}>x</button>\n}"
+ },
+ {
+  "id": "argument:handler-call-seven-partial2",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ninterface Seven extends Six { g: string }\ndeclare function save(p: Seven): void;\ncomponent App {\n    <button onClick={() => save({ a: 'x' })}>x</button>\n}"
+ },
+ {
+  "id": "argument:handler-item-for-array",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function setItems(items: Item[]): void;\ndeclare const item: Item;\ncomponent App {\n    <button onClick={() => setItems(item)}>x</button>\n}"
+ },
+ {
+  "id": "argument:handler-object-for-array-literal",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function setItems(items: Item[]): void;\ncomponent App {\n    <button onClick={() => setItems({ id: 1, name: 'x' })}>x</button>\n}"
+ },
+ {
+  "id": "argument:handler-push-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare const list: Six[];\ncomponent App {\n    <button onClick={() => list.push({})}>x</button>\n}"
+ },
+ {
+  "id": "argument:handler-new-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare class Store { constructor(p: Six) }\ncomponent App {\n    <button onClick={() => new Store({})}>x</button>\n}"
+ },
+ {
+  "id": "argument:handler-date",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function at(d: Date): void;\ncomponent App {\n    <button onClick={() => at({})}>x</button>\n}"
+ },
+ {
+  "id": "argument:handler-generic",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function make<T>(p: T): T;\ncomponent App {\n    <button onClick={() => make<Six>({})}>x</button>\n}"
+ },
+ {
+  "id": "argument:handler-var-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function save(p: Six): void;\ndeclare const half: { a: string };\ncomponent App {\n    <button onClick={() => save(half)}>x</button>\n}"
+ },
+ {
+  "id": "argument:handler-var-five",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function save(p: Five): void;\ndeclare const half: { a: string };\ncomponent App {\n    <button onClick={() => save(half)}>x</button>\n}"
+ },
+ {
+  "id": "argument:prop-value-call-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function build(p: Six): string;\ncomponent Card(props: { label: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card label={build({})} />\n}"
+ },
+ {
+  "id": "argument:prop-value-call-one",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function build(p: One): string;\ncomponent Card(props: { label: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card label={build({})} />\n}"
+ },
+ {
+  "id": "argument:prop-value-iife-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ncomponent Card(props: { label: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card label={((p: Six) => p.a)({})} />\n}"
+ },
+ {
+  "id": "argument:intrinsic-attr-call-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function cls(p: Six): string;\ncomponent App {\n    <div class={cls({})}>x</div>\n}"
+ },
+ {
+  "id": "argument:ref-callback-call-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function track(p: Six): void;\ncomponent App {\n    <div ref={(el) => track({})}>x</div>\n}"
+ },
+ {
+  "id": "argument:show-when-call-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function check(p: Six): boolean;\ncomponent App {\n    <Show when={check({})}><p>y</p></Show>\n}",
+  "fileName": "{repo}/packages/compiler/src/__behavior_probe__.azeroth"
+ },
+ {
+  "id": "argument:for-each-call-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function rows(p: Six): number[];\ncomponent App {\n    <ul><For each={rows({})} key={(n) => n}>{(n: number) => <li>{n}</li>}</For></ul>\n}",
+  "fileName": "{repo}/packages/compiler/src/__behavior_probe__.azeroth"
+ },
+ {
+  "id": "argument:control-handler-call-wrong-type",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ninterface One { a: string }\ninterface Item { id: number; name: string }\ndeclare function save(p: Six): void;\ncomponent App {\n    <button onClick={() => save(1)}>x</button>\n}"
+ },
+ {
+  "id": "bind:bind-value-six-missing",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ncomponent Field(props: { value: Six; onInput?: (v: Six) => void }) {\n    <div>x</div>\n}\ncomponent App {\n    let v = {};\n    <Field bind:value={v} />\n}"
+ },
+ {
+  "id": "bind:bind-value-five-missing",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ncomponent Field(props: { value: Five; onInput?: (v: Five) => void }) {\n    <div>x</div>\n}\ncomponent App {\n    let v = {};\n    <Field bind:value={v} />\n}"
+ },
+ {
+  "id": "bind:bind-value-wrong-primitive",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ncomponent Field(props: { value: string; onInput?: (v: string) => void }) {\n    <div>x</div>\n}\ncomponent App {\n    let v = 1;\n    <Field bind:value={v} />\n}"
+ },
+ {
+  "id": "bind:bind-value-readonly",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ncomponent Field(props: { value: string[]; onInput?: (v: string[]) => void }) {\n    <div>x</div>\n}\ncomponent App {\n    let v: readonly string[] = [];\n    <Field bind:value={v} />\n}"
+ },
+ {
+  "id": "bind-value:bind-state-six-missing",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ncomponent Field(props: { value: Six; onInput?: (v: Six) => void }) {\n    <div>x</div>\n}\ncomponent App {\n    state v = {};\n    <Field bind:value={ v } />\n}"
+ },
+ {
+  "id": "bind-value:bind-state-five-missing",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ncomponent Field(props: { value: Five; onInput?: (v: Five) => void }) {\n    <div>x</div>\n}\ncomponent App {\n    state v = {};\n    <Field bind:value={ v } />\n}"
+ },
+ {
+  "id": "bind-value:bind-state-valid-control",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ncomponent Field(props: { value: Six; onInput?: (v: Six) => void }) {\n    <div>x</div>\n}\ncomponent App {\n    state v: Six = { a: '', b: '', c: '', d: '', e: '', f: '' };\n    <Field bind:value={ v } />\n}"
+ },
+ {
+  "id": "children:children-callback-vs-six-object",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ncomponent Wrap(props: { children: Six }) {\n    <div>x</div>\n}\ncomponent App {\n    <Wrap>{(x: number) => <p>{x}</p>}</Wrap>\n}"
+ },
+ {
+  "id": "children:children-callback-vs-five-object",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ncomponent Wrap(props: { children: Five }) {\n    <div>x</div>\n}\ncomponent App {\n    <Wrap>{(x: number) => <p>{x}</p>}</Wrap>\n}"
+ },
+ {
+  "id": "children:children-callback-param-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ncomponent Wrap(props: { children: (item: {}) => unknown }) {\n    <div>x</div>\n}\ncomponent App {\n    <Wrap>{(x: Six) => <p>{x.a}</p>}</Wrap>\n}"
+ },
+ {
+  "id": "children:children-callback-return-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ncomponent Wrap(props: { children: () => Six }) {\n    <div>x</div>\n}\ncomponent App {\n    <Wrap>{() => ({})}</Wrap>\n}"
+ },
+ {
+  "id": "children:for-row-param-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ncomponent App {\n    const rows: {}[] = [];\n    <ul><For each={rows} key={(r) => 1}>{(r: Six) => <li>{r.a}</li>}</For></ul>\n}",
+  "fileName": "{repo}/packages/compiler/src/__behavior_probe__.azeroth"
+ },
+ {
+  "id": "children:for-each-wrong-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ncomponent App {\n    const rows: {}[] = [];\n    <ul><For each={rows as Six[] | {}} key={(r: Six) => r.a}>{(r: Six) => <li>{r.a}</li>}</For></ul>\n}",
+  "fileName": "{repo}/packages/compiler/src/__behavior_probe__.azeroth"
+ },
+ {
+  "id": "children:show-callback-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ncomponent App {\n    const v: {} | null = null;\n    <Show when={v}>{(x: Six) => <p>{x.a}</p>}</Show>\n}",
+  "fileName": "{repo}/packages/compiler/src/__behavior_probe__.azeroth"
+ },
+ {
+  "id": "children:bind-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Five { a: string; b: string; c: string; d: string; e: string }\ncomponent Field(props: { value: Six; onInput?: (v: {}) => void }) {\n    <div>x</div>\n}\ncomponent App {\n    let v: Six = {} as Six;\n    <Field bind:value={v} />\n}"
+ },
+ {
+  "id": "nested:render-prop-nested",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent Wrap(props: { render: () => unknown }) {\n    <div>x</div>\n}\ncomponent App {\n    <Wrap render={() => <Card />} />\n}"
+ },
+ {
+  "id": "nested:children-nested",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent Wrap(props: { children?: unknown }) {\n    <div>x</div>\n}\ncomponent App {\n    <Wrap><Card /></Wrap>\n}"
+ },
+ {
+  "id": "nested:host-children-nested",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <section><div><Card /></div></section>\n}"
+ },
+ {
+  "id": "nested:show-child",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Show when={true}><Card /></Show>\n}"
+ },
+ {
+  "id": "nested:for-row",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <ul><For each={[1, 2]}>{(n: number) => <li><Card /></li>}</For></ul>\n}"
+ },
+ {
+  "id": "nested:spread-then-attr",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent App {\n    const rest = { other: 1 };\n    <Card {...rest} a=\"x\" />\n}"
+ },
+ {
+  "id": "nested:attr-then-spread",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent App {\n    const rest = { other: 1 };\n    <Card a=\"x\" {...rest} />\n}"
+ },
+ {
+  "id": "nested:two-spreads",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent App {\n    const r1 = { x: 1 };\n    const r2 = { y: 2 };\n    <Card {...r1} {...r2} />\n}"
+ },
+ {
+  "id": "nested:cond-spread",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent App {\n    const r1 = { x: 1 };\n    <Card {...(Math.random() > 0.5 ? r1 : {})} />\n}"
+ },
+ {
+  "id": "nested:namespace-component",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\nconst ui = { Card };\ncomponent App {\n    <ui.Card />\n}"
+ },
+ {
+  "id": "nested:component-as-prop",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent Wrap(props: { as: (p: { a: string }) => unknown }) {\n    <div>x</div>\n}\ncomponent App {\n    <Wrap as={Card} />\n}"
+ },
+ {
+  "id": "nested:generic-component",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent Box<T>(props: { value: T; a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Box value={1} />\n}"
+ },
+ {
+  "id": "nested:intrinsic-spread-six",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent App {\n    const rest = {} as { a: string };\n    <div {...rest} />\n}"
+ },
+ {
+  "id": "nested:component-in-attr-object",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent Wrap(props: { cfg: { node: unknown } }) {\n    <div>x</div>\n}\ncomponent App {\n    <Wrap cfg={{ node: <Card /> }} />\n}"
+ },
+ {
+  "id": "nested:prop-elab-six",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent Wrap(props: { cfg: { a: string; b: string; c: string; d: string; e: string; f: string } }) {\n    <div>x</div>\n}\ncomponent App {\n    <Wrap cfg={{}} />\n}"
+ },
+ {
+  "id": "nested:prop-var-six",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent Wrap(props: { cfg: { a: string; b: string; c: string; d: string; e: string; f: string } }) {\n    <div>x</div>\n}\ncomponent App {\n    const v = {};\n    <Wrap cfg={v} />\n}"
+ },
+ {
+  "id": "nested:prop-array-for-item",
+  "source": "component Card(props: { a: string; b: string; c: string; d: string; e: string; f: string }) {\n    <div>x</div>\n}\ncomponent Wrap(props: { item: { id: number; name: string; email: string; role: string; age: number; city: string } }) {\n    <div>x</div>\n}\ncomponent App {\n    const v = [{ id: 1 }];\n    <Wrap item={v} />\n}"
+ },
+ {
+  "id": "readonly:handler-readonly-to-mutable",
+  "source": "interface Item { id: number }\ndeclare function sortItems(xs: Item[]): void;\ndeclare const items: readonly Item[];\ncomponent App {\n    <button onClick={() => sortItems(items)}>x</button>\n}"
+ },
+ {
+  "id": "readonly:handler-as-const-tuple",
+  "source": "interface Item { id: number }\ndeclare function total(xs: number[]): number;\ncomponent App {\n    const nums = [1, 2, 3] as const;\n    <button onClick={() => total(nums)}>x</button>\n}"
+ },
+ {
+  "id": "readonly:prop-value-call-readonly",
+  "source": "interface Item { id: number }\ndeclare function fmt(xs: string[]): string;\ndeclare const tags: readonly string[];\ncomponent Card(props: { label: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card label={fmt(tags)} />\n}"
+ },
+ {
+  "id": "readonly:prop-elaborated-readonly",
+  "source": "interface Item { id: number }\ndeclare const tags: readonly string[];\ncomponent Card(props: { tags: string[] }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card tags={tags} />\n}"
+ },
+ {
+  "id": "readonly:handler-filelist-to-files",
+  "source": "interface Item { id: number }\ndeclare function upload(files: File[]): void;\ndeclare const input: HTMLInputElement;\ncomponent App {\n    <button onClick={() => upload(input.files!)}>x</button>\n}"
+ },
+ {
+  "id": "readonly:handler-nodelist-to-array",
+  "source": "interface Item { id: number }\ndeclare function highlight(els: Element[]): void;\ncomponent App {\n    <button onClick={() => highlight(document.querySelectorAll(\"p\"))}>x</button>\n}"
+ },
+ {
+  "id": "readonly:handler-set-to-array",
+  "source": "interface Item { id: number }\ndeclare function save(ids: number[]): void;\ndeclare const picked: Set<number>;\ncomponent App {\n    <button onClick={() => save(picked)}>x</button>\n}"
+ },
+ {
+  "id": "readonly:handler-response-to-data",
+  "source": "interface Item { id: number }\ninterface Data { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare function show(d: Data): void;\ndeclare const res: Response;\ncomponent App {\n    <button onClick={() => show(res)}>x</button>\n}"
+ },
+ {
+  "id": "attribute:input-event-to-keyboard-helper",
+  "source": "declare function handleKey(e: KeyboardEvent): void;\ncomponent App {\n    <input onInput={(e) => handleKey(e)} />\n}"
+ },
+ {
+  "id": "attribute:click-event-to-keyboard-helper",
+  "source": "declare function handleKey(e: KeyboardEvent): void;\ncomponent App {\n    <button onClick={(e) => handleKey(e)}>x</button>\n}"
+ },
+ {
+  "id": "attribute:submit-event-to-formdata",
+  "source": "declare function send(data: FormData): void;\ncomponent App {\n    <form onSubmit={(e) => send(e)}></form>\n}"
+ },
+ {
+  "id": "attribute:textarea-to-input-helper",
+  "source": "declare function focusInput(el: HTMLInputElement): void;\ncomponent App {\n    <button onClick={() => focusInput(document.createElement(\"textarea\"))}>x</button>\n}"
+ },
+ {
+  "id": "attribute:user-for-users",
+  "source": "interface User { id: number; name: string; email: string }\ndeclare function setUsers(users: User[]): void;\ndeclare const user: User;\ncomponent App {\n    <button onClick={() => setUsers(user)}>x</button>\n}"
+ },
+ {
+  "id": "attribute:string-for-strings-control",
+  "source": "declare function setTags(tags: string[]): void;\ndeclare const tag: string;\ncomponent App {\n    <button onClick={() => setTags(tag)}>x</button>\n}"
+ },
+ {
+  "id": "attribute:object-for-promise",
+  "source": "interface User { id: number; name: string; email: string }\ndeclare function wait(p: Promise<User>): void;\ndeclare const user: User;\ncomponent App {\n    <button onClick={() => wait(user)}>x</button>\n}"
+ },
+ {
+  "id": "attribute:user-satisfies-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ncomponent Card(props: { cfg: object }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card cfg={{} satisfies Six} />\n}"
+ },
+ {
+  "id": "attribute:user-satisfies-one",
+  "source": "interface One { a: string }\ncomponent Card(props: { cfg: object }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card cfg={{} satisfies One} />\n}"
+ },
+ {
+  "id": "attribute:user-satisfies-wrongtype",
+  "source": "interface One { a: string }\ncomponent Card(props: { cfg: object }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card cfg={{ a: 1 } satisfies One} />\n}"
+ },
+ {
+  "id": "attribute:handler-satisfies-one",
+  "source": "interface One { a: string }\ncomponent App {\n    <button onClick={() => ({} satisfies One)}>x</button>\n}"
+ },
+ {
+  "id": "attribute:map-for-record",
+  "source": "declare function load(m: Map<string, number>): void;\ncomponent App {\n    <button onClick={() => load({})}>x</button>\n}"
+ },
+ {
+  "id": "attribute:method-on-store",
+  "source": "interface User { id: number; name: string; email: string }\ndeclare const store: { add(u: User): void };\ncomponent App {\n    <button onClick={() => store.add({ id: 1 })}>x</button>\n}"
+ },
+ {
+  "id": "attribute:method-on-store-six",
+  "source": "interface Row { a: string; b: string; c: string; d: string; e: string; f: string; g: string }\ndeclare const store: { add(r: Row): void };\ncomponent App {\n    <button onClick={() => store.add({ a: 'x' })}>x</button>\n}"
+ },
+ {
+  "id": "satisfies:ref-empty-object",
+  "source": "component App {\n    <input ref={ {} } />\n}"
+ },
+ {
+  "id": "satisfies:ref-typo-current",
+  "source": "component App {\n    <input ref={ { curent: null } } />\n}"
+ },
+ {
+  "id": "satisfies:ref-other-object",
+  "source": "component App {\n    <input ref={ ({} as { other: number }) } />\n}"
+ },
+ {
+  "id": "satisfies:ref-document",
+  "source": "component App {\n    <input ref={ document } />\n}"
+ },
+ {
+  "id": "satisfies:ref-map",
+  "source": "component App {\n    <input ref={ new Map() } />\n}"
+ },
+ {
+  "id": "satisfies:ref-number",
+  "source": "component App {\n    <svg ref={ 5 } />\n}"
+ },
+ {
+  "id": "satisfies:ref-box-wrong-element",
+  "source": "const box = { current: null as HTMLDivElement | null };\ncomponent App {\n    <canvas ref={ box } />\n}"
+ },
+ {
+  "id": "satisfies:ref-box-wrong-element-x",
+  "source": "component App {\n    const box = { current: null as HTMLDivElement | null };\n    <canvas ref={ box } />\n}"
+ },
+ {
+  "id": "satisfies:ref-element-instead-of-box",
+  "source": "component App {\n    <input ref={ document.createElement(\"textarea\") } />\n}"
+ },
+ {
+  "id": "satisfies:handler-empty-object",
+  "source": "component App {\n    <button onClick={ {} }>x</button>\n}"
+ },
+ {
+  "id": "satisfies:handler-listener-object",
+  "source": "component App {\n    <input onInput={{ handleEvent() {} }} />\n}"
+ },
+ {
+  "id": "satisfies:handler-document",
+  "source": "component App {\n    <button onClick={ document }>x</button>\n}"
+ },
+ {
+  "id": "satisfies:handler-array",
+  "source": "component App {\n    <button onClick={ [] }>x</button>\n}"
+ },
+ {
+  "id": "satisfies:handler-date",
+  "source": "component App {\n    <button onClick={ new Date() }>x</button>\n}"
+ },
+ {
+  "id": "satisfies:handler-string",
+  "source": "component App {\n    <button onClick=\"x\">x</button>\n}"
+ },
+ {
+  "id": "satisfies:handler-wrong-event",
+  "source": "component App {\n    <button onClick={(e: KeyboardEvent) => e.key}>x</button>\n}"
+ },
+ {
+  "id": "satisfies:handler-promise",
+  "source": "component App {\n    <button onClick={ Promise.resolve(1) }>x</button>\n}"
+ },
+ {
+  "id": "satisfies:handler-element",
+  "source": "component App {\n    <button onClick={ document.body }>x</button>\n}"
+ },
+ {
+  "id": "syntax:module-keyword-namespace",
+  "source": "module Legacy { export const x = 1; }\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:namespace-control",
+  "source": "namespace Modern { export const x = 1; }\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:declare-module-string",
+  "source": "declare module 'virtual-x' { export const y: number; }\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:import-equals-require",
+  "source": "import fs = require('node:fs');\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:export-equals",
+  "source": "const v = 1;\nexport = v;\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:const-enum",
+  "source": "const enum Color { Red, Green }\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:enum",
+  "source": "enum Color { Red, Green }\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:accessor-keyword",
+  "source": "class Box { accessor value = 1; }\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:variance-annotations",
+  "source": "interface Producer<out T> { make(): T }\ninterface Consumer<in T> { take(v: T): void }\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:asserts-predicate",
+  "source": "function check(v: unknown): asserts v is string { }\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:static-block",
+  "source": "class K { static x = 1; static { K.x = 2; } }\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:using-declaration",
+  "source": "function f() { using r = { [Symbol.dispose]() {} }; }\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:await-using",
+  "source": "async function f() { await using r = { async [Symbol.asyncDispose]() {} }; }\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:private-in",
+  "source": "class P { #x = 1; static has(o: object) { return #x in o; } }\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:import-defer",
+  "source": "import defer * as heavy from './heavy.ts';\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:arguments-in-arrow",
+  "source": "function outer() { const f = () => arguments.length; return f; }\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:label-function",
+  "source": "lbl: function f() {}\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:decorator-legacy",
+  "source": "function dec(t: unknown) { return t; }\n@dec class D {}\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:html-comment",
+  "source": "<!-- legacy -->\nconst y = 1;\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:legacy-octal-escape-template",
+  "source": "const t = `\\01`;\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:get-accessor-param",
+  "source": "const o = { get x(): number { return 1; } };\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:trailing-comma-rest",
+  "source": "function f(...a: number[],) {}\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:optional-chain-template",
+  "source": "declare const a: any;\nconst b = a?.`x`;\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "syntax:import-assert-control",
+  "source": "import data from './d.json' with { type: 'json' };\ncomponent App {\n    <p>x</p>\n}"
+ },
+ {
+  "id": "small:smoke-handler",
+  "source": "component C {\n    const n = 1;\n    <button onClick={n}>x</button>\n}"
+ },
+ {
+  "id": "small:smoke-clean",
+  "source": "component C {\n    <button onClick={() => 1}>x</button>\n}"
+ },
+ {
+  "id": "small:smoke-prop",
+  "source": "component Card(props: { a: string }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card a={1} />\n}"
+ },
+ {
+  "id": "virtual:nul-imports-package",
+  "source": "import { For } from 'azerothjs';\ncomponent C { <ul><For each={ 5 } key={ (n) => n } let={ n }><li>{ n }</li></For></ul> }",
+  "fileName": "\u0000virtual:gen.azeroth"
+ },
+ {
+  "id": "virtual:nul-imports-relative",
+  "source": "import { Badge } from './virtual-deps/Badge.azeroth';\ncomponent C { <Badge count={ 'x' } /> }",
+  "fileName": "\u0000virtual:gen.azeroth",
+  "files": {
+   "{repo}/virtual-deps/Badge.azeroth": "export component Badge(props: { count: number })\n{\n    <span>{ props.count }</span>\n}\n"
+  }
+ },
+ {
+  "id": "virtual:scheme-imports-package",
+  "source": "import { For } from 'azerothjs';\ncomponent C { <ul><For each={ 5 } key={ (n) => n } let={ n }><li>{ n }</li></For></ul> }",
+  "fileName": "virtual:gen.azeroth"
+ },
+ {
+  "id": "virtual:scheme-imports-relative",
+  "source": "import { Badge } from './virtual-deps/Badge.azeroth';\ncomponent C { <Badge count={ 'x' } /> }",
+  "fileName": "virtual:gen.azeroth",
+  "files": {
+   "{repo}/virtual-deps/Badge.azeroth": "export component Badge(props: { count: number })\n{\n    <span>{ props.count }</span>\n}\n"
+  }
+ },
+ {
+  "id": "standin:same-surrogate-twice",
+  "source": "component Card(props: { n: 'x' }) {\n    <p>x</p>\n}\ncomponent App {\n    <Card n=\"a\ud800b\ud800\" />\n}\n"
+ },
+ {
+  "id": "standin:two-surrogates",
+  "source": "component Card(props: { n: 'x' }) {\n    <p>x</p>\n}\ncomponent App {\n    <Card n=\"a\ud800b\udc00\" />\n}\n"
+ },
+ {
+  "id": "standin:raw-private-use",
+  "source": "component Card(props: { n: 'x' }) {\n    <p>x</p>\n}\ncomponent App {\n    <Card n=\"\ue000\" />\n    <Card n=\"\ud800\" />\n}\n"
+ },
+ {
+  "id": "standin:escaped-private-use",
+  "source": "component Card(props: { n: 'x' }) {\n    <p>x</p>\n}\ncomponent App {\n    <Card n={ '\\uE000' } />\n    <Card n=\"\ud800\" />\n}\n"
+ },
+ {
+  "id": "standin:disk-private-use",
+  "source": "import type { Glyph } from './glyph';\ncomponent Icon(props: { g: Glyph }) {\n    <i>{ props.g }</i>\n}\ncomponent App {\n    <Icon g=\"\ud800\" />\n}\n",
+  "fileName": "{repo}/packages/compiler/tests/fixtures/typecheck-golden/Icon.azeroth"
+ },
+ {
+  "id": "ext:mixed-spellings",
+  "source": "import { View } from './Dep';\nimport { makeCounter } from './Mid.azeroth';\ncomponent App {\n    <View c={makeCounter()} n={ makeCounter() } />\n}",
+  "fileName": "/ext/App.azeroth",
+  "files": {
+   "/ext/Dep.azeroth": "export class Counter {\n    #n = 0;\n    inc(): number { return ++this.#n; }\n}\nexport component View(props: { c: Counter; n: number }) {\n    <div>x</div>\n}\n",
+   "/ext/Mid.azeroth": "import { Counter } from './Dep.azeroth';\nexport function makeCounter(): Counter { return new Counter(); }\nexport component Mid {\n    <div>x</div>\n}\n"
+  }
+ },
+ {
+  "id": "ext:default-export",
+  "source": "import Panel from './Panel';\ncomponent App {\n    <Panel title={ 1 } />\n}",
+  "fileName": "/ext/App.azeroth",
+  "files": {
+   "/ext/Panel.azeroth": "export default component Panel(props: { title: string }) {\n    <h2>{ props.title }</h2>\n}\n"
+  }
+ },
+ {
+  "id": "ext:default-export-control",
+  "source": "import Panel from './Panel.azeroth';\ncomponent App {\n    <Panel title={ 1 } />\n}",
+  "fileName": "/ext/App.azeroth",
+  "files": {
+   "/ext/Panel.azeroth": "export default component Panel(props: { title: string }) {\n    <h2>{ props.title }</h2>\n}\n"
+  }
+ },
+ {
+  "id": "disk:explicit-import",
+  "source": "import { Card } from './Card.azeroth';\ncomponent Uses {\n    <Card count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/compiler/tests/fixtures/typecheck-golden/Uses.azeroth"
+ },
+ {
+  "id": "disk:extensionless-import",
+  "source": "import { Card } from './Card';\ncomponent Uses {\n    <Card count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/compiler/tests/fixtures/typecheck-golden/Uses.azeroth"
+ },
+ {
+  "id": "disk:missing-import",
+  "source": "import { Card } from './Absent.azeroth';\ncomponent Uses {\n    <Card count={ 'x' } />\n}\n",
+  "fileName": "{repo}/packages/compiler/tests/fixtures/typecheck-golden/Uses.azeroth"
+ },
+ {
+  "id": "paths:two-classes",
+  "source": "import { Panel } from './a.azeroth';\nimport { make } from './b.azeroth';\ncomponent App {\n    <Panel c={ make() } />\n}",
+  "fileName": "{repo}/packages/compiler/tests/fixtures/typecheck-golden/paths/App.azeroth",
+  "files": {
+   "{repo}/packages/compiler/tests/fixtures/typecheck-golden/paths/a.azeroth": "export class Counter {\n    #n = 0;\n}\nexport component Panel(props: { c: Counter }) {\n    <p>x</p>\n}\n",
+   "{repo}/packages/compiler/tests/fixtures/typecheck-golden/paths/b.azeroth": "export class Counter {\n    #m = 0;\n}\nexport function make(): Counter {\n    return new Counter();\n}\nexport component B {\n    <p>x</p>\n}\n"
+  }
+ }
+]

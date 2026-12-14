@@ -1,0 +1,2181 @@
+{
+ "typescript": "6.0.3",
+ "rows": {
+  "spec:0": [
+   [
+    "azeroth/handler-type",
+    62,
+    67,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "spec:1": [],
+  "spec:2": [],
+  "spec:3": [],
+  "spec:4": [
+   [
+    "azeroth/handler-type",
+    56,
+    64,
+    "Event handler must be a function: Type 'boolean' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "spec:5": [],
+  "spec:6": [],
+  "spec:7": [
+   [
+    "azeroth/handler-type",
+    105,
+    113,
+    "Event handler must be a function: Type 'string' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "spec:8": [
+   [
+    "azeroth/handler-type",
+    66,
+    80,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "spec:9": [],
+  "spec:10": [
+   [
+    "azeroth/handler-type",
+    52,
+    53,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "spec:11": [],
+  "spec:12": [],
+  "spec:13": [
+   [
+    "azeroth/prop-type",
+    101,
+    106,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "spec:14": [],
+  "spec:15": [
+   [
+    "azeroth/prop-missing",
+    94,
+    100,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ count: number; }'.   Property 'count' is missing in type '{}' but required in type '{ count: number; }'."
+   ]
+  ],
+  "spec:16": [],
+  "spec:17": [
+   [
+    "azeroth/prop-type",
+    146,
+    152,
+    "Component prop type mismatch: Type 'number' is not assignable to type '(id: number) => void'."
+   ]
+  ],
+  "spec:18": [],
+  "spec:19": [],
+  "spec:20": [],
+  "spec:21": [],
+  "spec:22": [
+   [
+    "azeroth/prop-missing",
+    226,
+    232,
+    "Component is missing a required prop: Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "spec:23": [
+   [
+    "azeroth/prop-type",
+    71,
+    76,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "spec:24": [],
+  "spec:25": [
+   [
+    "azeroth/prop-type",
+    63,
+    68,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "spec:26": [],
+  "spec:27": [],
+  "spec:28": [],
+  "spec:29": [],
+  "spec:30": [],
+  "spec:31": [],
+  "spec:32": [],
+  "spec:33": [],
+  "spec:34": [],
+  "spec:35": [],
+  "spec:36": [
+   [
+    "azeroth/prop-missing",
+    94,
+    99,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ title: string; }'.   Property 'title' is missing in type '{}' but required in type '{ title: string; }'."
+   ]
+  ],
+  "spec:37": [
+   [
+    "azeroth/prop-missing",
+    94,
+    99,
+    "Component is missing a required prop: Argument of type '{ children: any; }' is not assignable to parameter of type '{ title: string; }'.   Property 'title' is missing in type '{ children: any; }' but required in type '{ title: string; }'."
+   ]
+  ],
+  "spec:38": [
+   [
+    "azeroth/prop-missing",
+    85,
+    89,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ children: unknown; }'.   Property 'children' is missing in type '{}' but required in type '{ children: unknown; }'."
+   ]
+  ],
+  "spec:39": [
+   [
+    "azeroth/prop-missing",
+    59,
+    64,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ title: string; }'.   Property 'title' is missing in type '{}' but required in type '{ title: string; }'."
+   ]
+  ],
+  "spec:40": [],
+  "spec:41": [],
+  "spec:42": [],
+  "spec:43": [],
+  "spec:44": [],
+  "spec:45": [
+   [
+    "azeroth/prop-type",
+    98,
+    103,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "spec:46": [
+   [
+    "azeroth/prop-type",
+    90,
+    94,
+    "Component prop type mismatch: Type '\"xl\"' is not assignable to type '\"sm\" | \"lg\"'."
+   ]
+  ],
+  "spec:47": [],
+  "spec:48": [],
+  "spec:49": [
+   [
+    "azeroth/prop-missing",
+    94,
+    100,
+    "Component is missing a required prop: Argument of type '{ slot: any; }' is not assignable to parameter of type '{ title: string; slot: unknown; }'.   Property 'title' is missing in type '{ slot: any; }' but required in type '{ title: string; slot: unknown; }'."
+   ]
+  ],
+  "spec:50": [],
+  "spec:51": [
+   [
+    "azeroth/prop-missing",
+    50,
+    54,
+    "Component is missing a required prop: Argument of type '{ each: number[]; children: (item: () => number, index: () => number) => HTMLElement; }' is not assignable to parameter of type 'ForProps<number>'.   Property 'key' is missing in type '{ each: number[]; children: (item: () => number, index: () => number) => HTMLElement; }' but required in type 'ForProps<number>'."
+   ]
+  ],
+  "spec:52": [
+   [
+    "azeroth/prop-type",
+    27,
+    31,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'number[] | (() => number[])'."
+   ]
+  ],
+  "spec:53": [
+   [
+    "azeroth/prop-missing",
+    18,
+    23,
+    "Component is missing a required prop: Argument of type '{ children: any; }' is not assignable to parameter of type 'ShowProps<unknown>'.   Property 'when' is missing in type '{ children: any; }' but required in type 'ShowProps<unknown>'."
+   ]
+  ],
+  "spec:54": [],
+  "spec:55": [
+   [
+    "azeroth/prop-type",
+    55,
+    63,
+    "Component prop type mismatch: Type '() => number' is not assignable to type '() => MountNode | null | undefined'.   Type 'number' is not assignable to type 'MountNode | null | undefined'."
+   ]
+  ],
+  "spec:56": [],
+  "spec:57": [],
+  "spec:58": [],
+  "spec:59": [
+   [
+    "azeroth/handler-type",
+    53,
+    59,
+    "Event handler must be a function: Type '5' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "spec:60": [],
+  "spec:61": [
+   [
+    "azeroth/prop-type",
+    120,
+    125,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "spec:62": [
+   [
+    "azeroth/prop-missing",
+    114,
+    119,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type 'CardProps'.   Property 'title' is missing in type '{}' but required in type 'CardProps'."
+   ]
+  ],
+  "spec:63": [
+   [
+    "azeroth/prop-type",
+    168,
+    174,
+    "Component prop type mismatch: Type 'string' is not assignable to type '(v: number) => string'."
+   ]
+  ],
+  "spec:64": [],
+  "spec:65": [],
+  "spec:66": [],
+  "spec:67": [
+   [
+    "azeroth/prop-type",
+    120,
+    125,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "spec:68": [
+   [
+    "azeroth/handler-type",
+    48,
+    53,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "spec:69": [
+   [
+    "azeroth/prop-type",
+    101,
+    106,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "spec:70": [
+   [
+    "azeroth/handler-type",
+    48,
+    64,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "spec:71": [],
+  "spec:72": [
+   [
+    "azeroth/ref-type",
+    26,
+    82,
+    "Element ref must be a callback or a createRef box: Type '(element: HTMLCanvasElement) => CanvasRenderingContext2D | null' does not satisfy the expected type 'AzerothRef<\"input\", \"html\">'.   Type '(element: HTMLCanvasElement) => CanvasRenderingContext2D | null' is not assignable to type '(element: HTMLInputElement) => unknown'.     Types of parameters 'element' and 'element' are incompatible.       Type 'HTMLInputElement' is missing the following properties from type 'HTMLCanvasElement': captureStream, getContext, toBlob, toDataURL, transferControlToOffscreen"
+   ]
+  ],
+  "spec:73": [],
+  "spec:74": [
+   [
+    "azeroth/ref-type",
+    27,
+    54,
+    "Element ref must be a callback or a createRef box: Type '(e: HTMLAnchorElement) => HTMLAnchorElement' does not satisfy the expected type 'AzerothRef<\"a\", \"svg\">'.   Type '(e: HTMLAnchorElement) => HTMLAnchorElement' is not assignable to type '(element: SVGAElement) => unknown'.     Types of parameters 'e' and 'element' are incompatible.       Type 'SVGAElement' is missing the following properties from type 'HTMLAnchorElement': charset, coords, name, rev, and 42 more."
+   ]
+  ],
+  "spec:75": [],
+  "spec:76": [],
+  "spec:77": [],
+  "spec:78": [],
+  "spec:79": [],
+  "spec:80": [],
+  "spec:81": [],
+  "spec:82": [],
+  "spec:83": [],
+  "spec:84": [
+   [
+    "azeroth/ref-type",
+    29,
+    50,
+    "Element ref must be a callback or a createRef box: Type '(e: HTMLElement) => HTMLElement' does not satisfy the expected type 'AzerothRef<\"mi\", \"math\">'.   Type '(e: HTMLElement) => HTMLElement' is not assignable to type '(element: MathMLElement) => unknown'.     Types of parameters 'e' and 'element' are incompatible.       Type 'MathMLElement' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 26 more."
+   ]
+  ],
+  "spec:85": [],
+  "spec:86": [],
+  "spec:87": [],
+  "spec:88": [],
+  "spec:89": [],
+  "spec:90": [],
+  "spec:91": [],
+  "spec:92": [
+   [
+    "azeroth/ref-type",
+    86,
+    89,
+    "Element ref must be a callback or a createRef box: Type '{ current: HTMLCanvasElement | null; }' does not satisfy the expected type 'AzerothRef<\"input\", \"html\">'.   Type '{ current: HTMLCanvasElement | null; }' is not assignable to type '{ current: HTMLInputElement | null; }'.     Types of property 'current' are incompatible.       Type 'HTMLCanvasElement | null' is not assignable to type 'HTMLInputElement | null'.         Type 'HTMLCanvasElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, autocomplete, and 53 more."
+   ]
+  ],
+  "spec:93": [
+   [
+    "azeroth/ref-type",
+    25,
+    26,
+    "Element ref must be a callback or a createRef box: Type '5' does not satisfy the expected type 'AzerothRef<\"div\", \"html\">'."
+   ]
+  ],
+  "spec:94": [
+   [
+    "azeroth/handler-type",
+    32,
+    33,
+    "Event handler must be a function: Type '5' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "spec:95": [],
+  "spec:96": [
+   [
+    "azeroth/prop-type",
+    265,
+    266,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "spec:97": [],
+  "spec:98": [],
+  "spec:99": [],
+  "spec:100": [],
+  "spec:101": [
+   [
+    "azeroth/syntax",
+    20,
+    30,
+    "Syntax error: Unterminated string literal."
+   ]
+  ],
+  "spec:102": [],
+  "spec:109": [],
+  "spec:110": [],
+  "spec:111": [],
+  "spec:112": [],
+  "spec:113": [],
+  "spec:114": [],
+  "tracked:packages/compiler/examples/AsyncUsernameForm.azeroth": [],
+  "tracked:packages/compiler/examples/FormControls.azeroth": [],
+  "tracked:packages/compiler/examples/Showcase.azeroth": [],
+  "tracked:packages/compiler/examples/SignInForm.azeroth": [],
+  "tracked:packages/compiler/examples/SignUpForm.azeroth": [],
+  "tracked:packages/compiler/examples/TeamMembersForm.azeroth": [],
+  "tracked:packages/compiler/tests/browser/Inventory.azeroth": [],
+  "tracked:packages/compiler/tests/browser/Parcel.azeroth": [],
+  "tracked:packages/compiler/tests/check/fixtures/app/Widget.azeroth": [],
+  "tracked:packages/compiler/tests/check/fixtures/broken/Broken.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/App.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/about.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/forbidden.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/fresh.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/guarded.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/home.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/item.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/missing.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/read.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/sign.azeroth": [],
+  "planted-tracked:packages/compiler/examples/AsyncUsernameForm.azeroth": [
+   [
+    "azeroth/prop-type",
+    2430,
+    2435,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/compiler/examples/FormControls.azeroth": [
+   [
+    "azeroth/prop-type",
+    3361,
+    3366,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/compiler/examples/Showcase.azeroth": [
+   [
+    "azeroth/prop-type",
+    3810,
+    3815,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/compiler/examples/SignInForm.azeroth": [
+   [
+    "azeroth/prop-type",
+    2821,
+    2826,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/compiler/examples/SignUpForm.azeroth": [
+   [
+    "azeroth/prop-type",
+    2805,
+    2810,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/compiler/examples/TeamMembersForm.azeroth": [
+   [
+    "azeroth/prop-type",
+    2681,
+    2686,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/compiler/tests/browser/Inventory.azeroth": [
+   [
+    "azeroth/prop-type",
+    1727,
+    1732,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/compiler/tests/browser/Parcel.azeroth": [
+   [
+    "azeroth/prop-type",
+    387,
+    392,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/compiler/tests/check/fixtures/app/Widget.azeroth": [
+   [
+    "azeroth/prop-type",
+    389,
+    394,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/compiler/tests/check/fixtures/broken/Broken.azeroth": [
+   [
+    "azeroth/prop-type",
+    235,
+    240,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/App.azeroth": [
+   [
+    "azeroth/prop-type",
+    1045,
+    1050,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/about.azeroth": [
+   [
+    "azeroth/prop-type",
+    232,
+    237,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/forbidden.azeroth": [
+   [
+    "azeroth/prop-type",
+    248,
+    253,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/fresh.azeroth": [
+   [
+    "azeroth/prop-type",
+    328,
+    333,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/guarded.azeroth": [
+   [
+    "azeroth/prop-type",
+    244,
+    249,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/home.azeroth": [
+   [
+    "azeroth/prop-type",
+    229,
+    234,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/item.azeroth": [
+   [
+    "azeroth/prop-type",
+    320,
+    325,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/missing.azeroth": [
+   [
+    "azeroth/prop-type",
+    247,
+    252,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/read.azeroth": [
+   [
+    "azeroth/prop-type",
+    234,
+    239,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/sign.azeroth": [
+   [
+    "azeroth/prop-type",
+    500,
+    505,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "probe:missing-1-of-1": [
+   [
+    "azeroth/prop-missing",
+    82,
+    87,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ alpha: string; }'.   Property 'alpha' is missing in type '{}' but required in type '{ alpha: string; }'."
+   ]
+  ],
+  "probe:missing-2-of-2": [
+   [
+    "azeroth/prop-missing",
+    96,
+    101,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ alpha: string; beta: string; }'.   Type '{}' is missing the following properties from type '{ alpha: string; beta: string; }': alpha, beta"
+   ]
+  ],
+  "probe:missing-3-of-3": [
+   [
+    "azeroth/prop-missing",
+    111,
+    116,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ alpha: string; beta: string; gamma: string; }'.   Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; }': alpha, beta, gamma"
+   ]
+  ],
+  "probe:missing-4-of-4": [
+   [
+    "azeroth/prop-missing",
+    126,
+    131,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ alpha: string; beta: string; gamma: string; delta: string; }'.   Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; }': alpha, beta, gamma, delta"
+   ]
+  ],
+  "probe:missing-5-of-5": [
+   [
+    "azeroth/prop-missing",
+    143,
+    148,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; }'.   Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; }': alpha, beta, gamma, delta, epsilon"
+   ]
+  ],
+  "probe:missing-6-of-6": [
+   [
+    "azeroth/prop-missing",
+    157,
+    162,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; }'.   Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; }': alpha, beta, gamma, delta, and 2 more."
+   ]
+  ],
+  "probe:missing-8-of-8": [
+   [
+    "azeroth/prop-missing",
+    185,
+    190,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; eta: string; theta: string; }'.   Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; eta: string; theta: string; }': alpha, beta, gamma, delta, and 4 more."
+   ]
+  ],
+  "probe:missing-5-of-6-one-given": [
+   [
+    "azeroth/prop-missing",
+    157,
+    162,
+    "Component is missing a required prop: Argument of type '{ alpha: string; }' is not assignable to parameter of type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; }'.   Type '{ alpha: string; }' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; }': beta, gamma, delta, epsilon, zeta"
+   ]
+  ],
+  "probe:missing-4-of-6-two-given": [
+   [
+    "azeroth/prop-missing",
+    157,
+    162,
+    "Component is missing a required prop: Argument of type '{ alpha: string; beta: string; }' is not assignable to parameter of type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; }'.   Type '{ alpha: string; beta: string; }' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; }': gamma, delta, epsilon, zeta"
+   ]
+  ],
+  "probe:missing-5-children-given": [
+   [
+    "azeroth/prop-missing",
+    143,
+    148,
+    "Component is missing a required prop: Argument of type '{ children: any; }' is not assignable to parameter of type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; }'.   Type '{ children: any; }' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; }': alpha, beta, gamma, delta, epsilon"
+   ]
+  ],
+  "probe:missing-5-interface": [
+   [
+    "azeroth/prop-missing",
+    173,
+    178,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type 'CardProps'.   Type '{}' is missing the following properties from type 'CardProps': alpha, beta, gamma, delta, epsilon"
+   ]
+  ],
+  "probe:missing-5-generic": [
+   [
+    "azeroth/prop-missing",
+    157,
+    161,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type 'BoxProps<unknown>'.   Type '{}' is missing the following properties from type 'BoxProps<unknown>': value, a, b, c, d"
+   ]
+  ],
+  "probe:missing-5-cross-file": [
+   [
+    "azeroth/prop-missing",
+    59,
+    64,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; }'.   Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; }': alpha, beta, gamma, delta, epsilon"
+   ]
+  ],
+  "probe:missing-5-plus-wrong": [
+   [
+    "azeroth/prop-type",
+    163,
+    168,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "probe:missing-for-key-each": [
+   [
+    "azeroth/prop-missing",
+    22,
+    26,
+    "Component is missing a required prop: Argument of type '{ children: (item: () => unknown, index: () => number) => HTMLElement; }' is not assignable to parameter of type 'ForProps<unknown>'.   Type '{ children: (item: () => unknown, index: () => number) => HTMLElement; }' is missing the following properties from type 'ForProps<unknown>': each, key"
+   ]
+  ],
+  "probe:missing-show-when-fallback": [
+   [
+    "azeroth/prop-type",
+    24,
+    32,
+    "Component prop type mismatch: Type '() => number' is not assignable to type '() => MountNode | null | undefined'.   Type 'number' is not assignable to type 'MountNode | null | undefined'."
+   ]
+  ],
+  "probe:excess-unrelated": [
+   [
+    "azeroth/prop-type",
+    98,
+    103,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'extra' does not exist in type '{ count: number; }'."
+   ]
+  ],
+  "probe:excess-typo": [],
+  "probe:excess-typo-optional": [],
+  "probe:excess-typo-case": [],
+  "probe:excess-on-weak": [
+   [
+    "azeroth/prop-type",
+    97,
+    98,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'c' does not exist in type '{ a?: string | undefined; b?: number | undefined; }'."
+   ]
+  ],
+  "probe:union-far": [
+   [
+    "azeroth/prop-type",
+    92,
+    96,
+    "Component prop type mismatch: Type '\"xl\"' is not assignable to type '\"sm\" | \"lg\"'."
+   ]
+  ],
+  "probe:union-near": [],
+  "probe:union-near-expr": [],
+  "probe:union-number": [
+   [
+    "azeroth/prop-type",
+    91,
+    96,
+    "Component prop type mismatch: Type '4' is not assignable to type '1 | 2 | 3'."
+   ]
+  ],
+  "probe:nested-object": [
+   [
+    "azeroth/prop-type",
+    113,
+    114,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "probe:nested-array": [
+   [
+    "azeroth/prop-type",
+    98,
+    101,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "probe:nested-return": [
+   [
+    "azeroth/prop-type",
+    109,
+    112,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "probe:nested-callback-param": [
+   [
+    "azeroth/prop-type",
+    103,
+    109,
+    "Component prop type mismatch: Type '(id: string) => void' is not assignable to type '(id: number) => void'.   Types of parameters 'id' and 'id' are incompatible.     Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "probe:nested-deep": [
+   [
+    "azeroth/prop-type",
+    122,
+    124,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "probe:mismatch-null": [
+   [
+    "azeroth/prop-type",
+    88,
+    93,
+    "Component prop type mismatch: Type 'null' is not assignable to type 'string'."
+   ]
+  ],
+  "probe:mismatch-undefined-optional": [],
+  "probe:mismatch-promise": [
+   [
+    "azeroth/prop-type",
+    88,
+    93,
+    "Component prop type mismatch: Type 'Promise<string>' is not assignable to type 'string'."
+   ]
+  ],
+  "probe:mismatch-two-props": [
+   [
+    "azeroth/prop-type",
+    95,
+    96,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ],
+   [
+    "azeroth/prop-type",
+    101,
+    102,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "probe:overload-module-fn": [
+   [
+    "azeroth/prop-type",
+    215,
+    216,
+    "Component prop type mismatch: No overload matches this call.   Overload 1 of 2, '(props: { a: string; }): HTMLElement', gave the following error.     Type 'number' is not assignable to type 'string'.   Overload 2 of 2, '(props: { b: number; }): HTMLElement', gave the following error.     Object literal may only specify known properties, and 'a' does not exist in type '{ b: number; }'."
+   ]
+  ],
+  "probe:overload-handler-prop": [
+   [
+    "azeroth/prop-type",
+    134,
+    140,
+    "Component prop type mismatch: Type 'number' is not assignable to type '{ (a: string): void; (a: number, b: number): void; }'."
+   ]
+  ],
+  "probe:handler-wrong-signature": [
+   [
+    "azeroth/handler-type",
+    35,
+    62,
+    "Event handler must be a function: Type '(e: KeyboardEvent) => string' does not satisfy the expected type 'AzerothHandler<\"onClick\">'.   Type '(e: KeyboardEvent) => string' is not assignable to type '(event: PointerEvent) => unknown'.     Types of parameters 'e' and 'event' are incompatible.       Type 'PointerEvent' is missing the following properties from type 'KeyboardEvent': charCode, code, isComposing, key, and 8 more."
+   ]
+  ],
+  "probe:handler-string": [],
+  "probe:handler-object": [
+   [
+    "azeroth/prop-type",
+    36,
+    47,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'handleEvent' does not exist in type '(event: InputEvent) => unknown'."
+   ]
+  ],
+  "probe:handler-unknown-event": [],
+  "probe:handler-custom-event-typed": [
+   [
+    "azeroth/handler-type",
+    30,
+    66,
+    "Event handler must be a function: Type '(e: CustomEvent<number>) => number' does not satisfy the expected type 'AzerothHandler<\"onFoo\">'.   Type '(e: CustomEvent<number>) => number' is not assignable to type '(event: Event) => unknown'.     Types of parameters 'e' and 'event' are incompatible.       Type 'Event' is missing the following properties from type 'CustomEvent<number>': detail, initCustomEvent"
+   ]
+  ],
+  "probe:ref-wrong-box": [
+   [
+    "azeroth/ref-type",
+    92,
+    95,
+    "Element ref must be a callback or a createRef box: Type '{ current: HTMLDivElement | null; }' does not satisfy the expected type 'AzerothRef<\"canvas\", \"html\">'.   Type '{ current: HTMLDivElement | null; }' is not assignable to type '{ current: HTMLCanvasElement | null; }'.     Types of property 'current' are incompatible.       Type 'HTMLDivElement | null' is not assignable to type 'HTMLCanvasElement | null'.         Type 'HTMLDivElement' is missing the following properties from type 'HTMLCanvasElement': height, width, captureStream, getContext, and 3 more."
+   ]
+  ],
+  "probe:ref-number": [
+   [
+    "azeroth/ref-type",
+    29,
+    30,
+    "Element ref must be a callback or a createRef box: Type '5' does not satisfy the expected type 'AzerothRef<\"svg\", \"svg\">'."
+   ]
+  ],
+  "probe:ref-and-handler": [
+   [
+    "azeroth/ref-type",
+    31,
+    32,
+    "Element ref must be a callback or a createRef box: Type '1' does not satisfy the expected type 'AzerothRef<\"input\", \"html\">'."
+   ],
+   [
+    "azeroth/handler-type",
+    45,
+    46,
+    "Event handler must be a function: Type '2' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "probe:grammar-await-nonasync": [],
+  "probe:grammar-break-outside": [],
+  "probe:grammar-octal-literal": [
+   [
+    "azeroth/syntax",
+    28,
+    31,
+    "Syntax error: Octal literals are not allowed. Use the syntax '0o17'."
+   ]
+  ],
+  "probe:grammar-octal-escape": [
+   [
+    "azeroth/syntax",
+    29,
+    32,
+    "Syntax error: Octal escape sequences are not allowed. Use the syntax '\\x01'."
+   ]
+  ],
+  "probe:grammar-delete-identifier": [],
+  "probe:grammar-with": [],
+  "probe:grammar-return-module": [],
+  "probe:grammar-reserved-yield": [],
+  "probe:grammar-let-redeclare": [],
+  "probe:grammar-import-assert": [],
+  "probe:grammar-import-with": [],
+  "probe:grammar-module-keyword": [],
+  "probe:grammar-namespace": [],
+  "probe:grammar-label-dup": [],
+  "probe:grammar-unterminated-template": [
+   [
+    "azeroth/syntax",
+    18,
+    46,
+    "Syntax error: Unterminated template literal."
+   ]
+  ],
+  "probe:grammar-unterminated-regex": [
+   [
+    "azeroth/syntax",
+    28,
+    32,
+    "Syntax error: Unterminated regular expression literal."
+   ]
+  ],
+  "probe:grammar-jsdoc-function-type": [],
+  "probe:grammar-jsdoc-nullable": [],
+  "probe:grammar-u2028-regex": [
+   [
+    "azeroth/syntax",
+    41,
+    43,
+    "Syntax error: Unterminated regular expression literal."
+   ],
+   [
+    "azeroth/syntax",
+    44,
+    45,
+    "Syntax error: ')' expected."
+   ],
+   [
+    "azeroth/syntax",
+    45,
+    46,
+    "Syntax error: ',' expected."
+   ],
+   [
+    "azeroth/syntax",
+    46,
+    47,
+    "Syntax error: Expression expected."
+   ],
+   [
+    "azeroth/syntax",
+    35,
+    56,
+    "Syntax error: ')' expected."
+   ],
+   [
+    "azeroth/syntax",
+    35,
+    56,
+    "Syntax error: Declaration or statement expected."
+   ],
+   [
+    "azeroth/syntax",
+    35,
+    56,
+    "Syntax error: ';' expected."
+   ],
+   [
+    "azeroth/syntax",
+    35,
+    56,
+    "Syntax error: Declaration or statement expected."
+   ],
+   [
+    "azeroth/syntax",
+    35,
+    56,
+    "Syntax error: Declaration or statement expected."
+   ]
+  ],
+  "probe:grammar-u2028-string": [],
+  "probe:grammar-accessor-field": [],
+  "probe:grammar-decorator": [],
+  "probe:grammar-enum": [],
+  "probe:pos-persian-handler": [
+   [
+    "azeroth/handler-type",
+    77,
+    82,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "probe:pos-emoji-prop": [
+   [
+    "azeroth/prop-type",
+    104,
+    109,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "probe:pos-emoji-missing": [
+   [
+    "azeroth/prop-missing",
+    100,
+    105,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ count: number; }'.   Property 'count' is missing in type '{}' but required in type '{ count: number; }'."
+   ]
+  ],
+  "probe:pos-combining": [
+   [
+    "azeroth/prop-type",
+    104,
+    109,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "probe:pos-crlf": [
+   [
+    "azeroth/handler-type",
+    72,
+    77,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "probe:pos-tabs": [
+   [
+    "azeroth/handler-type",
+    50,
+    55,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "probe:pos-persian-attr": [
+   [
+    "azeroth/prop-type",
+    101,
+    106,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "probe:text-lone-surrogate-string": [
+   [
+    "azeroth/handler-type",
+    77,
+    82,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "probe:text-lone-surrogate-markup": [
+   [
+    "azeroth/handler-type",
+    71,
+    76,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "probe:text-bom-mid": [
+   [
+    "azeroth/handler-type",
+    76,
+    81,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "probe:text-ffff-markup": [
+   [
+    "azeroth/handler-type",
+    71,
+    76,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "probe:lib-dom-event-type": [],
+  "probe:lib-dom-element-map": [],
+  "probe:lib-esnext-api": [],
+  "probe:lib-dom-attr": [],
+  "probe:esm-default-cjs": [],
+  "probe:builtin-for-each-number": [
+   [
+    "azeroth/prop-type",
+    27,
+    31,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'number[] | (() => number[])'."
+   ]
+  ],
+  "probe:builtin-show-ok": [],
+  "probe:builtin-match-switch": [],
+  "probe:builtin-errorboundary-bad": [],
+  "probe:builtin-suspense": [
+   [
+    "azeroth/prop-missing",
+    56,
+    65,
+    "Component is missing a required prop: Argument of type '{ children: any; fallback: () => HTMLElement; }' is not assignable to parameter of type 'SuspenseProps'.   Property 'on' is missing in type '{ children: any; fallback: () => HTMLElement; }' but required in type 'SuspenseProps'."
+   ]
+  ],
+  "probe:builtin-for-key-wrong": [
+   [
+    "azeroth/prop-type",
+    57,
+    61,
+    "Component prop type mismatch: Type '{ id: number; }[]' is not assignable to type '{ id: string; }[] | (() => { id: string; }[])'.   Type '{ id: number; }[]' is not assignable to type '{ id: string; }[]'.     Type '{ id: number; }' is not assignable to type '{ id: string; }'.       Types of property 'id' are incompatible.         Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "probe:builtin-resource": [],
+  "probe:many-findings": [
+   [
+    "azeroth/handler-type",
+    134,
+    135,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ],
+   [
+    "azeroth/prop-type",
+    163,
+    164,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ],
+   [
+    "azeroth/prop-type",
+    169,
+    170,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ],
+   [
+    "azeroth/prop-missing",
+    186,
+    192,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ n: number; s: string; }'.   Type '{}' is missing the following properties from type '{ n: number; s: string; }': n, s"
+   ],
+   [
+    "azeroth/ref-type",
+    216,
+    217,
+    "Element ref must be a callback or a createRef box: Type '3' does not satisfy the expected type 'AzerothRef<\"input\", \"html\">'."
+   ]
+  ],
+  "probe:path-relative": [
+   [
+    "azeroth/handler-type",
+    56,
+    61,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "probe:path-backslash": [
+   [
+    "azeroth/handler-type",
+    56,
+    61,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "probe:path-lower-drive": [
+   [
+    "azeroth/handler-type",
+    56,
+    61,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "probe:path-spaces": [
+   [
+    "azeroth/handler-type",
+    56,
+    61,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "probe:missing-union-props": [
+   [
+    "azeroth/prop-missing",
+    116,
+    121,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ kind: \"a\"; a: string; } | { kind: \"b\"; b: string; } | undefined'."
+   ]
+  ],
+  "probe:missing-intersection": [
+   [
+    "azeroth/prop-missing",
+    94,
+    99,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ a: string; } & { b: number; }'.   Property 'a' is missing in type '{}' but required in type '{ a: string; }'."
+   ]
+  ],
+  "probe:missing-spread-partial": [
+   [
+    "azeroth/prop-missing",
+    129,
+    134,
+    "Component is missing a required prop: Argument of type '{ a: string; }' is not assignable to parameter of type '{ a: string; b: string; c: string; }'.   Type '{ a: string; }' is missing the following properties from type '{ a: string; b: string; c: string; }': b, c"
+   ]
+  ],
+  "probe:missing-6-spread": [
+   [
+    "azeroth/prop-missing",
+    188,
+    193,
+    "Component is missing a required prop: Argument of type '{ other: number; }' is not assignable to parameter of type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; }'.   Type '{ other: number; }' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; }': alpha, beta, gamma, delta, and 2 more."
+   ]
+  ],
+  "probe:missing-index-signature": [
+   [
+    "azeroth/prop-missing",
+    102,
+    107,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ [key: string]: unknown; a: string; }'.   Property 'a' is missing in type '{}' but required in type '{ [key: string]: unknown; a: string; }'."
+   ]
+  ],
+  "probe:missing-in-value-1": [
+   [
+    "azeroth/prop-type",
+    97,
+    100,
+    "Component prop type mismatch: Property 'alpha' is missing in type '{}' but required in type '{ alpha: string; }'."
+   ]
+  ],
+  "probe:missing-in-value-5": [
+   [
+    "azeroth/prop-type",
+    158,
+    161,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; }': alpha, beta, gamma, delta, epsilon"
+   ]
+  ],
+  "probe:missing-in-value-6": [],
+  "probe:missing-6-optional-mix": [
+   [
+    "azeroth/prop-missing",
+    187,
+    192,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; eta?: string | undefined; theta?: string | undefined; }'.   Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; eta?: string | undefined; theta?: string | undefined; }': alpha, beta, gamma, delta, and 2 more."
+   ]
+  ],
+  "probe:missing-6-cross-file": [
+   [
+    "azeroth/prop-missing",
+    59,
+    64,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; }'.   Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; }': alpha, beta, gamma, delta, and 2 more."
+   ]
+  ],
+  "probe:missing-6-builtin-like": [
+   [
+    "azeroth/prop-missing",
+    177,
+    182,
+    "Component is missing a required prop: Argument of type '{ children: any; }' is not assignable to parameter of type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; children?: unknown; }'.   Type '{ children: any; }' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; children?: unknown; }': alpha, beta, gamma, delta, and 2 more."
+   ]
+  ],
+  "probe:parse-source-import": [
+   [
+    "azeroth/syntax",
+    14,
+    18,
+    "Syntax error: '=' expected."
+   ],
+   [
+    "azeroth/syntax",
+    19,
+    23,
+    "Syntax error: ';' expected."
+   ]
+  ],
+  "probe:parse-double-at": [
+   [
+    "azeroth/syntax",
+    15,
+    15,
+    "Syntax error: Expression expected."
+   ]
+  ],
+  "probe:parse-dotted-namespace": [],
+  "probe:parse-decorator-expression": [
+   [
+    "azeroth/syntax",
+    31,
+    32,
+    "Syntax error: Expression expected."
+   ],
+   [
+    "azeroth/syntax",
+    32,
+    32,
+    "Syntax error: Expression expected."
+   ],
+   [
+    "azeroth/syntax",
+    33,
+    35,
+    "Syntax error: ';' expected."
+   ]
+  ],
+  "probe:parse-postfix-bang": [],
+  "probe:parse-assert-dynamic": [],
+  "canary:handler-number": [
+   [
+    "azeroth/handler-type",
+    45,
+    46,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "canary:lib-dom-event": [
+   [
+    "azeroth/handler-type",
+    32,
+    59,
+    "Event handler must be a function: Type '(e: KeyboardEvent) => string' does not satisfy the expected type 'AzerothHandler<\"onClick\">'.   Type '(e: KeyboardEvent) => string' is not assignable to type '(event: PointerEvent) => unknown'.     Types of parameters 'e' and 'event' are incompatible.       Type 'PointerEvent' is missing the following properties from type 'KeyboardEvent': charCode, code, isComposing, key, and 8 more."
+   ]
+  ],
+  "canary:azerothjs-for-key": [
+   [
+    "azeroth/prop-missing",
+    73,
+    77,
+    "Component is missing a required prop: Argument of type '{ children: any; each: number[]; }' is not assignable to parameter of type 'ForProps<number>'.   Property 'key' is missing in type '{ children: any; each: number[]; }' but required in type 'ForProps<number>'."
+   ]
+  ],
+  "canary:azerothjs-show-when": [
+   [
+    "azeroth/prop-missing",
+    48,
+    53,
+    "Component is missing a required prop: Argument of type '{ children: any; }' is not assignable to parameter of type 'ShowProps<unknown>'.   Property 'when' is missing in type '{ children: any; }' but required in type 'ShowProps<unknown>'."
+   ]
+  ],
+  "argument:handler-call-six": [
+   [
+    "azeroth/prop-type",
+    313,
+    315,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "argument:handler-call-five": [
+   [
+    "azeroth/prop-type",
+    314,
+    316,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Five'.   Type '{}' is missing the following properties from type 'Five': a, b, c, d, e"
+   ]
+  ],
+  "argument:handler-call-one": [
+   [
+    "azeroth/prop-type",
+    313,
+    315,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'One'.   Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ],
+  "argument:handler-call-six-partial": [
+   [
+    "azeroth/prop-type",
+    313,
+    323,
+    "Component prop type mismatch: Argument of type '{ a: string; }' is not assignable to parameter of type 'Six'.   Type '{ a: string; }' is missing the following properties from type 'Six': b, c, d, e, f"
+   ]
+  ],
+  "argument:handler-call-seven-partial2": [
+   [
+    "azeroth/prop-type",
+    357,
+    367,
+    "Component prop type mismatch: Argument of type '{ a: string; }' is not assignable to parameter of type 'Seven'.   Type '{ a: string; }' is missing the following properties from type 'Seven': g, b, c, d, and 2 more."
+   ]
+  ],
+  "argument:handler-item-for-array": [
+   [
+    "azeroth/prop-type",
+    354,
+    358,
+    "Component prop type mismatch: Argument of type 'Item' is not assignable to parameter of type 'Item[]'.   Type 'Item' is missing the following properties from type 'Item[]': length, pop, push, concat, and 35 more."
+   ]
+  ],
+  "argument:handler-object-for-array-literal": [
+   [
+    "azeroth/prop-type",
+    330,
+    332,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'id' does not exist in type 'Item[]'."
+   ]
+  ],
+  "argument:handler-push-six": [
+   [
+    "azeroth/prop-type",
+    308,
+    310,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "argument:handler-new-six": [
+   [
+    "azeroth/prop-type",
+    325,
+    327,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "argument:handler-date": [
+   [
+    "azeroth/prop-type",
+    310,
+    312,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Date'.   Type '{}' is missing the following properties from type 'Date': toDateString, toTimeString, toLocaleDateString, toLocaleTimeString, and 38 more."
+   ]
+  ],
+  "argument:handler-generic": [
+   [
+    "azeroth/prop-type",
+    316,
+    318,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "argument:handler-var-six": [
+   [
+    "azeroth/prop-type",
+    348,
+    352,
+    "Component prop type mismatch: Argument of type '{ a: string; }' is not assignable to parameter of type 'Six'.   Type '{ a: string; }' is missing the following properties from type 'Six': b, c, d, e, f"
+   ]
+  ],
+  "argument:handler-var-five": [
+   [
+    "azeroth/prop-type",
+    349,
+    353,
+    "Component prop type mismatch: Argument of type '{ a: string; }' is not assignable to parameter of type 'Five'.   Type '{ a: string; }' is missing the following properties from type 'Five': b, c, d, e"
+   ]
+  ],
+  "argument:prop-value-call-six": [
+   [
+    "azeroth/prop-type",
+    369,
+    371,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "argument:prop-value-call-one": [
+   [
+    "azeroth/prop-type",
+    369,
+    371,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'One'.   Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ],
+  "argument:prop-value-iife-six": [
+   [
+    "azeroth/prop-type",
+    341,
+    343,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "argument:intrinsic-attr-call-six": [
+   [
+    "azeroth/prop-type",
+    302,
+    304,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "argument:ref-callback-call-six": [
+   [
+    "azeroth/prop-type",
+    310,
+    312,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "argument:show-when-call-six": [
+   [
+    "azeroth/prop-type",
+    307,
+    309,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "argument:for-each-call-six": [
+   [
+    "azeroth/prop-type",
+    309,
+    311,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "argument:control-handler-call-wrong-type": [
+   [
+    "azeroth/prop-type",
+    313,
+    314,
+    "Component prop type mismatch: Argument of type 'number' is not assignable to parameter of type 'Six'."
+   ]
+  ],
+  "bind:bind-value-six-missing": [],
+  "bind:bind-value-five-missing": [
+   [
+    "azeroth/prop-missing",
+    282,
+    288,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type 'Five': a, b, c, d, e"
+   ]
+  ],
+  "bind:bind-value-wrong-primitive": [
+   [
+    "azeroth/prop-missing",
+    285,
+    291,
+    "Component is missing a required prop: Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "bind:bind-value-readonly": [],
+  "bind-value:bind-state-six-missing": [],
+  "bind-value:bind-state-five-missing": [
+   [
+    "azeroth/prop-missing",
+    284,
+    290,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type 'Five': a, b, c, d, e"
+   ]
+  ],
+  "bind-value:bind-state-valid-control": [],
+  "children:children-callback-vs-six-object": [
+   [
+    "azeroth/prop-missing",
+    238,
+    243,
+    "Component is missing a required prop: Type '(x: number) => any' is not assignable to type 'Six'."
+   ]
+  ],
+  "children:children-callback-vs-five-object": [
+   [
+    "azeroth/prop-missing",
+    239,
+    244,
+    "Component is missing a required prop: Type '(x: number) => any' is not assignable to type 'Five'."
+   ]
+  ],
+  "children:children-callback-param-six": [
+   [
+    "azeroth/prop-missing",
+    256,
+    261,
+    "Component is missing a required prop: Type '(x: Six) => any' is not assignable to type '(item: {}) => unknown'.   Types of parameters 'x' and 'item' are incompatible.     Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "children:children-callback-return-six": [],
+  "children:for-row-param-six": [],
+  "children:for-each-wrong-six": [
+   [
+    "azeroth/prop-type",
+    212,
+    216,
+    "Component prop type mismatch: Type '{} | Six[]' is not assignable to type 'Six[] | (() => Six[])'.   Type '{}' is not assignable to type 'Six[] | (() => Six[])'."
+   ]
+  ],
+  "children:show-callback-six": [],
+  "children:bind-six": [],
+  "nested:render-prop-nested": [
+   [
+    "azeroth/prop-missing",
+    223,
+    228,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ a: string; b: string; c: string; d: string; e: string; f: string; }'.   Type '{}' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ],
+  "nested:children-nested": [
+   [
+    "azeroth/prop-missing",
+    206,
+    211,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ a: string; b: string; c: string; d: string; e: string; f: string; }'.   Type '{}' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ],
+  "nested:host-children-nested": [
+   [
+    "azeroth/prop-missing",
+    147,
+    152,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ a: string; b: string; c: string; d: string; e: string; f: string; }'.   Type '{}' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ],
+  "nested:show-child": [
+   [
+    "azeroth/prop-missing",
+    151,
+    156,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ a: string; b: string; c: string; d: string; e: string; f: string; }'.   Type '{}' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ],
+  "nested:for-row": [
+   [
+    "azeroth/prop-missing",
+    176,
+    181,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ a: string; b: string; c: string; d: string; e: string; f: string; }'.   Type '{}' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ],
+  "nested:spread-then-attr": [
+   [
+    "azeroth/prop-missing",
+    164,
+    169,
+    "Component is missing a required prop: Argument of type '{ a: string; other: number; }' is not assignable to parameter of type '{ a: string; b: string; c: string; d: string; e: string; f: string; }'.   Type '{ a: string; other: number; }' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': b, c, d, e, f"
+   ]
+  ],
+  "nested:attr-then-spread": [
+   [
+    "azeroth/prop-missing",
+    164,
+    169,
+    "Component is missing a required prop: Argument of type '{ other: number; a: string; }' is not assignable to parameter of type '{ a: string; b: string; c: string; d: string; e: string; f: string; }'.   Type '{ other: number; a: string; }' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': b, c, d, e, f"
+   ]
+  ],
+  "nested:two-spreads": [
+   [
+    "azeroth/prop-missing",
+    183,
+    188,
+    "Component is missing a required prop: Argument of type '{ y: number; x: number; }' is not assignable to parameter of type '{ a: string; b: string; c: string; d: string; e: string; f: string; }'.   Type '{ y: number; x: number; }' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ],
+  "nested:cond-spread": [
+   [
+    "azeroth/prop-missing",
+    158,
+    163,
+    "Component is missing a required prop: Argument of type '{ x?: number | undefined; }' is not assignable to parameter of type '{ a: string; b: string; c: string; d: string; e: string; f: string; }'.   Type '{ x?: number | undefined; }' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ],
+  "nested:namespace-component": [
+   [
+    "azeroth/prop-missing",
+    154,
+    162,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ a: string; b: string; c: string; d: string; e: string; f: string; }'.   Type '{}' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ],
+  "nested:component-as-prop": [
+   [
+    "azeroth/prop-type",
+    221,
+    223,
+    "Component prop type mismatch: Type '(props?: { a: string; b: string; c: string; d: string; e: string; f: string; }) => any' is not assignable to type '(p: { a: string; }) => unknown'.   Types of parameters 'props' and 'p' are incompatible.     Type '{ a: string; }' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': b, c, d, e, f"
+   ]
+  ],
+  "nested:generic-component": [
+   [
+    "azeroth/prop-missing",
+    258,
+    262,
+    "Component is missing a required prop: Argument of type '{ value: number; }' is not assignable to parameter of type '{ value: number; a: string; b: string; c: string; d: string; e: string; f: string; }'.   Type '{ value: number; }' is missing the following properties from type '{ value: number; a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ],
+  "nested:intrinsic-spread-six": [],
+  "nested:component-in-attr-object": [
+   [
+    "azeroth/prop-missing",
+    223,
+    228,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ a: string; b: string; c: string; d: string; e: string; f: string; }'.   Type '{}' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ],
+  "nested:prop-elab-six": [],
+  "nested:prop-var-six": [],
+  "nested:prop-array-for-item": [],
+  "readonly:handler-readonly-to-mutable": [
+   [
+    "azeroth/prop-type",
+    167,
+    172,
+    "Component prop type mismatch: Argument of type 'readonly Item[]' is not assignable to parameter of type 'Item[]'.   The type 'readonly Item[]' is 'readonly' and cannot be assigned to the mutable type 'Item[]'."
+   ]
+  ],
+  "readonly:handler-as-const-tuple": [
+   [
+    "azeroth/prop-type",
+    162,
+    166,
+    "Component prop type mismatch: Argument of type 'readonly [1, 2, 3]' is not assignable to parameter of type 'number[]'.   The type 'readonly [1, 2, 3]' is 'readonly' and cannot be assigned to the mutable type 'number[]'."
+   ]
+  ],
+  "readonly:prop-value-call-readonly": [
+   [
+    "azeroth/prop-type",
+    212,
+    216,
+    "Component prop type mismatch: Argument of type 'readonly string[]' is not assignable to parameter of type 'string[]'.   The type 'readonly string[]' is 'readonly' and cannot be assigned to the mutable type 'string[]'."
+   ]
+  ],
+  "readonly:prop-elaborated-readonly": [],
+  "readonly:handler-filelist-to-files": [
+   [
+    "azeroth/prop-type",
+    165,
+    177,
+    "Component prop type mismatch: Argument of type 'FileList' is not assignable to parameter of type 'File[]'.   Type 'FileList' is missing the following properties from type 'File[]': pop, push, concat, join, and 33 more."
+   ]
+  ],
+  "readonly:handler-nodelist-to-array": [
+   [
+    "azeroth/prop-type",
+    133,
+    163,
+    "Component prop type mismatch: Argument of type 'NodeListOf<HTMLParagraphElement>' is not assignable to parameter of type 'Element[]'.   Type 'NodeListOf<HTMLParagraphElement>' is missing the following properties from type 'Element[]': pop, push, concat, join, and 29 more."
+   ]
+  ],
+  "readonly:handler-set-to-array": [
+   [
+    "azeroth/prop-type",
+    157,
+    163,
+    "Component prop type mismatch: Argument of type 'Set<number>' is not assignable to parameter of type 'number[]'.   Type 'Set<number>' is missing the following properties from type 'number[]': length, pop, push, concat, and 30 more."
+   ]
+  ],
+  "readonly:handler-response-to-data": [
+   [
+    "azeroth/prop-type",
+    229,
+    232,
+    "Component prop type mismatch: Argument of type 'Response' is not assignable to parameter of type 'Data'.   Type 'Response' is missing the following properties from type 'Data': a, b, c, d, and 2 more."
+   ]
+  ],
+  "attribute:input-event-to-keyboard-helper": [
+   [
+    "azeroth/prop-type",
+    105,
+    106,
+    "Component prop type mismatch: Argument of type 'InputEvent' is not assignable to parameter of type 'KeyboardEvent'.   Type 'InputEvent' is missing the following properties from type 'KeyboardEvent': altKey, charCode, code, ctrlKey, and 12 more."
+   ]
+  ],
+  "attribute:click-event-to-keyboard-helper": [
+   [
+    "azeroth/prop-type",
+    106,
+    107,
+    "Component prop type mismatch: Argument of type 'PointerEvent' is not assignable to parameter of type 'KeyboardEvent'.   Type 'PointerEvent' is missing the following properties from type 'KeyboardEvent': charCode, code, isComposing, key, and 8 more."
+   ]
+  ],
+  "attribute:submit-event-to-formdata": [
+   [
+    "azeroth/prop-type",
+    93,
+    94,
+    "Component prop type mismatch: Argument of type 'SubmitEvent' is not assignable to parameter of type 'FormData'.   Type 'SubmitEvent' is missing the following properties from type 'FormData': append, delete, get, getAll, and 7 more."
+   ]
+  ],
+  "attribute:textarea-to-input-helper": [
+   [
+    "azeroth/prop-type",
+    111,
+    145,
+    "Component prop type mismatch: Argument of type 'HTMLTextAreaElement' is not assignable to parameter of type 'HTMLInputElement'.   Type 'HTMLTextAreaElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 29 more."
+   ]
+  ],
+  "attribute:user-for-users": [
+   [
+    "azeroth/prop-type",
+    185,
+    189,
+    "Component prop type mismatch: Argument of type 'User' is not assignable to parameter of type 'User[]'.   Type 'User' is missing the following properties from type 'User[]': length, pop, push, concat, and 35 more."
+   ]
+  ],
+  "attribute:string-for-strings-control": [
+   [
+    "azeroth/prop-type",
+    126,
+    129,
+    "Component prop type mismatch: Argument of type 'string' is not assignable to parameter of type 'string[]'."
+   ]
+  ],
+  "attribute:object-for-promise": [
+   [
+    "azeroth/prop-type",
+    180,
+    184,
+    "Component prop type mismatch: Argument of type 'User' is not assignable to parameter of type 'Promise<User>'.   Type 'User' is missing the following properties from type 'Promise<User>': then, catch, finally, [Symbol.toStringTag]"
+   ]
+  ],
+  "attribute:user-satisfies-six": [
+   [
+    "azeroth/handler-type",
+    174,
+    190,
+    "Event handler must be a function: Type '{}' does not satisfy the expected type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "attribute:user-satisfies-one": [
+   [
+    "azeroth/handler-type",
+    119,
+    135,
+    "Event handler must be a function: Type '{}' does not satisfy the expected type 'One'.   Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ],
+  "attribute:user-satisfies-wrongtype": [
+   [
+    "azeroth/prop-type",
+    121,
+    122,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "attribute:handler-satisfies-one": [
+   [
+    "azeroth/handler-type",
+    65,
+    89,
+    "Event handler must be a function: Type '{}' does not satisfy the expected type 'One'.   Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ],
+  "attribute:map-for-record": [
+   [
+    "azeroth/prop-type",
+    101,
+    103,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Map<string, number>'.   Type '{}' is missing the following properties from type 'Map<string, number>': clear, delete, forEach, get, and 10 more."
+   ]
+  ],
+  "attribute:method-on-store": [
+   [
+    "azeroth/prop-type",
+    157,
+    166,
+    "Component prop type mismatch: Argument of type '{ id: number; }' is not assignable to parameter of type 'User'.   Type '{ id: number; }' is missing the following properties from type 'User': name, email"
+   ]
+  ],
+  "attribute:method-on-store-six": [
+   [
+    "azeroth/prop-type",
+    191,
+    201,
+    "Component prop type mismatch: Argument of type '{ a: string; }' is not assignable to parameter of type 'Row'.   Type '{ a: string; }' is missing the following properties from type 'Row': b, c, d, e, and 2 more."
+   ]
+  ],
+  "satisfies:ref-empty-object": [
+   [
+    "azeroth/ref-type",
+    33,
+    35,
+    "Element ref must be a callback or a createRef box: Type '{}' does not satisfy the expected type 'AzerothRef<\"input\", \"html\">'."
+   ]
+  ],
+  "satisfies:ref-typo-current": [
+   [
+    "azeroth/prop-type",
+    35,
+    41,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'curent' does not exist in type '((element: HTMLInputElement) => unknown) | { current: HTMLInputElement | null; }'."
+   ]
+  ],
+  "satisfies:ref-other-object": [
+   [
+    "azeroth/ref-type",
+    33,
+    58,
+    "Element ref must be a callback or a createRef box: Type '{ other: number; }' does not satisfy the expected type 'AzerothRef<\"input\", \"html\">'."
+   ]
+  ],
+  "satisfies:ref-document": [
+   [
+    "azeroth/ref-type",
+    33,
+    41,
+    "Element ref must be a callback or a createRef box: Type 'Document' does not satisfy the expected type 'AzerothRef<\"input\", \"html\">'."
+   ]
+  ],
+  "satisfies:ref-map": [
+   [
+    "azeroth/ref-type",
+    33,
+    42,
+    "Element ref must be a callback or a createRef box: Type 'Map<any, any>' does not satisfy the expected type 'AzerothRef<\"input\", \"html\">'."
+   ]
+  ],
+  "satisfies:ref-number": [
+   [
+    "azeroth/ref-type",
+    31,
+    32,
+    "Element ref must be a callback or a createRef box: Type '5' does not satisfy the expected type 'AzerothRef<\"svg\", \"svg\">'."
+   ]
+  ],
+  "satisfies:ref-box-wrong-element": [
+   [
+    "azeroth/ref-type",
+    90,
+    93,
+    "Element ref must be a callback or a createRef box: Type '{ current: HTMLDivElement | null; }' does not satisfy the expected type 'AzerothRef<\"canvas\", \"html\">'.   Type '{ current: HTMLDivElement | null; }' is not assignable to type '{ current: HTMLCanvasElement | null; }'.     Types of property 'current' are incompatible.       Type 'HTMLDivElement | null' is not assignable to type 'HTMLCanvasElement | null'.         Type 'HTMLDivElement' is missing the following properties from type 'HTMLCanvasElement': height, width, captureStream, getContext, and 3 more."
+   ]
+  ],
+  "satisfies:ref-box-wrong-element-x": [
+   [
+    "azeroth/ref-type",
+    94,
+    97,
+    "Element ref must be a callback or a createRef box: Type '{ current: HTMLDivElement | null; }' does not satisfy the expected type 'AzerothRef<\"canvas\", \"html\">'.   Type '{ current: HTMLDivElement | null; }' is not assignable to type '{ current: HTMLCanvasElement | null; }'.     Types of property 'current' are incompatible.       Type 'HTMLDivElement | null' is not assignable to type 'HTMLCanvasElement | null'.         Type 'HTMLDivElement' is missing the following properties from type 'HTMLCanvasElement': height, width, captureStream, getContext, and 3 more."
+   ]
+  ],
+  "satisfies:ref-element-instead-of-box": [
+   [
+    "azeroth/ref-type",
+    33,
+    67,
+    "Element ref must be a callback or a createRef box: Type 'HTMLTextAreaElement' does not satisfy the expected type 'AzerothRef<\"input\", \"html\">'."
+   ]
+  ],
+  "satisfies:handler-empty-object": [
+   [
+    "azeroth/handler-type",
+    38,
+    40,
+    "Event handler must be a function: Type '{}' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "satisfies:handler-listener-object": [
+   [
+    "azeroth/prop-type",
+    38,
+    49,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'handleEvent' does not exist in type '(event: InputEvent) => unknown'."
+   ]
+  ],
+  "satisfies:handler-document": [
+   [
+    "azeroth/handler-type",
+    38,
+    46,
+    "Event handler must be a function: Type 'Document' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "satisfies:handler-array": [
+   [
+    "azeroth/handler-type",
+    38,
+    40,
+    "Event handler must be a function: Type 'never[]' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "satisfies:handler-date": [
+   [
+    "azeroth/handler-type",
+    38,
+    48,
+    "Event handler must be a function: Type 'Date' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "satisfies:handler-string": [],
+  "satisfies:handler-wrong-event": [
+   [
+    "azeroth/handler-type",
+    37,
+    64,
+    "Event handler must be a function: Type '(e: KeyboardEvent) => string' does not satisfy the expected type 'AzerothHandler<\"onClick\">'.   Type '(e: KeyboardEvent) => string' is not assignable to type '(event: PointerEvent) => unknown'.     Types of parameters 'e' and 'event' are incompatible.       Type 'PointerEvent' is missing the following properties from type 'KeyboardEvent': charCode, code, isComposing, key, and 8 more."
+   ]
+  ],
+  "satisfies:handler-promise": [
+   [
+    "azeroth/handler-type",
+    38,
+    56,
+    "Event handler must be a function: Type 'Promise<number>' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "satisfies:handler-element": [
+   [
+    "azeroth/handler-type",
+    38,
+    51,
+    "Event handler must be a function: Type 'HTMLElement' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "syntax:module-keyword-namespace": [],
+  "syntax:namespace-control": [],
+  "syntax:declare-module-string": [],
+  "syntax:import-equals-require": [],
+  "syntax:export-equals": [],
+  "syntax:const-enum": [],
+  "syntax:enum": [],
+  "syntax:accessor-keyword": [],
+  "syntax:variance-annotations": [],
+  "syntax:asserts-predicate": [],
+  "syntax:static-block": [],
+  "syntax:using-declaration": [],
+  "syntax:await-using": [],
+  "syntax:private-in": [],
+  "syntax:import-defer": [],
+  "syntax:arguments-in-arrow": [],
+  "syntax:label-function": [],
+  "syntax:decorator-legacy": [],
+  "syntax:html-comment": [
+   [
+    "azeroth/syntax",
+    2,
+    4,
+    "Syntax error: Type expected."
+   ],
+   [
+    "azeroth/syntax",
+    12,
+    14,
+    "Syntax error: ';' expected."
+   ],
+   [
+    "azeroth/syntax",
+    14,
+    15,
+    "Syntax error: Expression expected."
+   ],
+   [
+    "azeroth/syntax",
+    16,
+    21,
+    "Syntax error: Expression expected."
+   ]
+  ],
+  "syntax:legacy-octal-escape-template": [
+   [
+    "azeroth/syntax",
+    11,
+    14,
+    "Syntax error: Octal escape sequences are not allowed. Use the syntax '\\x01'."
+   ]
+  ],
+  "syntax:get-accessor-param": [],
+  "syntax:trailing-comma-rest": [],
+  "syntax:optional-chain-template": [],
+  "syntax:import-assert-control": [],
+  "small:smoke-handler": [
+   [
+    "azeroth/handler-type",
+    52,
+    53,
+    "Event handler must be a function: Type '1' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "small:smoke-clean": [],
+  "small:smoke-prop": [
+   [
+    "azeroth/prop-type",
+    84,
+    85,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "virtual:nul-imports-package": [
+   [
+    "azeroth/prop-type",
+    56,
+    60,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'unknown[] | (() => unknown[])'."
+   ],
+   [
+    "azeroth/prop-type",
+    80,
+    81,
+    "Component prop type mismatch: Type 'unknown' is not assignable to type 'string | number'."
+   ]
+  ],
+  "virtual:nul-imports-relative": [
+   [
+    "azeroth/prop-type",
+    75,
+    80,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "virtual:scheme-imports-package": [
+   [
+    "azeroth/prop-type",
+    56,
+    60,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'unknown[] | (() => unknown[])'."
+   ],
+   [
+    "azeroth/prop-type",
+    80,
+    81,
+    "Component prop type mismatch: Type 'unknown' is not assignable to type 'string | number'."
+   ]
+  ],
+  "virtual:scheme-imports-relative": [
+   [
+    "azeroth/prop-type",
+    75,
+    80,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "standin:same-surrogate-twice": [
+   [
+    "azeroth/prop-type",
+    77,
+    78,
+    "Component prop type mismatch: Type '\"a\ud800b\ud800\"' is not assignable to type '\"x\"'."
+   ]
+  ],
+  "standin:two-surrogates": [
+   [
+    "azeroth/prop-type",
+    77,
+    78,
+    "Component prop type mismatch: Type '\"a\ud800b\udc00\"' is not assignable to type '\"x\"'."
+   ]
+  ],
+  "standin:raw-private-use": [
+   [
+    "azeroth/prop-type",
+    77,
+    78,
+    "Component prop type mismatch: Type '\"\ue000\"' is not assignable to type '\"x\"'."
+   ],
+   [
+    "azeroth/prop-type",
+    96,
+    97,
+    "Component prop type mismatch: Type '\"\ud800\"' is not assignable to type '\"x\"'."
+   ]
+  ],
+  "standin:escaped-private-use": [
+   [
+    "azeroth/prop-type",
+    77,
+    78,
+    "Component prop type mismatch: Type '\"\ue000\"' is not assignable to type '\"x\"'."
+   ],
+   [
+    "azeroth/prop-type",
+    105,
+    106,
+    "Component prop type mismatch: Type '\"\ud800\"' is not assignable to type '\"x\"'."
+   ]
+  ],
+  "standin:disk-private-use": [
+   [
+    "azeroth/prop-type",
+    127,
+    128,
+    "Component prop type mismatch: Type '\"\ud800\"' is not assignable to type '\"\ue000\"'."
+   ]
+  ],
+  "ext:mixed-spellings": [
+   [
+    "azeroth/prop-type",
+    119,
+    120,
+    "Component prop type mismatch: Type 'Counter' is not assignable to type 'number'."
+   ]
+  ],
+  "ext:default-export": [
+   [
+    "azeroth/prop-type",
+    56,
+    61,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "ext:default-export-control": [
+   [
+    "azeroth/prop-type",
+    64,
+    69,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "disk:explicit-import": [
+   [
+    "azeroth/prop-type",
+    66,
+    71,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "disk:extensionless-import": [
+   [
+    "azeroth/prop-type",
+    58,
+    63,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "disk:missing-import": [],
+  "paths:two-classes": [
+   [
+    "azeroth/prop-type",
+    100,
+    101,
+    "Component prop type mismatch: Property '#n' is missing in type 'import(\"{repo}/packages/compiler/tests/fixtures/typecheck-golden/paths/b.azeroth\").Counter' but required in type 'import(\"{repo}/packages/compiler/tests/fixtures/typecheck-golden/paths/a.azeroth\").Counter'."
+   ]
+  ]
+ }
+}
