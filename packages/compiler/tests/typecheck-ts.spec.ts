@@ -190,6 +190,31 @@ describe('typeCheckModuleTS - component prop type checking (real ts.Program)', (
         expect(diagnostics[0]!.code).toBe('azeroth/prop-missing');
     });
 
+    it('reports a misspelled prop name, which TypeScript answers with a correction', () =>
+    {
+        const source = CHILD + `component Parent {
+    <Child cuont={1} />
+}`;
+        const diagnostics = typeCheckModuleTS(source);
+        expect(diagnostics.map((diagnostic) => diagnostic.code)).toEqual(['azeroth/prop-type']);
+        expect(source.slice(diagnostics[0]!.start, diagnostics[0]!.end)).toBe('cuont');
+        expect(diagnostics[0]!.message).toContain("Did you mean to write 'count'?");
+    });
+
+    it('reports a misspelled literal value, which TypeScript answers with a correction', () =>
+    {
+        const source = `component Card(props: { size: 'small' | 'large' }) {
+    <p>{props.size}</p>
+}
+component Parent {
+    <Card size="smal" />
+}`;
+        const diagnostics = typeCheckModuleTS(source);
+        expect(diagnostics.map((diagnostic) => diagnostic.code)).toEqual(['azeroth/prop-type']);
+        expect(source.slice(diagnostics[0]!.start, diagnostics[0]!.end)).toBe('size');
+        expect(diagnostics[0]!.message).toContain('Did you mean \'"small"\'?');
+    });
+
     it('treats on* on a COMPONENT as a component-typed prop, not a DOM Event handler', () =>
     {
         const base = `component Child(props: { onPick: (id: number) => void }) {
@@ -773,6 +798,36 @@ component App {
     </Show>
 }`;
         expect(typeCheckModuleTS(source)).toHaveLength(0);
+    });
+});
+
+describe('typeCheckModuleTS - a project\'s own declarations', () =>
+{
+    // A custom element whose tag and event the project declares globally, in a file no module imports. azeroth-tsc
+    // reads that file through tsconfig and reports nothing; this check sees only the module and its imports, so the
+    // element reads as HTMLElement here, six members short (TypeScript's 2740), and must not fail the build.
+    const dir = fileURLToPath(new URL('./.tmp-custom-element', import.meta.url));
+    const SIX = 'a = 1; b = 2; c = 3; d = 4; e = 5; f = 6;';
+
+    beforeAll(() =>
+    {
+        mkdirSync(join(dir, 'elements'), { recursive: true });
+        writeFileSync(join(dir, 'elements', 'x-widget.ts'), `export class XWidget extends HTMLElement { ${ SIX } }\nexport class XChangeEvent extends Event { ${ SIX } }\n`);
+        writeFileSync(join(dir, 'custom-elements.d.ts'), "import type { XWidget, XChangeEvent } from './elements/x-widget';\ndeclare global\n{\n    interface HTMLElementTagNameMap { 'x-widget': XWidget }\n    interface GlobalEventHandlersEventMap { 'xchange': XChangeEvent }\n}\n");
+    });
+    afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+    it('fails no build over a custom element the project declares globally', () =>
+    {
+        const modules: [string, string][] = [
+            ['Ref.azeroth', "import { XWidget } from './elements/x-widget';\ncomponent Ref {\n    let widget: XWidget | undefined;\n    <x-widget ref={ (el) => (widget = el) }></x-widget>\n}"],
+            ['Prop.azeroth', "import type { XWidget } from './elements/x-widget';\ncomponent Panel(props: { widget: XWidget }) {\n    <p>x</p>\n}\ncomponent Prop {\n    const found = document.querySelector('x-widget')!;\n    <Panel widget={ found } />\n}"],
+            ['Change.azeroth', "import type { XChangeEvent } from './elements/x-widget';\ncomponent Change {\n    let last: XChangeEvent | undefined;\n    <x-widget onXchange={ (e) => (last = e) }></x-widget>\n}"]
+        ];
+        for (const [name, source] of modules)
+        {
+            expect(typeCheckModuleTS(source, { fileName: join(dir, name) }), name).toEqual([]);
+        }
     });
 });
 

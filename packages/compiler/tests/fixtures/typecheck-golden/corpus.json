@@ -1744,5 +1744,25 @@
    "{repo}/packages/compiler/tests/fixtures/typecheck-golden/paths/a.azeroth": "export class Counter {\n    #n = 0;\n}\nexport component Panel(props: { c: Counter }) {\n    <p>x</p>\n}\n",
    "{repo}/packages/compiler/tests/fixtures/typecheck-golden/paths/b.azeroth": "export class Counter {\n    #m = 0;\n}\nexport function make(): Counter {\n    return new Counter();\n}\nexport component B {\n    <p>x</p>\n}\n"
   }
+ },
+ {
+  "id": "spec:115",
+  "source": "component Child(props: { count: number }) {\n    <p>{props.count}</p>\n}\ncomponent Parent {\n    <Child cuont={1} />\n}"
+ },
+ {
+  "id": "spec:116",
+  "source": "component Card(props: { size: 'small' | 'large' }) {\n    <p>{props.size}</p>\n}\ncomponent Parent {\n    <Card size=\"smal\" />\n}"
+ },
+ {
+  "id": "probe:suggest-bind-key-first",
+  "source": "component Field(props: { vaule?: string; onInput?: (v: string) => void }) {\n    <div>x</div>\n}\ncomponent App {\n    state name = '';\n    <Field bind:value={name} />\n}"
+ },
+ {
+  "id": "probe:suggest-quoted-key-first",
+  "source": "type Size = 'small' | 'large';\ncomponent Card(props: { 'data-size': Size; count?: number }) {\n    <div>x</div>\n}\ncomponent App {\n    <Card data-size=\"smal\" />\n}"
+ },
+ {
+  "id": "probe:suggest-children-name",
+  "source": "component Wrap(props: { Children?: (n: number) => unknown }) {\n    <div>x</div>\n}\ncomponent App {\n    <Wrap>{(n: number) => <p>{n}</p>}</Wrap>\n}"
  }
 ]

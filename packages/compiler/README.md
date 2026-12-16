@@ -354,6 +354,7 @@ the real TypeScript `TypeChecker`, and fails the build on a genuine type error, 
 - a **non-function event handler** - `onClick={count}` where `count` is a number (exactly the
   type-only mistake the handler rule above defers to the type system);
 - a **wrong-typed component prop** - `<Child count={"x"} />` where `count: number`;
+- an **unknown or misspelled prop** - `<Child cuont={1} />` where `Child` declares `count`;
 - a **missing required prop** - `<Child />` when `Child` requires `count`. A component that takes its
   children as markup (`<Card>...</Card>`) satisfies a required `children` prop automatically;
 - a **misused built-in control-flow component** - the built-ins (`For`, `Show`, `Switch`, ...) are

@@ -476,6 +476,12 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 ### Fixed
 
+- The build's type check now reports a misspelled prop name or literal value that TypeScript offers
+  a correction for, such as `<Card cuont={1} />` for `count` or `size="smal"` for `"small"`.
+  TypeScript words these with a "Did you mean" correction, under codes the check ignored, so the typo
+  passed the build while the same error without a correction failed it, and a misspelled required
+  prop left the missing prop unreported too.
+
 - A Vite build now fails when its type check throws. The plugin skipped every module whose check
   threw and the build passed without them; on TypeScript 6, one deeply nested expression could make
   every check of the build throw, so type errors in other components shipped. The error names each

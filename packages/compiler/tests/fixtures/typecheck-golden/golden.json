@@ -692,9 +692,30 @@
     "Component prop type mismatch: Object literal may only specify known properties, and 'extra' does not exist in type '{ count: number; }'."
    ]
   ],
-  "probe:excess-typo": [],
-  "probe:excess-typo-optional": [],
-  "probe:excess-typo-case": [],
+  "probe:excess-typo": [
+   [
+    "azeroth/prop-type",
+    88,
+    93,
+    "Component prop type mismatch: Object literal may only specify known properties, but 'cuont' does not exist in type '{ count: number; }'. Did you mean to write 'count'?"
+   ]
+  ],
+  "probe:excess-typo-optional": [
+   [
+    "azeroth/prop-type",
+    89,
+    94,
+    "Component prop type mismatch: Object literal may only specify known properties, but 'cuont' does not exist in type '{ count?: number | undefined; }'. Did you mean to write 'count'?"
+   ]
+  ],
+  "probe:excess-typo-case": [
+   [
+    "azeroth/prop-type",
+    94,
+    100,
+    "Component prop type mismatch: Object literal may only specify known properties, but 'onpick' does not exist in type '{ onPick?: (() => void) | undefined; }'. Did you mean to write 'onPick'?"
+   ]
+  ],
   "probe:excess-on-weak": [
    [
     "azeroth/prop-type",
@@ -711,8 +732,22 @@
     "Component prop type mismatch: Type '\"xl\"' is not assignable to type '\"sm\" | \"lg\"'."
    ]
   ],
-  "probe:union-near": [],
-  "probe:union-near-expr": [],
+  "probe:union-near": [
+   [
+    "azeroth/prop-type",
+    98,
+    102,
+    "Component prop type mismatch: Type '\"smal\"' is not assignable to type '\"small\" | \"large\"'. Did you mean '\"small\"'?"
+   ]
+  ],
+  "probe:union-near-expr": [
+   [
+    "azeroth/prop-type",
+    98,
+    102,
+    "Component prop type mismatch: Type '\"larg\"' is not assignable to type '\"small\" | \"large\"'. Did you mean '\"large\"'?"
+   ]
+  ],
   "probe:union-number": [
    [
     "azeroth/prop-type",
@@ -2175,6 +2210,46 @@
     100,
     101,
     "Component prop type mismatch: Property '#n' is missing in type 'import(\"{repo}/packages/compiler/tests/fixtures/typecheck-golden/paths/b.azeroth\").Counter' but required in type 'import(\"{repo}/packages/compiler/tests/fixtures/typecheck-golden/paths/a.azeroth\").Counter'."
+   ]
+  ],
+  "spec:115": [
+   [
+    "azeroth/prop-type",
+    101,
+    106,
+    "Component prop type mismatch: Object literal may only specify known properties, but 'cuont' does not exist in type '{ count: number; }'. Did you mean to write 'count'?"
+   ]
+  ],
+  "spec:116": [
+   [
+    "azeroth/prop-type",
+    108,
+    112,
+    "Component prop type mismatch: Type '\"smal\"' is not assignable to type '\"small\" | \"large\"'. Did you mean '\"small\"'?"
+   ]
+  ],
+  "probe:suggest-bind-key-first": [
+   [
+    "azeroth/prop-missing",
+    136,
+    142,
+    "Component is missing a required prop: Object literal may only specify known properties, but 'value' does not exist in type '{ vaule?: string | undefined; onInput?: ((v: string) => void) | undefined; }'. Did you mean to write 'vaule'?"
+   ]
+  ],
+  "probe:suggest-quoted-key-first": [
+   [
+    "azeroth/prop-missing",
+    133,
+    138,
+    "Component is missing a required prop: Type '\"smal\"' is not assignable to type 'Size'. Did you mean '\"small\"'?"
+   ]
+  ],
+  "probe:suggest-children-name": [
+   [
+    "azeroth/prop-missing",
+    102,
+    107,
+    "Component is missing a required prop: Object literal may only specify known properties, but 'children' does not exist in type '{ Children?: ((n: number) => unknown) | undefined; }'. Did you mean to write 'Children'?"
    ]
   ]
  }

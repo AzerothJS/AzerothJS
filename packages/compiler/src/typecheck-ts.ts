@@ -110,16 +110,21 @@ const COMPILER_OPTIONS: ts.CompilerOptions =
  *   2322 Type X is not assignable to type Y           (wrong-typed prop / on* component prop)
  *   2345 Argument of type X not assignable to param   (missing/!assignable component props)
  *   2353 Object literal may only specify known props  (a typo'd / unknown component prop)
+ *   2561 2353 with a "Did you mean" correction        (a misspelled prop name)
  *   2739 Type X is missing properties from type Y     (missing component props, member-level report)
  *   2741 Property P is missing in type X              (one missing component prop, member-level report)
  *   2769 No overload matches this call                (overloaded handler/prop signatures)
+ *   2820 2322 with a "Did you mean" correction        (a misspelled literal value)
  * 2739/2741 are the same missing-prop failure as 2345 reported at member level - which engine picks which
  * wording differs (the native checker favors the member-level codes), and azeroth-tsc's COMPONENT_PROP_CODES
- * enforces all three, so the gate must too. Everything else (e.g. "cannot find name" projection-gap noise,
- * "property does not exist") is dropped, so the checker stays sound (no false positives) at the cost of
- * some false negatives, by design.
+ * enforces all three, so the gate must too. TypeScript answers 2561 and 2820 where its suggestion heuristic,
+ * which differs between versions, offers a correction; each is reported at its twin's node. 2740 (2739 with six
+ * or more members) and 4104 (a readonly array) stay dropped: the check does not see a project's own
+ * declarations, so a custom element declared globally reads as HTMLElement here, and the built-ins take only
+ * mutable arrays. Everything else (e.g. "cannot find name" projection-gap noise, "property does not exist") is
+ * dropped, so the checker stays sound (no false positives) at the cost of some false negatives, by design.
  */
-const ENFORCED_CODES: ReadonlySet<number> = new Set([1360, 2322, 2345, 2353, 2739, 2741, 2769]);
+const ENFORCED_CODES: ReadonlySet<number> = new Set([1360, 2322, 2345, 2353, 2561, 2739, 2741, 2769, 2820]);
 
 // The TypeScript lib directory and a process-lifetime cache of its parsed SourceFiles - large, immutable
 // `.d.ts` files whose re-parse dominates per-file cost; reused across every Program build.
