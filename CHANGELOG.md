@@ -630,8 +630,8 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   array, so `id` and `tab` each had the type of either, and in `source: { page, sort: 'asc' }` it took `sort`
   for any text. It refused a fetcher that asks for the pair, or for `sort: 'asc' | 'desc'`. The same holds for
   `createResource`, and for `createStream` given a source and a fetcher. A function of your own that passes a
-  source on can ask for it with the new type `AsWritten`. A fetcher that compares a constant of its key with
-  another one, or overwrites it, is an error now.
+  source on can ask for it with the new type `AsWritten`. A fetcher that takes such a list for one of another
+  length, compares a constant of its key with another one, or overwrites it, is an error now.
 
 - The build's type check and `azeroth check` report type errors that TypeScript places on text the
   compiler writes around yours; both dropped most of them without a word. Found now, at your own text: a
@@ -669,7 +669,7 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 - An attribute's value may end in a line comment, and so may a hole whose value reads no state. What the
   compiler wrote after the value became part of the comment, so the bundler refused the module with a
-  syntax error in generated code.
+  syntax error in generated code. The name that a `let=` or an `index=` declares still stands alone.
 
 - A `state` with options and no value compiles inside a function too, as in
   `state draft with { name: 'draft' };`. It became invalid JavaScript, which the bundler refused.
