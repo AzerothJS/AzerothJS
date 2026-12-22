@@ -666,12 +666,13 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   `state draft with { name: 'draft' };`. It became invalid JavaScript, which the bundler refused.
 
 - A mistake in markup nested in a hole, an attribute or an option, such as a wrong closing tag, is reported
-  where it is. Its place was counted from the start of the expression around it, so the build and the dev
-  server pointed at unrelated text near the top of the file. A tag with no closing tag after it is
-  reported where it opens, not at the end of the file, and so is one left open inside a hole or an
-  attribute, such as a forgotten `</li>` in a list: the element around it, or a comment further down, was
-  blamed. `azeroth check` ended with a stack trace at such a mistake in a hole or an attribute; it reports
-  it now, and checks the other files.
+  where it is. Its place was counted from the start of the expression around it, so the build pointed at
+  unrelated text near the top of the file. A tag with no closing tag after it is reported where it opens,
+  not at the end of the file, and so is one left open inside a hole or an attribute, such as a forgotten
+  `</li>` in a list: the element around it, or a comment further down, was blamed. `azeroth check` ended with
+  a stack trace at such a mistake in a hole or an attribute; it reports it now, and checks the other files.
+  The dev server's error for markup that does not parse now says where the mistake is: with the type check
+  on, which is the default, it had no line and no column.
 
 - A type error in a `batch`, `untrack`, `effect` or `cleanup` block inside an attribute, such as an
   event handler, now fails the build like any other in the attribute. The build's type check skipped

@@ -30,7 +30,7 @@ import type { Logger as ViteLogger, LogLevel as ViteLogLevel, Plugin } from 'vit
 import { lintSource } from './lint.ts';
 import { buildLineStarts, locationFor } from './sourcemap.ts';
 import { generateModule } from './codegen.ts';
-import { diagnoseModule, diagnoseUnusedImports, escapeRegExp } from './diagnostics.ts';
+import { diagnoseModule, diagnoseUnusedImports, escapeRegExp, type AzerothDiagnostic } from './diagnostics.ts';
 import { createIncrementalChecker, type AzerothTypeChecker } from './typecheck-ts.ts';
 import { CompileError } from './markup-parser.ts';
 import { azerothViteLogger } from './vite-logger.ts';
@@ -71,6 +71,15 @@ type MaybeCtx = {
     ) => void;
     environment?: { name?: string; getTopLevelConfig?: () => unknown };
 } | undefined;
+
+/** Fails a transform with an error at its place. A bound context's error() throws; unbound, the error itself is thrown. */
+function refuse(context: MaybeCtx, error: unknown, lineStarts: number[]): never
+{
+    const loc = locationFor(error instanceof CompileError ? error.offset : 0, lineStarts);
+    const message = error instanceof Error ? error.message : String(error);
+    context?.error?.(message, { line: loc.line + 1, column: loc.column });
+    throw error instanceof Error ? error : new Error(message);
+}
 
 /** Options for the AzerothJS Vite plugin. */
 export interface AzerothPluginOptions
@@ -672,7 +681,21 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
                         checker = createIncrementalChecker();
                         devCheckers.set(server, checker);
                     }
-                    for (const finding of checker?.check(filename, code) ?? [])
+                    let findings: AzerothDiagnostic[] = [];
+                    try
+                    {
+                        findings = checker?.check(filename, code) ?? [];
+                    }
+                    catch (error)
+                    {
+                        if (!(error instanceof CompileError))
+                        {
+                            throw error;
+                        }
+                        // The module does not parse.
+                        refuse(this as MaybeCtx, error, lineStarts);
+                    }
+                    for (const finding of findings)
                     {
                         const loc = locationFor(finding.start, lineStarts);
                         (this as MaybeCtx)?.error?.(`${ finding.code }: ${ finding.message }`, { line: loc.line + 1, column: loc.column });
@@ -715,13 +738,7 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
             catch (err)
             {
                 rethrowParseServerError(err);
-                const offset = err instanceof CompileError ? err.offset : 0;
-                const loc = locationFor(offset, lineStarts);
-                const message = err instanceof Error ? err.message : String(err);
-                // Plugin context error() throws and fails the build; the rethrow covers
-                // bare (non-plugin) invocations (e.g. unit tests calling transform directly).
-                (this as MaybeCtx)?.error?.(message, { line: loc.line + 1, column: loc.column });
-                throw (err instanceof Error ? err : new Error(message));
+                refuse(this as MaybeCtx, err, lineStarts);
             }
 
             // 2) Warning-severity diagnostics. The pre-pass above already threw on any

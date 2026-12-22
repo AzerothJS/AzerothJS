@@ -547,3 +547,38 @@ describe('azeroth() plugin - a byte-order mark is not part of the source', () =>
         }
     });
 });
+
+describe('a module that does not parse', () =>
+{
+    const raise = async (typeCheck: boolean, body: string): Promise<{ message: unknown; at: unknown }> =>
+    {
+        const plugin = azeroth({ typeCheck });
+        (plugin.configResolved as (resolved: { command?: string }) => void)({ command: 'serve' });
+        const raised: { message: unknown; at: unknown }[] = [];
+        const context =
+        {
+            warn: (): void => undefined,
+            error: (message: unknown, at?: unknown): never =>
+            {
+                raised.push({ message, at });
+                throw new Error(String(message));
+            }
+        };
+        const source = `export component App({ q }: { q: boolean })\n{\n    ${ body }\n}\n`;
+        await expect((plugin.transform as unknown as TransformFn).call(context, source, '/X.azeroth')).rejects.toThrow();
+        expect(raised).toHaveLength(1);
+        return raised[0]!;
+    };
+
+    it.each([
+        ['at the top', '<section><p>text</p>', 'Unclosed <section>: expected a closing </section>', 4],
+        ['in a hole', '<div>{ q ? (<p>text</b>) : null }</div>', 'Mismatched closing tag: expected </p> but found </b>', 26],
+        ['left open in a hole', '<ul>{ q && <li>text }</ul>', 'Unclosed <li>: expected a closing </li>', 15]
+    ])('is reported at its place by the dev server, with the type check and without: %s', async (_where, body, message, column) =>
+    {
+        for (const typeCheck of [true, false])
+        {
+            expect(await raise(typeCheck, body), String(typeCheck)).toEqual({ message, at: { line: 3, column } });
+        }
+    });
+});
