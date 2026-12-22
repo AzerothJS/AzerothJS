@@ -50,6 +50,7 @@ npm run test:watch # watch mode
 npm run build      # compile + emit declarations for all packages
 npm run typecheck  # whole-monorepo type-check (no emit)
 npm run dev        # whole-monorepo type-check in watch mode
+npm run bench      # time the hot paths; --save and --compare show the effect of a change
 ```
 
 Before opening a PR, make sure `npm run typecheck`, `npm test` and

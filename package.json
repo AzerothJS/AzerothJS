@@ -22,6 +22,7 @@
         "test:coverage": "vitest run --coverage",
         "lint:publish": "node scripts/publint-all.mjs",
         "smoke": "node scripts/smoke-publish.mjs",
+        "bench": "node scripts/bench.mjs",
         "verify": "npm run build && npm run typecheck && npm run lint:publish && npm test",
         "release": "node scripts/release.mjs",
         "prepare": "husky",
