@@ -10,12 +10,12 @@
  *
  * One paste-able block for every issue: CLI + node + platform, the detected shape, and
  * the azeroth/vite/typescript versions each half actually has installed (read from
- * node_modules, falling back to the declared range). Plain text, no color - it is made
- * to be copied.
+ * node_modules, falling back to the declared range), with the TypeScript its components
+ * are checked with. Plain text, no color - it is made to be copied.
  */
 
-import { readFileSync } from 'node:fs';
-import { relative } from 'node:path';
+import { readFileSync, realpathSync } from 'node:fs';
+import { dirname, relative } from 'node:path';
 
 import { allDeps, readPackage, type Project } from './detect.ts';
 import { resolveTool } from './plan.ts';
@@ -37,6 +37,13 @@ function installed(fromDir: string, packageName: string): string | null
     }
 }
 
+/** The version of the TypeScript the compiler depends on, looked up from where the compiler lies, as node looks it up. */
+function checksComponents(dir: string): string | null
+{
+    const compiler = resolveTool(dir, '@azerothjs/compiler/package.json');
+    return compiler === null ? null : installed(dirname(realpathSync(compiler)), 'typescript7');
+}
+
 function toolLines(dir: string): string[]
 {
     const pkg = readPackage(dir);
@@ -49,6 +56,11 @@ function toolLines(dir: string): string[]
     {
         const actual = installed(dir, name);
         lines.push(`    ${ name.padEnd(34) } ${ actual ?? `${ deps[name] ?? '' } (declared, not installed)` }`);
+    }
+    const checker = '@azerothjs/compiler' in deps ? checksComponents(dir) : null;
+    if (checker !== null)
+    {
+        lines.push(`    ${ 'typescript for .azeroth files'.padEnd(34) } ${ checker }`);
     }
     for (const name of ['vite', 'typescript'])
     {
@@ -64,8 +76,8 @@ function toolLines(dir: string): string[]
 /**
  * Renders the bug-report block: CLI + node + platform, the detected shape, and the
  * azeroth/vite/typescript versions each half actually has installed (read from
- * node_modules, falling back to the declared range). Plain text by contract - it is
- * made to be piped and pasted.
+ * node_modules, falling back to the declared range), with the TypeScript its components
+ * are checked with. Plain text by contract - it is made to be piped and pasted.
  */
 export function renderInfo(project: Project, cliVersion: string): string
 {

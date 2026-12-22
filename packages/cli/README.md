@@ -57,7 +57,7 @@ npm create azeroth@latest my-app
 | `azeroth test` | Run each half's vitest suite (server first). |
 | `azeroth upgrade` | Move every AzerothJS pin to a target version, install, and run the doctor. |
 | `azeroth doctor` | Diagnose the environment against the known failure catalog. |
-| `azeroth info` | A paste-able environment block for bug reports. |
+| `azeroth info` | A paste-able environment block for bug reports, with the TypeScript that checks components beside the project's own. |
 
 `azeroth check` checks each half by its own project. `azeroth-tsc` checks the frontend under the
 frontend's tsconfig, with the TypeScript 7.1 that `@azerothjs/compiler` depends on; `tsc --noEmit` checks
