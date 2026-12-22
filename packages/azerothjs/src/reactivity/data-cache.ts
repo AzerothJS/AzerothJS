@@ -152,8 +152,12 @@ export interface CacheEntry
 
     /** Optimistic guesses over {@link value}, oldest first. Empty for all but a mutating entry. */
     layers: OptimisticLayer[];
-    parentKey: string | null;
-    usedParent: boolean;
+
+    /** The entry this one's last run was handed as its parent. Written by {@link DataCache.linkParent} only. */
+    readonly parentKey: string | null;
+
+    /** Whether that run awaited the parent, so its value derives from it. Same single writer. */
+    readonly usedParent: boolean;
     family: FamilyRecord;
 
     /** The producing deployment's build id, recorded at seed adoption for deploy-aware use. */
@@ -334,6 +338,13 @@ export class DataCache
 {
     readonly #entries = new Map<string, CacheEntry>();
 
+    /**
+     * The entries whose last run awaited a parent, by the PARENT's key. A settle visits only its
+     * own children through this: walking every entry instead made each settle cost the size of the
+     * cache, so filling a long-lived scope took quadratic time.
+     */
+    readonly #childrenOf = new Map<string, Set<CacheEntry>>();
+
     /** Monotonic; orders marks, fetches and writes without a clock. */
     #seq = 0;
 
@@ -418,6 +429,43 @@ export class DataCache
     public peek(family: FamilyRecord, args: unknown[]): CacheEntry | undefined
     {
         return this.#entries.get(entryKeyFor(family, args));
+    }
+
+    /**
+     * Records which entry a run was handed as its parent, and whether it awaited it. The only
+     * writer of both fields, so the index parent renewal reads cannot drift from them.
+     */
+    public linkParent(child: CacheEntry, parentKey: string | null, used: boolean): void
+    {
+        this.#unlinkParent(child);
+        const link = child as { parentKey: string | null; usedParent: boolean };
+        link.parentKey = parentKey;
+        link.usedParent = used;
+        // An evicted entry renews nothing, and indexing it would keep it alive.
+        if (parentKey === null || !used || this.#entries.get(child.key) !== child)
+        {
+            return;
+        }
+        let siblings = this.#childrenOf.get(parentKey);
+        if (siblings === undefined)
+        {
+            siblings = new Set();
+            this.#childrenOf.set(parentKey, siblings);
+        }
+        siblings.add(child);
+    }
+
+    #unlinkParent(child: CacheEntry): void
+    {
+        if (child.parentKey === null)
+        {
+            return;
+        }
+        const siblings = this.#childrenOf.get(child.parentKey);
+        if (siblings?.delete(child) === true && siblings.size === 0)
+        {
+            this.#childrenOf.delete(child.parentKey);
+        }
     }
 
     public entriesOf(family: FamilyRecord): CacheEntry[]
@@ -513,6 +561,7 @@ export class DataCache
             if (!this.#hasAudience(entry))
             {
                 this.#entries.delete(entry.key);
+                this.#unlinkParent(entry);
                 this.#resolveWaitersUpTo(entry, Infinity);
             }
         }, entry.family.retain);
@@ -821,7 +870,10 @@ export class DataCache
         // next reader. Trees have no cycles, so the chain terminates.
         if (succeeded)
         {
-            for (const child of this.#entries.values())
+            // A copy, because a refetch started here records the child's link again, which would
+            // put it back at the end of the set being walked. Checked again on each visit: an
+            // earlier sibling's refetch can have changed the link since.
+            for (const child of [...this.#childrenOf.get(entry.key) ?? []])
             {
                 if (child.parentKey === entry.key && child.usedParent)
                 {
@@ -1135,6 +1187,7 @@ export class DataCache
             this.#resolveWaitersUpTo(entry, Infinity);
         }
         this.#entries.clear();
+        this.#childrenOf.clear();
     }
 
     public reset(): void
@@ -1154,6 +1207,7 @@ export class DataCache
             this.#resolveWaitersUpTo(entry, Infinity);
         }
         this.#entries.clear();
+        this.#childrenOf.clear();
     }
 }
 

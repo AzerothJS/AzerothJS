@@ -1430,12 +1430,12 @@ function buildRouter(config: RouterConfig): Router
             }
             if (selfEntry !== undefined)
             {
-                // The propagation scan compares ENTRY keys, so the stamp must be the parent
-                // entry's full key, not the raw level key it wraps.
-                selfEntry.parentKey = trigger.parentKey === null
+                // Parent renewal looks children up by ENTRY key, so the stamp must be the parent
+                // entry's full key, not the raw level key it wraps. Unused until this run awaits
+                // the parent, which records it again.
+                cache?.linkParent(selfEntry, trigger.parentKey === null
                     ? null
-                    : entryKeyFor(loaderFamily, [trigger.parentKey]);
-                selfEntry.usedParent = false; // last-run truth; awaiting parent re-records it
+                    : entryKeyFor(loaderFamily, [trigger.parentKey]), false);
             }
             const parent = parentPromiseFor(cache ?? null, trigger.parentKey, selfEntry);
             // `request` is null in the browser, for the reason the guard context states: a
@@ -1504,7 +1504,7 @@ function buildRouter(config: RouterConfig): Router
             {
                 if (childEntry !== undefined)
                 {
-                    childEntry.usedParent = true;
+                    cache?.linkParent(childEntry, childEntry.parentKey, true);
                 }
                 inner ??= resolveParent();
                 return inner.then(onOk, onErr);
@@ -1583,11 +1583,11 @@ function buildRouter(config: RouterConfig): Router
                     cache.writeEntry(entry, seed.data[level]);
                     // The parent edge exists BEFORE any client run: a seeded chain whose
                     // parent renews must reach its seeded children, so the edge is stamped
-                    // conservatively (usedParent true - the worst case is one refetch that
-                    // reads the fresh parent, never a child left deriving from the old one).
+                    // conservatively (used: true - the worst case is one refetch that reads the
+                    // fresh parent, never a child left deriving from the old one).
                     const parentLevelKey = parentKeyFor(m0, initialState.search, level);
-                    entry.parentKey = parentLevelKey === null ? null : entryKeyFor(loaderFamily, [parentLevelKey]);
-                    entry.usedParent = entry.parentKey !== null;
+                    cache.linkParent(entry, parentLevelKey === null ? null : entryKeyFor(loaderFamily, [parentLevelKey]),
+                        parentLevelKey !== null);
                     if (seed.build !== undefined)
                     {
                         entry.build = seed.build;

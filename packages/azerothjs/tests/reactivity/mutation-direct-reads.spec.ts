@@ -3,7 +3,7 @@
 // pending guess through rollback. Direct readers instead own their minimum fetch and cancellation.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catchError, createEffect, createMemoryHistory, createResource, createRoot, createRouter, onUncaughtError, revalidate } from 'azerothjs';
-import { resetDataCache } from 'azerothjs/internal';
+import { getDataCache, resetDataCache } from 'azerothjs/internal';
 import { GatedServer, adder, cartFamily, entryOf, inc, mount, track, turns, until } from '../support/gated-cart.ts';
 import type { Cart } from '../support/gated-cart.ts';
 
@@ -187,8 +187,7 @@ describe('one-shot cache reader demand', () =>
             const parentEntry = entryOf(getCart)!;
             const childEntry = entryOf(getChild)!;
             // The same dependency recorded by a router loader that awaited its parent.
-            childEntry.parentKey = parentEntry.key;
-            childEntry.usedParent = true;
+            getDataCache()!.linkParent(childEntry, parentEntry.key, true);
             disposeObserver = createRoot(dispose =>
             {
                 catchError(() => createEffect(() =>
