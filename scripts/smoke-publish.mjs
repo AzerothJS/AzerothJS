@@ -119,6 +119,35 @@ console.log('import OK:', Object.keys(azerothjs).length, 'azerothjs exports,', O
     writeFileSync(path.join(consumer, 'probe.mjs'), probe);
     run('node probe.mjs', consumer);
 
+    // Every published entry point must load from the install, not only the two above. A file left
+    // out of the tarball, or a third-party package a source file imports without declaring it,
+    // resolves inside the workspace and fails here. (An undeclared SIBLING does not: they are all
+    // installed together.)
+    const entries = packages.flatMap((pkg) =>
+    {
+        const manifest = JSON.parse(readFileSync(path.join(pkg.dir, 'package.json'), 'utf8'));
+        return Object.keys(manifest.exports)
+            .filter((subpath) => subpath !== './package.json')
+            .map((subpath) => manifest.name + subpath.slice(1));
+    });
+    writeFileSync(path.join(consumer, 'entries.mjs'), `
+const failed = [];
+for (const entry of ${ JSON.stringify(entries) })
+{
+    try
+    {
+        await import(entry);
+    }
+    catch (error)
+    {
+        failed.push(entry + ': ' + error.message.split('\\n')[0]);
+    }
+}
+if (failed.length > 0) throw new Error('entry points that do not load from an install:\\n  ' + failed.join('\\n  '));
+console.log('entry points OK: ${ entries.length } load from the install');
+`);
+    run('node entries.mjs', consumer);
+
     // Every installed package's bin targets must actually ship - a wrong path in "bin" is
     // invisible until a user runs the CLI. Walked over the whole consumer install rather
     // than one named package, so every bin is covered.

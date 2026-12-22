@@ -127,3 +127,7 @@ jobs:
             # Validates the published package.json contract (exports/types/format/bin),
             # which the src-aliased test suite never exercises. Requires the build above.
             -   run: npm run lint:publish
+            # Packs every package, installs the tarballs into an empty project and runs them. A
+            # missing dependency or a file left out of a tarball is invisible inside the workspace,
+            # and this used to run only in the publish workflow - after the release was tagged.
+            -   run: npm run smoke
