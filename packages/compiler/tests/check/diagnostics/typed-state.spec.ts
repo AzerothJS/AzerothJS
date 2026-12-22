@@ -4,14 +4,10 @@
 // write keeps the declared type: at run time the state may hold any value of it by then. So does a state without a type
 // that starts as true, false or a member of an enum, which TypeScript would take for that one value.
 import { beforeAll, describe, it, expect } from 'vitest';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import path from 'node:path';
-import { AzerothChecker } from '../../../src/check/checker.ts';
 import { typeCheckModuleTS } from '../../../src/typecheck-ts.ts';
+import { OnDisk, WORKSPACE } from '../on-disk.ts';
 
-const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
-const service = new AzerothChecker(fixtures, fileURLToPath(new URL('../../../../../tsconfig.json', import.meta.url)));
-const uri = pathToFileURL(path.join(fixtures, 'TypedState.azeroth')).href;
+const project = new OnDisk(WORKSPACE);
 
 const component = (body: string, markup = '<p>x</p>'): string => `interface User { name: string; age: number }
 declare const user: User;
@@ -29,9 +25,8 @@ export component App<T extends { a: string }>({ given }: { given: T })
 /** Each error azeroth check reports, unused names aside: its message and the text it stands at. */
 function errors(source: string): [string, string][]
 {
-    service.didChange(uri, source);
     const lines = source.split('\n');
-    return service.getDiagnostics(uri).filter(({ code }) => typeof code === 'number' && code !== 6133)
+    return project.check('TypedState.azeroth', source).filter(({ code }) => typeof code === 'number' && code !== 6133)
         .map(({ message, range }) => [message, lines[range.start.line]!.slice(range.start.character, range.end.character)]);
 }
 

@@ -6,7 +6,7 @@
  * itself. A type-check server that cannot start fails every later check without starting again.
  */
 import { describe, it, expect, vi, onTestFinished } from 'vitest';
-import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { ScriptKind } from 'typescript7/ast';
@@ -110,8 +110,6 @@ const codes = (findings: { code: string; message: string }[]): string[] => findi
 
 async function fresh(): Promise<{ parser: typeof import('../src/ts-parser.ts'); checker: typeof import('../src/typecheck-ts.ts') }>
 {
-    // azeroth-tsc's native backend, until it moves to TypeScript 7.1 too.
-    vi.stubEnv('AZEROTH_NATIVE_TS', '1');
     for (const server of state.servers.splice(0))
     {
         server.close();
@@ -362,53 +360,75 @@ describe('a type checker after one TypeScript server failure', () =>
         expect(() => parser.parseSource('let after = 1;', ScriptKind.TS)).not.toThrow();
     });
 
-    it('answers the next request of azeroth-tsc\'s native backend at the same project version as a clean one', async () =>
+    // Each request of a pass fails once, by its position: the pass reports it, and the next one answers as if nothing had failed.
+    it.each<[string, Record<string, string>, RegExp]>([
+        ['a project with an error behind an undeclared name', {
+            'tsconfig.json': '{ "compilerOptions": { "strict": true, "module": "esnext", "moduleResolution": "bundler" }, "include": ["src"] }',
+            'src/Child.azeroth': CHILD,
+            'src/Parent.azeroth': PARENT.replace('./child', './Child').replace('s={42}', 's={42} data-id="x"'),
+            'left/Out.azeroth': CHILD
+        }, /^src\/Parent\.azeroth\(4,12\): error TS2322: /m],
+        ['a clean project with declarations, a config that references it and another', {
+            'tsconfig.json': '{ "files": [], "references": [{ "path": "./app" }, { "path": "./lib" }] }',
+            'app/tsconfig.json': '{ "compilerOptions": { "strict": true, "composite": true, "module": "esnext", "moduleResolution": "bundler" }, "references": [{ "path": "../lib" }] }',
+            'app/use.ts': "export { Plain } from '../lib/Plain.azeroth';\n",
+            'lib/tsconfig.json': '{ "compilerOptions": { "strict": true, "composite": true, "module": "esnext", "moduleResolution": "bundler" } }',
+            'lib/Plain.azeroth': 'export component Plain(props: { n: number })\n{\n    <p>{ props.n }</p>\n}\n'
+        }, /no type errors/]
+    ])('answers the pass of azeroth-tsc --watch after any request of the type-check server failed as a clean one: %s', async (_what, files, clean) =>
     {
-        const { parser } = await fresh();
-        const { createNativeLsBackend } = await import('../src/check/native-project.ts');
         const dir = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'az-parse-recovery-')));
         onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
-        const root = dir.replace(/\\/g, '/');
-        const main = `${ root }/main.azeroth.ts`;
-        let refuse = false;
-        const backend = (fail: boolean): ReturnType<typeof createNativeLsBackend> =>
+        for (const [name, text] of Object.entries(files))
         {
-            refuse = fail;
-            return createNativeLsBackend({
-                currentDirectory: root,
-                configFileName: undefined,
-                baseOptions: {},
-                rootNames: () => [main],
-                version: () => 1,
-                virtualContent: (name) =>
-                {
-                    if (name === main)
-                    {
-                        return "import { child } from './child.azeroth';\nexport const n: number = child;\n";
-                    }
-                    if (name.endsWith('/child.azeroth.ts'))
-                    {
-                        if (refuse)
-                        {
-                            refuse = false;
-                            throw new parser.ParseServerError(new Error('server gone'));
-                        }
-                        return "export const child: string = 'x';\n";
-                    }
-                    return undefined;
-                }
-            });
+            mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+            writeFileSync(path.join(dir, name), text);
+        }
+        await fresh();
+        const { watchTsc } = await import('../src/check/tsc.ts');
+        let printed = '';
+        const watcher = watchTsc({ cwd: dir, write: (text) =>
+        {
+            printed += text;
+        } });
+        const pass = (): string =>
+        {
+            printed = '';
+            state.requests.length = 0;
+            watcher.recheck();
+            return printed;
         };
-        const cleanBackend = backend(false);
-        const baseline = cleanBackend?.diagnosticsFor(main)?.map((diagnostic) => diagnostic.code);
-        cleanBackend?.close();
-        expect(baseline).toEqual([2322]);
-
-        const recovering = backend(true);
-        onTestFinished(() => recovering?.close());
-        expect(() => recovering?.diagnosticsFor(main)).toThrow(parser.ParseServerError);
-        expect(recovering?.diagnosticsFor(main)?.map((diagnostic) => diagnostic.code)).toEqual(baseline);
-    });
+        try
+        {
+            const baseline = pass();
+            expect(baseline).toMatch(clean);
+            const requests = [...state.requests];
+            expect(new Set(requests).size).toBeGreaterThan(5);
+            const wrong: string[] = [];
+            for (const [k, method] of requests.entries())
+            {
+                state.refuseCheck = method;
+                state.refuseSkip = requests.slice(0, k).filter((each) => each === method).length;
+                const refused = pass();
+                const which = `request ${ k + 1 } of ${ requests.length }, ${ method }`;
+                // What is released last is released after the answer, and costs only the server.
+                const answered = refused === baseline && requests.slice(k).every((each) => each === 'release');
+                if (state.refuseCheck !== '' || !(answered || /check failed: AzerothJS could not type-check with TypeScript \S+: server gone$/m.test(refused)))
+                {
+                    wrong.push(`${ which }: ${ refused }`);
+                }
+                if (pass() !== baseline)
+                {
+                    wrong.push(`the pass after ${ which }: ${ printed }`);
+                }
+            }
+            expect(wrong).toEqual([]);
+        }
+        finally
+        {
+            watcher.close();
+        }
+    }, 60_000);
 });
 
 // A satisfies expression missing six members, which TypeScript 7 reports bare at its keyword, where the prop's check would

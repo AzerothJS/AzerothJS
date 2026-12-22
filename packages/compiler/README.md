@@ -29,13 +29,13 @@ artifact and copies everything outside a component (imports, types, helpers) thr
 ## Install
 
 > [!NOTE]
-> ESM-only, Node >= 22.3. Component code is parsed and type-checked with the TypeScript 7.1 the compiler
-> depends on. `typescript` (`>=5 <7`) is a required peer for `azeroth-tsc` (`@azerothjs/compiler/check`).
-> `vite` (`>=8`) is an optional peer, loaded only at transform time; install it to use the `azeroth()`
-> plugin (a Vite project already has it):
+> ESM-only, Node >= 22.3. Component code is parsed and type-checked, by the Vite plugin and by
+> `azeroth-tsc` alike, with the TypeScript 7.1 the compiler depends on; a project needs no `typescript` of
+> its own for it. `vite` (`>=8`) is an optional peer, loaded only at transform time; install it to use the
+> `azeroth()` plugin (a Vite project already has it):
 
 ```sh
-npm install -D @azerothjs/compiler typescript
+npm install -D @azerothjs/compiler
 ```
 
 ---
@@ -394,9 +394,9 @@ each `typeCheckModuleTS` call parses them again.
 
 ## Type checking: `azeroth-tsc`
 
-`tsc` cannot parse `.azeroth`, so the compiler ships `azeroth-tsc`. It builds one TypeScript
-program from the project's `.ts` files and every `.azeroth` file under the working directory,
-each `.azeroth` file presented as its projected TypeScript module. Because both live in the same
+`tsc` cannot parse `.azeroth`, so the compiler ships `azeroth-tsc`. It builds one TypeScript 7.1
+program from the files the project's tsconfig takes in, `.ts` and `.azeroth` alike, each
+`.azeroth` file presented as its projected TypeScript module. Because both live in the same
 program:
 
 - a `.ts` file importing `./Card.azeroth` is checked against the component's real default, named
@@ -405,9 +405,27 @@ program:
 - component scripts, markup expressions and component tags are type-checked, together with markup
   parse errors, markup lint and the compiler's semantic rules;
 - diagnostics map back to the original `.ts` and `.azeroth` positions, printed in `tsc`'s
-  `file(line,col): error TSnnnn: message` format, and the process exits 1 when any error is found.
+  `file(line,col): error TSnnnn: message` format with TypeScript 7's codes and words, sorted by file,
+  and the process exits 1 when any error is found, one in the configuration included.
 
 It is a `--noEmit` gate: the Vite plugin owns emit. `azeroth check` runs it in a frontend project.
+
+The tsconfig decides what is checked, as with `tsc`:
+
+- `include`, `exclude` and `files` hold for `.azeroth` files as for `.ts` files: a folder takes in both,
+  and a pattern or a name may end in `.azeroth`;
+- a component that a checked file imports is checked too. A `.ts` file that is only imported, such as the
+  server module a client takes its API types from, is read for its types and left to its own project;
+- components of the project that the tsconfig leaves out are named in one warning, which does not fail
+  the run, those in `node_modules` and `dist` aside;
+- its options hold, but for five the check sets itself: `noEmit`, `skipLibCheck`,
+  `allowImportingTsExtensions` and `allowArbitraryExtensions` are on, `isolatedDeclarations` is off;
+- a tsconfig that takes in no file and has `references` is checked as the projects it references. A
+  referenced project needs no build first;
+- a tsconfig that does not parse, extends a missing one, matches no file, or names an option there is not
+  or that TypeScript 7 removed is an error, and so is a path or an argument `azeroth-tsc` cannot use;
+- without a tsconfig, every `.azeroth` file under the directory is checked, `node_modules`, `dist` and
+  folders whose name starts with a dot aside.
 
 `azeroth-tsc` reads `.azeroth` files only from inside the directory it checks. An import or a
 reference that leaves it reports TS2307 or TS6053 even when the file exists, so a monorepo whose
@@ -416,10 +434,16 @@ directory, its tsconfig and its installed packages are trusted; `.ts` and declar
 it, or linked into it, are read as `tsc` reads them.
 
 ```sh
-npx azeroth-tsc            # check the project in the current directory
-npx azeroth-tsc -p tsconfig.json
-npx azeroth-tsc --watch    # re-check on change (alias: -w)
+npx azeroth-tsc                         # check the project in the current directory
+npx azeroth-tsc app                     # check the project in app
+npx azeroth-tsc -p tsconfig.app.json    # under this tsconfig, or the one in a folder (alias of --project)
+npx azeroth-tsc --watch                 # check again on every change (alias: -w)
 ```
+
+`--project` is read from the current directory, which is the one that is checked. Only where the config
+lies elsewhere and takes in nothing of it, the config's own folder is. A pass of `--watch` reads the tsconfig and every file anew, so it answers
+what a run started then would answer, whatever was created, renamed or deleted. What the project reads
+outside the checked directory is looked at once a second.
 
 A build can gate on it:
 
@@ -443,6 +467,9 @@ import { runTsc } from '@azerothjs/compiler/check';
 
 const { fileCount, errorCount } = runTsc({ cwd: 'app' });
 ```
+
+The first check of a process starts a TypeScript server, which serves every later one and ends with the
+process.
 
 ---
 

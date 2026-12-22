@@ -4,13 +4,11 @@
 // declaration in a function, so a quote, a comma, a brace or a block there must not end the value: the checks would run
 // on a part of it, or refuse a component that builds.
 import { describe, it, expect, afterAll, vi } from 'vitest';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import path from 'node:path';
 import { azeroth, createIncrementalChecker, diagnoseModule, generateVirtualCode } from '@azerothjs/compiler';
 import { ScriptKind } from 'typescript7/ast';
-import { AzerothChecker } from '../src/check/checker.ts';
 import { generateModule } from '../src/codegen.ts';
 import { hasParseError, parseSource } from '../src/ts-parser.ts';
+import { OnDisk, WORKSPACE } from './check/on-disk.ts';
 
 const VALUES: Record<string, string> = {
     'a comma in its text': '<b>Hello, world</b>',
@@ -97,14 +95,11 @@ describe('a component whose declaration holds such markup', () =>
 
     it('is checked by azeroth check to its last member', () =>
     {
-        const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), 'check/diagnostics/fixtures');
-        const service = new AzerothChecker(fixtures, fileURLToPath(new URL('../../../tsconfig.json', import.meta.url)));
-        const uri = pathToFileURL(path.join(fixtures, 'ValueEnd.azeroth')).href;
+        const project = new OnDisk(WORKSPACE);
         const errors = (last: string): unknown[] =>
         {
             const source = app(`state v: Shape = { view: (<b>it's, x</b>), last: ${ last } };`, '<p onClick={ go }>{ ok && v.last }</p>');
-            service.didChange(uri, source);
-            return service.getDiagnostics(uri).filter(({ code }) => code !== 6133).map(({ code, range }) => [code, source.split('\n')[range.start.line]!.slice(range.start.character, range.end.character)]);
+            return project.check('ValueEnd.azeroth', source).filter(({ code }) => code !== 6133).map(({ code, range }) => [code, source.split('\n')[range.start.line]!.slice(range.start.character, range.end.character)]);
         };
         expect(errors('7')).toEqual([]);
         expect(errors("'x'")).toEqual([[2322, 'last']]);

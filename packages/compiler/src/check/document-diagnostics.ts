@@ -5,62 +5,86 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-// Diagnostics from three sources:
+// What is wrong in one component, from three sources:
 //   1. The compiler's own parser - a CompileError (mismatched/closing tag,
 //      missing attribute value, ...) is reported at its exact offset.
 //   2. The compiler's lint rules over parsed regions - warnings for the
 //      mistakes the type system can't see (onClick={save()}, duplicate
-//      attributes, lowercase event names).
-//   3. TypeScript's syntactic + semantic diagnostics over the virtual module,
-//      mapped back to original ranges. Diagnostics that land purely in
-//      generated scaffolding are dropped (there is no original code to flag),
-//      EXCEPT an error over exactly a piece that stands for the author's text
-//      (CodeMapping.standInAt), and the two the projection deliberately checks
-//      there: a non-function event handler (1360, on the `satisfies` keyword)
-//      and a component-tag props mismatch (on the synthesized call args) - both
-//      anchored back to the markup.
+//      attributes, lowercase event names) - and its semantic rules.
+//   3. What TypeScript says of the virtual module, mapped back to original
+//      ranges. What lands purely in generated scaffolding is dropped (there is
+//      no original code to flag), EXCEPT an error over exactly a piece that
+//      stands for the author's text (CodeMapping.standInAt), a syntax error,
+//      and the two the projection deliberately checks there: a non-function
+//      event handler (1360, on the `satisfies` keyword) and a component-tag
+//      props mismatch (on the synthesized call args) - both anchored back to
+//      the markup.
 
-import ts from 'typescript';
 import { createMarkupSearch } from '../scanner.ts';
 import { CompileError, parseMarkup } from '../markup-parser.ts';
 import { lintMarkup } from '../lint.ts';
 import { diagnoseModule } from '../diagnostics.ts';
-import { failedContract, isUndeclaredName } from '../project.ts';
-import { DiagnosticSeverity, type Diagnostic, type DiagnosticSeverityValue } from './types.ts';
-import type { AzerothProject, DocumentModule } from './ts-project.ts';
-import type { LineIndex } from './text.ts';
+import { asWritten, failedContract, generateVirtualCode, type VirtualCode } from '../project.ts';
+import { projectionFailure } from '../native-check.ts';
 import { rethrowParseServerError } from '../ts-parser.ts';
+import { DiagnosticSeverity, type Diagnostic, type Said } from './types.ts';
+import { LineIndex } from './text.ts';
 
-/** Everything the diagnostics pipeline needs about one document. */
-export interface DocumentContext
+/** A component's text and its projection. It never changes, so one whose text is the same is kept from pass to pass. */
+export interface Component extends VirtualCode
 {
-    project: AzerothProject;
-    /** Synthetic virtual TS file name TypeScript knows the document by. */
-    virtualFile: string;
-    /** Original source text. */
     source: string;
-    /** Compiled virtual module and its offset mapping. */
-    virtual: DocumentModule;
-    /** Line index over the original source. */
+    /** The mistake in nested markup that kept the source from being projected; the module is then the source itself. */
+    mistake: CompileError | null;
     lineIndex: LineIndex;
 }
 
-/** All diagnostics for the document. */
-export function getDiagnostics(ctx: DocumentContext): Diagnostic[]
+/** Projects a component's text. Markup nested in an expression is parsed only here, and its mistake must not end the check. */
+export function readComponent(file: string, source: string): Component
 {
-    const { errors, warnings } = markupDiagnostics(ctx);
-    if (errors.length === 0 && ctx.virtual.mistake !== null)
+    const lineIndex = new LineIndex(source);
+    try
     {
-        errors.push(markupError(ctx, ctx.virtual.mistake));
+        return { ...generateVirtualCode(source), source, mistake: null, lineIndex };
     }
-    // A hard markup parse error means the virtual module is incomplete; TS
-    // diagnostics would be noise, so report only the markup error. Lint
+    catch (error)
+    {
+        rethrowParseServerError(error);
+        if (!(error instanceof CompileError))
+        {
+            throw projectionFailure(file, error);
+        }
+        return { ...asWritten(source), source, mistake: error, lineIndex };
+    }
+}
+
+/** What the compiler itself finds in a component: mistakes in its markup, and everything else. */
+interface OwnFindings
+{
+    mistakes: readonly Diagnostic[];
+    others: readonly Diagnostic[];
+}
+
+const ownFindings = new WeakMap<Component, OwnFindings>();
+
+/** Everything wrong in a component, given what TypeScript says of its projection. */
+export function componentDiagnostics(component: Component, said: readonly Said[]): Diagnostic[]
+{
+    let own = ownFindings.get(component);
+    if (own === undefined)
+    {
+        const { errors, warnings } = markupDiagnostics(component);
+        if (errors.length === 0 && component.mistake !== null)
+        {
+            errors.push(markupError(component, component.mistake));
+        }
+        own = { mistakes: errors, others: errors.length > 0 ? [] : [...warnings, ...semanticDiagnostics(component)] };
+        ownFindings.set(component, own);
+    }
+    // A hard markup parse error means the virtual module is incomplete; what TypeScript
+    // says of it would be noise, so report only the markup error. Lint
     // warnings are NOT errors and must never suppress type checking.
-    if (errors.length > 0)
-    {
-        return errors;
-    }
-    return [...warnings, ...semanticDiagnostics(ctx), ...typeScriptDiagnostics(ctx)];
+    return own.mistakes.length > 0 ? [...own.mistakes] : [...own.others, ...placed(component, said)];
 }
 
 /**
@@ -68,12 +92,13 @@ export function getDiagnostics(ctx: DocumentContext): Diagnostic[]
  * the build gate enforces, so the checker can never bless a program `generateModule` rejects
  * (duplicate attrs/props, reserved on* names, content-property/children, setup handlers, ...).
  */
-function semanticDiagnostics(ctx: DocumentContext): Diagnostic[]
+function semanticDiagnostics(component: Component): Diagnostic[]
 {
+    const { source, lineIndex } = component;
     let findings: ReturnType<typeof diagnoseModule>;
     try
     {
-        findings = diagnoseModule(ctx.source);
+        findings = diagnoseModule(source);
     }
     catch (error)
     {
@@ -81,10 +106,10 @@ function semanticDiagnostics(ctx: DocumentContext): Diagnostic[]
         // A mid-edit source that trips the analyzer must not take the whole diagnostics
         // pass down with it; the parse/type layers still report their own findings. Markup
         // in the options of a state is read by no other layer.
-        return error instanceof CompileError ? [markupError(ctx, error)] : [];
+        return error instanceof CompileError ? [markupError(component, error)] : [];
     }
     return findings.map((finding) => ({
-        range: ctx.lineIndex.rangeAt(finding.start, Math.min(finding.end, ctx.source.length)),
+        range: lineIndex.rangeAt(finding.start, Math.min(finding.end, source.length)),
         severity: finding.severity === 'error' ? DiagnosticSeverity.Error : DiagnosticSeverity.Warning,
         message: finding.message,
         code: finding.code
@@ -92,11 +117,11 @@ function semanticDiagnostics(ctx: DocumentContext): Diagnostic[]
 }
 
 /** A mistake the markup parser found, at its offset. */
-function markupError(ctx: DocumentContext, mistake: CompileError): Diagnostic
+function markupError({ source, lineIndex }: Component, mistake: CompileError): Diagnostic
 {
-    const at = Math.min(mistake.offset, ctx.source.length);
+    const at = Math.min(mistake.offset, source.length);
     return {
-        range: ctx.lineIndex.rangeAt(at, Math.min(at + 1, ctx.source.length)),
+        range: lineIndex.rangeAt(at, Math.min(at + 1, source.length)),
         severity: DiagnosticSeverity.Error,
         message: mistake.message
     };
@@ -107,11 +132,12 @@ function markupError(ctx: DocumentContext, mistake: CompileError): Diagnostic
  * CompileError diagnostic (and stops the walk - everything after it is
  * unreliable); each parsed region is linted for warnings.
  */
-function markupDiagnostics(ctx: DocumentContext): { errors: Diagnostic[]; warnings: Diagnostic[] }
+function markupDiagnostics(component: Component): { errors: Diagnostic[]; warnings: Diagnostic[] }
 {
+    const { source, lineIndex } = component;
     const errors: Diagnostic[] = [];
     const warnings: Diagnostic[] = [];
-    const nextMarkup = createMarkupSearch(ctx.source, 0, ctx.source.length);
+    const nextMarkup = createMarkupSearch(source, 0, source.length);
     let i = 0;
     for (;;)
     {
@@ -122,13 +148,13 @@ function markupDiagnostics(ctx: DocumentContext): { errors: Diagnostic[]; warnin
         }
         try
         {
-            const { node, end } = parseMarkup(ctx.source, start);
+            const { node, end } = parseMarkup(source, start);
             // Passing the source enables the style rules that need raw text (interpolation-spacing
             // inspects the bytes between an expression's braces, which the AST does not carry).
-            for (const finding of lintMarkup(node, ctx.source))
+            for (const finding of lintMarkup(node, source))
             {
                 warnings.push({
-                    range: ctx.lineIndex.rangeAt(finding.start, Math.min(finding.end, ctx.source.length)),
+                    range: lineIndex.rangeAt(finding.start, Math.min(finding.end, source.length)),
                     severity: DiagnosticSeverity.Warning,
                     message: finding.message,
                     code: finding.code
@@ -141,7 +167,7 @@ function markupDiagnostics(ctx: DocumentContext): { errors: Diagnostic[]; warnin
             rethrowParseServerError(err);
             if (err instanceof CompileError)
             {
-                errors.push(markupError(ctx, err));
+                errors.push(markupError(component, err));
             }
             break;
         }
@@ -149,57 +175,50 @@ function markupDiagnostics(ctx: DocumentContext): { errors: Diagnostic[]; warnin
     return { errors, warnings };
 }
 
-/** TypeScript syntactic + semantic diagnostics, mapped to original ranges. */
-function typeScriptDiagnostics(ctx: DocumentContext): Diagnostic[]
+/** What TypeScript says of a component's projection, where the author wrote it. */
+export function placed({ mapping, lineIndex, source }: Component, said: readonly Said[]): Diagnostic[]
 {
-    // One raw-diagnostics primitive serves both engines (classic service or native compiler);
-    // everything below is engine-agnostic mapping.
-    const raw = ctx.project.rawTsDiagnostics(ctx.virtualFile);
-
     const out: Diagnostic[] = [];
-    for (const diag of raw)
+    for (const { start, length, severity, message, code, syntax } of said)
     {
-        if (diag.start === undefined || diag.length === undefined)
+        const report = (from: number, to: number, text = message): void =>
         {
-            continue;
-        }
+            out.push({ range: lineIndex.rangeAt(from, Math.min(to, source.length)), severity, message: text, code });
+        };
         // A `satisfies` failure (TS 1360) of one of the projection's two contracts - the event
         // handler or the element ref - is reported on the generated `satisfies` keyword, which is
         // scaffolding; anchor it to the value segment and present it under the same label the
         // build's type check uses. An author's own is reported like any other error.
-        const contract = diag.code === 1360 ? failedContract(ts.flattenDiagnosticMessageText(diag.messageText, '\n')) : null;
+        const contract = code === 1360 ? failedContract(message) : null;
         if (contract !== null)
         {
-            const handler = ctx.virtual.mapping.segmentAt(diag.start)
-                ?? ctx.virtual.mapping.nearestSegmentBefore(diag.start);
-            if (handler !== null)
+            const value = mapping.segmentAt(start) ?? mapping.nearestSegmentBefore(start);
+            if (value !== null)
             {
-                out.push({
-                    range: ctx.lineIndex.rangeAt(handler.sourceStart, handler.sourceEnd),
-                    severity: categoryToSeverity(diag.category),
-                    message: (contract === 'ref'
-                        ? 'Element ref must be a callback or a createRef box: '
-                        : 'Event handler must be a function: ') + ts.flattenDiagnosticMessageText(diag.messageText, '\n'),
-                    code: diag.code
-                });
+                report(value.sourceStart, value.sourceEnd, `${ contract === 'ref' ? 'Element ref must be a callback or a createRef box' : 'Event handler must be a function' }: ${ message }`);
             }
             continue;
         }
-        const standIn = ctx.virtual.mapping.standInAt(diag.start, diag.start + diag.length);
-        if (isUndeclaredName(standIn, diag.code, ts.flattenDiagnosticMessageText(diag.messageText, '\n')))
+        const standIn = mapping.standInAt(start, start + length);
+        const mapped = standIn === null ? mapping.toOriginalRange(start, start + length) : { start: standIn.sourceStart, end: standIn.sourceEnd };
+        const holding = mapped === null ? mapping.segmentAt(start) : null;
+        const before = mapping.nearestSegmentBefore(start);
+        if (mapped !== null)
         {
-            continue;
+            report(mapped.start, mapped.end);
         }
-        let mapped = standIn === null ? ctx.virtual.mapping.toOriginalRange(diag.start, diag.start + diag.length)
-            : { start: standIn.sourceStart, end: standIn.sourceEnd };
-        const holding = mapped === null ? ctx.virtual.mapping.segmentAt(diag.start) : null;
-        if (holding !== null)
+        else if (holding !== null)
         {
             // A range that starts in the author's text and runs into generated text, as over an expression
             // that holds markup or a reactive block: report the author's text it starts in.
-            mapped = { start: holding.sourceStart + (diag.start - holding.generatedStart), end: holding.sourceEnd };
+            report(holding.sourceStart + (start - holding.generatedStart), holding.sourceEnd);
         }
-        if (mapped === null)
+        else if (syntax)
+        {
+            // What the author left open is missed where the module ends or goes on in generated text.
+            report(before?.sourceEnd ?? 0, before?.sourceEnd ?? 0);
+        }
+        else if (before !== null && (ARGUMENT_CODES.has(code) || (before.kind === 'tag' && TAG_CODES.has(code))))
         {
             // A component-tag props mismatch (a missing required prop, or a
             // wrong props shape) is reported by TypeScript on the generated
@@ -207,52 +226,25 @@ function typeScriptDiagnostics(ctx: DocumentContext): Diagnostic[]
             // drop it, anchor it to the component tag that precedes the call so
             // `<Modal/>` missing a required prop surfaces on the markup. Scoped
             // to these codes so ordinary scaffolding noise is still dropped.
-            if (COMPONENT_PROP_CODES.has(diag.code))
-            {
-                const anchor = ctx.virtual.mapping.nearestSourceBefore(diag.start);
-                if (anchor !== null)
-                {
-                    out.push({
-                        range: ctx.lineIndex.rangeAt(anchor, Math.min(anchor + 1, ctx.source.length)),
-                        severity: categoryToSeverity(diag.category),
-                        message: ts.flattenDiagnosticMessageText(diag.messageText, '\n'),
-                        code: diag.code
-                    });
-                }
-            }
-            continue;
+            report(before.sourceStart, before.sourceStart + 1);
         }
-        out.push({
-            range: ctx.lineIndex.rangeAt(mapped.start, mapped.end),
-            severity: categoryToSeverity(diag.category),
-            message: ts.flattenDiagnosticMessageText(diag.messageText, '\n'),
-            code: diag.code
-        });
     }
     return out;
 }
 
 /**
  * TypeScript error codes for a call argument not matching the callee's
- * parameter type - exactly the errors a component tag's props raise on the
- * lowered `Comp({ ... })` call: a missing required prop / wrong props shape
- * (2345), and missing-property variants (2739, 2741). Anchored to the tag when
- * they land in generated scaffolding.
+ * parameter type, which a component tag's props raise on the lowered
+ * `Comp({ ... })` call and a wrong child on its parent's: a wrong shape (2345)
+ * and missing members (2739, 2740, 2741). Anchored to the author's text before
+ * it when they land in generated scaffolding.
  */
-const COMPONENT_PROP_CODES = new Set<number>([2345, 2739, 2741]);
+const ARGUMENT_CODES = new Set<number>([2345, 2739, 2740, 2741]);
 
-/** Maps a TS diagnostic category (same numeric values in both engines) to a severity. */
-function categoryToSeverity(category: ts.DiagnosticCategory): DiagnosticSeverityValue
-{
-    switch (category)
-    {
-        case ts.DiagnosticCategory.Error:
-            return DiagnosticSeverity.Error;
-        case ts.DiagnosticCategory.Warning:
-            return DiagnosticSeverity.Warning;
-        case ts.DiagnosticCategory.Suggestion:
-            return DiagnosticSeverity.Hint;
-        default:
-            return DiagnosticSeverity.Information;
-    }
-}
+/**
+ * The other codes of a props mismatch, which are anchored to a tag only: an
+ * undefined prop under exactOptionalPropertyTypes (2379), a spread with nothing
+ * in common with the props (2559), and a component whose overloads all refuse
+ * them (2769).
+ */
+const TAG_CODES = new Set<number>([2379, 2559, 2769]);

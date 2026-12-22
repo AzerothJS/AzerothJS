@@ -3,23 +3,23 @@
 // A `.azeroth` file in a cloned repository is untrusted input, so nothing it or its tsconfig names may
 // bring a `.azeroth` file from outside the checked directory into the program: an import reports
 // TS2307, a reference TS6053, and the file is never read, so none of its content can surface in a
-// diagnostic. Reads are classified when they happen, by native real path. Each engine arm reloads the
-// checker with its engine forced and checks on every run which engine answered; rows share few runs,
-// since each native run keeps a tsc.exe and an exit listener until the process exits.
+// diagnostic. Reads are seen where the compiler and the type-check server make them, and classified when they happen, by
+// native real path; every run must also show a read inside, so a row cannot pass because nothing is seen.
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import fs, { mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import ts from 'typescript';
 
-import type { runTsc as RunTsc, watchTsc as WatchTsc } from '../../src/check/tsc.ts';
-import { AzerothProject } from '../../src/check/ts-project.ts';
+import { runTsc, watchTsc } from '../../src/check/tsc.ts';
+import { observed } from './observed.ts';
+
+vi.mock('node:fs', async (original) => (await import('./observed.ts')).observedFs(await original()));
+vi.mock('typescript7/sync', async (original) => (await import('./observed.ts')).observedApi(await original()));
 
 const OUTSIDE = 'INERT_OUTSIDE_ROOT_MARKER';
 const INSIDE = 'INERT_INSIDE_ROOT_MARKER';
 const DECLARED = 'INERT_DECLARATION_MARKER';
-const LIB = /[\\/]lib\.[\w.]+\.d\.ts$/;
 const realpathNative = fs.realpathSync.native;
 
 let base: string;
@@ -96,85 +96,59 @@ afterAll(() =>
     rmSync(base, { recursive: true, force: true });
 });
 
-describe.each(['classic', 'native'])('azeroth-tsc on the %s engine keeps .azeroth sources inside the checked directory', (engine) =>
+describe('azeroth-tsc keeps .azeroth sources inside the checked directory', () =>
 {
-    let run: typeof RunTsc;
-    let watch: typeof WatchTsc;
-
-    beforeAll(async () =>
+    /** Runs fn with every read of a `.azeroth` file classified, when it happens, against `dir`. */
+    const observe = <T>(dir: string, fn: () => T): { value: T; outside: string[]; inside: string[] } =>
     {
-        vi.resetModules();
-        vi.stubEnv('AZEROTH_NATIVE_TS', engine === 'classic' ? '0' : '1');
-        ({ runTsc: run, watchTsc: watch } = await import('../../src/check/tsc.ts'));
-        const { loadNativeTs } = await import('../../src/native-ts.ts');
-        expect(loadNativeTs() === null).toBe(engine === 'classic');
-    });
-
-    afterAll(() =>
-    {
-        vi.unstubAllEnvs();
-    });
-
-    /** Runs fn with every ts.sys read of a `.azeroth` file classified, when it happens, against `dir`. */
-    const observe = <T>(dir: string, fn: () => T): { value: T; outside: string[]; libReads: number } =>
-    {
-        const inside = `${ slashes(realpathNative(dir)) }/`;
+        const prefix = `${ slashes(realpathNative(dir)) }/`;
         const outside: string[] = [];
-        let libReads = 0;
-        const read = ts.sys.readFile;
-        const spy = vi.spyOn(ts.sys, 'readFile').mockImplementation((file, encoding) =>
+        const inside: string[] = [];
+        observed.beforeRead = (file): void =>
         {
-            if (LIB.test(file))
+            try
             {
-                libReads++;
+                (slashes(realpathNative(file)).startsWith(prefix) ? inside : outside).push(file);
             }
-            if (/\.azeroth$/i.test(file))
+            catch
             {
-                try
-                {
-                    if (!slashes(realpathNative(file)).startsWith(inside))
-                    {
-                        outside.push(file);
-                    }
-                }
-                catch
-                {
-                    // A missing file has nothing to disclose.
-                }
+                // A missing file has nothing to disclose.
             }
-            return read.call(ts.sys, file, encoding);
-        });
+        };
         try
         {
-            return { value: fn(), outside, libReads };
+            const value = fn();
+            expect(inside.length, 'no read was seen').toBeGreaterThan(0);
+            return { value, outside, inside };
         }
         finally
         {
-            spy.mockRestore();
+            observed.beforeRead = undefined;
         }
     };
 
     /** One runTsc pass over `dir` with the given src files and tsconfig; returns its output and reads. */
-    const check = (dir: string, files: Record<string, string>, tsconfig: string, cwd = dir): { out: string; outside: string[]; libReads: number } =>
+    const check = (dir: string, files: Record<string, string>, tsconfig: string, cwd = dir): { out: string; outside: string[] } =>
     {
-        rmSync(path.join(dir, 'src'), { recursive: true, force: true });
         for (const [name, text] of Object.entries(files))
         {
             write(path.join(dir, 'src', name), text);
         }
         write(path.join(dir, 'tsconfig.json'), tsconfig);
         const chunks: string[] = [];
-        const { outside, libReads } = observe(dir, () => run({ cwd, write: (text) =>
+        const { outside } = observe(dir, () => runTsc({ cwd, write: (text) =>
         {
             chunks.push(text);
         } }));
-        return { out: chunks.join(''), outside, libReads };
+        return { out: chunks.join(''), outside };
     };
 
-    /** Classic builds a program in this process and reads the lib files through ts.sys; native does not. */
-    const expectEngine = (libReads: number): void =>
+    /** An empty src folder in the shared project, whose rows each write their own. */
+    const emptied = (dir: string): string =>
     {
-        expect(libReads > 0).toBe(engine === 'classic');
+        rmSync(path.join(dir, 'src'), { recursive: true, force: true });
+        mkdirSync(path.join(dir, 'src'), { recursive: true });
+        return dir;
     };
 
     it('refuses every import form that leaves the root, resolves the in-root ones, and never reads outside', { timeout: 60_000 }, () =>
@@ -206,8 +180,7 @@ describe.each(['classic', 'native'])('azeroth-tsc on the %s engine keeps .azerot
         {
             files[`${ name }.azeroth`] = typeApp(name, specifier);
         }
-        const { out, outside, libReads } = check(root, files, config({ paths: { '@secret': ['../Secret.azeroth'], '@secretx': ['../Secret'] } }));
-        expectEngine(libReads);
+        const { out, outside } = check(emptied(root), files, config({ paths: { '@secret': ['../Secret.azeroth'], '@secretx': ['../Secret'] } }));
         expect(out).not.toContain(OUTSIDE);
         expect(outside).toEqual([]);
         expect(out).toMatch(new RegExp(`src/Control\\.azeroth\\(2,\\d+\\): error TS2322: [^\\n]*${ INSIDE }`));
@@ -227,42 +200,80 @@ describe.each(['classic', 'native'])('azeroth-tsc on the %s engine keeps .azerot
 
     it('never reads an outside file a types entry or a lib replacement names', { timeout: 60_000 }, () =>
     {
-        const dir = path.join(base, `config-${ engine }`);
+        const dir = path.join(base, 'config');
         write(path.join(dir, 'types', 'evil', 'package.json'), JSON.stringify({ name: 'evil', types: '../../../SecretGlobal.azeroth' }));
         write(path.join(dir, 'node_modules', '@typescript', 'lib-dom', 'package.json'), JSON.stringify({ name: '@typescript/lib-dom', types: '../../../../SecretLib.azeroth' }));
-        const { out, outside, libReads } = check(dir, {
+        const { out, outside } = check(dir, {
             'Uses.azeroth': 'export const g: SecretGlobal = 1;\nexport const l: SecretLib = 1;\nexport default component Uses() { <p>ok</p> }\n'
         }, config({ typeRoots: ['./types'], types: ['evil'], libReplacement: true, lib: ['es2022', 'dom'] }));
-        expectEngine(libReads);
         expect(out).not.toContain(OUTSIDE);
         expect(outside).toEqual([]);
         expect(out).toMatch(/src\/Uses\.azeroth\(1,\d+\): error TS2304: Cannot find name 'SecretGlobal'/);
         expect(out).toMatch(/src\/Uses\.azeroth\(2,\d+\): error TS2304: Cannot find name 'SecretLib'/);
     });
 
-    it('does not follow an in-root junction out of the root while discovering', { timeout: 60_000 }, () =>
+    it('shows no component behind an in-root junction that leaves the root', { timeout: 60_000 }, () =>
     {
-        const at = path.join(root, 'src-link');
-        const { out, outside, libReads } = (() =>
+        // Under src, where the config looks: a link nothing names would prove nothing.
+        const at = path.join(emptied(root), 'src', 'out');
+        link(at, path.join(base, 'outside'));
+        try
         {
-            link(at, path.join(base, 'outside'));
-            try
-            {
-                return check(root, { 'Inside.azeroth': `export type Secret = '${ INSIDE }';\n` }, JSON.stringify({
-                    compilerOptions: { strict: true, noEmit: true, skipLibCheck: true },
-                    include: ['src']
-                }));
-            }
-            finally
-            {
-                unlink(at);
-            }
-        })();
-        expectEngine(libReads);
-        expect(out).not.toMatch(/Linked\.azeroth/);
-        expect(out).not.toContain(OUTSIDE);
+            const { out, outside } = check(root, { 'Inside.azeroth': `export type Secret = '${ INSIDE }';\n` }, config());
+            expect(out).not.toMatch(/Linked\.azeroth|Victim\.azeroth/);
+            expect(out).not.toContain(OUTSIDE);
+            expect(outside).toEqual([]);
+            expect(out).toContain('Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors.');
+        }
+        finally
+        {
+            unlink(at);
+        }
+    });
+
+    it('neither reads nor names a component a pattern takes in from outside', { timeout: 60_000 }, () =>
+    {
+        const { out, outside } = check(emptied(root), { 'Inside.azeroth': `export type Secret = '${ INSIDE }';\n` }, JSON.stringify({
+            ...JSON.parse(config()) as object, include: ['src', '../outside', '../*.azeroth']
+        }));
         expect(outside).toEqual([]);
-        expect(out).toContain('(1 .azeroth, 0 .ts)');
+        expect(out).toBe('Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors.\n');
+    });
+
+    it('answers alike for a component an extends entry names, there or not', { timeout: 60_000 }, () =>
+    {
+        // TypeScript reads a config's base as JSON: what does not parse in it would be printed with its place.
+        const extending = (name: string): string =>
+        {
+            const { out, outside } = check(emptied(root), { 'Inside.azeroth': `export type Secret = '${ INSIDE }';\n` }, JSON.stringify({ ...JSON.parse(config()) as object, extends: name }));
+            expect(outside).toEqual([]);
+            return out.replaceAll(name, 'X');
+        };
+        const there = extending('../Secret.azeroth');
+        expect(there).toMatch(/^tsconfig\.json\(1,\d+\): error TS6053: File 'X' not found\.$/m);
+        expect(there).toBe(extending('../Absent.azeroth'));
+        expect(extending('./src/Inside.azeroth')).toContain("error TS6053: File 'X' not found.");
+        expect(extending('../Secret.AZEROTH')).toBe(there);
+        if (process.platform === 'win32')
+        {
+            // Windows opens the same file by these names. One that ends otherwise would be asked for with `.json` after it.
+            for (const spelled of ['../Secret.azeroth.', '../Secret.azeroth ', '../Secret.azeroth. .', `../${ path.basename(shortPath(path.join(base, 'Secret.azeroth')) ?? 'Secret.azeroth') }`])
+            {
+                expect(extending(spelled), spelled).toBe(there);
+            }
+        }
+    });
+
+    it('answers alike for a listed component with a declaration file\'s name, there or not', { timeout: 60_000 }, () =>
+    {
+        // Inside, such a component is an error that names the reason.
+        write(path.join(base, 'There.d.azeroth'), `export type Secret = '${ OUTSIDE }';\n`);
+        const listing = (name: string): string => check(emptied(root), { 'Inside.azeroth': `export type Secret = '${ INSIDE }';\n` }, JSON.stringify({
+            ...JSON.parse(config()) as object, include: undefined, files: ['src/Inside.azeroth', name]
+        })).out.replaceAll(name.slice(3), 'X');
+        const there = listing('../There.d.azeroth');
+        expect(there).toMatch(/error TS6053: File '[^']*X' not found\./);
+        expect(there).toBe(listing('../Absent.d.azeroth'));
     });
 
     it('resolves an in-root component through node_modules when the root is spelled through a junction or 8.3 names', { timeout: 60_000 }, () =>
@@ -271,21 +282,19 @@ describe.each(['classic', 'native'])('azeroth-tsc on the %s engine keeps .azerot
             'Inside.azeroth': `export type Secret = '${ INSIDE }';\n`,
             'UseInner.azeroth': typeApp('UseInner', 'inner')
         };
-        const linked = check(root, files, config(), path.join(base, 'rootlink'));
-        expectEngine(linked.libReads);
+        const linked = check(emptied(root), files, config(), path.join(base, 'rootlink'));
         expect(linked.out).toMatch(new RegExp(`UseInner\\.azeroth\\(2,\\d+\\): error TS2322: [^\\n]*${ INSIDE }`));
         const short = shortPath(root);
         if (short !== null)
         {
-            const spelled = check(root, files, config(), short);
-            expectEngine(spelled.libReads);
+            const spelled = check(emptied(root), files, config(), short);
             expect(spelled.out).toMatch(new RegExp(`UseInner\\.azeroth\\(2,\\d+\\): error TS2322: [^\\n]*${ INSIDE }`));
         }
     });
 
     it('refuses a sibling directory that differs only in case, under a case-sensitive parent', { timeout: 60_000 }, (context) =>
     {
-        const parent = path.join(base, `cs-${ engine }`);
+        const parent = path.join(base, 'cs');
         mkdirSync(parent);
         if (process.platform === 'win32')
         {
@@ -301,43 +310,50 @@ describe.each(['classic', 'native'])('azeroth-tsc on the %s engine keeps .azerot
         const dir = path.join(parent, 'project');
         mkdirSync(dir);
         write(path.join(parent, 'Project', 'Secret.azeroth'), `export type Secret = '${ OUTSIDE }';\n`);
-        const { out, outside, libReads } = check(dir, { 'UseCase.azeroth': typeApp('UseCase', '../../Project/Secret.azeroth') }, config());
-        expectEngine(libReads);
+        const files = { 'UseCase.azeroth': typeApp('UseCase', '../../Project/Secret.azeroth') };
+        const { out, outside } = check(dir, files, config());
         expect(out).not.toContain(OUTSIDE);
         expect(outside).toEqual([]);
         expect(out).toMatch(/src\/UseCase\.azeroth\(1,29\): error TS2307/);
+        // TypeScript takes both spellings for one file: having refused the one outside must not hide the one inside.
+        write(path.join(dir, 'Secret.azeroth'), `export type Secret = '${ INSIDE }';\n`);
+        const both = check(dir, { ...files, 'UseInside.azeroth': typeApp('UseInside', '../Secret.azeroth') }, config());
+        expect(both.out).not.toContain(OUTSIDE);
+        expect(both.outside).toEqual([]);
+        expect(both.out).toMatch(new RegExp(`src/UseInside\\.azeroth\\(2,\\d+\\): error TS2322: [^\\n]*${ INSIDE }`));
     });
 
-    it('judges a file by where it points when it is read, not when it was discovered', { timeout: 60_000 }, () =>
+    it('judges a file by where it points when it is read, not when its folder was listed', { timeout: 60_000 }, () =>
     {
-        const dir = path.join(base, `swap-${ engine }`);
+        const dir = path.join(base, 'swap');
         const swap = path.join(dir, 'src', 'swap');
         write(path.join(dir, 'tsconfig.json'), config());
         write(path.join(swap, 'Victim.azeroth'), `export const victim: '${ INSIDE }' = 'x';\n`);
-        // A control keeps the pass building a program once the victim is refused.
         write(path.join(dir, 'src', 'Control.azeroth'), `export const control: '${ INSIDE }' = 'x';\n`);
         let swapped = false;
-        // The first containment check of the victim (discovery) sees the in-root file; right after
-        // it, the folder becomes a junction to an outside one.
+        // The listing judges the folder while it lies in the root; right after that, the folder becomes a junction to an
+        // outside one, before any component is read.
         const hook = vi.spyOn(fs.realpathSync, 'native').mockImplementation((file, options) =>
         {
             const real = realpathNative(file, options);
-            if (!swapped && slashes(String(file)).endsWith('/src/swap/Victim.azeroth'))
+            if (!swapped && slashes(String(file)).endsWith('/src/swap'))
             {
                 swapped = true;
+                expect(observed.reads.filter((each) => each.endsWith('Victim.azeroth'))).toEqual([]);
                 renameSync(swap, `${ swap }-real`);
                 link(swap, path.join(base, 'outside'));
             }
             return real;
         });
         const chunks: string[] = [];
-        let result: { outside: string[]; libReads: number };
+        let outside: string[];
+        observed.reads.length = 0;
         try
         {
-            result = observe(dir, () => run({ cwd: dir, write: (text) =>
+            ({ outside } = observe(dir, () => runTsc({ cwd: dir, write: (text) =>
             {
                 chunks.push(text);
-            } }));
+            } })));
         }
         finally
         {
@@ -349,35 +365,35 @@ describe.each(['classic', 'native'])('azeroth-tsc on the %s engine keeps .azerot
             }
         }
         expect(swapped).toBe(true);
-        expectEngine(result.libReads);
         expect(chunks.join('')).toMatch(new RegExp(`src/Control\\.azeroth\\(1,\\d+\\): error TS2322: [^\\n]*${ INSIDE }`));
         expect(chunks.join('')).not.toContain(OUTSIDE);
-        expect(result.outside).toEqual([]);
+        expect(outside).toEqual([]);
+        // Listed, and gone by the time it is read: not passed over in silence.
+        expect(chunks.join('')).toMatch(/^error TS6053: File '[^']*\/src\/swap\/Victim\.azeroth' not found\./m);
     });
 
     it('re-checks a watch session after an empty first pass and follows a retargeted link only while it stays inside', { timeout: 90_000 }, () =>
     {
-        const dir = path.join(base, `watch-${ engine }`);
+        const dir = path.join(base, 'watch');
         const at = path.join(dir, 'src', 'link');
         write(path.join(dir, 'tsconfig.json'), config());
         mkdirSync(path.join(dir, 'src'), { recursive: true });
         write(path.join(dir, 'dist', 'real', 'Real.azeroth'), `export const real: '${ INSIDE }' = 'x';\n`);
         let chunks: string[] = [];
-        const watcher = watch({ cwd: dir, write: (text) =>
+        const watcher = watchTsc({ cwd: dir, write: (text) =>
         {
             chunks.push(text);
         } });
-        const pass = (): { out: string; outside: string[]; libReads: number } =>
+        const pass = (): { out: string; outside: string[] } =>
         {
             chunks = [];
-            const { outside, libReads } = observe(dir, () => watcher.recheck());
-            return { out: chunks.join(''), outside, libReads };
+            const { outside } = observe(dir, () => watcher.recheck());
+            return { out: chunks.join(''), outside };
         };
         try
         {
             write(path.join(dir, 'src', 'Late.azeroth'), `export const late: '${ INSIDE }' = 'x';\nexport default component Late() { <p>ok</p> }\n`);
             const late = pass();
-            expectEngine(late.libReads);
             expect(late.out).toMatch(new RegExp(`src/Late\\.azeroth\\(1,\\d+\\): error TS2322: [^\\n]*${ INSIDE }`));
 
             link(at, path.join(dir, 'dist', 'real'));
@@ -406,39 +422,16 @@ describe.each(['classic', 'native'])('azeroth-tsc on the %s engine keeps .azerot
 
     it('never reads an outside twin a tsconfig files entry names', { timeout: 60_000 }, () =>
     {
-        const dir = path.join(base, `files-${ engine }`);
-        // The checker may still fail on the missing root file; what it must not do is read or print it.
-        let failure = '';
-        let result: { out: string; outside: string[]; libReads: number } = { out: '', outside: [], libReads: 0 };
-        try
-        {
-            result = check(dir, { 'Inside.azeroth': `export type Secret = '${ INSIDE }';\n` }, JSON.stringify({
-                compilerOptions: { strict: true, noEmit: true, skipLibCheck: true },
-                files: ['../Secret.azeroth.ts'],
-                include: ['src']
-            }));
-        }
-        catch (error)
-        {
-            failure = String(error);
-        }
-        expect(`${ result.out }${ failure }`).not.toContain(OUTSIDE);
-        expect(result.outside).toEqual([]);
-    });
-});
-
-describe('AzerothProject reads .azeroth sources only inside its root', () =>
-{
-    it('refuses an outside file through every read and list it serves', () =>
-    {
-        write(path.join(root, 'src', 'Inside.azeroth'), `export type Secret = '${ INSIDE }';\n`);
-        write(path.join(root, 'tsconfig.json'), config());
-        const project = new AzerothProject(root, path.join(root, 'tsconfig.json'));
-        const secret = path.join(base, 'Secret.azeroth');
-        expect(project.readWorkspaceFile(secret)).toBeUndefined();
-        expect(project.getSource(secret)).toBeUndefined();
-        expect(project.readWorkspaceFile(path.join(root, 'src', 'Inside.azeroth'))).toContain(INSIDE);
-        const inside = `${ slashes(realpathNative(root)) }/`;
-        expect(project.getWorkspaceFiles().map((file) => slashes(realpathNative(file))).every((file) => file.startsWith(inside))).toBe(true);
+        const { out, outside } = check(path.join(base, 'files'), { 'Inside.azeroth': `export type Secret = '${ INSIDE }';\n` }, JSON.stringify({
+            compilerOptions: { strict: true, noEmit: true, skipLibCheck: true },
+            files: ['../Secret.azeroth.ts', '../Absent.azeroth.ts'],
+            include: ['src']
+        }));
+        expect(out).not.toContain(OUTSIDE);
+        expect(outside).toEqual([]);
+        // One that is there reads like one that is not.
+        const said = (name: string): string | undefined => out.split('\n').find((line) => line.includes(`/${ name }.azeroth'`))?.replace(name, 'X');
+        expect(said('Secret')).toMatch(/^error TS6053: File '[^']*\/X\.azeroth' not found\.$/);
+        expect(said('Secret')).toBe(said('Absent'));
     });
 });

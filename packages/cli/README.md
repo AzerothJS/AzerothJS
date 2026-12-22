@@ -59,6 +59,12 @@ npm create azeroth@latest my-app
 | `azeroth doctor` | Diagnose the environment against the known failure catalog. |
 | `azeroth info` | A paste-able environment block for bug reports. |
 
+`azeroth check` checks each half by its own project. `azeroth-tsc` checks the frontend under the
+frontend's tsconfig, with the TypeScript 7.1 that `@azerothjs/compiler` depends on; `tsc --noEmit` checks
+the backend with the backend's own `typescript`. An error in a server file the frontend imports types
+from is reported by the backend's check. A component the tsconfig leaves out is named in a warning and
+not checked, and an error in the tsconfig fails the check.
+
 ---
 
 ## Flags

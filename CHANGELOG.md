@@ -20,11 +20,6 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   as it is written, where an effect with dependencies was called `watch`.
 - `resource` takes `initialValue` and `initialError` in its `with { }` clause. The runtime already took
   them; `azeroth check` refused them.
-- `azeroth-tsc` opens every `.azeroth` file before it checks the first one, so a check pass builds
-  the program once instead of once per file and reads each file from disk once. On a 150-component
-  project a check took 11 s and now takes under 1 s with TypeScript 6. An error TypeScript reports
-  once per program, such as TS2589 on a deep recursive type that several components use, now appears
-  once per pass instead of once per component.
 - `azeroth check` now fails when a frontend has `.azeroth` files and `azeroth-tsc` is not
   installed, and names the package to add. It printed a note, skipped the type check and exited 0,
   so a fullstack project reported every check passed after only the server's `tsc`. A frontend
@@ -314,8 +309,8 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 - The type check of the Vite plugin, of `typeCheckModuleTS` and of `createIncrementalChecker` runs on
   TypeScript 7.1, the version the compiler depends on, in every project. It no longer uses the
-  project's `typescript`, which stays the peer of `azeroth-tsc` until that moves too. A type-check
-  server process starts beside the parse server at the first check and lives as long as the process.
+  project's `typescript`. A type-check server process starts beside the parse server at the first
+  check and lives as long as the process.
 
 - `AzerothTypeChecker` gains `dispose()`, which releases what a checker holds in that server and lets a
   later check start over; an object written to that interface must add it. The plugin disposes its
@@ -435,6 +430,70 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   the other file; and the folder that is the working directory when the compiler first parses or
   type-checks stays in use until the process exits.
 
+### Changed (compiler, cli) - `azeroth-tsc` runs on TypeScript 7.1 and follows the tsconfig - BREAKING
+
+- `azeroth-tsc`, `runTsc`, `watchTsc` and `azeroth check` type-check components with the TypeScript
+  7.1 the compiler depends on, as the Vite plugin does. `typescript` is no longer a peer of
+  `@azerothjs/compiler`: keep it only where a project runs `tsc` itself, as a backend does. The first
+  check of a process starts a TypeScript server, which ends with the process. A pass builds one program
+  for the whole project, where it built one for each component: a check of 150 components took 11 s and
+  takes under 1 s. An error TypeScript reports once per program, such as TS2589 on a deep recursive type
+  that several components use, is printed once, not once for each component.
+
+- What a program prints is what TypeScript 7's own `tsc` prints for it, with that version's codes and
+  words. A component missing one prop is TS2741, two to five TS2739 and more TS2740, where it was TS2345:
+  a script that looks for a code has to follow. The members of a union can print in another order, a call
+  no overload matches describes its last overload, and an unused import is reported at its name. Errors
+  are sorted by file, and one mistake is printed once. Where `tsc` stops at a syntax error or a wrong
+  configuration, the type errors are printed as well.
+
+- The tsconfig decides which components are checked. Every `.azeroth` file under the directory was
+  checked, whatever `include`, `exclude` and `files` said. One that they leave out, and that no checked
+  file imports, is now not checked, and named in a warning unless it lies in `node_modules` or `dist`;
+  add its folder to `include` to keep it checked. The warning does not fail the run. Under a tsconfig, a
+  folder is no longer skipped for being named `dist`.
+
+- What is wrong with the configuration fails the run, as with `tsc`: a tsconfig that does not parse,
+  extends a missing one or matches no file, an unknown option, and a `types` entry that is not
+  installed. So do a `--project` or a directory that is not there and an argument `azeroth-tsc` does not
+  take, which `parseArgs` returns as `unknown`. All of these were ignored.
+
+- `azeroth-tsc -p` with a config that lies elsewhere and takes in nothing of the current directory checks
+  that config's own folder. No component there was read, and the run passed.
+
+- Options TypeScript 7 removed fail the run too:
+  - `baseUrl`: write each entry of `paths` relative to the tsconfig, as in `"@/*": ["./src/*"]`.
+  - `moduleResolution` set to `node`, `node10` or `classic`: use `bundler` or `nodenext`.
+  - `module` set to `amd`, `umd`, `system` or `none`: use `esnext`.
+  - `target` set to `es3` or `es5`: use `es2015` or later.
+  - `outFile`, `downlevelIteration`, and `false` for `esModuleInterop`, `allowSyntheticDefaultImports`
+    or `alwaysStrict`: remove them.
+
+- What a tsconfig leaves out is TypeScript's default, and what it sets holds. `azeroth-tsc` chose some
+  options itself, so a project can see new errors: an older `target` without `lib` brings that target's
+  library alone, an import of a JavaScript file needs `allowJs` or a declaration file, `checkJs` checks
+  the JavaScript the tsconfig takes in, and an ES module under `nodenext` has to name the extension of
+  a file it imports. The check still sets five options itself: `noEmit`, `skipLibCheck`,
+  `allowImportingTsExtensions` and `allowArbitraryExtensions` are on, `isolatedDeclarations` is off.
+
+- A tsconfig with `references` that takes in no file is checked as the projects it references. Its
+  components were checked without those projects' options, and its `.ts` files not at all. A referenced
+  project needs no build first.
+
+- `azeroth-tsc --watch` also checks again when the tsconfig, a config it extends or references, a
+  JavaScript file, or a linked package or folder changes, and when a folder is renamed or moved. An edit
+  made while the first check ran was missed. A checked directory that is removed and made again is
+  followed: the watch stayed with the old one and, on Windows, kept a processor core busy.
+
+- `AzerothHandler` and `AzerothRef` are no longer global names in a checked project. They were never
+  documented; type a `ref` prop with `Ref` from `azerothjs`, or as a callback.
+
+- A component whose name holds `.d.`, such as `Card.d.azeroth`, is an error, and so is an import of it.
+  TypeScript reads such a name as a declaration file's, so the component was counted as checked and
+  nothing in it was. A declaration written by hand for a component, `Card.d.azeroth.ts`, gives way to
+  the component beside it. A project on a Windows network share is refused, as TypeScript 7 refuses it; map the share to a drive
+  letter.
+
 ### Changed (create-azeroth, cli) - `create-azeroth` moves to its own repository and versions on its own
 
 - **`create-azeroth` is developed and released from its own repository, on its own version
@@ -536,21 +595,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   [VERSIONING.md](VERSIONING.md) describes. AzerothJS no longer provides editor intelligence for
   `.azeroth` files.
 
-- **`azeroth-tsc` now ships with `@azerothjs/compiler`.** The command and its flags are unchanged,
+- **`azeroth-tsc` now ships with `@azerothjs/compiler`.** The command keeps its name and its flags,
   and `azeroth check` runs it from there. `runTsc`, `watchTsc`, `parseArgs` and the `TscOptions`,
   `TscResult` and `TscWatcher` types move to `@azerothjs/compiler/check`. `azeroth check` now
   type-checks every frontend that has `@azerothjs/compiler` installed; one without the language
   server used to skip the type check with a note.
-
-- **`azeroth-tsc` now type-checks with the project's own `typescript`**, the compiler's peer
-  (`>=5 <7`), where the language server installed TypeScript 6 for it. On TypeScript 6 its output
-  and exit codes are unchanged. A project on TypeScript 5 now gets TypeScript 5's checks and defaults.
-  TypeScript 6 changed several defaults that apply when the tsconfig leaves an option unset, among
-  them `strict`, `noUncheckedSideEffectImports` and `esModuleInterop` (now on) and `types` (no longer
-  every `@types` package), so such a project can see different errors. Move to TypeScript 6 to keep the
-  earlier results. On TypeScript 5, setting those options narrows the difference but does not
-  remove it: TypeScript 5 has its own lib files, codes and messages, and
-  `noUncheckedSideEffectImports` needs TypeScript 5.6 or later.
 
 - **Remove the language server before you upgrade.** Every `create-azeroth` frontend project and
   fullstack `application/` since 1.0.0-beta.1 lists `@azerothjs/language-server` in
@@ -733,15 +782,26 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   checks that finished; `typeCheck: false` builds without the check. While the build is already
   failing for another reason, that error is the one reported and the type check is a warning.
 
-- `azeroth-tsc` on TypeScript 6 resolves a component that an in-project package re-exports from
-  `node_modules` when the project directory is reached through a link or spelled with Windows
-  short (8.3) names.
+- `azeroth-tsc` finds a component imported through a `paths` alias, a package's `exports` or `imports`, or
+  a linked package, and checks the props given to it. It reported the import as an error. So it did for a
+  component that a package in the project re-exports from `node_modules`, when the project directory is
+  reached through a link or spelled with Windows short (8.3) names.
 
-- `azeroth-tsc --watch` now checks each file against the files currently on disk. A pass checked a
-  file against the content an imported component had in the previous pass when that component sorts
-  after it, and a deleted component stayed importable until the next pass, so a type error from a
-  changed prop or a broken import showed one pass late. A file that cannot be read between discovery
-  and the check is no longer counted as checked.
+- `azeroth-tsc -p tsconfig.json` checks the project's `.ts` files as well; it checked its components
+  alone. `azeroth-tsc app -p app/tsconfig.json` no longer reports imports of components as missing.
+
+- `azeroth-tsc` reports errors it found and dropped: a component whose props have nothing in common with
+  what a spread gives (TS2559), whose overloads all refuse them (TS2769), or that is given `undefined`
+  under `exactOptionalPropertyTypes` (TS2379), a spread of what is no object (TS2698), and a comment, a
+  template string or a brace that is never closed. A file the tsconfig takes in that cannot be read is an
+  error, where it was left out without a word.
+
+- `azeroth-tsc --watch` answers what a run started then would answer. A pass did not see a `.ts` file
+  created or a tsconfig edited since the start, failed from the deletion of a `.ts` file on, and checked a
+  file against what a component it imports held in the pass before, so an error from a changed prop
+  showed one pass late. Renaming a folder, saving a file while the first pass runs, and editing a file
+  outside the directory that the project reads, such as an extended tsconfig or a linked package, now
+  start a pass too.
 
 - Compiled component slots now mount text and numbers on client navigation, update
   getter results in place, and retain DOM nodes returned from another window.
@@ -1307,11 +1367,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   directive, a `types` entry, `libReplacement`, a tsconfig `files` entry, discovery through a link
   or a file swapped for a link during a check could bring one in, so its types appeared in
   diagnostics. A `.azeroth` file is now read only when its real path is inside the checked
-  directory: an import of an outside file reports TS2307 and a reference TS6053, exactly as for a
-  missing file. A monorepo that checks components across sibling packages has to run azeroth-tsc
-  from a directory that contains them. The checked directory, its tsconfig and its installed
-  packages are trusted; `.ts`, `.d.ts` and JSON files outside it, or linked into it, are read as
-  `tsc` reads them.
+  directory: an import of an outside file reports TS2307 and a reference or an entry of the tsconfig
+  TS6053, exactly as for a missing file. A monorepo that checks components across sibling packages has
+  to run azeroth-tsc from a directory that contains them. The checked directory, its tsconfig and its
+  installed packages are trusted; `.ts`, `.d.ts` and JSON files outside it, or linked into it, are read
+  as `tsc` reads them.
 
 - **An ISR page whose renderer guarded it kept serving its prerendered file to every visitor.**
   When the renderer's route table guarded a page that the table given to `mountPages` did not (a

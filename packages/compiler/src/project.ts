@@ -73,11 +73,9 @@ const CONTRACT = new RegExp(`(?<![\\w$.])(${ HANDLER_TYPE_NAME }|${ REF_TYPE_NAM
  * null/undefined/false for "no handler" - attachEvent's exact accepted set, as GRAMMAR
  * documents it) and the EVENT type, mapping a camelCase event prop to the right DOM event (via lib.dom's
  * GlobalEventHandlersEventMap), so a host handler `<button onClick={(e) => ...}>` infers `e: MouseEvent`
- * without imposing strict attribute checking the permissive `h()` runtime doesn't. Exported so
- * azeroth-tsc's ambient intrinsics carry the SAME text - two hand-maintained copies of a type that
- * encodes the handler-name rule would be two owners of it.
+ * without imposing strict attribute checking the permissive `h()` runtime doesn't.
  */
-export const AZEROTH_HANDLER_DECL: string =
+const AZEROTH_HANDLER_DECL: string =
     `type ${ HANDLER_TYPE_NAME }<N extends string> = (N extends \`on\${infer E}\``
     + ' ? (event: Lowercase<E> extends keyof GlobalEventHandlersEventMap'
     + ' ? GlobalEventHandlersEventMap[Lowercase<E>] : Event) => unknown'
@@ -93,7 +91,7 @@ export const AZEROTH_HANDLER_DECL: string =
  * branch lowercases (the parser does) and falls back to MathMLElement. Which branch applies is
  * the emitter's namespace context, mirroring the HTML parser's rule.
  */
-export const AZEROTH_REF_DECL: string =
+const AZEROTH_REF_DECL: string =
     "type AzerothRefElement<T extends string, NS> = NS extends 'svg'"
     + ' ? (T extends keyof SVGElementTagNameMap ? SVGElementTagNameMap[T] : SVGElement)'
     + " : NS extends 'math'"
@@ -124,16 +122,36 @@ export function failedContract(flattenedMessage: string): 'handler' | 'ref' | nu
 export const UNCHECKED_KEY = '[__az]';
 
 /** What declares it, at the end of the module that has it. */
-export const UNCHECKED_KEY_DECL = '\ndeclare const __az: symbol;\n';
+const UNCHECKED_KEY_DECL = '\ndeclare const __az: symbol;\n';
 
 /**
  * Whether an error only says that a component does not declare an attribute with a hyphen in its name, such as
  * `data-id` (TS 2353, and TS 2769 for a component with overloads). Neither checker reports it: the language allows such
  * an attribute, as JSX does.
  */
-export function isUndeclaredName(standIn: StandIn | null, code: number, message: string): boolean
+function isUndeclaredName(standIn: StandIn | null, code: number, message: string): boolean
 {
     return standIn?.kind === 'name' && (code === 2353 || (code === 2769 && message.includes('Object literal may only specify known properties, and ')));
+}
+
+/**
+ * A projection to check again, or null when that is not needed. TypeScript stops at the first name a component does not
+ * declare, which would hide a missing or a misspelled prop behind a name the language allows ({@link isUndeclaredName}):
+ * the module is checked again without those, once for each a tag has, every position in it where it was.
+ */
+export function withoutUndeclaredNames(code: string, mapping: CodeMapping, errors: readonly { start: number; length: number; code: number; messageText: string }[]): string | null
+{
+    const undeclared = errors.filter((error) => isUndeclaredName(mapping.standInAt(error.start, error.start + error.length), error.code, error.messageText));
+    if (undeclared.length === 0)
+    {
+        return null;
+    }
+    const text = undeclared.reduce((all, { start, length }) =>
+    {
+        const key = UNCHECKED_KEY.padEnd(length);
+        return `${ all.slice(0, start) }${ key }${ all.slice(start + key.length) }`;
+    }, code);
+    return text.endsWith(UNCHECKED_KEY_DECL) ? text : text + UNCHECKED_KEY_DECL;
 }
 
 /** Offset fields a {@link BodyItem} can carry; shifted in bulk when re-basing a nested-scan result. */
@@ -420,8 +438,11 @@ export function generateVirtualCode(source: string): VirtualCode
         if (attr.spread)
         {
             const span = spreadSpan(source, attr);
-            builder.emit('...');
-            emitCode(span.start, span.end, 'attribute');
+            builder.standFor(span.start, span.end, 'attribute', () =>
+            {
+                builder.emit('...');
+                emitCode(span.start, span.end, 'attribute');
+            });
             return;
         }
 

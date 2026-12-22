@@ -112,8 +112,8 @@ async function fresh(): Promise<{ ParseServerError: typeof import('../src/ts-par
     return parser;
 }
 
-/** A project folder holding the component, removed when the test ends. */
-function project(): string
+/** A project folder holding the component and others that use it, removed when the test ends. */
+function project(others: Record<string, string> = {}): string
 {
     const dir = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'az-parse-server-')));
     onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
@@ -122,31 +122,34 @@ function project(): string
         compilerOptions: { strict: true, target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', noEmit: true },
         include: ['src']
     }));
-    writeFileSync(path.join(dir, 'src', 'Child.azeroth'), COMPONENT);
+    for (const [name, source] of Object.entries({ Child: COMPONENT, ...others }))
+    {
+        writeFileSync(path.join(dir, 'src', `${ name }.azeroth`), source);
+    }
     return dir;
 }
 
-const ENTRIES: [string, string, Entry][] = [
-    ['generateModule', 'native', async () => (await import('../src/codegen.ts')).generateModule(COMPONENT)],
-    ['generateVirtualCode', 'native', async () => (await import('../src/project.ts')).generateVirtualCode(COMPONENT)],
-    ['diagnoseModule', 'native', async () => (await import('../src/diagnostics.ts')).diagnoseModule(COMPONENT)],
-    ['diagnoseModule on a malformed operator declaration', 'native', async () => (await import('../src/diagnostics.ts')).diagnoseModule(MALFORMED)],
-    ['lintSource', 'native', async () => (await import('../src/lint.ts')).lintSource(COMPONENT)],
-    ['the Vite transform', 'native', async () =>
+const ENTRIES: [string, Entry][] = [
+    ['generateModule', async () => (await import('../src/codegen.ts')).generateModule(COMPONENT)],
+    ['generateVirtualCode', async () => (await import('../src/project.ts')).generateVirtualCode(COMPONENT)],
+    ['diagnoseModule', async () => (await import('../src/diagnostics.ts')).diagnoseModule(COMPONENT)],
+    ['diagnoseModule on a malformed operator declaration', async () => (await import('../src/diagnostics.ts')).diagnoseModule(MALFORMED)],
+    ['lintSource', async () => (await import('../src/lint.ts')).lintSource(COMPONENT)],
+    ['the Vite transform', async () =>
     {
         const { azeroth } = await import('../src/vite.ts');
         const transform = azeroth({ typeCheck: false }).transform as unknown as (this: unknown, code: string, id: string) => Promise<unknown>;
         const ctx = { warn: (): void => undefined, error: (message: unknown): never => { throw new Error(String(message)); } };
         return transform.call(ctx, COMPONENT, '/Child.azeroth');
     }],
-    ['the dependency scan', 'native', async () =>
+    ['the dependency scan', async () =>
     {
         const { azerothDepScanPlugin } = await import('../src/vite.ts');
         return azerothDepScanPlugin('.azeroth', false).load.handler(path.join(project(), 'src', 'Child.azeroth'));
     }],
-    ['typeCheckModuleTS', 'native', async () =>
+    ['typeCheckModuleTS', async () =>
         (await import('../src/typecheck-ts.ts')).typeCheckModuleTS(PARENT, { fileName: '/proj/parent.azeroth', readFile })],
-    ['the incremental checker', 'native', async () =>
+    ['the incremental checker', async () =>
     {
         const checker = (await import('../src/typecheck-ts.ts')).createIncrementalChecker({ readFile });
         checker.prime(['/proj/parent.azeroth', '/proj/child.azeroth']);
@@ -156,7 +159,7 @@ const ENTRIES: [string, string, Entry][] = [
         checker.invalidate('/proj/child.azeroth');
         return checker.check('/proj/parent.azeroth', PARENT);
     }],
-    ['the Vite dev transform with the type check', 'native', async () =>
+    ['the Vite dev transform with the type check', async () =>
     {
         const { azeroth } = await import('../src/vite.ts');
         const plugin = azeroth();
@@ -165,7 +168,7 @@ const ENTRIES: [string, string, Entry][] = [
         const ctx = { warn: (): void => undefined, error: (message: unknown): never => { throw new Error(String(message)); } };
         return transform.call(ctx, PARENT.replace('s={42}', "s='x'"), '/proj/parent.azeroth');
     }],
-    ['the Vite build cycle end', 'native', async () =>
+    ['the Vite build cycle end', async () =>
     {
         const { azeroth } = await import('../src/vite.ts');
         const plugin = azeroth();
@@ -188,16 +191,28 @@ const ENTRIES: [string, string, Entry][] = [
             throw (error as Error).cause ?? error;
         }
     }],
-    ...['classic', 'native'].map((engine): [string, string, Entry] =>
-        [`azeroth-tsc on the ${ engine } engine`, engine, async () =>
-            (await import('../src/check/tsc.ts')).runTsc({ cwd: project(), write: () => undefined })])
+    // The name Child leaves undeclared has it checked a second time, and nothing wrong has its declarations checked.
+    ['azeroth-tsc', async () =>
+        (await import('../src/check/tsc.ts')).runTsc({ cwd: project({ Parent: PARENT.replace('./child', './Child').replace('s={42}', 's="x" data-id="y"') }), write: () => undefined })],
+    ['azeroth-tsc on a project with declarations and a reference', async () =>
+    {
+        const plain = 'export component Plain(props: { n: number })\n{\n    <p>{ props.n }</p>\n}\n';
+        const dir = project({ Child: plain });
+        const config = (more: object, options: object): string => JSON.stringify({ compilerOptions: { strict: true, target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', ...options }, ...more });
+        mkdirSync(path.join(dir, 'lib'));
+        writeFileSync(path.join(dir, 'lib', 'Used.azeroth'), plain);
+        writeFileSync(path.join(dir, 'lib', 'tsconfig.json'), config({}, { composite: true }));
+        writeFileSync(path.join(dir, 'src', 'use.ts'), "export { Plain } from '../lib/Used.azeroth';\n");
+        writeFileSync(path.join(dir, 'tsconfig.json'), config({ include: ['src'], references: [{ path: './lib' }] }, { declaration: true, noEmit: true }));
+        const { errorCount } = (await import('../src/check/tsc.ts')).runTsc({ cwd: dir, write: () => undefined });
+        expect(errorCount).toBe(0);
+    }]
 ];
 
 describe('a parse-server failure', () =>
 {
-    it.each(ENTRIES)('reaches the caller of %s from every request it makes', async (_name, engine, run) =>
+    it.each(ENTRIES)('reaches the caller of %s from every request it makes', async (_name, run) =>
     {
-        vi.stubEnv('AZEROTH_NATIVE_TS', engine === 'classic' ? '0' : '1');
         await fresh();
         state.counting = true;
         state.requests = 0;
@@ -207,7 +222,7 @@ describe('a parse-server failure', () =>
         const requests = state.requests;
         expect(requests, 'the entry never asked the parser').toBeGreaterThan(0);
         // Every type-check entry must have asked the type-check server, or its sweep tests nothing of it.
-        expect(state.checks > 0, 'whether the entry asked the type-check server').toBe(/typeCheck|checker|type check|cycle end/.test(_name));
+        expect(state.checks > 0, 'whether the entry asked the type-check server').toBe(/typeCheck|checker|type check|cycle end|azeroth-tsc/.test(_name));
         const escaped: string[] = [];
         for (let k = 1; k <= requests; k++)
         {
@@ -233,43 +248,9 @@ describe('a parse-server failure', () =>
 
     it('asks for error positions on the malformed operator declaration', async () =>
     {
-        vi.stubEnv('AZEROTH_NATIVE_TS', '1');
         await fresh();
         state.transpiles = 0;
         (await import('../src/diagnostics.ts')).diagnoseModule(MALFORMED);
         expect(state.transpiles).toBeGreaterThan(0);
-    });
-
-    it('reaches the caller of azeroth-tsc\'s native backend when a projection fails inside its server', async () =>
-    {
-        vi.stubEnv('AZEROTH_NATIVE_TS', '1');
-        const { ParseServerError } = await fresh();
-        const { createNativeLsBackend } = await import('../src/check/native-project.ts');
-        const dir = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'az-parse-server-')));
-        onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
-        const root = dir.replace(/\\/g, '/');
-        const main = `${ root }/main.azeroth.ts`;
-        const backend = createNativeLsBackend({
-            currentDirectory: root,
-            configFileName: undefined,
-            baseOptions: {},
-            rootNames: () => [main],
-            version: () => 1,
-            virtualContent: (name) =>
-            {
-                if (name === main)
-                {
-                    return "import Child from './child.azeroth';\nexport const child = Child;\n";
-                }
-                if (name.endsWith('/child.azeroth.ts'))
-                {
-                    throw new ParseServerError(new Error('server gone'));
-                }
-                return undefined;
-            }
-        });
-        expect(backend).not.toBeNull();
-        expect(() => backend?.diagnosticsFor(main)).toThrow(ParseServerError);
-        backend?.close();
     });
 });

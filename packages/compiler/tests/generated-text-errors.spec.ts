@@ -5,12 +5,12 @@
 // projection records what each stands for, so the build's type check and azeroth check report an error that covers one
 // exactly at the author's text. Any other error on generated text is the projection's own.
 import { beforeAll, describe, it, expect } from 'vitest';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { AzerothChecker } from '../src/check/checker.ts';
 import { CodeMapping, type MappingSegment } from '../src/mapping.ts';
 import { generateVirtualCode, UNCHECKED_KEY } from '../src/project.ts';
 import { typeCheckModuleTS } from '../src/typecheck-ts.ts';
+import { OnDisk } from './check/on-disk.ts';
 
 const HEAD = `interface One { a: string }
 declare const id: number;
@@ -45,7 +45,7 @@ const app = (markup: string, script = ''): string => `${ HEAD }export component 
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const FILE = path.join(here, 'check', 'diagnostics', 'fixtures', 'Generated.azeroth');
-const service = new AzerothChecker(path.dirname(FILE), fileURLToPath(new URL('../../../tsconfig.json', import.meta.url)));
+const project = new OnDisk();
 
 /** What the build's check reports: each finding's class and the text it is reported over. */
 const build = (source: string): string[] => typeCheckModuleTS(source, { fileName: FILE }).map((each) => `${ each.code.slice('azeroth/'.length) } ${ source.slice(each.start, each.end) }`);
@@ -53,11 +53,9 @@ const build = (source: string): string[] => typeCheckModuleTS(source, { fileName
 /** The text each error of azeroth check is reported over; hints about unused names aside. */
 function check(source: string): string[]
 {
-    const uri = pathToFileURL(FILE).href;
-    service.didChange(uri, source);
     const lines = source.split('\n');
     const offset = ({ line, character }: { line: number; character: number }): number => lines.slice(0, line).reduce((sum, each) => sum + each.length + 1, character);
-    return service.getDiagnostics(uri).filter((each) => typeof each.code === 'number' && each.code !== 6133 && each.code !== 6196).map((each) => source.slice(offset(each.range.start), offset(each.range.end)));
+    return project.check('Generated.azeroth', source).filter((each) => typeof each.code === 'number' && each.code !== 6133 && each.code !== 6196).map((each) => source.slice(offset(each.range.start), offset(each.range.end)));
 }
 
 // The first checks start TypeScript, which takes longer than a row may on a loaded machine.
@@ -96,12 +94,12 @@ describe('an error on text the projection wrote', () =>
         ['a field given a number for text', '<Numb bind:value={ login.email } />', ['prop-type login.email'], ['login.email']],
         ['a wrong prop of a component with overloads', '<Either txt="x" />', ['prop-type txt'], ['txt']],
         ['a wrong value for a kebab-case prop of one', '<Sized data-size="smal" />', ['prop-type data-size'], ['data-size']],
-        ['a wrong prop of one beside an undeclared name', '<Either data-id="x" txt="x" />', ['prop-type txt'], []],
+        ['a wrong prop of one beside an undeclared name', '<Either data-id="x" txt="x" />', ['prop-type txt'], ['txt']],
         ['a wrong assertion of the author\'s, which is left to azeroth check', '<Card a={ Number(count as boolean) } />', [], ['count as boolean']],
-        // TypeScript stops at the first undeclared name. The build looks again without those that are allowed.
-        ['a prop missing beside an undeclared name', '<Must data-id="x" a={ 1 } />', ['prop-missing <Must'], []],
-        ['a prop misspelled beside two', '<Bare data-id="x" data-of="y" b={ 1 } />', ['prop-type b'], []],
-        ['a prop missing beside a name of three letters', '<Must a-b="x" a={ 1 } />', ['prop-missing <Must'], []]
+        // TypeScript stops at the first undeclared name. Both checks look again without those that are allowed.
+        ['a prop missing beside an undeclared name', '<Must data-id="x" a={ 1 } />', ['prop-missing <Must'], ['M']],
+        ['a prop misspelled beside two', '<Bare data-id="x" data-of="y" b={ 1 } />', ['prop-type b'], ['b']],
+        ['a prop missing beside a name of three letters', '<Must a-b="x" a={ 1 } />', ['prop-missing <Must'], ['M']]
     ])('is reported where that text stands for something: %s', (_what, markup, built, checked) =>
     {
         const source = app(markup);

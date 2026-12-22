@@ -1,0 +1,1463 @@
+{
+ "projects": [
+  {
+   "id": "run:p-bare-name",
+   "kind": "more files",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "run:p-missing",
+   "kind": "refused",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "error TS5058: The specified path does not exist: '{dir}/missing.json'."
+    ],
+    "other": [
+     "Found 1 error(s) across 0 file(s) (0 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "run:p-folder-without-config",
+   "kind": "refused",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "error TS5081: Cannot find a tsconfig.json file at the current directory: {dir}/empty/tsconfig.json."
+    ],
+    "other": [
+     "Found 1 error(s) across 0 file(s) (0 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "run:p-no-value",
+   "kind": "refused",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "error TS6044: Compiler option 'project' expects an argument."
+    ],
+    "other": [
+     "Found 1 error(s) across 0 file(s) (0 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "run:folder-and-p",
+   "kind": "resolved",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "run:config-beside-the-checked-folder",
+   "kind": "resolved",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "run:config-elsewhere-without-include",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "error TS18003: No inputs were found in config file '{dir}/configs/app.json'. Specified 'include' paths were '[\"**/*\"]' and 'exclude' paths were '[]'.",
+     "warning: ../configs/app.json leaves out 3 .azeroth file(s), which were not checked:\n  src/ (3)"
+    ],
+    "other": [
+     "Found 1 error(s) across 0 file(s) (0 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "run:unknown-flag",
+   "kind": "refused",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "error TS5023: Unknown compiler option '--bogus'."
+    ],
+    "other": []
+   }
+  },
+  {
+   "id": "run:mistyped-flag",
+   "kind": "refused",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "error TS5023: Unknown compiler option '--projct'."
+    ],
+    "other": []
+   }
+  },
+  {
+   "id": "run:missing-folder",
+   "kind": "refused",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "error TS5058: The specified path does not exist: '{dir}/nowhere'."
+    ],
+    "other": [
+     "Found 1 error(s) across 0 file(s) (0 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "run:file-for-a-folder",
+   "kind": "refused",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "error TS5058: The specified path does not exist: '{dir}/tsconfig.json'."
+    ],
+    "other": [
+     "Found 1 error(s) across 0 file(s) (0 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:extends-missing",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "error TS5083: Cannot read file '{dir}/nowhere.json'.",
+     "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 3 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:extends-a-component",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "tsconfig.json(1,12): error TS6053: File '../Secret.azeroth' not found."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:extends-a-missing-component",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "tsconfig.json(1,12): error TS6053: File '../Secret.azeroth' not found."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:unknown-option",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "tsconfig.json(1,172): error TS5025: Unknown compiler option 'stricct'. Did you mean 'strict'?"
+    ],
+    "other": [
+     "Found 3 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:unknown-option-clean-code",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "tsconfig.json(1,172): error TS5025: Unknown compiler option 'stricct'. Did you mean 'strict'?"
+    ],
+    "other": [
+     "Found 1 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:broken-value",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "tsconfig.json(1,33): error TS5024: Compiler option 'strict' requires a value of type boolean.",
+     "tsconfig.json(1,34): error TS1328: Property value can only be string literal, numeric literal, 'true', 'false', 'null', object literal or array literal."
+    ],
+    "other": [
+     "Found 4 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:broken-brace",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "tsconfig.json(1,60): error TS1005: '}' expected."
+    ],
+    "other": [
+     "Found 3 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:bad-value",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "tsconfig.json(1,30): error TS6046: Argument for '--target' option must be: 'es6', 'es2015', 'es2016', 'es2017', 'es2018', 'es2019', 'es2020', 'es2021', 'es2022', 'es2023', 'es2024', 'es2025', 'es2026', 'esnext'."
+    ],
+    "other": [
+     "Found 3 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:declaration-map-alone",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "tsconfig.json(1,172): error TS5069: Option 'declarationMap' cannot be specified without specifying option 'declaration' or option 'composite'."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:removed-base-url",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "tsconfig.json(1,172): error TS5102: Option 'baseUrl' has been removed. Please remove it from your configuration.\n  Use '\"paths\": {\"*\": [\"./*\"]}' instead.",
+     "tsconfig.json(1,202): error TS5090: Non-relative paths are not allowed. Did you forget a leading './'?"
+    ],
+    "other": [
+     "Found 4 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:removed-target",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "tsconfig.json(1,30): error TS5108: Option 'target=ES5' has been removed. Please remove it from your configuration."
+    ],
+    "other": [
+     "Found 3 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:removed-resolution",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "tsconfig.json(1,78): error TS5108: Option 'moduleResolution=node10' has been removed. Please remove it from your configuration."
+    ],
+    "other": [
+     "Found 3 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:deprecated-interop",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "tsconfig.json(1,190): error TS5108: Option 'esModuleInterop=false' has been removed. Please remove it from your configuration."
+    ],
+    "other": [
+     "Found 3 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:removed-others",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "tsconfig.json(1,48): error TS5108: Option 'module=AMD' has been removed. Please remove it from your configuration.",
+     "tsconfig.json(1,73): error TS5095: Option 'bundler' can only be used when 'module' is set to 'preserve', 'commonjs', or 'es2015' or later.",
+     "tsconfig.json(1,184): error TS5108: Option 'alwaysStrict=false' has been removed. Please remove it from your configuration.",
+     "tsconfig.json(1,190): error TS5102: Option 'downlevelIteration' has been removed. Please remove it from your configuration."
+    ],
+    "other": [
+     "Found 4 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:content-mapper",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "tsconfig.json(1,220): error TS18078: The 'package.json' of the content mapper package './mapper' does not declare a 'typescript.contentMapper' object."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:reference-missing",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "tsconfig.json(1,205): error TS6053: File '{dir}/lib' not found."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:reference-not-composite",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "tsconfig.json(1,205): error TS6306: Referenced project '{dir}/lib' must have setting \"composite\": true."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:reference-without-emit",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "tsconfig.json(1,205): error TS6310: Referenced project '{dir}/lib' may not disable emit."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:solution",
+   "kind": "more files",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "app/src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "app/src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:solution-of-two",
+   "kind": "more files",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/App.azeroth(4,11): error TS2322: Type 'number' is not assignable to type 'string'.",
+     "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 2 error(s) across 4 file(s) (2 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "config:solution-reference-missing",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "tsconfig.json(1,44): error TS6053: File '{dir}/gone' not found."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "files:azeroth-pattern-from-a-base",
+   "kind": "left out",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "warning: tsconfig.json leaves out 1 .azeroth file(s), which were not checked:\n  src/Bad.azeroth",
+     "more/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 1 error(s) across 3 file(s) (3 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "files:include-one-file",
+   "kind": "left out",
+   "row": {
+    "exit": 0,
+    "findings": [
+     "warning: tsconfig.json leaves out 1 .azeroth file(s), which were not checked:\n  src/Bad.azeroth"
+    ],
+    "other": [
+     "Checked 3 file(s) (2 .azeroth, 1 .ts); no type errors."
+    ]
+   }
+  },
+  {
+   "id": "files:files-main",
+   "kind": "left out",
+   "row": {
+    "exit": 0,
+    "findings": [
+     "warning: tsconfig.json leaves out 1 .azeroth file(s), which were not checked:\n  src/Bad.azeroth"
+    ],
+    "other": [
+     "Checked 3 file(s) (2 .azeroth, 1 .ts); no type errors."
+    ]
+   }
+  },
+  {
+   "id": "files:files-component",
+   "kind": "answered",
+   "row": {
+    "exit": 0,
+    "findings": [
+     "warning: tsconfig.json leaves out 1 .azeroth file(s), which were not checked:\n  src/Bad.azeroth"
+    ],
+    "other": [
+     "Checked 2 file(s) (2 .azeroth, 0 .ts); no type errors."
+    ]
+   }
+  },
+  {
+   "id": "files:files-missing",
+   "kind": "answered",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "error TS6053: File '{dir}/src/Gone.azeroth' not found.\n  The file is in the program because:\n    Part of 'files' list in tsconfig.json",
+     "warning: tsconfig.json leaves out 1 .azeroth file(s), which were not checked:\n  src/Bad.azeroth"
+    ],
+    "other": [
+     "Found 1 error(s) across 3 file(s) (2 .azeroth, 1 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "files:files-empty",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "warning: tsconfig.json leaves out 1 .azeroth file(s), which were not checked:\n  src/Card.azeroth",
+     "tsconfig.json(1,181): error TS18002: The 'files' list in config file '{dir}/tsconfig.json' is empty."
+    ],
+    "other": [
+     "Found 1 error(s) across 0 file(s) (0 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "files:exclude-folder",
+   "kind": "left out",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "warning: tsconfig.json leaves out 1 .azeroth file(s), which were not checked:\n  src/old/Old.azeroth",
+     "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "files:exclude-azeroth-pattern",
+   "kind": "left out",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "warning: tsconfig.json leaves out 1 .azeroth file(s), which were not checked:\n  src/Bad.azeroth",
+     "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 1 error(s) across 4 file(s) (2 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "files:outside-include",
+   "kind": "left out",
+   "row": {
+    "exit": 0,
+    "findings": [
+     "warning: tsconfig.json leaves out 1 .azeroth file(s), which were not checked:\n  stories/Card.stories.azeroth"
+    ],
+    "other": [
+     "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+    ]
+   }
+  },
+  {
+   "id": "files:forgotten-beside-the-config-folder",
+   "kind": "left out",
+   "row": {
+    "exit": 0,
+    "findings": [
+     "warning: configs/app.json leaves out 1 .azeroth file(s), which were not checked:\n  app/Forgotten.azeroth"
+    ],
+    "other": [
+     "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+    ]
+   }
+  },
+  {
+   "id": "files:many-outside-include",
+   "kind": "reviewed",
+   "reason": "The excluded src/deep/Bad.azeroth is one of the places the warning counts past the eighth.",
+   "row": {
+    "exit": 0,
+    "findings": [
+     "warning: tsconfig.json leaves out 19 .azeroth file(s), which were not checked:\n  more/ (8)\n  packages/ (2, under another tsconfig.json)\n  i/One.azeroth\n  j/One.azeroth\n  k/One.azeroth\n  l/One.azeroth\n  m/One.azeroth\n  n/One.azeroth\n  and 3 more place(s)"
+    ],
+    "other": [
+     "Checked 2 file(s) (2 .azeroth, 0 .ts); no type errors."
+    ]
+   }
+  },
+  {
+   "id": "files:dist-and-node-modules",
+   "kind": "more files",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/dist/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 1 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "files:nothing-matches",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "error TS18003: No inputs were found in config file '{dir}/tsconfig.json'. Specified 'include' paths were '[\"src\"]' and 'exclude' paths were '[]'.",
+     "warning: tsconfig.json leaves out 1 .azeroth file(s), which were not checked:\n  lib/Card.azeroth"
+    ],
+    "other": [
+     "Found 1 error(s) across 0 file(s) (0 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "files:outside-component-named",
+   "kind": "answered",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "error TS6053: File '{dir}/Out.azeroth' not found.\n  The file is in the program because:\n    Part of 'files' list in tsconfig.json"
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "javascript:not-asked-for",
+   "kind": "found",
+   "reason": "JavaScript joins a project that asks for it with allowJs; an import of any other is an error, as in tsc.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/use.ts(1,17): error TS7016: Could not find a declaration file for module './old.js'. '{dir}/src/old.js' implicitly has an 'any' type."
+    ],
+    "other": [
+     "Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "javascript:checked",
+   "kind": "found",
+   "reason": "The project's own checkJs holds, as in tsc.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/old.js(2,14): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "resolve:alias",
+   "kind": "resolved",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/alias.ts(4,28): error TS2322: Type 'number' is not assignable to type 'string'.",
+     "src/alias.ts(4,49): error TS2322: Type 'number' is not assignable to type 'string'.",
+     "src/alias.ts(4,70): error TS2322: Type 'number' is not assignable to type 'string'.",
+     "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 5 error(s) across 6 file(s) (3 .azeroth, 3 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "resolve:alias-in-a-component",
+   "kind": "resolved",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/App.azeroth(4,11): error TS2322: Type 'number' is not assignable to type 'string'."
+    ],
+    "other": [
+     "Found 1 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "resolve:extensionless-without-exports",
+   "kind": "named",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/main.ts(1,23): error TS2306: File '{dir}/src/Setup.azeroth' is not a module."
+    ],
+    "other": [
+     "Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "resolve:package-component",
+   "kind": "resolved",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/App.azeroth(4,10): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "resolve:package-exports",
+   "kind": "resolved",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/App.azeroth(4,10): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "resolve:package-imports",
+   "kind": "resolved",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/App.azeroth(4,11): error TS2322: Type 'number' is not assignable to type 'string'."
+    ],
+    "other": [
+     "Found 1 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "resolve:declaration-of-the-extension-beside",
+   "kind": "answered",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/use.ts(2,25): error TS2322: Type 'number' is not assignable to type 'string'."
+    ],
+    "other": [
+     "Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "links:package-component",
+   "kind": "resolved",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "packages/ui/src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 1 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "links:package-module-loaded-once",
+   "kind": "resolved",
+   "row": {
+    "exit": 0,
+    "findings": [],
+    "other": [
+     "Checked 2 file(s) (2 .azeroth, 0 .ts); no type errors."
+    ]
+   }
+  },
+  {
+   "id": "links:folder-in-src",
+   "kind": "reviewed",
+   "reason": "The component is found where the config looks, through the link in src, and named like every other file there.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/shared/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/shared/a.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 2 error(s) across 3 file(s) (2 .azeroth, 1 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "types:broken-declaration-file",
+   "kind": "found",
+   "reason": "A declaration file the config lists is read for syntax errors, as in tsc.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/env.d.ts(1,20): error TS1110: Type expected."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "types:missing-package",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "error TS2688: Cannot find type definition file for 'not-installed'.\n  The file is in the program because:\n    Entry point of type library 'not-installed' specified in compilerOptions"
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "types:contract-names",
+   "kind": "reviewed",
+   "reason": "The projection declares the contract's type where it uses it; the name is no global of the project.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/use.ts(1,20): error TS2304: Cannot find name 'AzerothHandler'."
+    ],
+    "other": [
+     "Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "types:contract-name-in-props",
+   "kind": "found",
+   "reason": "The projection declares the contract's type where it uses it; the name is no global of the project.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Search.azeroth(1,48): error TS2304: Cannot find name 'AzerothRef'."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "vite:without-config",
+   "kind": "reviewed",
+   "reason": "Vite's globals are there without a tsconfig too.",
+   "row": {
+    "exit": 0,
+    "findings": [],
+    "other": [
+     "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+    ]
+   }
+  },
+  {
+   "id": "options:old-target-without-lib",
+   "kind": "found",
+   "reason": "What the project leaves out is left to TypeScript: an older target brings its own library, as in tsc.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/a.ts(1,25): error TS2550: Property 'findLast' does not exist on type 'number[]'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2023' or later.",
+     "src/a.ts(1,35): error TS7006: Parameter 'x' implicitly has an 'any' type.",
+     "src/a.ts(2,14): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 3 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "options:node-next-module",
+   "kind": "found",
+   "reason": "An ES module under NodeNext has to name the extension of what it imports, as in tsc.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/App.azeroth(4,11): error TS2322: Type 'number' is not assignable to type 'string'.",
+     "src/main.ts(3,19): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './b.js'?",
+     "src/main.ts(4,28): error TS2322: Type 'number' is not assignable to type 'string'."
+    ],
+    "other": [
+     "Found 3 error(s) across 4 file(s) (2 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "options:no-library",
+   "kind": "config",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "error TS2318: Cannot find global type 'Array'.",
+     "error TS2318: Cannot find global type 'Boolean'.",
+     "error TS2318: Cannot find global type 'CallableFunction'.",
+     "error TS2318: Cannot find global type 'Function'.",
+     "error TS2318: Cannot find global type 'IArguments'.",
+     "error TS2318: Cannot find global type 'NewableFunction'.",
+     "error TS2318: Cannot find global type 'Number'.",
+     "error TS2318: Cannot find global type 'Object'.",
+     "error TS2318: Cannot find global type 'RegExp'.",
+     "error TS2318: Cannot find global type 'String'."
+    ],
+    "other": [
+     "Found 10 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "options:unused",
+   "kind": "place",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/App.azeroth(1,10): error TS6133: 'x' is declared but its value is never read.",
+     "src/App.azeroth(4,11): error TS6133: 'unused' is declared but its value is never read.",
+     "src/App.azeroth(5,11): error TS6133: 'count' is declared but its value is never read.",
+     "src/a.ts(1,7): error TS6133: 'unused' is declared but its value is never read."
+    ],
+    "other": [
+     "Found 4 error(s) across 3 file(s) (1 .azeroth, 2 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "options:exact-optional",
+   "kind": "found",
+   "reason": "An undefined prop under exactOptionalPropertyTypes (TS2379) is reported at the tag.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/App.azeroth(4,6): error TS2379: Argument of type '{ label: string; count: undefined; }' is not assignable to parameter of type '{ label: string; count?: number; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.\n  Types of property 'count' are incompatible.\n    Type 'undefined' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 1 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "options:exact-optional-alone",
+   "kind": "found",
+   "reason": "An undefined prop under exactOptionalPropertyTypes (TS2379) is reported at the tag.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/A.azeroth(7,6): error TS2379: Argument of type '{ label: undefined; }' is not assignable to parameter of type '{ label?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.\n  Types of property 'label' are incompatible.\n    Type 'undefined' is not assignable to type 'string'."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "options:declaration-beside-an-error",
+   "kind": "reviewed",
+   "reason": "What a declaration file could not say is an error only where nothing else is wrong, as in tsc.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+    ],
+    "other": [
+     "Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "component:handler-and-ref-in-a-branch",
+   "kind": "reviewed",
+   "reason": "An object literal in a branch is reported at its unknown property, without the contract's label.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Host.azeroth(4,30): error TS2353: Object literal may only specify known properties, and 'handleEvent' does not exist in type '(event: PointerEvent) => unknown'.",
+     "src/Host.azeroth(4,69): error TS2353: Object literal may only specify known properties, and 'now' does not exist in type '((element: HTMLButtonElement) => unknown) | { current: HTMLButtonElement | null; }'."
+    ],
+    "other": [
+     "Found 2 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "component:props",
+   "kind": "bare",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Six.azeroth(6,10): error TS2740: Type '{}' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more.",
+     "src/Six.azeroth(7,10): error TS2739: Type '{}' is missing the following properties from type '{ a: string; b: number; }': a, b",
+     "src/Six.azeroth(8,10): error TS2741: Property 'b' is missing in type '{ a: string; }' but required in type '{ a: string; b: number; }'.",
+     "src/Six.azeroth(9,20): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/Six.azeroth(10,28): error TS2353: Object literal may only specify known properties, and 'c' does not exist in type '{ a: string; b: number; }'.",
+     "src/Six.azeroth(11,20): error TS2353: Object literal may only specify known properties, and 'bb' does not exist in type '{ a: string; b: number; }'."
+    ],
+    "other": [
+     "Found 6 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "component:nothing-in-common",
+   "kind": "found",
+   "reason": "Props with nothing in common with the component's (TS2559) are reported at the tag.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/A.azeroth(5,6): error TS2559: Type '{ colour: number; }' has no properties in common with type '{ label?: string | undefined; size?: number | undefined; }'."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "component:overloaded-callee",
+   "kind": "found",
+   "reason": "Props that no overload of the component takes (TS2769) are reported at the tag.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/A.azeroth(4,6): error TS2769: No overload matches this call.\n  The last overload gave the following error.\n    Property 'b' is missing in type '{}' but required in type '{ b: number; }'."
+    ],
+    "other": [
+     "Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "component:spread-of-a-number",
+   "kind": "found",
+   "reason": "A spread of what is no object (TS2698) is reported at its expression.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/A.azeroth(5,17): error TS2698: Spread types may only be created from object types."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "component:error-behind-a-kebab-name",
+   "kind": "found",
+   "reason": "The component is checked again without the names it may leave undeclared, which hid these.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Card.azeroth(5,10): error TS2741: Property 'label' is missing in type '{ [__az]: string; [__az]: string; }' but required in type '{ label: string; count?: number | undefined; }'.",
+     "src/Card.azeroth(6,37): error TS2561: Object literal may only specify known properties, but 'cuont' does not exist in type '{ label: string; count?: number | undefined; }'. Did you mean to write 'count'?"
+    ],
+    "other": [
+     "Found 2 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "component:value-projected-twice",
+   "kind": "once",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Sign.azeroth(1,28): error TS2307: Cannot find module 'azerothjs' or its corresponding type declarations.",
+     "src/Sign.azeroth(5,27): error TS2304: Cannot find name 'nowhere'."
+    ],
+    "other": [
+     "Found 2 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "component:satisfies",
+   "kind": "bare",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Sat.azeroth(2,16): error TS2740: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more.",
+     "src/Sat.azeroth(3,15): error TS2322: Type 'number' is not assignable to type 'string'."
+    ],
+    "other": [
+     "Found 2 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "component:syntax",
+   "kind": "found",
+   "reason": "A syntax error TypeScript places past the author's text is reported at its end.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Cut.azeroth(3,20): error TS1109: Expression expected.",
+     "src/Cut.azeroth(5,2): error TS1128: Declaration or statement expected.",
+     "src/cut.ts(1,23): error TS1109: Expression expected."
+    ],
+    "other": [
+     "Found 3 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "component:unterminated-comment",
+   "kind": "found",
+   "reason": "A syntax error TypeScript places past the author's text is reported at its end.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/A.azeroth(6,1): error TS1010: '*/' expected."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "component:unterminated-template",
+   "kind": "found",
+   "reason": "A syntax error TypeScript places past the author's text is reported at its end.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/A.azeroth(6,1): error TS1160: Unterminated template literal."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "component:unclosed-brace",
+   "kind": "found",
+   "reason": "A syntax error TypeScript places past the author's text is reported at its end.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/A.azeroth(8,1): error TS1005: '}' expected."
+    ],
+    "other": [
+     "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "component:empty-files",
+   "kind": "named",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/use.ts(1,24): error TS2306: File '{dir}/src/Empty.azeroth' is not a module."
+    ],
+    "other": [
+     "Found 1 error(s) across 3 file(s) (2 .azeroth, 1 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "canary:azerothjs",
+   "kind": "bare",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/List.azeroth(5,23): error: A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state.",
+     "src/List.azeroth(5,5): error: `<For>` needs a `key`: it tracks rows by key across updates, and without one the page renders on the server and then throws as soon as it mounts. Add `key={(item) => item.id}` - any expression that is unique and stable per row.",
+     "src/List.azeroth(4,11): error TS2322: Type 'HTMLElement' is not assignable to type 'string'.",
+     "src/List.azeroth(5,6): error TS2741: Property 'key' is missing in type '{ each: number[]; children: (item: () => number, index: () => number) => HTMLElement; }' but required in type 'ForProps<number>'.",
+     "src/List.azeroth(5,40): error TS2349: This expression is not callable.\n  Type 'Number' has no call signatures."
+    ],
+    "other": [
+     "Found 5 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "names:declaration-like",
+   "kind": "found",
+   "reason": "TypeScript takes the name for a declaration file's and checks nothing in it, which is an error.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Card.d.azeroth(1,1): error: TypeScript reads a name holding \".d.\" as a declaration file and checks nothing in it; rename the file",
+     "src/use.ts(1,18): error TS2307: Cannot find module './Card.d.azeroth' or its corresponding type declarations."
+    ],
+    "other": [
+     "Found 2 error(s) across 1 file(s) (0 .azeroth, 1 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "names:declaration-in-the-middle",
+   "kind": "reviewed",
+   "reason": "TypeScript takes the name for a declaration file's and checks nothing in it, which is the one error.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Bad.d.x.azeroth(1,1): error: TypeScript reads a name holding \".d.\" as a declaration file and checks nothing in it; rename the file"
+    ],
+    "other": [
+     "Found 1 error(s) across 0 file(s) (0 .azeroth, 0 .ts)."
+    ]
+   }
+  },
+  {
+   "id": "names:real-twin",
+   "kind": "reviewed",
+   "reason": "A file with the name a component is shown under gives way to the component.",
+   "row": {
+    "exit": 1,
+    "findings": [
+     "src/Card.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+     "src/use.ts(1,10): error TS2614: Module '\"./Card.azeroth\"' has no exported member 'real'. Did you mean to use 'import real from \"./Card.azeroth\"' instead?"
+    ],
+    "other": [
+     "Found 2 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+    ]
+   }
+  }
+ ],
+ "modules": [
+  {
+   "id": "spec:101",
+   "kind": "more",
+   "row": [
+    "App.azeroth(1,15) error `state x` is missing its terminating `;`, so everything after the value - including the component's return markup - was absorbed into it and is lost. Add a semicolon after the value.",
+    "App.azeroth(1,31) error TypeScript"
+   ]
+  },
+  {
+   "id": "probe:grammar-unterminated-template",
+   "kind": "outcome",
+   "reason": "A syntax error TypeScript places past the author's text is reported at its end.",
+   "row": [
+    "App.azeroth(3,13) error TypeScript"
+   ]
+  },
+  {
+   "id": "probe:grammar-jsdoc-function-type",
+   "kind": "more",
+   "row": [
+    "App.azeroth(2,14) error TypeScript",
+    "App.azeroth(2,22) error TypeScript",
+    "App.azeroth(2,23) error TypeScript",
+    "App.azeroth(2,30) error TypeScript",
+    "App.azeroth(2,37) error TypeScript"
+   ]
+  },
+  {
+   "id": "probe:grammar-u2028-regex",
+   "kind": "outcome",
+   "reason": "TypeScript 7 does not end a regular expression at a U+2028.",
+   "row": [
+    "App.azeroth(2,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+   ]
+  },
+  {
+   "id": "probe:parse-source-import",
+   "kind": "outcome",
+   "reason": "TypeScript 7 parses a source-phase import.",
+   "row": [
+    "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+   ]
+  },
+  {
+   "id": "probe:parse-decorator-expression",
+   "kind": "fewer",
+   "reason": "A decorator without an expression: TypeScript 6 reports three syntax errors in it, TypeScript 7 two.",
+   "row": [
+    "App.azeroth(2,18) error TypeScript",
+    "App.azeroth(2,19) error TypeScript",
+    "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+   ]
+  },
+  {
+   "id": "satisfies:handler-in-value",
+   "kind": "property",
+   "row": [
+    "satisfies-handler-in-value.azeroth(4,49) error TypeScript"
+   ]
+  },
+  {
+   "id": "satisfies:ref-in-value",
+   "kind": "property",
+   "row": [
+    "satisfies-ref-in-value.azeroth(4,60) error TypeScript"
+   ]
+  },
+  {
+   "id": "probe:overload-component-arguments",
+   "kind": "place",
+   "row": [
+    "App.azeroth(5,11) error TypeScript"
+   ]
+  },
+  {
+   "id": "probe:overload-handler-arguments",
+   "kind": "place",
+   "row": [
+    "App.azeroth(4,35) error TypeScript"
+   ]
+  },
+  {
+   "id": "probe:grammar-jsdoc-unknown",
+   "kind": "place",
+   "row": [
+    "App.azeroth(2,28) error TypeScript"
+   ]
+  },
+  {
+   "id": "relation:satisfies-syntax-error-template-span",
+   "kind": "more",
+   "row": [
+    "relation-satisfies-syntax-error-template-span.azeroth(10,1) error TypeScript",
+    "relation-satisfies-syntax-error-template-span.azeroth(6,1) error TypeScript",
+    "relation-satisfies-syntax-error-template-span.azeroth(6,19) error TypeScript",
+    "relation-satisfies-syntax-error-template-span.azeroth(6,31) error TypeScript",
+    "relation-satisfies-syntax-error-template-span.azeroth(6,35) error TypeScript"
+   ]
+  },
+  {
+   "id": "relation:excess-conditional-ref",
+   "kind": "property",
+   "row": [
+    "relation-excess-conditional-ref.azeroth(7,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+    "relation-excess-conditional-ref.azeroth(7,36) error TypeScript"
+   ]
+  },
+  {
+   "id": "relation:excess-conditional-handler",
+   "kind": "property",
+   "row": [
+    "relation-excess-conditional-handler.azeroth(7,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+    "relation-excess-conditional-handler.azeroth(7,28) error TypeScript"
+   ]
+  },
+  {
+   "id": "relation:excess-handler-further",
+   "kind": "property",
+   "row": [
+    "App.azeroth(9,31) error TypeScript"
+   ]
+  },
+  {
+   "id": "relation:excess-ref-merged",
+   "kind": "property",
+   "row": [
+    "App.azeroth(6,39) error TypeScript"
+   ]
+  },
+  {
+   "id": "relation:typing-template-empty-or-prop",
+   "kind": "outcome",
+   "reason": "TypeScript 7 types a template string of constants whose result is empty as \"\", where TypeScript 6 typed it string, so the number after || is the whole value.",
+   "row": []
+  },
+  {
+   "id": "attribute:union-order-prop-dropped-failure",
+   "kind": "place",
+   "row": [
+    "attribute-union-order-prop-dropped-failure.azeroth(12,20) error TypeScript"
+   ]
+  },
+  {
+   "id": "attribute:union-order-handler-argument",
+   "kind": "place",
+   "row": [
+    "attribute-union-order-handler-argument.azeroth(10,35) error TypeScript"
+   ]
+  },
+  {
+   "id": "attribute:union-order-prop-other-failure",
+   "kind": "place",
+   "row": [
+    "attribute-union-order-prop-other-failure.azeroth(11,27) error TypeScript"
+   ]
+  },
+  {
+   "id": "relation:spread-first-unknown-attribute",
+   "kind": "place",
+   "row": [
+    "relation-spread-first-unknown-attribute.azeroth(6,37) error TypeScript"
+   ]
+  },
+  {
+   "id": "attribute:generic-call-nested-literal",
+   "kind": "outcome",
+   "reason": "TypeScript 7 widens a nested literal a generic call is given where a union is asked for, which TypeScript 6 kept.",
+   "row": [
+    "attribute-generic-call-nested-literal.azeroth(2,30) error TypeScript"
+   ]
+  },
+  {
+   "id": "attribute:generic-call-nullable-union",
+   "kind": "outcome",
+   "reason": "TypeScript 7 keeps a literal a generic call is given where a union with null is asked for, which TypeScript 6 widened.",
+   "row": []
+  },
+  {
+   "id": "attribute:like-members-of-a-value",
+   "kind": "outcome",
+   "reason": "Of two like object types in a value the union keeps the first in its order, which differs, and only a literal's own type has its unknown property reported.",
+   "row": [
+    "attribute-like-members-of-a-value.azeroth(2,65) error TypeScript"
+   ]
+  },
+  {
+   "id": "attribute:function-uncalled",
+   "kind": "place",
+   "row": [
+    "attribute-function-uncalled.azeroth(2,30) error TypeScript"
+   ]
+  },
+  {
+   "id": "attribute:conditional-spread-element",
+   "kind": "place",
+   "row": [
+    "attribute-conditional-spread-element.azeroth(3,39) error TypeScript"
+   ]
+  },
+  {
+   "id": "attribute:export-default-in-body",
+   "kind": "more",
+   "row": [
+    "attribute-export-default-in-body.azeroth(3,26) error TypeScript",
+    "attribute-export-default-in-body.azeroth(3,5) error TypeScript"
+   ]
+  },
+  {
+   "id": "attribute:template-empty-and-prop",
+   "kind": "outcome",
+   "reason": "TypeScript 7 types a template string of constants whose result is empty as \"\", where TypeScript 6 typed it string, so what follows && is never the value.",
+   "row": []
+  },
+  {
+   "id": "relation:case-label-nullish-attribute",
+   "kind": "outcome",
+   "reason": "Of two like object types in a value the union keeps the first in its order, which differs, and a literal's own type is compared by the members it lacks.",
+   "row": [
+    "relation-case-label-nullish-attribute.azeroth(3,70) error TypeScript"
+   ]
+  },
+  {
+   "id": "attribute:quoted-name-function-uncalled",
+   "kind": "place",
+   "row": [
+    "attribute-quoted-name-function-uncalled.azeroth(2,39) error TypeScript"
+   ]
+  },
+  {
+   "id": "attribute:conditional-spread-element-six-missing",
+   "kind": "place",
+   "row": [
+    "attribute-conditional-spread-element-six-missing.azeroth(5,39) error TypeScript"
+   ]
+  }
+ ]
+}

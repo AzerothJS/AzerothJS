@@ -7,9 +7,10 @@
 
 // azeroth-tsc: a combined `.ts` + `.azeroth` type-checker, the vue-tsc
 // equivalent for this framework. `tsc` itself cannot parse `.azeroth` markup, so
-// this driver builds ONE TypeScript program containing both the project's real
-// `.ts` files AND every `.azeroth` file (compiled to a virtual TS module by the
-// projection). Because both live in the same program:
+// this driver checks ONE TypeScript 7 program that holds the project's real
+// `.ts` files AND its `.azeroth` files (each as the TS module the projection
+// makes of it), both matched by the project's own tsconfig. Because both live in
+// the same program:
 //   - a `.ts` file importing `'./x.component.azeroth'` resolves the component's
 //     REAL default/named/type exports (no `declare module '*.azeroth'` shim);
 //   - `.azeroth` <-> `.azeroth` and `.azeroth` <-> `.ts` imports resolve both ways;
@@ -19,23 +20,31 @@
 // that) - like `tsc --noEmit`, it is a gate that REPLACES `tsc && azeroth-tsc`.
 
 import path from 'node:path';
-import { watch as fsWatch, type FSWatcher } from 'node:fs';
+import { unwatchFile, watch as fsWatch, watchFile, type BigIntStats, type FSWatcher, type Stats } from 'node:fs';
 
-import { AzerothChecker } from './checker.ts';
-import { pathToUri } from './uri.ts';
-import { DiagnosticSeverity } from './types.ts';
+import { localName, normalizeSlashes } from '../native-check.ts';
+import { isBelow } from './left-out.ts';
+import { ProjectCheck } from './project-check.ts';
+import { stateOf } from './project-files.ts';
+import { DiagnosticSeverity, type Finding } from './types.ts';
 
 /** Options controlling a single check run. */
 export interface TscOptions
 {
-    /** Directory to search for `.azeroth` files (default: cwd). */
+    /**
+     * The directory to check, the only one `.azeroth` files are read from (default: the process's, or the folder of
+     * `project` where that lies elsewhere and takes in nothing here).
+     */
     cwd?: string;
 
-    /** Explicit tsconfig path; otherwise the nearest one is used. */
+    /** The tsconfig to check under, or its folder, from the process's directory; otherwise the nearest one is used. */
     project?: string;
 
-    /** Re-check on every `.azeroth` change instead of running once. */
+    /** Re-check on every change instead of running once. */
     watch?: boolean;
+
+    /** Arguments the command does not take; {@link runTsc} checks nothing and fails where there are any. */
+    unknown?: string[];
 
     /** Sink for formatted output (default: stdout). */
     write?: (text: string) => void;
@@ -47,7 +56,7 @@ export interface TscWatcher
     /** Runs one full check pass now (re-reading files from disk). */
     recheck: () => TscResult;
 
-    /** Stops watching and releases the file-system watcher. */
+    /** Stops watching and releases what the session holds. */
     close: () => void;
 }
 
@@ -84,7 +93,11 @@ export function parseArgs(argv: string[]): TscOptions
         {
             options.watch = true;
         }
-        else if (!arg.startsWith('-'))
+        else if (arg.startsWith('-') || options.cwd !== undefined)
+        {
+            (options.unknown ??= []).push(arg);
+        }
+        else
         {
             options.cwd = arg;
         }
@@ -92,10 +105,42 @@ export function parseArgs(argv: string[]): TscOptions
     return options;
 }
 
+const toStdout = (text: string): void =>
+{
+    process.stdout.write(text);
+};
+
+function checkedDirectory({ cwd, project }: TscOptions): string
+{
+    const here = localName(path.resolve(cwd ?? ''));
+    if (cwd !== undefined || project === undefined || project === '')
+    {
+        return here;
+    }
+    const named = localName(path.resolve(project));
+    const there = stateOf(named)?.isDirectory() === true ? named : path.dirname(named);
+    const [from, to] = [here, there].map((folder) => `${ normalizeSlashes(folder) }/`) as [string, string];
+    if (isBelow(to, from) || isBelow(from, to) || stateOf(there) === undefined)
+    {
+        return here;
+    }
+    // A config may be kept beside what it takes in, as config/tsconfig.app.json with "include": ["../app/src"].
+    const check = new ProjectCheck(here, project);
+    try
+    {
+        return check.pass().files.some((file) => isBelow(file, from)) ? here : there;
+    }
+    finally
+    {
+        check.dispose();
+    }
+}
+
 /**
- * Type-checks every `.azeroth` file under `cwd` against the project's tsconfig,
- * printing `tsc`-style diagnostics. Returns the file/error counts; the caller
- * decides the process exit code.
+ * Type-checks the project in `cwd`, the `.ts` and `.azeroth` files its tsconfig
+ * takes in, printing `tsc`-style diagnostics. Returns the file/error counts; the
+ * caller decides the process exit code. The first check in a process starts a
+ * TypeScript server, which serves every later one and ends with the process.
  *
  * @example
  * ```ts
@@ -105,128 +150,64 @@ export function parseArgs(argv: string[]): TscOptions
  */
 export function runTsc(options: TscOptions = {}): TscResult
 {
-    const cwd = path.resolve(options.cwd ?? process.cwd());
-    const write = options.write ?? ((text: string): void =>
+    const { unknown = [], write = toStdout } = options;
+    for (const arg of unknown)
     {
-        process.stdout.write(text);
-    });
-
-    // rootProjectFiles: pull the project's real `.ts` files into the same
-    // program as the `.azeroth` virtual modules, so the `.ts` side is checked and
-    // the `.ts` -> `.azeroth` import boundary resolves real types.
-    // nativeDiagnostics: run the raw type check on the native TypeScript compiler when it is
-    // installed (diagnostics are identical; the classic service remains the fallback).
-    const service = new AzerothChecker(cwd, options.project, { rootProjectFiles: true, nativeDiagnostics: true });
-    return checkPass(service, cwd, write, new Set());
+        write(`error TS5023: Unknown compiler option '${ arg }'.\n`);
+    }
+    if (unknown.length > 0)
+    {
+        return { fileCount: 0, errorCount: unknown.length };
+    }
+    const cwd = checkedDirectory(options);
+    const project = new ProjectCheck(cwd, options.project);
+    try
+    {
+        return checkPass(project, cwd, write);
+    }
+    finally
+    {
+        project.dispose();
+    }
 }
 
-/**
- * Runs one diagnostic pass over every `.azeroth` file under `cwd` using the
- * given (possibly long-lived) service. `open` tracks which document URIs were
- * open after the previous pass so files deleted since then are closed before the
- * first diagnosis - this is what lets a single service be reused across watch
- * passes without serving stale documents. On return, `open` holds exactly the
- * URIs opened this pass.
- */
-function checkPass(
-    service: AzerothChecker,
-    cwd: string,
-    write: (text: string) => void,
-    open: Set<string>
-): TscResult
+/** Runs one pass and prints what it finds. The warning about components left out is printed unless it was already. */
+function checkPass(project: ProjectCheck, cwd: string, write: (text: string) => void, warned?: { warning: string | undefined }): TscResult
 {
-    // The project owns discovery and containment, so a pass checks exactly the files its program holds.
-    const files = service.getWorkspaceFiles();
-
-    const seen = new Set<string>();
-    let errorCount = 0;
-
-    // Every file is opened, and every vanished one closed, before the first diagnosis, so the
-    // pass builds the program once and checks each file against the current content of the others.
-    const opened: Array<[file: string, uri: string]> = [];
-    for (const file of files)
+    const { findings, files, leftOut } = project.pass();
+    for (const finding of findings)
     {
-        const source = service.readWorkspaceFile(file);
-        if (source === undefined)
-        {
-            continue;
-        }
-        const uri = pathToUri(file);
-        seen.add(uri);
-        // didChange opens-or-updates: it bumps the version and invalidates just
-        // this file's virtual cache, so the reused service always reflects disk.
-        service.didChange(uri, source);
-        opened.push([file, uri]);
+        write(`${ formatFinding(cwd, finding) }\n`);
     }
-
-    // Drop documents whose files vanished since the previous pass.
-    for (const uri of open)
+    if (leftOut !== undefined && leftOut !== warned?.warning)
     {
-        if (!seen.has(uri))
-        {
-            service.didClose(uri);
-        }
+        write(`${ leftOut }\n`);
     }
-    open.clear();
-    for (const uri of seen)
+    if (warned !== undefined)
     {
-        open.add(uri);
+        warned.warning = leftOut;
     }
-
-    // 1) The `.azeroth` files: diagnostics map back to original markup positions.
-    for (const [file, uri] of opened)
-    {
-        for (const diag of service.getDiagnostics(uri))
-        {
-            const isError = diag.severity === DiagnosticSeverity.Error;
-            if (isError)
-            {
-                errorCount++;
-            }
-            write(formatDiagnostic(cwd, file, diag, isError) + '\n');
-        }
-    }
-
-    // 2) The project's real `.ts` files (from tsconfig), checked in the
-    // same program - this is what lets a `.ts` barrel importing a `.azeroth`
-    // component type-check against real types, so the consumer can delete its
-    // `declare module '*.azeroth'` shim.
-    const tsFiles = service.getProjectTsFiles();
-    for (const file of tsFiles)
-    {
-        for (const diag of service.getTsDiagnostics(file))
-        {
-            const isError = diag.severity === DiagnosticSeverity.Error;
-            if (isError)
-            {
-                errorCount++;
-            }
-            write(formatDiagnostic(cwd, file, diag, isError) + '\n');
-        }
-    }
-
-    // A file that vanished or could not be read between discovery and read was not checked.
-    const total = opened.length + tsFiles.length;
-    if (errorCount === 0)
-    {
-        write(`Checked ${ total } file(s) (${ opened.length } .azeroth, ${ tsFiles.length } .ts); no type errors.\n`);
-    }
-    else
-    {
-        write(`\nFound ${ errorCount } error(s) across ${ total } file(s) (${ opened.length } .azeroth, ${ tsFiles.length } .ts).\n`);
-    }
-
-    return { fileCount: total, errorCount };
+    const errorCount = findings.filter(({ severity }) => severity === DiagnosticSeverity.Error).length;
+    const components = files.filter((file) => file.endsWith('.azeroth')).length;
+    const counts = `${ files.length } file(s) (${ components } .azeroth, ${ files.length - components } .ts)`;
+    write(errorCount === 0 ? `Checked ${ counts }; no type errors.\n` : `\nFound ${ errorCount } error(s) across ${ counts }.\n`);
+    return { fileCount: files.length, errorCount };
 }
 
+/** The files whose every change starts a pass. */
+const SOURCE = /\.(?:azeroth|[cm]?[jt]s|[jt]sx)$/;
+
+/** How often the state of a file outside the checked directory is asked for, in milliseconds. */
+const INTERVAL = 1000;
+
 /**
- * Runs an initial check, then re-checks whenever a `.azeroth` file under `cwd`
- * changes. A single language service is reused across passes: each pass re-reads
- * and re-projects every `.azeroth` file, while lib.d.ts and node_modules stay
- * parsed. Returns a handle:
- * `recheck()` forces a pass (used by tests and the file watcher); `close()`
- * stops watching. The returned watcher keeps the process alive via the
- * underlying fs watcher.
+ * Runs an initial check, then re-checks whenever a source, a tsconfig or a folder
+ * of the project changes, or what the project reads outside the checked directory.
+ * Each pass reads everything anew, so it finds what a run started now would find;
+ * TypeScript's server keeps what has not changed between them. Returns a handle:
+ * `recheck()` forces a pass (used by tests and the file watcher); `close()` stops
+ * watching. The returned watcher keeps the process alive via the underlying fs
+ * watcher.
  *
  * @example
  * ```ts
@@ -236,99 +217,141 @@ function checkPass(
  */
 export function watchTsc(options: TscOptions = {}): TscWatcher
 {
-    const cwd = path.resolve(options.cwd ?? process.cwd());
-    const write = options.write ?? ((text: string): void =>
-    {
-        process.stdout.write(text);
-    });
+    const { write = toStdout } = options;
+    const cwd = checkedDirectory(options);
+    const project = new ProjectCheck(cwd, options.project);
+    const warned: { warning: string | undefined } = { warning: undefined };
+    // What a pass read outside the checked directory, which its watcher does not see. It is asked for its state: a watcher
+    // of a folder keeps Windows from moving those above it, and packages are replaced while this runs.
+    const outside = new Set<string>();
+    let watcher: FSWatcher | undefined;
+    let debounce: ReturnType<typeof setTimeout> | undefined;
 
-    // One service for the whole session: lib.d.ts and node_modules are parsed once
-    // and reused across passes via the document registry, instead of building a
-    // fresh program on every change. `open` tracks the open document set so
-    // deleted files are closed between passes.
-    // nativeDiagnostics: the raw type check runs on the native compiler when installed.
-    const service = new AzerothChecker(cwd, options.project, { rootProjectFiles: true, nativeDiagnostics: true });
-    const open = new Set<string>();
-    let passes = 0;
+    const schedule = (): void =>
+    {
+        clearTimeout(debounce);
+        debounce = setTimeout(recheck, 120);
+    };
+
+    const close = (): void =>
+    {
+        clearTimeout(debounce);
+        watcher?.close();
+        watcher = undefined;
+        unwatchFile(cwd, follow);
+        for (const file of outside)
+        {
+            unwatchFile(file, changed);
+        }
+        outside.clear();
+        project.dispose();
+    };
+
+    // A file that is not there is reported once as if it had changed.
+    const changed = (now: Stats, before: Stats): void =>
+    {
+        if (now.nlink > 0 || before.nlink > 0)
+        {
+            schedule();
+        }
+    };
+
+    const watchDirectory = (): FSWatcher | undefined =>
+    {
+        try
+        {
+            return fsWatch(cwd, { recursive: true }, (event, name) =>
+            {
+                // A change comes without a name when there are more than the platform can note.
+                if (name === null || SOURCE.test(name) || project.concerns(name, event === 'rename'))
+                {
+                    schedule();
+                }
+            }).on('error', (error) =>
+            {
+                close();
+                write(`[azeroth-tsc] watching ended: ${ error.message }\n`);
+            });
+        }
+        catch
+        {
+            return undefined;
+        }
+    };
+
+    // A directory that is removed or moved away, and made again, is another one. A watcher stays with the first, which
+    // Windows reports without end once it is gone.
+    const follow = (now: BigIntStats, before: BigIntStats): void =>
+    {
+        if (now.ino !== before.ino || now.birthtimeNs !== before.birthtimeNs)
+        {
+            watcher?.close();
+            watcher = watchDirectory();
+            schedule();
+        }
+    };
 
     const recheck = (): TscResult =>
     {
+        const began = Date.now();
         write('\n[azeroth-tsc] checking...\n');
+        let result: TscResult = { fileCount: 0, errorCount: 0 };
         try
         {
-            // Re-scan and bump the project version so created, deleted and edited files are seen
-            // (the first pass skips it - the constructor just discovered).
-            if (passes++ > 0)
-            {
-                service.refreshWorkspace();
-            }
-            return checkPass(service, cwd, write, open);
+            result = checkPass(project, cwd, write, warned);
         }
         catch (error)
         {
-            // A bad tsconfig or an unreadable file must not kill the watch loop;
-            // report it and keep watching.
-            const message = error instanceof Error ? error.message : String(error);
-            write(`[azeroth-tsc] check failed: ${ message }\n`);
-            return { fileCount: 0, errorCount: 0 };
+            // A server that fails or a file that cannot be read must not kill the
+            // watch loop; report it and keep watching.
+            write(`[azeroth-tsc] check failed: ${ error instanceof Error ? error.message : String(error) }\n`);
+        }
+        if (watcher !== undefined)
+        {
+            followOutside(began);
+        }
+        return result;
+    };
+
+    const followOutside = (began: number): void =>
+    {
+        const read = new Set(project.outside());
+        for (const file of outside.difference(read))
+        {
+            unwatchFile(file, changed);
+            outside.delete(file);
+        }
+        for (const file of read.difference(outside))
+        {
+            watchFile(file, { interval: INTERVAL }, changed);
+            outside.add(file);
+            // Changed while the pass ran, perhaps after it was read. The clock counts whole milliseconds, a file's state parts too.
+            if (Math.trunc(stateOf(file)?.mtimeMs ?? 0) > began)
+            {
+                schedule();
+            }
         }
     };
 
+    // Before the first pass, so an edit made while it runs is seen.
+    watcher = watchDirectory();
+    if (watcher !== undefined)
+    {
+        watchFile(cwd, { bigint: true, interval: INTERVAL }, follow);
+    }
     recheck();
+    // Recursive watch isn't supported on every platform; there this was a one-shot check.
+    write(watcher === undefined
+        ? '[azeroth-tsc] file watching unavailable on this platform; ran a single check\n'
+        : `[azeroth-tsc] watching ${ cwd } for changes (Ctrl+C to exit)\n`);
 
-    let debounce: ReturnType<typeof setTimeout> | null = null;
-    let watcher: FSWatcher | undefined;
-    try
-    {
-        watcher = fsWatch(cwd, { recursive: true }, (_event, fileName) =>
-        {
-            // Recursive watch reports every file; only react to source the
-            // combined checker covers. AzerothJS projects are `.ts` + `.azeroth`
-            // (markup lives in `.azeroth`), so those two extensions.
-            if (fileName && !/\.(?:azeroth|ts)$/.test(fileName))
-            {
-                return;
-            }
-            if (debounce)
-            {
-                clearTimeout(debounce);
-            }
-            debounce = setTimeout(recheck, 120);
-        });
-        write(`[azeroth-tsc] watching ${ cwd } for .azeroth changes (Ctrl+C to exit)\n`);
-    }
-    catch
-    {
-        // Recursive watch isn't supported on every platform; fall back to a
-        // one-shot check rather than crashing.
-        write('[azeroth-tsc] file watching unavailable on this platform; ran a single check\n');
-    }
-
-    return {
-        recheck,
-        close: (): void =>
-        {
-            if (debounce)
-            {
-                clearTimeout(debounce);
-            }
-            watcher?.close();
-        }
-    };
+    return { recheck, close };
 }
 
-/** Formats one diagnostic in `tsc`'s `file(line,col): error TSxxxx: msg` shape. */
-function formatDiagnostic(
-    cwd: string,
-    file: string,
-    diag: { range: { start: { line: number; character: number } }; message: string; code?: string | number | undefined },
-    isError: boolean
-): string
+/** Formats one finding in `tsc`'s `file(line,col): error TSxxxx: msg` shape. */
+function formatFinding(cwd: string, { file, range, severity, code, message }: Finding): string
 {
-    const rel = path.relative(cwd, file).replace(/\\/g, '/');
-    const line = diag.range.start.line + 1;
-    const column = diag.range.start.character + 1;
-    const severity = isError ? 'error' : 'warning';
-    const code = typeof diag.code === 'number' ? ` TS${ diag.code }` : '';
-    return `${ rel }(${ line },${ column }): ${ severity }${ code }: ${ diag.message }`;
+    const place = range === undefined ? '' : `(${ range.start.line + 1 },${ range.start.character + 1 })`;
+    const where = file === undefined ? '' : `${ normalizeSlashes(path.relative(cwd, file)) }${ place }: `;
+    return `${ where }${ severity === DiagnosticSeverity.Error ? 'error' : 'warning' }${ typeof code === 'number' ? ` TS${ code }` : '' }: ${ message }`;
 }

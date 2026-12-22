@@ -18,22 +18,11 @@
 
 import { realpathSync } from 'node:fs';
 
-/** The native real path of an existing file, forward-slashed, or null. */
-function realPath(file: string): string | null
-{
-    try
-    {
-        return realpathSync.native(file).replace(/\\/g, '/');
-    }
-    catch
-    {
-        return null;
-    }
-}
+import { normalizeSlashes, realPath } from '../native-check.ts';
 
 /**
- * A test for "this file exists and its real path lies inside `root`". The root resolves once; each
- * file resolves on every call, so a file replaced by a link is judged by where it points now.
+ * A test for "this path exists and its real path is `root`'s or lies inside it". The root resolves
+ * once; each path resolves on every call, so a file replaced by a link is judged by where it points now.
  *
  * @param root - The directory the checker may read `.azeroth` sources from.
  * @throws When the root exists but its real path cannot be resolved, rather than check nothing.
@@ -43,7 +32,7 @@ export function containedIn(root: string): (file: string) => boolean
     let realRoot: string;
     try
     {
-        realRoot = realpathSync.native(root).replace(/\\/g, '/');
+        realRoot = normalizeSlashes(realpathSync.native(root));
     }
     catch (error)
     {
@@ -56,5 +45,9 @@ export function containedIn(root: string): (file: string) => boolean
         throw error;
     }
     const prefix = realRoot.endsWith('/') ? realRoot : `${ realRoot }/`;
-    return (file) => realPath(file)?.startsWith(prefix) ?? false;
+    return (file) =>
+    {
+        const real = realPath(file);
+        return real !== null && (real === realRoot || real.startsWith(prefix));
+    };
 }

@@ -93,6 +93,11 @@ try
 
     console.log('Installing tarballs into a clean consumer project...');
     run(`npm install ${ tarballs.join(' ') } --no-save --no-fund --no-audit --ignore-scripts --loglevel=error`, consumer);
+    // Everything below runs without a typescript of the project's own: the compiler and azeroth-tsc bring theirs.
+    if (existsSync(path.join(consumer, 'node_modules', 'typescript')))
+    {
+        throw new Error('the install holds typescript, which no published package may ask for');
+    }
 
     // Importing the entry package forces every inter-package pin to resolve and
     // every module to load under Node (the SSR contract); a handful of expected
@@ -236,28 +241,12 @@ console.log('lowering OK: an array hole in a handler and a prop default');
     writeFileSync(path.join(consumer, 'lowering.mjs'), lowering);
     run('node lowering.mjs', consumer);
 
-    // The type check runs on the TypeScript 7.1 the compiler depends on, never on the TypeScript 6 this install also
-    // holds for azeroth-tsc. The canaries report only when lib.dom and the installed azerothjs types are read.
+    // The canaries report only when lib.dom and the installed azerothjs types are read.
     mkdirSync(path.join(consumer, 'typecheck'));
     writeFileSync(path.join(consumer, 'typecheck', 'Badge.azeroth'), 'export component Badge(props: { count: number })\n{\n    <span>{ props.count }</span>\n}\n');
     const typecheck = `
-import { registerHooks } from 'node:module';
 import { fileURLToPath } from 'node:url';
-const loaded = new Set();
-registerHooks({
-    load(url, context, next)
-    {
-        for (const name of ['typescript7', 'typescript'])
-        {
-            if (url.includes('/node_modules/' + name + '/'))
-            {
-                loaded.add(name);
-            }
-        }
-        return next(url, context);
-    }
-});
-const { typeCheckModuleTS, createIncrementalChecker } = await import('@azerothjs/compiler');
+import { typeCheckModuleTS, createIncrementalChecker } from '@azerothjs/compiler';
 const lines = (...rows) => rows.join(String.fromCharCode(10));
 const found = (source, findings) => findings.map((f) => f.code + ' ' + source.slice(f.start, f.end)).join(', ');
 const expect = (label, got, want) =>
@@ -280,11 +269,7 @@ const app = lines("import { Badge } from './Badge.azeroth';", 'component App', '
 const checker = createIncrementalChecker();
 expect('a prop read from a dependency on disk', found(app, checker.check(fileName, app)), 'azeroth/prop-type count');
 checker.dispose();
-if (!loaded.has('typescript7') || loaded.has('typescript'))
-{
-    throw new Error('the type check loaded ' + [...loaded].join(', '));
-}
-console.log('type check OK: TypeScript 7.1 alone, canaries, a dependency on disk, dispose');
+console.log('type check OK: canaries, a dependency on disk, dispose');
 `;
     writeFileSync(path.join(consumer, 'typecheck.mjs'), typecheck);
     run('node typecheck.mjs', consumer);

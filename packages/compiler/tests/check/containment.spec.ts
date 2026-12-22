@@ -3,8 +3,7 @@
 // A `.azeroth` file inside a cloned repository is untrusted input, so the checker reads a `.azeroth`
 // source only when its real path lies inside the real path of the checked directory. containedIn
 // compares native real paths exactly, so every spelling of one file gets one answer, a link is judged
-// by where it points, and a missing file is refused. uriToPath must resolve the dot-segments an
-// encoded URI hides before the path reaches the filesystem.
+// by where it points, and a missing file is refused.
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import fs, { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -12,7 +11,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { containedIn } from '../../src/check/containment.ts';
-import { uriToPath } from '../../src/check/uri.ts';
 
 let base: string;
 let root: string;
@@ -56,6 +54,12 @@ describe('containedIn', () =>
     it('admits an existing file inside the root', () =>
     {
         expect(containedIn(root)(sibling)).toBe(true);
+    });
+
+    it('admits the root itself, whose entries it is asked about', () =>
+    {
+        expect(containedIn(root)(root)).toBe(true);
+        expect(containedIn(root)(base)).toBe(false);
     });
 
     it.each([
@@ -138,38 +142,5 @@ describe('containedIn', () =>
         {
             native.mockRestore();
         }
-    });
-});
-
-describe('uriToPath resolves dot-segments the encoding hid', () =>
-{
-    it('collapses an ENCODED traversal, which only becomes one after decoding', () =>
-    {
-        // `%2e%2e` passes any pre-decode `..` check untouched; this is the only point where it
-        // is visible as a traversal, and the result goes straight to the filesystem.
-        expect(uriToPath('file:///project/%2e%2e/%2e%2e/etc/passwd')).toBe('/etc/passwd');
-        expect(uriToPath('file:///project/src/%2E%2E/App.azeroth')).toBe('/project/App.azeroth');
-    });
-
-    it('collapses a plain traversal too', () =>
-    {
-        expect(uriToPath('file:///a/b/../c/App.azeroth')).toBe('/a/c/App.azeroth');
-        expect(uriToPath('file:///a/./b/App.azeroth')).toBe('/a/b/App.azeroth');
-    });
-
-    it('never climbs above the root', () =>
-    {
-        expect(uriToPath('file:///../../../etc/passwd')).toBe('/etc/passwd');
-    });
-
-    it('leaves an ordinary path alone', () =>
-    {
-        expect(uriToPath('file:///project/src/App.azeroth')).toBe('/project/src/App.azeroth');
-        expect(uriToPath('/already/a/path.azeroth')).toBe('/already/a/path.azeroth');
-    });
-
-    it('still handles a Windows drive URI', () =>
-    {
-        expect(uriToPath('file:///c%3A/app/App.azeroth')).toBe('c:/app/App.azeroth');
     });
 });

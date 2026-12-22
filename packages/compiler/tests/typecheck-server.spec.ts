@@ -715,6 +715,22 @@ describe('where a dependency is read from', () =>
         expect(findings(typeCheckModuleTS(app('new Box().size'), { fileName: `${ dir }/app/App.azeroth` }), app('new Box().size'))).toEqual(['azeroth/prop-type box']);
     });
 
+    it('takes a component of a linked package reached by its name and by its path for one module', () =>
+    {
+        const dir = realpathSync.native(folder('linked-component')).replace(/\\/g, '/');
+        mkdirSync(`${ dir }/packages/lib`, { recursive: true });
+        mkdirSync(`${ dir }/node_modules`);
+        // Two copies of a class with a private member would be two types.
+        writeFileSync(`${ dir }/packages/lib/Dep.azeroth`, 'export class Box { #size = 1; get size(): number { return this.#size; } }\nexport component Dep(props: { box: Box }) {\n    <p>x</p>\n}\n');
+        symlinkSync(`${ dir }/packages/lib`, `${ dir }/node_modules/linked`, 'junction');
+        for (const name of ['linked/Dep.azeroth', 'linked/Dep'])
+        {
+            const app = (box: string): string => `import { Box } from '${ name }';\nimport { Dep } from '../packages/lib/Dep.azeroth';\ncomponent App {\n    <Dep box={ ${ box } } />\n}`;
+            expect(typeCheckModuleTS(app('new Box()'), { fileName: `${ dir }/app/App.azeroth` }), name).toEqual([]);
+            expect(findings(typeCheckModuleTS(app('new Box().size'), { fileName: `${ dir }/app/App.azeroth` }), app('new Box().size')), name).toEqual(['azeroth/prop-type box']);
+        }
+    });
+
     it('takes a real x.ts over x.azeroth for an import without the extension', () =>
     {
         const dir = folder('real-ts');

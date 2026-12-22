@@ -6,20 +6,12 @@
 // a with-clause's TypeScript errors map back to the source.
 
 import { describe, it, expect } from 'vitest';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import path from 'node:path';
-import { AzerothChecker } from '../../../src/check/checker.ts';
+import type { Diagnostic } from '../../../src/check/types.ts';
+import { OnDisk, WORKSPACE } from '../on-disk.ts';
 
-const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
-const tsconfig = path.join(fixtures, 'tsconfig.json');
-
-function open(name: string, source: string, config = tsconfig)
-{
-    const service = new AzerothChecker(fixtures, config);
-    const uri = pathToFileURL(path.join(fixtures, name)).href;
-    service.didChange(uri, source);
-    return { service, uri };
-}
+const project = new OnDisk();
+// The workspace's config resolves the live runtime declarations, such as a resource's comparator overload.
+const workspace = new OnDisk(WORKSPACE);
 
 /** Position just after `marker`. */
 function posAfter(source: string, marker: string)
@@ -49,10 +41,7 @@ describe('resource and stream with-clause TypeScript mappings', () =>
             '    <p>ready</p>',
             '}'
         ].join('\n');
-        // The workspace config resolves the live runtime declarations, including its comparator overload.
-        const workspaceConfig = fileURLToPath(new URL('../../../../../tsconfig.json', import.meta.url));
-        const { service, uri } = open(`Types-${ keyword }.azeroth`, src, workspaceConfig);
-        const diagnostic = service.getDiagnostics(uri).find(item => item.code === 2339 && item.message.includes('missingField'));
+        const diagnostic = workspace.check(`Types-${ keyword }.azeroth`, src).find(item => item.code === 2339 && item.message.includes('missingField'));
         expect(diagnostic?.range).toEqual({
             start: posAfter(src, '=> previous.'),
             end: posAfter(src, '=> previous.missingField')
@@ -70,10 +59,8 @@ describe('store and selector with-clause TypeScript mappings', () =>
     ])('reports the type error in %s where it stands', (declaration, code, text) =>
     {
         const src = `export default component Editor\n{\n    state q = 1;\n    ${ declaration }\n    <p>{ String(made) + q }</p>\n}`;
-        const workspaceConfig = fileURLToPath(new URL('../../../../../tsconfig.json', import.meta.url));
-        const { service, uri } = open('With.azeroth', src, workspaceConfig);
         const end = posAfter(src, text);
-        expect(service.getDiagnostics(uri).map((each) => [each.code, each.range])).toEqual([[code, { start: { ...end, character: end.character - text.length }, end }]]);
+        expect(workspace.check('With.azeroth', src).map((each) => [each.code, each.range])).toEqual([[code, { start: { ...end, character: end.character - text.length }, end }]]);
     });
 });
 
@@ -82,17 +69,14 @@ describe('a with clause with a syntax error', () =>
     it('is reported for a keyword whose clause TypeScript is not shown', () =>
     {
         const src = "export default component Editor\n{\n    state q = 1 with { equls: same name: 'q' };\n    <p>{ q }</p>\n}";
-        const { service, uri } = open('With.azeroth', src);
-        const found = service.getDiagnostics(uri).filter((each) => String(each.code).startsWith('azeroth/'));
+        const found = project.check('With.azeroth', src).filter((each) => String(each.code).startsWith('azeroth/'));
         expect(found.map((each) => [each.code, each.range.start])).toEqual([['azeroth/syntax', posAfter(src, 'equls: same ')]]);
     });
 
     it.each(['resource', 'stream'] as const)('is reported where TypeScript reads it, for a %s too', (keyword) =>
     {
         const src = `declare const load: () => Promise<never>;\ndeclare const same: () => boolean;\nexport default component Editor\n{\n    state q = 1;\n    ${ keyword } made = load with { equals: same source: q };\n    <p>{ String(made) + q }</p>\n}`;
-        const workspaceConfig = fileURLToPath(new URL('../../../../../tsconfig.json', import.meta.url));
-        const { service, uri } = open('With.azeroth', src, workspaceConfig);
-        const found = service.getDiagnostics(uri).filter((each) => each.code === 1005);
+        const found = workspace.check('With.azeroth', src).filter((each) => each.code === 1005);
         expect(found.map((each) => each.range.start)).toEqual([posAfter(src, 'equals: same ')]);
     });
 });
@@ -106,9 +90,7 @@ describe('a valid with clause holding markup or a reactive block', () =>
     ])('reports nothing for %s', (declaration) =>
     {
         const src = `declare function note(node: Node, more: { kind: number }): void;\nexport default component Editor\n{\n    state q = 1;\n    ${ declaration }\n    <p>{ String(made) + q }</p>\n}`;
-        const workspaceConfig = fileURLToPath(new URL('../../../../../tsconfig.json', import.meta.url));
-        const { service, uri } = open('With.azeroth', src, workspaceConfig);
-        expect(service.getDiagnostics(uri)).toEqual([]);
+        expect(workspace.check('With.azeroth', src)).toEqual([]);
     });
 });
 
@@ -117,8 +99,7 @@ describe('unknown-option diagnostic: no false positives on current options', () 
     /** The azeroth/unknown-option diagnostics reported for a source. */
     function unknownOptions(src: string, name: string): string[]
     {
-        const { service, uri } = open(name, src);
-        return service.getDiagnostics(uri)
+        return project.check(name, src)
             .filter(diagnostic => diagnostic.code === 'azeroth/unknown-option')
             .map(diagnostic => diagnostic.message);
     }
@@ -156,14 +137,13 @@ describe('unknown-option diagnostic: no false positives on current options', () 
 
 describe('diagnostics: unknown `with` option', () =>
 {
-    const unknownOption = (uri: string, service: AzerothChecker) =>
-        service.getDiagnostics(uri).find(d => d.code === 'azeroth/unknown-option');
+    const unknownOption = (name: string, source: string): Diagnostic | undefined =>
+        project.check(name, source).find(d => d.code === 'azeroth/unknown-option');
 
     it('flags a made-up option key for state, listing the allowed ones', () =>
     {
         const src = 'export default component A\n{\n    state c = 0 with { foo: 1 };\n    <p>{c}</p>\n}\n';
-        const { service, uri } = open('J1.azeroth', src);
-        const diag = unknownOption(uri, service);
+        const diag = unknownOption('J1.azeroth', src);
         expect(diag?.message).toContain('Unknown option \'foo\'');
         expect(diag?.message).toContain('equals, name');
     });
@@ -171,28 +151,21 @@ describe('diagnostics: unknown `with` option', () =>
     it('accepts a valid option (no unknown-option error)', () =>
     {
         const src = 'export default component A\n{\n    state c = 0 with { name: \'s\' };\n    <p>{c}</p>\n}\n';
-        const { service, uri } = open('J2.azeroth', src);
-        expect(unknownOption(uri, service)).toBeUndefined();
+        expect(unknownOption('J2.azeroth', src)).toBeUndefined();
     });
 
     it('flags `equals` on an effect', () =>
     {
         const src = 'export default component A\n{\n    state c = 0;\n    effect with { equals: 1 }\n    {\n        c;\n    }\n    <p>{c}</p>\n}\n';
-        const { service, uri } = open('J3.azeroth', src);
-        expect(unknownOption(uri, service)?.message).toContain('Unknown option \'equals\' for `effect`');
+        expect(unknownOption('J3.azeroth', src)?.message).toContain('Unknown option \'equals\' for `effect`');
     });
 
-    // Two independent services = two full TypeScript program builds in one test. Warm local caches
-    // finish in well under a second; a cold CI runner has been observed to blow the default 5s
-    // budget, so this test carries its own generous timeout.
     it('validates a form with-clause: accepts validateForm, flags a typo', { timeout: 30000 }, () =>
     {
         const ok = 'export default component A\n{\n    form f = { a: \'\' } with { validateForm: (v) => ({}) };\n    <p>x</p>\n}\n';
-        const good = open('J4.azeroth', ok);
-        expect(unknownOption(good.uri, good.service)).toBeUndefined();
+        expect(unknownOption('J4.azeroth', ok)).toBeUndefined();
 
         const typo = 'export default component A\n{\n    form f = { a: \'\' } with { validteForm: (v) => ({}) };\n    <p>x</p>\n}\n';
-        const bad = open('J5.azeroth', typo);
-        expect(unknownOption(bad.uri, bad.service)?.message).toContain('Unknown option \'validteForm\' for `form`');
+        expect(unknownOption('J5.azeroth', typo)?.message).toContain('Unknown option \'validteForm\' for `form`');
     });
 });

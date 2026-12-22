@@ -5,13 +5,10 @@
 // `.azeroth` file. Guarded against an on-disk `helpers.ts` (see fixtures/cross-file/).
 
 import { describe, it, expect } from 'vitest';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
-import { AzerothChecker } from '../../../src/check/checker.ts';
-import { pathToUri } from '../../../src/check/uri.ts';
+import { readFileSync } from 'node:fs';
+import { OnDisk, STRICT } from '../on-disk.ts';
 
-const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'cross-file');
-const tsconfig = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'tsconfig.json');
+const project = new OnDisk(STRICT, { 'helpers.ts': readFileSync(new URL('./fixtures/cross-file/helpers.ts', import.meta.url), 'utf8') });
 
 // A component that imports `User`, `defaultUser` and `greet` from the sibling `.ts` module.
 const CONSUMER = [
@@ -26,28 +23,18 @@ const CONSUMER = [
     ''
 ].join('\n');
 
-function open(source = CONSUMER): { checker: AzerothChecker; uri: string }
-{
-    const checker = new AzerothChecker(dir, tsconfig);
-    const uri = pathToUri(path.join(dir, 'Consumer.azeroth'));
-    checker.didChange(uri, source);
-    return { checker, uri };
-}
-
 describe('cross-file .ts <-> .azeroth checking', () =>
 {
     it('checks the clean component without a diagnostic', () =>
     {
-        const { checker, uri } = open();
-        expect(checker.getDiagnostics(uri).filter((d) => d.severity === 1)).toEqual([]);
+        expect(project.check('Consumer.azeroth', CONSUMER).filter((d) => d.severity === 1)).toEqual([]);
     });
 
     it('reports a cross-file type error when the imported contract is violated', () =>
     {
         // `greet` takes a `User`; passing a number must surface on the call in the `.azeroth` file.
         const bad = CONSUMER.replace('greet(current)', 'greet(123)');
-        const { checker, uri } = open(bad);
-        const argument = checker.getDiagnostics(uri).find((d) => d.code === 2345);
+        const argument = project.check('Consumer.azeroth', bad).find((d) => d.code === 2345);
         expect(argument?.message).toContain("'number'");
         expect(argument?.range.start).toEqual({ line: 5, character: bad.split('\n')[5]!.indexOf('123') });
     });

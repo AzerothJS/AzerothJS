@@ -7,42 +7,23 @@
 // refusals and Show/Match narrowing.
 
 import { describe, it, expect } from 'vitest';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import path from 'node:path';
-import { AzerothChecker } from '../../../src/check/checker.ts';
+import type { Diagnostic } from '../../../src/check/types.ts';
+import { OnDisk } from '../on-disk.ts';
 
-const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
-const tsconfig = path.join(fixtures, 'tsconfig.json');
+const project = new OnDisk();
 
-/** Opens an in-memory `.azeroth` module in a fresh service and returns its diagnostics. */
-function diagnose(name: string, source: string, nativeDiagnostics = false)
-{
-    const service = new AzerothChecker(fixtures, tsconfig, { nativeDiagnostics });
-    const uri = pathToFileURL(path.join(fixtures, name)).href;
-    service.didChange(uri, source);
-    return service.getDiagnostics(uri);
-}
+/** What a pass finds in a module that is alone in its project. */
+const diagnose = (name: string, source: string): Diagnostic[] => project.check(name, source);
 
 describe('reactive declaration tails', () =>
 {
     it('locates the dropped call and clears the error when the author inserts a semicolon', () =>
     {
-        const service = new AzerothChecker(fixtures, tsconfig);
-        const uri = pathToFileURL(path.join(fixtures, 'Inventory.azeroth')).href;
         const source = 'export default component Inventory() {\n    const mark = () => 1;\n    state open\n    mark();\n    <p>Inventory</p>\n}';
-        service.didChange(uri, source);
-        try
-        {
-            const finding = service.getDiagnostics(uri).find(d => d.code === 'azeroth/malformed-declaration');
-            expect(finding?.range.start).toEqual({ line: 3, character: 4 });
-            expect(finding?.message).toContain('mark');
-            service.didChange(uri, source.replace('state open', 'state open;'));
-            expect(service.getDiagnostics(uri).filter(d => d.severity === 1)).toEqual([]);
-        }
-        finally
-        {
-            service.didClose(uri);
-        }
+        const finding = diagnose('Inventory.azeroth', source).find(d => d.code === 'azeroth/malformed-declaration');
+        expect(finding?.range.start).toEqual({ line: 3, character: 4 });
+        expect(finding?.message).toContain('mark');
+        expect(diagnose('Inventory.azeroth', source.replace('state open', 'state open;')).filter(d => d.severity === 1)).toEqual([]);
     });
 });
 
@@ -50,18 +31,8 @@ describe('markup after division', () =>
 {
     it('keeps linting the later tag', () =>
     {
-        const service = new AzerothChecker(fixtures, tsconfig);
-        const uri = pathToFileURL(path.join(fixtures, 'Measure.azeroth')).href;
         const prefix = 'function Measure(){return 12;} const half = <Measure/> / 2; const badge = ';
-        service.didChange(uri, prefix + '<b>{half}</b>;');
-        try
-        {
-            expect(service.getDiagnostics(uri).map(d => d.code)).toContain('azeroth/interpolation-spacing');
-        }
-        finally
-        {
-            service.didClose(uri);
-        }
+        expect(diagnose('Measure.azeroth', prefix + '<b>{half}</b>;').map(d => d.code)).toContain('azeroth/interpolation-spacing');
     });
 });
 
@@ -117,7 +88,7 @@ describe('diagnostics: event handler type', () =>
     });
 });
 
-describe.each([['TypeScript 6', false], ['TypeScript 7.0', true]] as const)('diagnostics: a satisfies expression an author writes, on %s', (_engine, native) =>
+describe('diagnostics: a satisfies expression an author writes', () =>
 {
     const PRE = 'interface Route { path: string }\ndeclare const port: { path: number };\n';
 
@@ -131,12 +102,11 @@ describe.each([['TypeScript 6', false], ['TypeScript 7.0', true]] as const)('dia
     ])('is reported in %s as TypeScript words it, at the keyword', (_, code) =>
     {
         const source = `${ PRE }${ code }`;
-        const found = diagnose('Own.azeroth', source, native).filter((d) => d.code === 1360);
+        const found = diagnose('Own.azeroth', source).filter((d) => d.code === 1360);
         const line = source.split('\n').findIndex((text) => text.includes('port satisfies'));
         const character = source.split('\n')[line]!.indexOf('satisfies');
         expect(found.map((d) => d.range)).toEqual([{ start: { line, character }, end: { line, character: character + 'satisfies'.length } }]);
-        // The TypeScript 7.0 adapter keeps a message's first line.
-        const reasons = native ? '' : "\n  Types of property 'path' are incompatible.\n    Type 'number' is not assignable to type 'string'.";
+        const reasons = "\n  Types of property 'path' are incompatible.\n    Type 'number' is not assignable to type 'string'.";
         expect(found[0]!.message).toBe(`Type '{ path: number; }' does not satisfy the expected type 'Route'.${ reasons }`);
     });
 
@@ -146,7 +116,7 @@ describe.each([['TypeScript 6', false], ['TypeScript 7.0', true]] as const)('dia
     ])('is reported at a value TypeScript reports whole, one that was never called and holds %s', (_, declaration, message) =>
     {
         const source = `${ PRE }export component App { ${ declaration } <p>{ String(made) }</p> }`;
-        const found = diagnose('Whole.azeroth', source, native).filter((d) => d.code === 1360);
+        const found = diagnose('Whole.azeroth', source).filter((d) => d.code === 1360);
         expect(found.map((d) => d.range.start)).toEqual([{ line: 2, character: source.split('\n')[2]!.indexOf('(() =>') }]);
         expect(found[0]!.message).toContain(message);
     });
@@ -154,13 +124,13 @@ describe.each([['TypeScript 6', false], ['TypeScript 7.0', true]] as const)('dia
     it('leaves the handler and ref contracts of a host element their labels, over the value', () =>
     {
         const source = 'export component App { <button ref={ 55 } onClick={ 77 }>x</button> }';
-        const found = diagnose('Host.azeroth', source, native).filter((d) => d.code === 1360);
+        const found = diagnose('Host.azeroth', source).filter((d) => d.code === 1360);
         expect(found.map((d) => [d.message.split(':')[0], source.slice(d.range.start.character, d.range.end.character).trim()]))
             .toEqual([['Element ref must be a callback or a createRef box', '55'], ['Event handler must be a function', '77']]);
     });
 });
 
-describe.each([['TypeScript 6', false], ['TypeScript 7.0', true]] as const)('diagnostics: a type error over an expression that holds markup, on %s', (_engine, native) =>
+describe('diagnostics: a type error over an expression that holds markup', () =>
 {
     it.each([
         ['a value of the wrong type', 'const f: () => string = () => (ok ? <p>x</p> : null);', 2322, '(ok ?'],
@@ -171,7 +141,7 @@ describe.each([['TypeScript 6', false], ['TypeScript 7.0', true]] as const)('dia
     ])('is reported where it starts: %s', (_, statement, code, text) =>
     {
         const source = `interface Route { path: string }\ndeclare const ok: boolean;\ndeclare function take(value: string): void;\ndeclare function pick(value: string): void;\ndeclare function pick(value: number): void;\nexport component App { ${ statement } <p>x</p> }`;
-        const found = diagnose('Over.azeroth', source, native).filter((d) => d.severity === 1);
+        const found = diagnose('Over.azeroth', source).filter((d) => d.severity === 1);
         expect(found.map((d) => [d.code, d.range.start])).toEqual([[code, { line: 5, character: source.split('\n')[5]!.indexOf(text) }]]);
     });
 });

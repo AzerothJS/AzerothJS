@@ -3,43 +3,31 @@
 // Regression: a real tsconfig with `isolatedDeclarations: true` must not leak into the `.azeroth`
 // projection. The projection lowers each `export`ed component to an inference-typed function with no
 // written return type (the compiler owns the render return), so under isolatedDeclarations TypeScript
-// reports 9007 ("Function must have an explicit return type annotation") on the component's name - a
-// diagnostic the author can neither act on nor should. The host runs with `noEmit`, so the
-// declaration-emit constraint is moot there; it is overridden off for the virtual program. This pins
+// asks for one - a diagnostic the author can neither act on nor should. The check runs with `noEmit`, so the
+// declaration-emit constraint is moot there; it is overridden off for the whole program. This pins
 // that the override holds AND that ordinary diagnostics still flow under the same config.
 
 import { describe, it, expect } from 'vitest';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import path from 'node:path';
-import { AzerothChecker } from '../../../src/check/checker.ts';
+import { fileURLToPath } from 'node:url';
+import { OnDisk } from '../on-disk.ts';
 
-const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
-const isolatedTsconfig = path.join(fixtures, 'tsconfig.isolated.json');
-
-function open(name: string, source: string)
-{
-    const service = new AzerothChecker(fixtures, isolatedTsconfig);
-    const uri = pathToFileURL(path.join(fixtures, name)).href;
-    service.didChange(uri, source);
-    return { service, uri };
-}
+const project = new OnDisk(fileURLToPath(new URL('./fixtures/tsconfig.isolated.json', import.meta.url)).replace(/\\/g, '/'));
 
 describe('isolatedDeclarations does not leak into the .azeroth projection', () =>
 {
-    it('an exported component produces no 9007 under isolatedDeclarations: true', { timeout: 30000 }, () =>
+    it('an exported component produces no error under isolatedDeclarations: true', { timeout: 30000 }, () =>
     {
-        const src = 'export default component SignIn(props: { onGo: () => void })\n'
+        // The export is what shows it: TypeScript 7 places the component's own error on the projection's text.
+        const src = 'export const started = Date.now();\nexport default component SignIn(props: { onGo: () => void })\n'
             + '{\n    state email = \'\';\n    <button onClick={ props.onGo }>{ email }</button>\n}\n';
-        const { service, uri } = open('IsoOk.azeroth', src);
-        const nine007 = service.getDiagnostics(uri).filter(d => d.code === 9007);
-        expect(nine007).toEqual([]);
+        // Every code of TypeScript's: which of the 9xxx family it reports differs by version.
+        expect(project.check('IsoOk.azeroth', src).filter(d => typeof d.code === 'number')).toEqual([]);
     });
 
     it('still reports genuine authoring diagnostics under the same config (not globally silenced)', { timeout: 30000 }, () =>
     {
         const src = 'export default component A\n{\n    state c = 0 with { notAnOption: 1 };\n    <p>{ c }</p>\n}\n';
-        const { service, uri } = open('IsoLive.azeroth', src);
-        const unknown = service.getDiagnostics(uri).find(d => d.code === 'azeroth/unknown-option');
+        const unknown = project.check('IsoLive.azeroth', src).find(d => d.code === 'azeroth/unknown-option');
         expect(unknown?.message).toContain('notAnOption');
     });
 
@@ -49,8 +37,7 @@ describe('isolatedDeclarations does not leak into the .azeroth projection', () =
         // isolatedDeclarations must not touch it: isolatedDeclarations only ADDS the 9006-9037
         // family, never removes a type-safety diagnostic.
         const src = 'export default component A\n{\n    <button onClick={ 5 }>x</button>\n}\n';
-        const { service, uri } = open('IsoType.azeroth', src);
-        const handler = service.getDiagnostics(uri).find(d => d.code === 1360);
+        const handler = project.check('IsoType.azeroth', src).find(d => d.code === 1360);
         expect(handler?.message).toContain('Event handler must be a function');
     });
 });

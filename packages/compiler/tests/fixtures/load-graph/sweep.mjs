@@ -1,11 +1,12 @@
-// node sweep.mjs: every way the compiler's main entry and Vite plugin type-check, in one process, recording after each
-// step which TypeScript packages the process has loaded and how many exit listeners it holds: each relation a failure is
+// node sweep.mjs: every way the compiler type-checks, from its main entry, its Vite plugin and azeroth-tsc, in one process,
+// recording after each step which TypeScript packages the process has loaded and how many exit listeners it holds: each relation a failure is
 // classified under, the second checks that tell satisfies failures apart, lone surrogates and the characters standing in
 // for them, malformed, UTF-16 and extensionless dependencies, a dev transform before its server starts, and the failures:
 // a check from inside a reader, the module names the checker refuses, a release, a request and a second check the
-// server fails, and the check after. Prints one JSON line.
+// server fails, and the check after; then azeroth-tsc's runs, its watch passes, one of which the server fails, and the
+// ways of naming a run it refuses. Prints one JSON line.
 import { registerHooks } from 'node:module';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -201,6 +202,37 @@ step('failed second check', rows(['relation:satisfies-own-nullable-attribute']))
 armed.add('createSnapshot');
 step('failed request', answer(() => compiler.typeCheckModuleTS(HANDLER)));
 step('after a failed request', answer(() => compiler.typeCheckModuleTS(HANDLER)));
+
+const project = mkdtempSync(path.join(tmpdir(), 'azeroth-load-graph-'));
+try
+{
+    mkdirSync(path.join(project, 'src'));
+    const compilerOptions = { strict: true, module: 'esnext', moduleResolution: 'bundler', declaration: true };
+    writeFileSync(path.join(project, 'tsconfig.json'), JSON.stringify({ compilerOptions, include: ['src'] }));
+    writeFileSync(path.join(project, 'src', 'Card.azeroth'), 'export default component Card(props: { label: string })\n{\n    <p>{ props.label }</p>\n}\n');
+    writeFileSync(path.join(project, 'src', 'main.ts'), "import Card from './Card.azeroth';\nexport const card = Card({ label: 'x' });\n");
+    const { runTsc, watchTsc } = await src('check/index.ts');
+    const quietly = { cwd: project, write: () => undefined };
+    step('azeroth-tsc', String(runTsc(quietly).errorCount));
+    writeFileSync(path.join(project, 'src', 'main.ts'), "import Card from './Card';\nexport const card = Card({ label: 1 });\n");
+    step('azeroth-tsc on an error', String(runTsc(quietly).errorCount));
+    step('azeroth-tsc runs refused', [{ project: '' }, { project: 'nowhere.json' }, { unknown: ['--bogus'] }].map((named) => runTsc({ ...quietly, ...named }).errorCount).join(' '));
+    let printed = '';
+    const watcher = watchTsc({ cwd: project, write: (text) => { printed += text; } });
+    const passes = [watcher.recheck().errorCount];
+    // A failed release costs the server, not the answer; the next pass starts another, which fails its first request.
+    armed.add('dispose');
+    passes.push(watcher.recheck().errorCount);
+    armed.add('createSnapshot');
+    watcher.recheck();
+    passes.push(/check failed: .*the server failed createSnapshot/.test(printed), watcher.recheck().errorCount);
+    watcher.close();
+    step('azeroth-tsc --watch', passes.join(' '));
+}
+finally
+{
+    rmSync(project, { recursive: true, force: true });
+}
 
 console.log(JSON.stringify({ baseline, steps }));
 process.exit(0);

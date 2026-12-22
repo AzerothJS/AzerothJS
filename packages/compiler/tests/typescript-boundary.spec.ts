@@ -1,6 +1,6 @@
 // @vitest-environment node
 //
-// Static rules over packages/compiler/src for the move to TypeScript 7. Each rule has a planted violation, so a rule that
+// Static rules that keep packages/compiler/src on TypeScript 7.1 alone. Each rule has a planted violation, so a rule that
 // finds nothing in src cannot be passing because it finds nothing at all. The rules read the source text: a load they
 // cannot see, such as a module name or a loader passed through a function, is left to typecheck-load-graph.spec.ts,
 // which records what the process loads.
@@ -15,15 +15,6 @@ const SRC = fileURLToPath(new URL('../src/', import.meta.url));
 const sources = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith('.ts'))
     .map((file) => ({ file: file.split(path.sep).join('/'), text: readFileSync(path.join(SRC, file), 'utf8') }));
-
-// Still on TypeScript 6: azeroth-tsc's modules until phase 4, and the native-checker loader until phase 5.
-const TYPESCRIPT_6: ReadonlySet<string> = new Set([
-    'check/checker.ts',
-    'check/document-diagnostics.ts',
-    'check/native-project.ts',
-    'check/ts-project.ts',
-    'native-ts.ts'
-]);
 
 // The modules that read code slices; TypeScript 7.1 finds node starts and texts differently from TypeScript 6.
 const SLICE_READERS: ReadonlySet<string> = new Set([
@@ -265,9 +256,8 @@ function dynamicLoads(text: string): { literal: string[]; computed: number }
     return found;
 }
 
-// S7: names of the TypeScript 7.0 path, and the modules that keep it until phases 4 and 5.
+// S7: names of the TypeScript 7.0 package and of what chose it.
 const SEVEN_ZERO = /\btsc7\b|AZEROTH_NATIVE_TS|native-ts\b/;
-const SEVEN_ZERO_PATH: ReadonlySet<string> = new Set(['native-ts.ts', 'check/native-project.ts']);
 
 /**
  * S9: the members of the check server's filesystem callbacks that neither are a sentinel nor answer through the module's
@@ -396,54 +386,50 @@ describe('the TypeScript 7 boundary in packages/compiler/src', () =>
     it('reads every module it means to', () =>
     {
         const files = new Set(sources.map(({ file }) => file));
-        for (const file of [...TYPESCRIPT_6, ...SLICE_READERS])
+        for (const file of ['check/tsc.ts', ...SLICE_READERS])
         {
             expect(files.has(file), file).toBe(true);
         }
     });
 
-    it('S1: names TypeScript 6 only in the modules phases 4 and 5 move', () =>
+    it('S1: names the typescript package of a project nowhere', () =>
     {
-        const naming = sources.filter(({ text }) => typescriptModules(text).length > 0).map(({ file }) => file);
-        expect(naming.filter((file) => !TYPESCRIPT_6.has(file))).toEqual([]);
-        // An entry that names TypeScript 6 no longer is a phase already done; the list says so.
-        expect([...TYPESCRIPT_6].filter((file) => !naming.includes(file))).toEqual([]);
+        expect(sources.filter(({ text }) => typescriptModules(text).length > 0).map(({ file }) => file)).toEqual([]);
         expect(typescriptModules("import a from 'typescript'; const b = require('typescript/lib/x'); const c = ['typescript7', 'typescriptx'];"))
             .toEqual(['typescript', 'typescript/lib/x']);
     });
 
-    it('S6: loads no TypeScript 6 module and not the TypeScript 7.0 loader from the main entry', () =>
+    it('S6: loads nothing of the project checker from the main entry', () =>
     {
         const texts = new Map(sources.map(({ file, text }) => [file, text]));
         const loaded = loadedFrom('index.ts', (file) => texts.get(file));
         expect(loaded).toContain('typecheck-ts.ts');
         expect(loaded).toContain('native-check.ts');
-        expect(loaded.filter((file) => TYPESCRIPT_6.has(file))).toEqual([]);
+        const ofChecker = (files: string[]): string[] => files.filter((file) => file.startsWith('check/'));
+        expect(ofChecker(loaded)).toEqual([]);
         const planted = new Map([
-            ['index.ts', "export { check } from './a.ts'; export type { T } from './check/checker.ts';"],
-            ['a.ts', "import type { N } from './check/ts-project.ts'; import { loadNativeTs } from './native-ts.ts';"],
-            ['native-ts.ts', ''],
-            ['check/checker.ts', ''],
-            ['check/ts-project.ts', '']
+            ['index.ts', "export { check } from './a.ts'; export type { T } from './check/tsc.ts';"],
+            ['a.ts', "import type { N } from './check/types.ts'; import { containedIn } from './check/containment.ts';"],
+            ['check/containment.ts', ''],
+            ['check/tsc.ts', ''],
+            ['check/types.ts', '']
         ]);
-        // Type-only imports load nothing; a runtime import of a listed module is found.
-        expect(loadedFrom('index.ts', (file) => planted.get(file)).filter((file) => TYPESCRIPT_6.has(file))).toEqual(['native-ts.ts']);
-        const late = new Map([['index.ts', "export function later() { return import('./check/checker.ts'); }"], ['check/checker.ts', '']]);
-        expect(loadedFrom('index.ts', (file) => late.get(file))).toEqual(['index.ts', 'check/checker.ts']);
+        // Type-only imports load nothing; a runtime import of a module of the checker is found.
+        expect(ofChecker(loadedFrom('index.ts', (file) => planted.get(file)))).toEqual(['check/containment.ts']);
+        const late = new Map([['index.ts', "export function later() { return import('./check/tsc.ts'); }"], ['check/tsc.ts', '']]);
+        expect(ofChecker(loadedFrom('index.ts', (file) => late.get(file)))).toEqual(['check/tsc.ts']);
     });
 
-    it('S7: names the TypeScript 7.0 path only in the modules phases 4 and 5 move', () =>
+    it('S7: names the TypeScript 7.0 package nowhere', () =>
     {
-        const naming = sources.filter(({ text }) => SEVEN_ZERO.test(text)).map(({ file }) => file);
-        expect(naming.filter((file) => !SEVEN_ZERO_PATH.has(file))).toEqual([]);
-        expect([...SEVEN_ZERO_PATH].filter((file) => !naming.includes(file))).toEqual([]);
+        expect(sources.filter(({ text }) => SEVEN_ZERO.test(text)).map(({ file }) => file)).toEqual([]);
         expect(['tsc7/sync', 'process.env.AZEROTH_NATIVE_TS', "import './native-ts.ts'", 'native-check'].map((text) => SEVEN_ZERO.test(text))).toEqual([true, true, true, false]);
     });
 
-    it('S8: loads a module by a computed name only in the TypeScript 7.0 loader', () =>
+    it('S8: loads no module by a computed name', () =>
     {
         const computing = sources.filter(({ text }) => dynamicLoads(text).computed > 0).map(({ file }) => file);
-        expect(computing).toEqual(['native-ts.ts']);
+        expect(computing).toEqual([]);
         expect(dynamicLoads("const a = await import('vite'); const b = await import(name); const c = createRequire(u)('x'); const d = require(n);"))
             .toEqual({ literal: ['vite', 'x'], computed: 2 });
         expect(dynamicLoads("const load = createRequire(import.meta.url); const kept = require; load(name); kept('y');")).toEqual({ literal: ['y'], computed: 1 });

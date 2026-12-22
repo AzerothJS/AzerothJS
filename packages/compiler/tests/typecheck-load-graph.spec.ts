@@ -1,11 +1,11 @@
 // @vitest-environment node
 //
-// The compiler's main entry and its Vite plugin type-check on TypeScript 7.1 alone: neither TypeScript 6 nor the
+// The compiler's main entry, its Vite plugin and azeroth-tsc type-check on TypeScript 7.1 alone: neither TypeScript 6 nor the
 // TypeScript 7.0 alias loads at import, in a one-shot or incremental check, a dev transform or a build, the relations a
 // failure is classified under and the second checks that tell satisfies failures apart, lone surrogates and the
 // characters standing in for them, malformed, UTF-16 and extensionless dependencies, nor when the checker refuses a check
-// from inside a reader or a module name or the server fails a release, a request or a second check, and no step adds an
-// exit listener beyond the one the TypeScript client registers to end its server processes with the process.
+// from inside a reader or a module name or the server fails a release, a request or a second check, nor in a run or a
+// watch pass of azeroth-tsc, and no step adds an exit listener beyond the one the TypeScript client registers to end its server processes with the process.
 import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -31,7 +31,8 @@ describe('what a type check loads', () =>
             'import', 'one-shot checks', 'satisfies told apart by a second check', 'relations', 'stand-in candidates', 'default exports',
             'malformed dependency', 'incremental checker', 'dev transform', 'dev transform before the server starts', 'build',
             'stand-ins and a UTF-16 dependency', 'big-endian dependency', 'refused check from a reader', 'refused names',
-            'refused name', 'failed release', 'failed second check', 'failed request', 'after a failed request'
+            'refused name', 'failed release', 'failed second check', 'failed request', 'after a failed request',
+            'azeroth-tsc', 'azeroth-tsc on an error', 'azeroth-tsc runs refused', 'azeroth-tsc --watch'
         ]);
         for (const step of steps)
         {
@@ -64,7 +65,11 @@ describe('what a type check loads', () =>
             'failed release': ['1', 0],
             'failed second check': [expect.stringMatching(/^ParseServerError: .*the server failed update$/), 0],
             'failed request': [expect.stringMatching(/^ParseServerError: .*the server failed createSnapshot$/), 0],
-            'after a failed request': ['1', 0]
+            'after a failed request': ['1', 0],
+            'azeroth-tsc': ['0', 0],
+            'azeroth-tsc on an error': ['1', 0],
+            'azeroth-tsc runs refused': ['1 1 1', 0],
+            'azeroth-tsc --watch': ['1 1 true 1', 0]
         });
     }, 180_000);
 });

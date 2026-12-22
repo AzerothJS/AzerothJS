@@ -50,15 +50,14 @@
  * that file's projection, so component prop types cross file boundaries.
  */
 
-import { readFileSync } from 'node:fs';
 import { isAbsolute, posix } from 'node:path';
 
 import type { CodeMapping, StandIn } from './mapping.ts';
 import type { AzerothDiagnostic } from './diagnostics.ts';
 
 import { parseModule } from './parser.ts';
-import { failedContract, generateVirtualCode, isUndeclaredName, UNCHECKED_KEY, UNCHECKED_KEY_DECL } from './project.ts';
-import { createNativeIncrementalBackend, inNodeModules, type NativeCheckResult, type RawDiagnostic } from './native-check.ts';
+import { failedContract, generateVirtualCode, withoutUndeclaredNames } from './project.ts';
+import { createNativeIncrementalBackend, DECLARATION_LIKE, inNodeModules, isDeclarationLike, localName, normalizeSlashes, readDisk, type NativeCheckResult, type RawDiagnostic } from './native-check.ts';
 import { relate } from './typecheck-relations.ts';
 
 /** Optional inputs that enable cross-file resolution. */
@@ -101,20 +100,15 @@ const MESSAGE_PREFIX: Record<CheckCode, string> =
  *   2769 No overload matches this call                (overloaded handler/prop signatures)
  *   2820 2322 with a "Did you mean" correction        (a misspelled literal value)
  * 2739/2741 are the codes TypeScript gives a missing member where no relation of its own is reported, as at an
- * attribute's value; at a call's argument they are 2345's reason, which relationAt restores. azeroth-tsc's
- * COMPONENT_PROP_CODES enforces all three, so the gate must too. TypeScript answers 2561 and 2820 where its
- * suggestion heuristic, which differs between versions, offers a correction; each is reported at its twin's node.
+ * attribute's value; at a call's argument they are 2345's reason, which relationAt restores. azeroth-tsc reports all
+ * three, so the gate must too. TypeScript answers 2561 and 2820 where its suggestion heuristic, which differs between
+ * versions, offers a correction; each is reported at its twin's node.
  * 2740 (2739 with six or more members) and 4104 (a readonly array) stay dropped: the check does not see a project's
  * own declarations, so a custom element declared globally reads as HTMLElement here, and the built-ins take only
  * mutable arrays. Everything else (e.g. "cannot find name" projection-gap noise, "property does not exist") is
  * dropped: the checker is designed never to report a false error, at the cost of some false negatives.
  */
 const ENFORCED_CODES: ReadonlySet<number> = new Set([1360, 2322, 2345, 2353, 2561, 2719, 2739, 2741, 2769, 2820]);
-
-function normalizeSlashes(p: string): string
-{
-    return p.replace(/\\/g, '/');
-}
 
 /**
  * The name the type-check server knows a module by: rooted, normalized, with forward slashes. A relative name, or a
@@ -126,12 +120,6 @@ function serverPath(fileName: string): string
     // A name that is not absolute is joined to the working directory, a Windows one like `v:x` included, which Windows
     // would read against another drive.
     return posix.normalize(isAbsolute(name) ? normalizeSlashes(name) : posix.join(normalizeSlashes(process.cwd()), normalizeSlashes(name)));
-}
-
-/** A Windows device-namespace name of a local file (`\\?\C:\x`, `\\.\C:\x`) as the plain path it stands for. */
-function localName(fileName: string): string
-{
-    return process.platform === 'win32' ? fileName.replace(/^[\\/]{2}[?.][\\/](?=[A-Za-z]:)/, '') : fileName;
 }
 
 /**
@@ -147,9 +135,9 @@ function unservable(fileName: string, asModule: boolean): string | null
     // TypeScript takes a file whose name holds `.d.` for a declaration file and checks nothing in it. The check does not
     // serve `<x>.d.azeroth.ts`, the name TypeScript looks for first when it resolves `./<x>.azeroth`, so an import of a
     // module named so types as any.
-    if (asModule && posix.basename(serverPath(fileName)).includes('.d.'))
+    if (asModule && isDeclarationLike(serverPath(fileName)))
     {
-        return 'TypeScript reads a name holding ".d." as a declaration file and checks nothing in it; rename the file';
+        return DECLARATION_LIKE;
     }
     // TypeScript 7.1 never reads a file under a UNC root (\\server\share), and a device's name (\\.\pipe\x) is no file.
     const name = localName(fileName);
@@ -158,33 +146,6 @@ function unservable(fileName: string, asModule: boolean): string | null
         return null;
     }
     return /^[\\/]{2}[?.][\\/](?!unc[\\/])/i.test(name) ? 'it names a device, not a file on a drive' : 'it is on a network share; map the share to a drive letter';
-}
-
-/**
- * A dependency's text on disk, decoded as TypeScript reads a file: UTF-16 by its byte-order mark, else UTF-8.
- * Undefined when it is missing or not a file.
- */
-function readDisk(path: string): string | undefined
-{
-    let bytes: Buffer;
-    try
-    {
-        bytes = readFileSync(path);
-    }
-    catch
-    {
-        return undefined;
-    }
-    if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF)
-    {
-        // Big-endian UTF-16, which Node does not decode: each pair swapped into little-endian.
-        return Buffer.from(bytes.subarray(2, 2 + ((bytes.length - 2) & ~1))).swap16().toString('utf16le');
-    }
-    if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE)
-    {
-        return bytes.toString('utf16le', 2);
-    }
-    return bytes.toString('utf8');
 }
 
 /**
@@ -222,18 +183,10 @@ function mapDiagnostics(result: NativeCheckResult, code: string, mapping: CodeMa
 {
     const out: AzerothDiagnostic[] = [];
     const standInOf = ({ start, length }: RawDiagnostic): StandIn | null => mapping.standInAt(start, start + length);
-    // TypeScript stops at the first name a component does not declare, which would hide a missing or a misspelled prop
-    // behind a name the language allows. The module is checked again without those, once for each a tag has.
-    const undeclared = result.semantic.filter((diagnostic) => isUndeclaredName(standInOf(diagnostic), diagnostic.code, diagnostic.messageText));
-    if (undeclared.length > 0)
+    const again = withoutUndeclaredNames(code, mapping, result.semantic);
+    if (again !== null)
     {
-        const text = undeclared.reduce((all, { start, length }) =>
-        {
-            const key = UNCHECKED_KEY.padEnd(length);
-            return `${ all.slice(0, start) }${ key }${ all.slice(start + key.length) }`;
-        }, code);
-        const checked = text.endsWith(UNCHECKED_KEY_DECL) ? text : text + UNCHECKED_KEY_DECL;
-        return mapDiagnostics(asIf(checked), checked, mapping, asIf);
+        return mapDiagnostics(asIf(again), again, mapping, asIf);
     }
     // Only an attribute and generated scaffolding hold anything to report.
     const semantic = result.semantic.filter(({ start }) => (mapping.segmentAt(start)?.kind ?? 'attribute') === 'attribute');

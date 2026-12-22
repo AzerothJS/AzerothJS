@@ -39,13 +39,14 @@ describe('examples/*.azeroth compile and type-check', () =>
 
     it('type-check as one project with azeroth-tsc', { timeout: 60_000 }, () =>
     {
-        // The config sits outside examples/ so no .ts file joins the program.
+        // The config sits outside examples/ and names its components alone, so no .ts file joins the program.
         const configDir = mkdtempSync(path.join(tmpdir(), 'azeroth-examples-'));
         try
         {
             const project = path.join(configDir, 'tsconfig.json');
             writeFileSync(project, JSON.stringify({
-                compilerOptions: { strict: true, noEmit: true, skipLibCheck: true, target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler' }
+                compilerOptions: { strict: true, noEmit: true, skipLibCheck: true, target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler' },
+                include: [path.join(examplesDir, '**', '*.azeroth').replace(/\\/g, '/')]
             }));
             const chunks: string[] = [];
             const result = runTsc({ cwd: examplesDir, project, write: (text) =>

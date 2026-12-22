@@ -68,7 +68,7 @@ so `npm run dev` and `azeroth check` work immediately.
 
 ```sh
 npm install azerothjs
-npm install -D @azerothjs/compiler typescript
+npm install -D @azerothjs/compiler
 ```
 
 ```ts

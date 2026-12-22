@@ -1,6 +1,5 @@
-// One run of azeroth-tsc as the golden stores it, shared by the spec and record.mjs: a project of cases.ts written to a
-// folder of its own and checked from the command line's point of view, and the type-check golden's recorded modules as one
-// project, a folder each.
+// One run of azeroth-tsc as the golden stores it: a project of cases.ts written to a folder of its own and checked from the
+// command line's point of view, and the type-check golden's recorded modules as one project, a folder each.
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
