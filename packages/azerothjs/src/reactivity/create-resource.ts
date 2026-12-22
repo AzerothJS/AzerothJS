@@ -13,7 +13,7 @@
  * entries own their requests and track their remaining readers. Both discard stale results.
  */
 
-import type { EqualsFn, Getter } from './types.ts';
+import type { AsWritten, EqualsFn, Getter } from './types.ts';
 import type { CacheEntry, DataCache } from './data-cache.ts';
 import { createSignal } from './create-signal.ts';
 import { createEffect, routeAsyncError } from './create-effect.ts';
@@ -70,8 +70,8 @@ export interface Resource<T>
     refetch: () => Promise<void>;
 }
 
-/** Fetcher with no source signal. */
-type StandaloneFetcher<T> = (signal: AbortSignal) => Promise<T>;
+/** Fetcher with no source signal. TypeScript types a source while it tries this one, see {@link AsWritten}. */
+type StandaloneFetcher<T> = (signal: AbortSignal) => Promise<T> | AsWritten;
 
 /** Fetcher driven by a source signal, which receives the resolved source value. */
 type SourceFetcher<S, T> = (sourceValue: S, signal: AbortSignal) => Promise<T>;
@@ -226,7 +226,7 @@ export function createResource<T>(
  * );
  */
 export function createResource<T, S>(
-    source: () => S | false | null | undefined,
+    source: () => S | AsWritten | false | null | undefined,
     fetcher: SourceFetcher<S, T>,
     options?: ResourceOptions<T, S>
 ): Resource<T>;

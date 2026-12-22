@@ -622,6 +622,14 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   `state user: User = {}` passed it, as did a missing or an undeclared member. In an attribute, such as an
   event handler, a wrong initial value now fails the build too.
 
+- The key of a `resource` or a `stream` is typed as its source writes it. In
+  `resource page = ([id, tab]) => load(id, tab) with { source: [id, tab] };` TypeScript took the list for an
+  array, so `id` and `tab` each had the type of either, and in `source: { page, sort: 'asc' }` it took `sort`
+  for any text. It refused a fetcher that asks for the pair, or for `sort: 'asc' | 'desc'`. The same holds for
+  `createResource`, and for `createStream` given a source and a fetcher. A function of your own that passes a
+  source on can ask for it with the new type `AsWritten`. A fetcher that compares a constant of its key with
+  another one, or overwrites it, is an error now.
+
 - `Dynamic` takes a component with typed props. Its `component` was typed for components whose props are a
   `Record<string, unknown>`, so TypeScript refused one that requires a prop. `props` is now typed by the
   component, or by each one an expression may choose: a wrong value in it is reported, and in an object a

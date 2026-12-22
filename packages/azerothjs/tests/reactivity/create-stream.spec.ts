@@ -524,6 +524,22 @@ describe('createStream - source identity and commands', () =>
     });
 });
 
+describe('createStream - the type of the key', () =>
+{
+    it('is a pair where the source lists two values, and is held to what the fetcher takes', () =>
+    {
+        // Held to by the type check; never run.
+        const uses = (id: number, name: string): void =>
+        {
+            createStream(() => [id, name], async ([at, text]) => fetch(at.toFixed() + text.trim()));
+            createStream(() => [id, name], async ([at, text]: [number, string]) => fetch(text + at));
+            // @ts-expect-error a wrong pair
+            createStream(() => [name, id], async ([at, text]: [number, string]) => fetch(text + at));
+        };
+        expect(uses).toBeTypeOf('function');
+    });
+});
+
 describe('createStream - settle error routing', () =>
 {
     it('routes a subscriber that throws during settle to the enclosing catchError, not an unhandled rejection', async () =>

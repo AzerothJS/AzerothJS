@@ -11,6 +11,7 @@ import {
     createEffect,
     createRoot,
     catchError,
+    type AsWritten,
     type Resource
 } from 'azerothjs';
 
@@ -232,6 +233,63 @@ describe('createResource - source-driven', () =>
         expect(resource.loading()).toBe(false);
         expect(resource.data()).toBeUndefined();
         dispose();
+    });
+});
+
+describe('createResource - the type of the key', () =>
+{
+    it('is a pair where the source lists two values', async () =>
+    {
+        const [id] = createSignal(7);
+        const [tab] = createSignal<'day' | 'week'>('week');
+        const seen: [number, string][] = [];
+        const load = async ([at, name]: [number, string]): Promise<string> =>
+        {
+            seen.push([at, name]);
+            return `${ name } ${ at }`;
+        };
+        await new Promise<void>((resolve) => createRoot(() =>
+        {
+            const typed = createResource(() => [id(), tab()], load);
+            const plain = createResource(() => [id(), tab()], async ([at, name]) => at.toFixed() + name.trim());
+            createEffect(() =>
+            {
+                if (typed.data() !== undefined && plain.data() !== undefined)
+                {
+                    expect([typed.data(), plain.data()]).toEqual(['week 7', '7week']);
+                    resolve();
+                }
+            });
+        }));
+        expect(seen).toEqual([[7, 'week']]);
+    });
+
+    it('is held to what the fetcher takes', () =>
+    {
+        // Held to by the type check; never run.
+        const uses = (ok: boolean, name: string, ids: number[]): void =>
+        {
+            createResource(() => (ok ? 'day' : 'week'), async (kind: 'day' | 'week') => kind);
+            createResource(() => ids, async (list) => list.map((id) => id + 1));
+            createResource(async () => [1, 'x'], { initialValue: [] }).data()?.push('y');
+            const posts = async (key: { page: number; sort: 'new' | 'old' }): Promise<string> => `${ key.sort } ${ key.page }`;
+            createResource(() => ({ page: 1, sort: 'new' }), posts);
+            createResource(() => ok && { page: 1, sort: 'new' }, async (key) => posts(key), { name: 'posts' });
+            createResource(() => ({ range: [1, 2] }), async (key: { range: [number, number] }) => key.range[1]);
+            const passed = <S>(source: () => S | AsWritten, load: (key: S) => Promise<string>): Resource<string> => createResource(source, load);
+            passed(() => [1, name], async ([at, text]) => at.toFixed() + text.trim());
+            // What an async fetcher gives is typed as before.
+            createResource(async () => ({ kind: 'a' }), { initialValue: { kind: 'b' } }).data()?.kind.trim();
+            // @ts-expect-error another word
+            createResource(() => ({ page: 1, sort: 'up' }), posts);
+            // @ts-expect-error a wrong pair
+            createResource(() => [name, 1], async ([at, text]: [number, string]) => text + at);
+            // @ts-expect-error nothing for a pair
+            createResource(() => (ok ? [1, name] : []), async ([at, text]: [number, string]) => text + at);
+            // @ts-expect-error text for a number
+            createResource(() => name, async (id: number) => id);
+        };
+        expect(uses).toBeTypeOf('function');
     });
 });
 

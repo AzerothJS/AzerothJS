@@ -28,7 +28,7 @@
  * subtle enough to be worth reading before changing.
  */
 
-import type { Getter } from './types.ts';
+import type { AsWritten, Getter } from './types.ts';
 import { createSignal } from './create-signal.ts';
 import { createSourceKey } from './source-key.ts';
 import { createEffect, routeAsyncError } from './create-effect.ts';
@@ -474,7 +474,7 @@ type StreamTail<S> = Omit<StreamOptions<S>, 'fetcher' | 'source'>;
  * @see {@link createResource} for one-shot fetches.
  */
 export function createStream<S>(
-    source: () => S | false | null | undefined,
+    source: () => S | AsWritten | false | null | undefined,
     fetcher: PositionalSourceFetcher<S>,
     options?: StreamTail<S>
 ): Stream;
