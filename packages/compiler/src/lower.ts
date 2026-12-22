@@ -36,10 +36,10 @@
  * @internal Compiler lowering stage; not part of the package's public API.
  */
 
-import { isWhitespace, findMarkupStart } from './scanner.ts';
+import { findMarkupStart } from './scanner.ts';
 import { parseMarkup, CompileError } from './markup-parser.ts';
 import { hostEventType, bindWriteBack, isBindingAttr, isBranchPosition, isChildResolvedProperty, isTextValueProperty, normalizeLineBreaks, CONTENT_PROPERTIES, BUILTIN_SET as BUILTINS, ONE_ELEMENT_COMPONENTS } from 'azerothjs/semantics';
-import { attributeMarkupContext, loneFunctionChild, withoutSpacing } from './markup-util.ts';
+import { attributeMarkupContext, expressionSpan, loneFunctionChild, withoutSpacing } from './markup-util.ts';
 import type { MarkupContext, MarkupElement, MarkupFragment, MarkupChild, MarkupAttribute, Span } from './types.ts';
 import type { ComponentDecl } from './ast.ts';
 // Type-only (erased at runtime), so the runtime module graph stays acyclic even though analyze imports
@@ -615,25 +615,6 @@ export function renderClone(source: string, span: Span, namespace?: MarkupContex
 /** The inner expression span of an attribute's `{ ... }` value (or spread arg). */
 function attrInnerSpan(source: string, attr: MarkupAttribute): Span
 {
-    const open = source.indexOf('{', attr.start);
-    let start = open + 1;
-    let end = attr.end - 1;
-    const trim = (): void =>
-    {
-        while (start < end && isWhitespace(source[start]))
-        {
-            start++;
-        }
-        while (end > start && isWhitespace(source[end - 1]))
-        {
-            end--;
-        }
-    };
-    trim();
-    if (attr.spread && source.startsWith('...', start))
-    {
-        start += 3;
-        trim();
-    }
-    return { start, end };
+    const inner = expressionSpan(source, source.indexOf('{', attr.start) + 1, attr.end - 1);
+    return attr.spread && source.startsWith('...', inner.start) ? expressionSpan(source, inner.start + 3, attr.end - 1) : inner;
 }

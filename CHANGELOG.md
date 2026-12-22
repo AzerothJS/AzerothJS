@@ -662,6 +662,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   brace in the markup, as in `store page = { title: <b>Hello, world</b>, count: 7 };`. They refused a
   valid module with an error about its markup or its syntax, or missed the rest of the value.
 
+- An attribute's value may end in a line comment, and so may a hole whose value reads no state. What the
+  compiler wrote after the value became part of the comment, so the bundler refused the module with a
+  syntax error in generated code.
+
 - A `state` with options and no value compiles inside a function too, as in
   `state draft with { name: 'draft' };`. It became invalid JavaScript, which the bundler refused.
 

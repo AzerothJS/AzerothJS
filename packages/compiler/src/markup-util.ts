@@ -32,7 +32,7 @@
 import * as ts from 'typescript7/ast';
 import { isBindingAttr, type MarkupContext } from 'azerothjs/semantics';
 import { blankMarkupRegions } from './markup-parser.ts';
-import { attributeParsingContext } from './scanner.ts';
+import { attributeParsingContext, isWhitespace } from './scanner.ts';
 import { parseExpressionSlice } from './ts-slice.ts';
 import type {
     MarkupAttribute,
@@ -115,6 +115,26 @@ function literalKind(code: string): 'callback' | 'thunk' | 'collection' | undefi
         return 'collection';
     }
     return undefined;
+}
+
+/**
+ * The span of an expression in `[start, end)` without the space around it. A line break stays where the expression may
+ * end in a comment, which would take in whatever is written after it.
+ */
+export function expressionSpan(source: string, start: number, end: number): { start: number; end: number }
+{
+    let from = start;
+    let to = end;
+    while (from < to && isWhitespace(source[from]))
+    {
+        from++;
+    }
+    while (to > from && isWhitespace(source[to - 1]))
+    {
+        to--;
+    }
+    const lineBreak = source.slice(from, to).includes('//') ? /\r\n|[\r\n\u2028\u2029]/.exec(source.slice(to, end)) : null;
+    return { start: from, end: lineBreak === null ? to : to + lineBreak.index + lineBreak[0].length };
 }
 
 /** True for a function value, including a render callback containing markup. */
@@ -209,7 +229,8 @@ export function isBareReference(code: string): boolean
  */
 export function wrapDynamic(code: string, isEventHandler: boolean): string
 {
-    const compiled = code.trim();
+    const { start, end } = expressionSpan(code, 0, code.length);
+    const compiled = code.slice(start, end);
     if (
         isEventHandler ||
         isBareReference(compiled) ||

@@ -91,6 +91,7 @@ describe('an error on text the projection wrote', () =>
         ['a wrong binding of checked beside one', '<Odd bind:checked={ on } onChange={ log } />', ['prop-type on'], ['on']],
         ['a wrong call in the body of a handler beside a binding', '<Field bind:value={ name } onInput={ (text) => { Math.abs(text); } } />', ['prop-type text'], ['text']],
         ['a value given an event', '<Moved bind:value={ name } />', ['prop-type name'], ['name']],
+        ['a bound value before a comment', '<Moved bind:value={ name // note\n } />', ['prop-type name // note\n'], ['name // note\n']],
         ['a state given text for a number', '<Text bind:value={ count } />', ['prop-type count'], ['count']],
         ['a field given a number for text', '<Numb bind:value={ login.email } />', ['prop-type login.email'], ['login.email']],
         ['a wrong prop of a component with overloads', '<Either txt="x" />', ['prop-type txt'], ['txt']],

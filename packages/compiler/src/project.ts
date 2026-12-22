@@ -32,9 +32,10 @@
 import type { ComponentDecl, BodyItem } from './ast.ts';
 import type { MarkupElement, MarkupFragment, MarkupChild, MarkupAttribute, Span } from './types.ts';
 
-import { createMarkupSearch, isWhitespace } from './scanner.ts';
+import { createMarkupSearch } from './scanner.ts';
 import { CompileError, parseMarkup, MAX_MARKUP_DEPTH, markupDepthError } from './markup-parser.ts';
 import {
+    expressionSpan,
     attributeMarkupContext,
     walkComponentTags,
     isFunctionLiteral,
@@ -392,13 +393,14 @@ export function generateVirtualCode(source: string): VirtualCode
     const emitWriteBack = (bind: MarkupAttribute): void =>
     {
         const target = attrExprSpan(source, bind);
-        const name = source.slice(target.start, target.end);
+        // A comment may follow it.
+        const name = /^([\p{ID_Continue}$.]+)\s*(?:\/\/.*\s*)?$/u.exec(source.slice(target.start, target.end))?.[1];
         builder.emit('($event): any => ((');
         emitCode(target.start, target.end, 'attribute');
         builder.emit(') = ');
         // The only member a `bind:` may name is a form's field.
-        const field = name.includes('.');
-        if (!/^[\p{ID_Continue}$.]+$/u.test(name) || (!field && startsUntyped(source, name)))
+        const field = name?.includes('.') === true;
+        if (name === undefined || (!field && startsUntyped(source, name)))
         {
             // Nothing else can be bound, which has a finding of its own; and an untyped state may hold any value.
             builder.emit('$event)');
@@ -791,7 +793,7 @@ export function generateVirtualCode(source: string): VirtualCode
                 emitProps(node.attributes, () =>
                 {
                     // A callback the component does not take, or one of another type, is reported over it.
-                    const rendered = trimSpan(source, renderChild.start, renderChild.end);
+                    const rendered = expressionSpan(source, renderChild.start, renderChild.end);
                     builder.standFor(rendered.start, rendered.end, 'attribute', () => builder.emit('children'));
                     if (isForRow)
                     {
@@ -1385,34 +1387,13 @@ function startsUntyped(source: string, name: string): boolean
 /** Trimmed inner span of an attribute whose value is `{expr}`. */
 function attrExprSpan(source: string, attr: MarkupAttribute): Span
 {
-    const open = source.indexOf('{', attr.start);
-    return trimSpan(source, open + 1, attr.end - 1);
+    return expressionSpan(source, source.indexOf('{', attr.start) + 1, attr.end - 1);
 }
 
 /** Trimmed span of the argument of a `{...spread}` attribute. */
 function spreadSpan(source: string, attr: MarkupAttribute): Span
 {
-    const inner = trimSpan(source, attr.start + 1, attr.end - 1);
+    const inner = expressionSpan(source, attr.start + 1, attr.end - 1);
     // Skip a leading `...` so the mapped span covers just the expression.
-    if (source.startsWith('...', inner.start))
-    {
-        return trimSpan(source, inner.start + 3, inner.end);
-    }
-    return inner;
-}
-
-/** Narrows `[start, end)` to exclude surrounding whitespace. */
-function trimSpan(source: string, start: number, end: number): Span
-{
-    let s = start;
-    let e = end;
-    while (s < e && isWhitespace(source[s]))
-    {
-        s++;
-    }
-    while (e > s && isWhitespace(source[e - 1]))
-    {
-        e--;
-    }
-    return { start: s, end: e };
+    return source.startsWith('...', inner.start) ? expressionSpan(source, inner.start + 3, attr.end - 1) : inner;
 }
