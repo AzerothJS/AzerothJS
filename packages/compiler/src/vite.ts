@@ -23,7 +23,7 @@
 
 import { readdirSync, readFileSync, type Dirent } from 'node:fs';
 import { networkInterfaces } from 'node:os';
-import { join, dirname } from 'node:path';
+import { join } from 'node:path';
 
 import type { Logger as ViteLogger, LogLevel as ViteLogLevel, Plugin } from 'vite';
 
@@ -108,9 +108,9 @@ export interface AzerothPluginOptions
      *
      * Set `false` for a client-only app: each compiled component drops its
      * `isStringMode()/isHydrating()` h()-tree branch and emits just the template-clone
-     * path - roughly half the compiled output per component, and the SSR runtime
-     * machinery tree-shakes out of the bundle. Do not disable this if anything in the
-     * app calls `renderToString`/`hydrate`.
+     * path - roughly half the compiled output per component, and the HTML serializer the
+     * other branch needs is no longer imported. Do not disable this if anything in the app
+     * calls `renderToString`/`hydrate`.
      */
     ssr?: boolean;
 
@@ -294,30 +294,6 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
     return {
         name: 'azerothjs',
         enforce: 'pre',
-
-        // Client-only build (`ssr: false`): substitute the reactivity package's internal
-        // render-mode module with its constant-mode client stub. The stub's getters return
-        // literals, so the minifier folds every `if (isStringMode() || isHydrating())`
-        // branch across the runtime and the SSR/hydration machinery those branches
-        // reference drops out of the bundle. Matched by the RELATIVE specifier its
-        // sibling modules use, scoped to the reactivity package's files.
-        ...(options.ssr === false
-            ? {
-                resolveId(source: string, importer: string | undefined): string | null
-                {
-                    if (
-                        (source === './render-mode.js' || source === './render-mode.ts') &&
-                        importer !== undefined &&
-                        /[\\/]reactivity[\\/](dist|src)[\\/]/.test(importer)
-                    )
-                    {
-                        const clientName = source.replace('render-mode', 'render-mode-client');
-                        return join(dirname(importer), clientName);
-                    }
-                    return null;
-                }
-            }
-            : {}),
 
         // Register the extension with Vite's resolver so component imports may
         // omit it (e.g. `import Modal from './modal.component'`). Explicit
