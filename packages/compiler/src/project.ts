@@ -246,7 +246,7 @@ export function generateVirtualCode(source: string): VirtualCode
         for (const c of top)
         {
             emitMarkup(pos, c.start, kind, !statements && pos === start);
-            emitConstruct(c);
+            emitConstruct(c, kind);
             pos = c.end;
         }
         emitMarkup(pos, end, kind, !statements && pos === start);
@@ -812,8 +812,11 @@ export function generateVirtualCode(source: string): VirtualCode
         builder.emit(')');
     }
 
-    /** Rewrites one reactive keyword construct (top-level OR nested) to its type-equivalent TS form. */
-    const emitConstruct = (c: BodyItem): void =>
+    /**
+     * Rewrites one reactive keyword construct (top-level OR nested) to its type-equivalent TS form. `kind` maps its
+     * code as the code around it is mapped, so a block inside an attribute is checked as part of the attribute.
+     */
+    const emitConstruct = (c: BodyItem, kind: MappingKind): void =>
     {
         switch (c.kind)
         {
@@ -832,15 +835,15 @@ export function generateVirtualCode(source: string): VirtualCode
                 {
                     const typeText = nodeText(parsed.type, parsed.sourceFile);
                     builder.emit('let ');
-                    builder.copy(c.nameStart, parsed.mapPos(parsed.type.getEnd()), 'script');
+                    builder.copy(c.nameStart, parsed.mapPos(parsed.type.getEnd()), kind);
                     builder.emit(' = (');
-                    emitCode(parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile)), parsed.mapPos(parsed.initializer.getEnd()));
+                    emitCode(parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile)), parsed.mapPos(parsed.initializer.getEnd()), kind);
                     builder.emit(' as ' + typeText + ');\n');
                 }
                 else
                 {
                     builder.emit('let ');
-                    emitCode(c.nameStart, c.valueEnd);
+                    emitCode(c.nameStart, c.valueEnd, kind);
                     builder.emit(';\n');
                 }
                 return;
@@ -848,7 +851,7 @@ export function generateVirtualCode(source: string): VirtualCode
             case 'derived':
             case 'deferred':
                 builder.emit('const ');
-                emitCode(c.nameStart, c.valueEnd);
+                emitCode(c.nameStart, c.valueEnd, kind);
                 builder.emit(';\n');
                 return;
             case 'form':
@@ -867,7 +870,7 @@ export function generateVirtualCode(source: string): VirtualCode
                 {
                     if (initStart !== null && initEnd !== null)
                     {
-                        emitCode(initStart, initEnd);
+                        emitCode(initStart, initEnd, kind);
                     }
                     else
                     {
@@ -883,7 +886,7 @@ export function generateVirtualCode(source: string): VirtualCode
                     // variable instead.
                     usedRuntime.add(RUNTIME_FN_FIELD_ARRAY);
                     builder.emit('const ');
-                    builder.copy(c.nameStart, c.nameEnd, 'script');
+                    builder.copy(c.nameStart, c.nameEnd, kind);
                     // Wrap with __azRowForm (declared in finalize) so `NAME.rows()` types each row as
                     // `FieldArrayRow<R> & R`. Because a `<For>` render-callback child is contextually typed
                     // from `ForProps<FieldArrayRow<R> & R>`, that `& R` half is what types the row variable's
@@ -895,14 +898,14 @@ export function generateVirtualCode(source: string): VirtualCode
                     if (c.optionsStart !== null && c.optionsEnd !== null)
                     {
                         builder.emit(', ');
-                        emitCode(c.optionsStart + 1, c.optionsEnd - 1);
+                        emitCode(c.optionsStart + 1, c.optionsEnd - 1, kind);
                     }
                     builder.emit(' }));\n');
                     return;
                 }
                 usedRuntime.add(RUNTIME_FN.form);
                 builder.emit('const ');
-                builder.copy(c.nameStart, c.nameEnd, 'script');
+                builder.copy(c.nameStart, c.nameEnd, kind);
                 builder.emit(` = Object.assign(${ RUNTIME_FN.form }({ initial: (`);
                 emitInitial();
                 builder.emit(')');
@@ -912,7 +915,7 @@ export function generateVirtualCode(source: string): VirtualCode
                     // separately-typed object) so `onSubmit`/`validate` get their `values` param contextually
                     // typed as the inferred field shape `T` from `FormConfig<T>`.
                     builder.emit(', ');
-                    emitCode(c.optionsStart + 1, c.optionsEnd - 1);
+                    emitCode(c.optionsStart + 1, c.optionsEnd - 1, kind);
                 }
                 builder.emit(' }), (');
                 emitInitial();
@@ -938,23 +941,23 @@ export function generateVirtualCode(source: string): VirtualCode
                 const valueEnd = parsed?.initializer ? parsed.mapPos(parsed.initializer.getEnd()) : c.valueEnd;
 
                 builder.emit('const ');
-                builder.copy(c.nameStart, c.nameEnd, 'script');
+                builder.copy(c.nameStart, c.nameEnd, kind);
                 builder.emit(` = ${ plan.fn }(`);
                 if (plan.spans?.source && c.optionsStart !== null)
                 {
                     builder.emit('() => (');
-                    emitCode(c.optionsStart + plan.spans.source.start, c.optionsStart + plan.spans.source.end);
+                    emitCode(c.optionsStart + plan.spans.source.start, c.optionsStart + plan.spans.source.end, kind);
                     builder.emit('), ');
                 }
                 if (plan.wrapValue)
                 {
                     builder.emit('() => (');
-                    emitCode(valueStart, valueEnd);
+                    emitCode(valueStart, valueEnd, kind);
                     builder.emit(')');
                 }
                 else
                 {
-                    emitCode(valueStart, valueEnd);
+                    emitCode(valueStart, valueEnd, kind);
                 }
                 if ((plan.rest !== null || plan.opts !== null) && c.optionsStart !== null && c.optionsEnd !== null)
                 {
@@ -968,13 +971,13 @@ export function generateVirtualCode(source: string): VirtualCode
                             {
                                 builder.emit(', ');
                             }
-                            emitCode(c.optionsStart + prop.start, c.optionsStart + prop.end);
+                            emitCode(c.optionsStart + prop.start, c.optionsStart + prop.end, kind);
                         }
                         builder.emit(' }');
                     }
                     else
                     {
-                        emitCode(c.optionsStart, c.optionsEnd);
+                        emitCode(c.optionsStart, c.optionsEnd, kind);
                     }
                 }
                 builder.emit(');\n');
@@ -988,7 +991,7 @@ export function generateVirtualCode(source: string): VirtualCode
                 // callback exactly as the runtime wraps it (`createEffect(() => {...})`), and never leaks into
                 // the component function's own return type.
                 builder.emit('void (() => {');
-                emitCode(c.bodyStart, c.bodyEnd, 'script', true);
+                emitCode(c.bodyStart, c.bodyEnd, kind, true);
                 builder.emit('});\n');
                 return;
             case 'watch':
@@ -1005,16 +1008,16 @@ export function generateVirtualCode(source: string): VirtualCode
                         builder.emit(', ');
                     }
                     builder.emit('() => (');
-                    emitCode(dep.start, dep.end);
+                    emitCode(dep.start, dep.end, kind);
                     builder.emit(')');
                 });
                 builder.emit('], (');
                 if (c.paramsStart !== null && c.paramsEnd !== null)
                 {
-                    builder.copy(c.paramsStart, c.paramsEnd, 'script');
+                    builder.copy(c.paramsStart, c.paramsEnd, kind);
                 }
                 builder.emit(') => {');
-                emitCode(c.bodyStart, c.bodyEnd, 'script', true);
+                emitCode(c.bodyStart, c.bodyEnd, kind, true);
                 builder.emit('});\n');
                 return;
             }
@@ -1098,7 +1101,7 @@ export function generateVirtualCode(source: string): VirtualCode
                 builder.emit(');\n');
                 return;
             }
-            emitConstruct(item);
+            emitConstruct(item, 'script');
         });
         if (param.patternSpan)
         {

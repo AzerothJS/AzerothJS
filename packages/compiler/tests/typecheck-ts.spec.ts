@@ -80,6 +80,16 @@ describe('typeCheckModuleTS - handler type checking (real ts.Program)', () =>
         expect(typeCheckModuleTS(source)).toHaveLength(0);
     });
 
+    it.each(['batch', 'untrack', 'effect', 'cleanup'])('checks a block of %s in a handler as part of the handler', (block) =>
+    {
+        const handler = (body: string): string => `declare function save(id: string): void;\ncomponent C { <button onClick={ () => { ${ block } { ${ body } } } }>x</button> }`;
+        const source = handler('save(5);');
+        expect(typeCheckModuleTS(source).map((d) => [d.code, source.slice(d.start, d.end)])).toEqual([['azeroth/prop-type', '5']]);
+        expect(typeCheckModuleTS(handler("save('a');"))).toEqual([]);
+        // The same block in the component's body is left to azeroth check.
+        expect(typeCheckModuleTS(`declare function save(id: string): void;\ncomponent C { ${ block } { save(5); } <p>x</p> }`)).toEqual([]);
+    });
+
     it('accepts a locally-declared function as a handler', () =>
     {
         const source = `component Counter {

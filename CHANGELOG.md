@@ -482,6 +482,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   passed the build while the same error without a correction failed it, and a misspelled required
   prop left the missing prop unreported too.
 
+- A type error in a `batch`, `untrack`, `effect` or `cleanup` block inside an attribute, such as an
+  event handler, now fails the build like any other in the attribute. The build's type check skipped
+  those blocks: `onClick={ () => save(5) }` failed for a `save` that takes a string, and
+  `onClick={ () => { batch { save(5); } } }` passed.
+
 - `azeroth check` now reports type errors in the `with { }` clause of a `store` or a `selector` where
   they stand, such as `selector picked = id with { equals: 5 }`. It dropped most of them and placed the
   rest at the value before the clause. A valid clause holding markup or a reactive block, such as an
