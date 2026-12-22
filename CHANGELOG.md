@@ -620,6 +620,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   `state user: User = {}` passed it, as did a missing or an undeclared member. In an attribute, such as an
   event handler, a wrong initial value now fails the build too.
 
+- `azeroth check` no longer takes a `state` that starts as `true`, `false` or a member of an enum for one
+  that never changes. Where only a `bind:` on an element writes the state, as in
+  `<input type="checkbox" bind:checked={ on } />`, it refused `on === true`, and `source: on && id`, the
+  documented way for a `resource` to wait.
+
 - The key of a `resource` or a `stream` is typed as its source writes it. In
   `resource page = ([id, tab]) => load(id, tab) with { source: [id, tab] };` TypeScript took the list for an
   array, so `id` and `tab` each had the type of either, and in `source: { page, sort: 'asc' }` it took `sort`

@@ -1,7 +1,8 @@
 // @vitest-environment node
 //
 // The initial value of a typed `state` is checked as that of a plain variable with the same type, while a read before any
-// write keeps the declared type: at run time the state may hold any value of it by then.
+// write keeps the declared type: at run time the state may hold any value of it by then. So does a state without a type
+// that starts as true, false or a member of an enum, which TypeScript would take for that one value.
 import { beforeAll, describe, it, expect } from 'vitest';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -15,6 +16,8 @@ const uri = pathToFileURL(path.join(fixtures, 'TypedState.azeroth')).href;
 const component = (body: string, markup = '<p>x</p>'): string => `interface User { name: string; age: number }
 declare const user: User;
 declare const names: readonly string[];
+declare const byId: (id: number) => Promise<string>;
+export enum Color { Red, Blue }
 export component App<T extends { a: string }>({ given }: { given: T })
 {
     ${ body }
@@ -96,5 +99,26 @@ describe('the initial value of a typed state', () =>
         expect(errors(component("state found: User | null = null; state tab: 'a' | 'b' = 'a';", reads))).toEqual([]);
         // A plain variable is narrowed to its value there.
         expect(errors(component("let found: User | null = null; let tab: 'a' | 'b' = 'a';", reads))).not.toEqual([]);
+    });
+});
+
+describe('a state without a type', () =>
+{
+    // What an element's `bind:` writes is no assignment to TypeScript.
+    it.each([
+        ['starts as false', 'state on = false;', '<input type="checkbox" bind:checked={ on } />{ on === true ? 1 : 2 }'],
+        ['starts as true', 'state on = true;', '<input type="checkbox" bind:checked={ on } />{ on === false ? 1 : 2 }'],
+        ['starts as a member of an enum', 'state color = Color.Red;', '<input bind:value={ color } />{ color === Color.Blue ? 1 : 2 }'],
+        ['is what a source waits for', 'state on = false; state id = 1; resource page = byId with { source: on && id };', '<input type="checkbox" bind:checked={ on } />{ page.data() }{ id }'],
+        ['is what a source written as a pair waits for', "state on = false; resource page = ([id]) => byId(id) with { source: on && [1, 'x'] };", '<input type="checkbox" bind:checked={ on } />{ page.data() }'],
+        ['stands in a function', 'const part = (): boolean => { state on = false; return on === true; };', '<p>{ String(part()) }</p>']
+    ])('may hold any value of its type by the time it is read: it %s', (_what, body, markup) =>
+    {
+        expect(errors(component(body, markup))).toEqual([]);
+    });
+
+    it('has the type of its value', () =>
+    {
+        expect(errors(component('state on = false; const n: number = on;', '<p>{ n }</p>'))).toEqual([["Type 'boolean' is not assignable to type 'number'.", 'n']]);
     });
 });

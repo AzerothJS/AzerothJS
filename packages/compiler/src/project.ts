@@ -29,6 +29,8 @@
  * virtual module type-checks in any `ts.Program` without external setup.
  */
 
+import * as ts from 'typescript7/ast';
+
 import type { ComponentDecl, BodyItem } from './ast.ts';
 import type { MarkupElement, MarkupFragment, MarkupChild, MarkupAttribute, Span } from './types.ts';
 
@@ -929,22 +931,21 @@ export function generateVirtualCode(source: string): VirtualCode
             case 'state':
             {
                 const parsed = parseDeclarationSlice(source, c);
+                const first = parsed?.initializer;
                 builder.emit('let ');
-                if (parsed?.type === undefined || parsed.initializer === undefined)
-                {
-                    emitCode(c.nameStart, c.valueEnd, kind);
-                    builder.emit(';\n');
-                    return;
-                }
                 // A type can start with `<`, as markup does.
-                const typeEnd = parsed.mapPos(parsed.type.getEnd());
+                const typeEnd = first === undefined || parsed?.type === undefined ? c.nameStart : parsed.mapPos(parsed.type.getEnd());
                 builder.copy(c.nameStart, typeEnd, kind);
                 emitCode(typeEnd, c.valueEnd, kind);
+                builder.emit(';\n');
                 // TypeScript narrows a variable to what it was last given, so a read in markup would see the initial value's
                 // type alone, while the state may hold any value of its type by then. An assignment of `any` gives the
-                // declared type back. (An untyped state widens by itself.)
-                usedAny = true;
-                builder.emit(`;\n${ c.name } = __azAny;\n`);
+                // declared type back. Without a type only true, false and a member of an enum need it.
+                if (first !== undefined && (typeEnd !== c.nameStart || first.kind === ts.SyntaxKind.TrueKeyword || first.kind === ts.SyntaxKind.FalseKeyword || ts.isPropertyAccessExpression(first)))
+                {
+                    usedAny = true;
+                    builder.emit(`${ c.name } = __azAny;\n`);
+                }
                 return;
             }
             case 'derived':

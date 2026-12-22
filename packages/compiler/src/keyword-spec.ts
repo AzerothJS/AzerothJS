@@ -148,7 +148,8 @@ export function isFactoryItem<T extends { kind: string }>(item: T): item is Extr
  * place, and covered by the keyword-drift spec - an emitter changing a kind's shape without
  * updating this table fails the drift test.
  *
- *   value-let       - `let NAME: T = init; NAME = any` (state: reads are plain, and have the declared type)
+ *   value-let       - `let NAME: T = init; NAME = any` (state: reads are plain, and have the declared type; without a type
+ *                     the assignment follows only a value TypeScript would take for the only one)
  *   value-const     - `const NAME = init`           (derived/deferred: read-only plain reads)
  *   real-call       - `const NAME = createX(...)`   (factories + watch: the api's inferred type IS the type)
  *   api-and-fields  - `Object.assign(createForm(...), initial)` (form: FormApi<T> & T field sugar)
