@@ -499,6 +499,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   as a prop type error at the place TypeScript reports, unless it stands between the tags of markup
   written there, as in `fallback={ <p>{ value satisfies Row }</p> }`.
 
+- `azeroth check` now reports a type error over an expression that holds markup or a reactive block, such
+  as `(ok ? <p>x</p> : null).textContent`, where the value may be null. It dropped most of these, and
+  placed the rest at the start of the surrounding code.
+
 - `azeroth check` and the build no longer call a failed `satisfies` of your own an event handler
   ("Event handler must be a function"). `azeroth check` now gives TypeScript's own message where
   TypeScript reports it; it used to point at the start of the surrounding code.

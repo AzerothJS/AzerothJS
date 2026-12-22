@@ -265,11 +265,11 @@ function typeScriptDiagnostics(ctx: DocumentContext): Diagnostic[]
             continue;
         }
         let mapped = ctx.virtual.mapping.toOriginalRange(diag.start, diag.start + diag.length);
-        const holding = mapped === null && diag.code === 1360 ? ctx.virtual.mapping.segmentAt(diag.start) : null;
+        const holding = mapped === null ? ctx.virtual.mapping.segmentAt(diag.start) : null;
         if (holding !== null)
         {
-            // An author's `satisfies` whose value TypeScript reports whole, and the value holds markup or
-            // a reactive block, so its range runs into generated text: report the author's text it starts in.
+            // A range that starts in the author's text and runs into generated text, as over an expression
+            // that holds markup or a reactive block: report the author's text it starts in.
             mapped = { start: holding.sourceStart + (diag.start - holding.generatedStart), end: holding.sourceEnd };
         }
         if (mapped === null)

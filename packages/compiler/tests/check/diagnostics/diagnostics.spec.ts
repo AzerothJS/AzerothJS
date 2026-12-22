@@ -160,6 +160,22 @@ describe.each([['TypeScript 6', false], ['TypeScript 7.0', true]] as const)('dia
     });
 });
 
+describe.each([['TypeScript 6', false], ['TypeScript 7.0', true]] as const)('diagnostics: a type error over an expression that holds markup, on %s', (_engine, native) =>
+{
+    it.each([
+        ['a value of the wrong type', 'const f: () => string = () => (ok ? <p>x</p> : null);', 2322, '(ok ?'],
+        ['a member of a value that may be null', 'const v = (ok ? <p>x</p> : null).textContent;', 2531, '(ok ?'],
+        ['an assertion to a type it does not overlap', 'const v = (() => <p>x</p>) as Route;', 2352, '(() =>'],
+        ['an argument', 'take(ok ? <p>x</p> : null);', 2345, 'ok ?'],
+        ['a call no overload matches', 'const v = pick(() => { untrack { void 0; } });', 2769, '() => {']
+    ])('is reported where it starts: %s', (_, statement, code, text) =>
+    {
+        const source = `interface Route { path: string }\ndeclare const ok: boolean;\ndeclare function take(value: string): void;\ndeclare function pick(value: string): void;\ndeclare function pick(value: number): void;\nexport component App { ${ statement } <p>x</p> }`;
+        const found = diagnose('Over.azeroth', source, native).filter((d) => d.severity === 1);
+        expect(found.map((d) => [d.code, d.range.start])).toEqual([[code, { line: 5, character: source.split('\n')[5]!.indexOf(text) }]]);
+    });
+});
+
 describe('diagnostics: content the parser reads as text', () =>
 {
     const source = [
