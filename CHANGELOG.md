@@ -642,7 +642,9 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - A mistake in markup nested in a hole, an attribute or an option, such as a wrong closing tag, is reported
   where it is. Its place was counted from the start of the expression around it, so the build and the dev
   server pointed at unrelated text near the top of the file. A tag with no closing tag after it is
-  reported where it opens, not at the end of the file.
+  reported where it opens, not at the end of the file, and so is one left open inside a hole or an
+  attribute, such as a forgotten `</li>` in a list: the element around it, or a comment further down, was
+  blamed.
 
 - A type error in a `batch`, `untrack`, `effect` or `cleanup` block inside an attribute, such as an
   event handler, now fails the build like any other in the attribute. The build's type check skipped

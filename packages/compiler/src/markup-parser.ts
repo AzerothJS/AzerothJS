@@ -145,10 +145,17 @@ class MarkupParser
 
     public pos: number;
 
-    constructor(src: string, pos: number)
+    /** The holes and attribute expressions read so far. */
+    readonly #expressions: { start: number; end: number; context: MarkupContext | undefined }[] = [];
+
+    /** Whether a `}` in text ends its element, see {@link firstMistake}. */
+    readonly #braceEnds: boolean;
+
+    constructor(src: string, pos: number, braceEnds = false)
     {
         this.#src = src;
         this.pos = pos;
+        this.#braceEnds = braceEnds;
     }
 
     /** Entry point; `pos` must be at the opening `<`. */
@@ -157,9 +164,37 @@ class MarkupParser
         return this.#parseElement(parentNamespace);
     }
 
+    /** The first mistake in markup inside the expressions read so far, null where there is none. */
+    public nestedMistake(): CompileError | null
+    {
+        for (const { start, end, context } of this.#expressions)
+        {
+            const search = createMarkupSearch(this.#src, start, end, true);
+            let at = search(start);
+            while (at !== -1)
+            {
+                const nested = firstMistake(this.#src, at, context);
+                if (nested.mistake !== null)
+                {
+                    return nested.mistake;
+                }
+                at = search(nested.end);
+            }
+        }
+        return null;
+    }
+
     #peek(offset = 0): string
     {
         return this.#src[this.pos + offset] ?? '';
+    }
+
+    /** The offset just past the `{ ... }` at `pos`. */
+    #expressionEnd(context: MarkupContext | undefined): number
+    {
+        const end = skipBalanced(this.#src, this.pos, context);
+        this.#expressions.push({ start: this.pos + 1, end, context });
+        return end;
     }
 
     #skipWs(): void
@@ -380,7 +415,7 @@ class MarkupParser
                 {
                     this.committed = true;
                 }
-                const end = skipBalanced(this.#src, this.pos, attributeParsingContext(isComponent, null, context));
+                const end = this.#expressionEnd(attributeParsingContext(isComponent, null, context));
                 const inner = this.#src.slice(this.pos + 1, end - 1).trim();
                 this.pos = end;
                 const code = inner.startsWith('...') ? inner.slice(3).trim() : inner;
@@ -425,7 +460,7 @@ class MarkupParser
 
             if (valueChar === '{')
             {
-                const end = skipBalanced(this.#src, this.pos, attributeParsingContext(isComponent, name, context));
+                const end = this.#expressionEnd(attributeParsingContext(isComponent, name, context));
                 const code = this.#src.slice(this.pos + 1, end - 1).trim();
                 this.pos = end;
                 attrs.push({
@@ -497,7 +532,7 @@ class MarkupParser
         while (this.pos < this.#src.length)
         {
             // Closing tag -> stop.
-            if (this.#peek() === '<' && this.#peek(1) === '/')
+            if ((this.#peek() === '<' && this.#peek(1) === '/') || this.#atEndingBrace())
             {
                 break;
             }
@@ -520,7 +555,7 @@ class MarkupParser
             if (this.#peek() === '{')
             {
                 const start = this.pos;
-                const end = skipBalanced(this.#src, this.pos, parent);
+                const end = this.#expressionEnd(parent);
                 const code = this.#src.slice(this.pos + 1, end - 1);
                 this.pos = end;
                 // Drop comment-only / empty holes (e.g. `{/* note */}`).
@@ -541,11 +576,16 @@ class MarkupParser
         return children;
     }
 
+    #atEndingBrace(): boolean
+    {
+        return this.#braceEnds && this.#peek() === '}';
+    }
+
     /** Reads raw text up to the next `<` or `{`, normalised the usual way. */
     #readText(): MarkupText | null
     {
         const start = this.pos;
-        while (this.pos < this.#src.length && this.#peek() !== '<' && this.#peek() !== '{')
+        while (this.pos < this.#src.length && this.#peek() !== '<' && this.#peek() !== '{' && !this.#atEndingBrace())
         {
             this.pos++;
         }
@@ -660,16 +700,16 @@ class MarkupParser
             this.committed = true;
         }
         this.#skipWs();
-        if (tag !== '')
+        const named = isIdentStart(this.#peek());
+        const closing = named ? this.#readTagName() : '';
+        if (closing !== tag)
         {
-            const closing = this.#readTagName();
-            if (closing !== tag)
-            {
-                throw new CompileError(
-                    `Mismatched closing tag: expected </${ tag }> but found </${ closing }>`,
-                    this.pos
-                );
-            }
+            throw new CompileError(
+                named || this.#peek() === '>'
+                    ? `Mismatched closing tag: expected </${ tag }> but found </${ closing }>`
+                    : `Expected a closing </${ tag }>`,
+                this.pos
+            );
         }
         this.#skipWs();
         this.#expect('>');
@@ -715,10 +755,40 @@ export function parseMarkup(src: string, start: number, parentNamespace?: Markup
         // on malformed markup while still falling back for an ambiguous TS cast/generic.
         if (err instanceof CompileError)
         {
-            err.committed = parser.committed;
+            const { mistake } = firstMistake(src, start, parentNamespace);
+            // One at the end of the file tells less than where the element opens.
+            const first = mistake === null || mistake.offset >= src.length ? err : mistake;
+            first.committed = parser.committed;
+            throw first;
         }
         throw err;
     }
+}
+
+/**
+ * The first mistake in markup that did not parse, and where a second reading of it ends. A tag left open in a hole or an
+ * attribute swallows what follows, so the parse fails further on, at an element that is not at fault. This reading looks
+ * into every expression, and ends an element at a `}` in its text, where the code around the markup goes on. Text may
+ * hold a `}`, so markup that parses is never read this way.
+ */
+function firstMistake(src: string, start: number, context: MarkupContext | undefined): { mistake: CompileError | null; end: number }
+{
+    const parser = new MarkupParser(src, start, true);
+    let own: CompileError | null = null;
+    try
+    {
+        parser.parse(context);
+    }
+    catch (error)
+    {
+        rethrowParseServerError(error);
+        if (!(error instanceof CompileError))
+        {
+            throw error;
+        }
+        own = error;
+    }
+    return { mistake: parser.nestedMistake() ?? own, end: parser.pos };
 }
 
 /**
