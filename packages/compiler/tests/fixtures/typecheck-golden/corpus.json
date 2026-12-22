@@ -1804,5 +1804,1127 @@
   "id": "satisfies:ref-in-value",
   "source": "interface Need { a: string; b: string }\ndeclare const port: { a: number };\ndeclare const ok: boolean;\nexport component App { <button ref={ ok ? { current: null, extra: 1 } : { current: null } }>x</button> }\n",
   "fileName": "/virtual/satisfies-ref-in-value.azeroth"
+ },
+ {
+  "id": "relation:argument-parens-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => six(({})) }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:argument-parens-readonly",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => nums(((ro))) }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:argument-satisfies-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => six({} satisfies {}) }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:argument-as-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => six({} as {}) }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:argument-comma-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => six((0, {})) }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:argument-conditional-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => six(flag ? {} : {}) }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:argument-nullish-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => six(maybe ?? {}) }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:argument-new-parens-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => new Box(({})) }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:argument-tagged-parens-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => tag`${ ({}) }` }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:argument-tagged-readonly",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => tagged`${ ro }` }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:argument-comment-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => six(/* the options */ {}) }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:argument-ogham-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => six(\u1680{}) }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:satisfies-two",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => ({} satisfies Two) }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:type-argument-one",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => make<{}>() }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:type-argument-two",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => makeTwo<{}>() }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:type-argument-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => makeSix<{}>() }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:this-context-one",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => loose.m() }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:this-context-two",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => loose.n() }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:this-context-parens",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent App {\n    <button onClick={ () => (loose.m)() }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:argument-parens-six-prop",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent Child(props: { v: object }) {\n    <p>x</p>\n}\ncomponent App {\n    <Child v={ six(({})) as unknown as object } />\n}\n"
+ },
+ {
+  "id": "relation:type-argument-prop",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Two { a: string; b: string }\ninterface One { a: string }\ndeclare function six(x: Six): void;\ndeclare function nums(x: number[]): void;\ndeclare const ro: readonly number[];\ndeclare const maybe: {} | undefined;\ndeclare const flag: boolean;\ndeclare class Box { constructor(x: Six); }\ndeclare function tag(s: TemplateStringsArray, x: Six): void;\ndeclare function tagged(s: TemplateStringsArray, x: number[]): void;\ndeclare function make<T extends One>(): T;\ndeclare function makeTwo<T extends Two>(): T;\ndeclare function makeSix<T extends Six>(): T;\ndeclare const holder: { m(this: One): void; n(this: Two): void };\nconst loose = { m: holder.m, n: holder.n };\ncomponent Child(props: { v: object }) {\n    <p>x</p>\n}\ncomponent App {\n    <Child v={ make<{ b: number }>() } />\n}\n"
+ },
+ {
+  "id": "probe:overload-component-arguments",
+  "source": "function Pick(props: { kind: 'a'; a: number }): HTMLElement;\nfunction Pick(props: { kind: 'b'; b: string }): HTMLElement;\nfunction Pick(props: { kind: string }): HTMLElement { return document.createElement('p'); }\ncomponent App {\n    <Pick kind=\"a\" a=\"x\" />\n}\n"
+ },
+ {
+  "id": "probe:overload-handler-arguments",
+  "source": "declare function ov(a: string, b: number): void;\ndeclare function ov(a: number, b: string): void;\ncomponent App {\n    <button onClick={ () => ov(1, 1) }>x</button>\n}\n"
+ },
+ {
+  "id": "probe:resolve-d-azeroth",
+  "source": "import { Decl } from './Decl.d.azeroth';\ncomponent App {\n    <Decl n=\"x\" />\n}\n",
+  "fileName": "/res/App.azeroth",
+  "files": {
+   "/res/Decl.d.azeroth": "export component Decl(props: { n: number }) {\n    <p>x</p>\n}\n"
+  }
+ },
+ {
+  "id": "ext:default-assignment",
+  "source": "import Panel from './Panel';\ncomponent App {\n    <Panel title={ 1 } />\n}",
+  "fileName": "/ext/App.azeroth",
+  "files": {
+   "/ext/Panel.azeroth": "component Panel(props: { title: string }) {\n    <h2>{ props.title }</h2>\n}\nexport default Panel;\n"
+  }
+ },
+ {
+  "id": "ext:default-in-list",
+  "source": "import Panel from './Panel';\ncomponent App {\n    <Panel title={ 1 } />\n}",
+  "fileName": "/ext/App.azeroth",
+  "files": {
+   "/ext/Panel.azeroth": "export component Panel(props: { title: string }) {\n    <h2>{ props.title }</h2>\n}\nexport { Panel as default };\n"
+  }
+ },
+ {
+  "id": "ext:default-namespace",
+  "source": "import Kit from './Kit';\nconst Inner = Kit.Inner;\ncomponent App {\n    <Inner n=\"x\" />\n}",
+  "fileName": "/ext/App.azeroth",
+  "files": {
+   "/ext/Kit.azeroth": "export * as default from './Inner.azeroth';\nexport component Unused {\n    <p>x</p>\n}\n",
+   "/ext/Inner.azeroth": "export component Inner(props: { n: number }) {\n    <p>x</p>\n}\n"
+  }
+ },
+ {
+  "id": "standin:raw-noncharacter",
+  "source": "component Card(props: { n: 'x' }) {\n    <p>x</p>\n}\ncomponent App {\n    <Card n=\"\ufdd0\" />\n    <Card n=\"\ud800\" />\n}\n"
+ },
+ {
+  "id": "standin:escaped-noncharacter",
+  "source": "component Card(props: { n: 'x' }) {\n    <p>x</p>\n}\ncomponent App {\n    <Card n={ '\\uFDD0' } />\n    <Card n=\"\ud800\" />\n}\n"
+ },
+ {
+  "id": "relation:tagged-class-attribute",
+  "source": "function cx(strings: string[], ...values: unknown[]): string { return strings.join(\"\"); }\nexport component C {\n    <p class={cx`card ${ \"on\" }`}>x</p>\n}\n"
+ },
+ {
+  "id": "relation:tagged-component-prop",
+  "source": "function cx(strings: string[], ...values: unknown[]): string { return strings.join(\"\"); }\ncomponent Child(props: { label: string; v?: unknown }) { <p>{props.label}</p> }\nexport component C {\n    <Child label={cx`card`} />\n}\n"
+ },
+ {
+  "id": "relation:tagged-in-handler",
+  "source": "function cx(strings: string[], ...values: unknown[]): string { return strings.join(\"\"); }\nexport component C {\n    <button onClick={() => console.log(cx`clicked`)}>x</button>\n}\n"
+ },
+ {
+  "id": "relation:tagged-substitution-control",
+  "source": "function t(s: TemplateStringsArray, n: number): string { return \"\"; }\nexport component C {\n    <p class={t`a ${ \"x\" }`}>x</p>\n}\n"
+ },
+ {
+  "id": "relation:default-host-handler",
+  "source": "export component C {\n    <button onClick={<T extends { a: string } = {}>() => 0}>x</button>\n}\n"
+ },
+ {
+  "id": "relation:default-component-prop",
+  "source": "component Child(props: { label: string; v?: unknown }) { <p>{props.label}</p> }\nexport component C {\n    <Child label=\"x\" v={<T extends { a: string } = {}>() => 0} />\n}\n"
+ },
+ {
+  "id": "relation:default-two-missing",
+  "source": "export component C {\n    <button onClick={<T extends { a: string; b: string } = {}>() => 0}>x</button>\n}\n"
+ },
+ {
+  "id": "relation:default-in-handler-body",
+  "source": "export component C {\n    <button onClick={() => { const pick = <K extends { id: number } = {}>(k?: K) => k; pick(); }}>x</button>\n}\n"
+ },
+ {
+  "id": "relation:using-host-handler",
+  "source": "function acquire() { return { release() {} }; }\nexport component C {\n    <button onClick={() => { using lock = acquire(); }}>x</button>\n}\n"
+ },
+ {
+  "id": "relation:using-component-prop",
+  "source": "component Child(props: { label: string; v?: unknown }) { <p>{props.label}</p> }\nfunction acquire() { return { release() {} }; }\nexport component C {\n    <Child label=\"x\" v={() => { using lock = acquire(); }} />\n}\n"
+ },
+ {
+  "id": "relation:using-parenthesized",
+  "source": "function acquire() { return { release() {} }; }\nexport component C {\n    <button onClick={() => { using lock = (acquire()); }}>x</button>\n}\n"
+ },
+ {
+  "id": "relation:using-satisfies-passing",
+  "source": "function acquire() { return { release() {} }; }\nexport component C {\n    <button onClick={() => { using lock = acquire() satisfies object; }}>x</button>\n}\n"
+ },
+ {
+  "id": "relation:using-satisfies-failing",
+  "source": "export component C {\n    <button onClick={() => { using lock = ({}) satisfies { a: string }; }}>x</button>\n}\n"
+ },
+ {
+  "id": "relation:this-plain",
+  "source": "interface One { a: string }\ninterface Two { a: string; b: string }\ndeclare const holder: { m(this: One): void; dec(this: One, value: unknown, context: ClassDecoratorContext): void };\nconst loose = { m: holder.m, dec: holder.dec };\ndeclare function take(v: unknown): void;\ndeclare function tagOne(this: One, s: TemplateStringsArray): void;\nconst tagger = { t: tagOne };\ntype MakeTwo<T extends Two> = { v?: T };\ncomponent App {\n    <button onClick={ () => loose.m() }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:control-arg-one",
+  "source": "interface One { a: string }\ninterface Two { a: string; b: string }\ndeclare const holder: { m(this: One): void; dec(this: One, value: unknown, context: ClassDecoratorContext): void };\nconst loose = { m: holder.m, dec: holder.dec };\ndeclare function take(v: unknown): void;\ndeclare function tagOne(this: One, s: TemplateStringsArray): void;\nconst tagger = { t: tagOne };\ntype MakeTwo<T extends Two> = { v?: T };\ncomponent App {\n    <button onClick={ () => ((x: One) => x)({}) }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:this-element-access",
+  "source": "interface One { a: string }\ninterface Two { a: string; b: string }\ndeclare const holder: { m(this: One): void; dec(this: One, value: unknown, context: ClassDecoratorContext): void };\nconst loose = { m: holder.m, dec: holder.dec };\ndeclare function take(v: unknown): void;\ndeclare function tagOne(this: One, s: TemplateStringsArray): void;\nconst tagger = { t: tagOne };\ntype MakeTwo<T extends Two> = { v?: T };\ncomponent App {\n    <button onClick={ () => loose['m']() }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:this-callee-as",
+  "source": "interface One { a: string }\ninterface Two { a: string; b: string }\ndeclare const holder: { m(this: One): void; dec(this: One, value: unknown, context: ClassDecoratorContext): void };\nconst loose = { m: holder.m, dec: holder.dec };\ndeclare function take(v: unknown): void;\ndeclare function tagOne(this: One, s: TemplateStringsArray): void;\nconst tagger = { t: tagOne };\ntype MakeTwo<T extends Two> = { v?: T };\ncomponent App {\n    <button onClick={ () => (loose.m as typeof loose.m)() }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:this-callee-satisfies",
+  "source": "interface One { a: string }\ninterface Two { a: string; b: string }\ndeclare const holder: { m(this: One): void; dec(this: One, value: unknown, context: ClassDecoratorContext): void };\nconst loose = { m: holder.m, dec: holder.dec };\ndeclare function take(v: unknown): void;\ndeclare function tagOne(this: One, s: TemplateStringsArray): void;\nconst tagger = { t: tagOne };\ntype MakeTwo<T extends Two> = { v?: T };\ncomponent App {\n    <button onClick={ () => (loose.m satisfies typeof loose.m)() }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:this-callee-nonnull",
+  "source": "interface One { a: string }\ninterface Two { a: string; b: string }\ndeclare const holder: { m(this: One): void; dec(this: One, value: unknown, context: ClassDecoratorContext): void };\nconst loose = { m: holder.m, dec: holder.dec };\ndeclare function take(v: unknown): void;\ndeclare function tagOne(this: One, s: TemplateStringsArray): void;\nconst tagger = { t: tagOne };\ntype MakeTwo<T extends Two> = { v?: T };\ncomponent App {\n    <button onClick={ () => loose.m!() }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:this-tagged",
+  "source": "interface One { a: string }\ninterface Two { a: string; b: string }\ndeclare const holder: { m(this: One): void; dec(this: One, value: unknown, context: ClassDecoratorContext): void };\nconst loose = { m: holder.m, dec: holder.dec };\ndeclare function take(v: unknown): void;\ndeclare function tagOne(this: One, s: TemplateStringsArray): void;\nconst tagger = { t: tagOne };\ntype MakeTwo<T extends Two> = { v?: T };\ncomponent App {\n    <button onClick={ () => tagger.t`x` }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:this-call-as-argument",
+  "source": "interface One { a: string }\ninterface Two { a: string; b: string }\ndeclare const holder: { m(this: One): void; dec(this: One, value: unknown, context: ClassDecoratorContext): void };\nconst loose = { m: holder.m, dec: holder.dec };\ndeclare function take(v: unknown): void;\ndeclare function tagOne(this: One, s: TemplateStringsArray): void;\nconst tagger = { t: tagOne };\ntype MakeTwo<T extends Two> = { v?: T };\ncomponent App {\n    <button onClick={ () => take(loose.m()) }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:this-call-as-argument-parens",
+  "source": "interface One { a: string }\ninterface Two { a: string; b: string }\ndeclare const holder: { m(this: One): void; dec(this: One, value: unknown, context: ClassDecoratorContext): void };\nconst loose = { m: holder.m, dec: holder.dec };\ndeclare function take(v: unknown): void;\ndeclare function tagOne(this: One, s: TemplateStringsArray): void;\nconst tagger = { t: tagOne };\ntype MakeTwo<T extends Two> = { v?: T };\ncomponent App {\n    <button onClick={ () => take((loose.m())) }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:satisfies-type-argument-two",
+  "source": "interface One { a: string }\ninterface Two { a: string; b: string }\ndeclare const holder: { m(this: One): void; dec(this: One, value: unknown, context: ClassDecoratorContext): void };\nconst loose = { m: holder.m, dec: holder.dec };\ndeclare function take(v: unknown): void;\ndeclare function tagOne(this: One, s: TemplateStringsArray): void;\nconst tagger = { t: tagOne };\ntype MakeTwo<T extends Two> = { v?: T };\ncomponent App {\n    <button onClick={ () => ({}) satisfies MakeTwo<{}> }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:satisfies-control-two",
+  "source": "interface One { a: string }\ninterface Two { a: string; b: string }\ndeclare const holder: { m(this: One): void; dec(this: One, value: unknown, context: ClassDecoratorContext): void };\nconst loose = { m: holder.m, dec: holder.dec };\ndeclare function take(v: unknown): void;\ndeclare function tagOne(this: One, s: TemplateStringsArray): void;\nconst tagger = { t: tagOne };\ntype MakeTwo<T extends Two> = { v?: T };\ncomponent App {\n    <button onClick={ () => ({}) satisfies Two }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:satisfies-outer-prop-return-one",
+  "source": "interface One { a: string }\ncomponent Child(props: { make: () => One }) { <p>x</p> }\nexport component C {\n    <Child make={() => ({}) satisfies object} />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-outer-prop-return-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ncomponent Child(props: { make: () => Six }) { <p>x</p> }\nexport component C {\n    <Child make={() => ({}) satisfies object} />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-outer-prop-return-readonly",
+  "source": "declare const list: readonly number[];\ncomponent Child(props: { items: () => number[] }) { <p>x</p> }\nexport component C {\n    <Child items={() => list satisfies readonly number[]} />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-own-failure",
+  "source": "interface One { a: string }\ncomponent Child(props: { v: object }) { <p>x</p> }\nexport component C {\n    <Child v={({}) satisfies One} />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-declared-return",
+  "source": "interface One { a: string }\ncomponent Child(props: { make: () => One }) { <p>x</p> }\nexport component C {\n    <Child make={(): One => ({}) satisfies object} />\n}\n"
+ },
+ {
+  "id": "relation:tagged-six-object",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nfunction t6(strings: Six, ...values: unknown[]): string { return \"\"; }\nexport component C {\n    <p class={t6`x`}>x</p>\n}\n"
+ },
+ {
+  "id": "relation:tagged-one-missing",
+  "source": "interface One { a: string }\nfunction t1(strings: One, ...values: unknown[]): string { return \"\"; }\nexport component C {\n    <p class={t1`x`}>x</p>\n}\n"
+ },
+ {
+  "id": "relation:satisfies-both-fail",
+  "source": "interface One { a: string }\ninterface Two { a: string; b: string }\ncomponent Child(props: { make: () => One }) { <p>x</p> }\nexport component C {\n    <Child make={() => ({}) satisfies Two} />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-both-fail-same-type",
+  "source": "interface One { a: string }\ninterface Two { a: string; b: string }\ncomponent Child(props: { make: () => One }) { <p>x</p> }\nexport component C {\n    <Child make={() => ({}) satisfies One} />\n}\n"
+ },
+ {
+  "id": "suggest:persian-extra-letter",
+  "source": "component Child(props: { v: '\u0686\u067e' | '\u0631\u0627\u0633\u062a' }) { <p>x</p> }\nexport component C {\n    <Child v={'\u0686\u067e\u0647'} />\n}\n"
+ },
+ {
+  "id": "suggest:cyrillic-extra-letter",
+  "source": "component Child(props: { v: '\u0434\u0430' | '\u043d\u0435\u0442' }) { <p>x</p> }\nexport component C {\n    <Child v={'\u0434\u0430\u0436'} />\n}\n"
+ },
+ {
+  "id": "suggest:emoji-prefix",
+  "source": "component Child(props: { v: '\u2705done' | '\u274cfail' }) { <p>x</p> }\nexport component C {\n    <Child v={'\ud83d\ude00done'} />\n}\n"
+ },
+ {
+  "id": "suggest:persian-missing-letter",
+  "source": "component Child(props: { v: '\u062a\u0648\u0645\u0627\u0646' | '\u0631\u06cc\u0627\u0644' }) { <p>x</p> }\nexport component C {\n    <Child v={'\u062a\u0645\u0627\u0646'} />\n}\n"
+ },
+ {
+  "id": "suggest:cyrillic-typo",
+  "source": "component Child(props: { v: '\u043b\u0435\u0432\u043e' | '\u043f\u0440\u0430\u0432\u043e' }) { <p>x</p> }\nexport component C {\n    <Child v={'\u043b\u0435\u0432\u0436'} />\n}\n"
+ },
+ {
+  "id": "suggest:latin-near-miss",
+  "source": "component Child(props: { v: 'left' | 'right' }) { <p>x</p> }\nexport component C {\n    <Child v={'lefte'} />\n}\n"
+ },
+ {
+  "id": "suggest:latin-far",
+  "source": "component Child(props: { v: 'left' | 'right' }) { <p>x</p> }\nexport component C {\n    <Child v={'up'} />\n}\n"
+ },
+ {
+  "id": "probe:escape-message",
+  "source": "component Child(props: { v: number }) { <p>x</p> }\nexport component C {\n    <Child v={'\\uD800'} />\n}\n"
+ },
+ {
+  "id": "probe:escape-pair-control",
+  "source": "component Child(props: { v: number }) { <p>x</p> }\nexport component C {\n    <Child v={'\\uD83D\\uDE00'} />\n}\n"
+ },
+ {
+  "id": "probe:escape-two-differ",
+  "source": "type A = '\\uD800';\ncomponent Child(props: { v: A }) { <p>x</p> }\nexport component C {\n    <Child v={'\\uD801'} />\n}\n"
+ },
+ {
+  "id": "probe:escape-versus-replacement",
+  "source": "type A = '\\uFFFD';\ncomponent Child(props: { v: A }) { <p>x</p> }\nexport component C {\n    <Child v={'\\uD800'} />\n}\n"
+ },
+ {
+  "id": "probe:escape-braced-differ",
+  "source": "type A = '\\u{D800}';\ncomponent Child(props: { v: A }) { <p>x</p> }\nexport component C {\n    <Child v={'\\u{DC00}'} />\n}\n"
+ },
+ {
+  "id": "probe:escape-template-differ",
+  "source": "type A = `\\uD800`;\ncomponent Child(props: { v: A }) { <p>x</p> }\nexport component C {\n    <Child v={`\\uD801`} />\n}\n"
+ },
+ {
+  "id": "probe:escape-union",
+  "source": "type K = '\\uD800' | '\\uD801';\ncomponent Child(props: { k: K }) { <p>x</p> }\nexport component C {\n    <Child k={'\\uD802'} />\n}\n"
+ },
+ {
+  "id": "standin:braced-escape-noncharacter",
+  "source": "type A = '\\u{FDD0}';\ncomponent Child(props: { v: A }) { <p>x</p> }\nexport component C {\n    <Child v=\"\ud800\" />\n}\n"
+ },
+ {
+  "id": "ext:default-string-name",
+  "source": "import Panel from './Panel';\ncomponent App {\n    <Panel title={ 1 } />\n}",
+  "fileName": "/ext/App.azeroth",
+  "files": {
+   "/ext/Panel.azeroth": "export component Panel(props: { title: string }) {\n    <h2>{ props.title }</h2>\n}\nexport { Panel as \"default\" };\n"
+  }
+ },
+ {
+  "id": "probe:grammar-jsdoc-unknown",
+  "source": "export component C {\n    <button onClick={ (e: ?) => 0 }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:using-statement-end",
+  "source": "function acquire() { return { release() {} }; }\nexport component C {\n    <button onClick={() => { using lock = acquire() }}>x</button>\n}\n"
+ },
+ {
+  "id": "relation:this-statement-start",
+  "source": "interface One { a: string }\ninterface Two { a: string; b: string }\ndeclare const holder: { m(this: One): void; dec(this: One, value: unknown, context: ClassDecoratorContext): void };\nconst loose = { m: holder.m, dec: holder.dec };\ndeclare function take(v: unknown): void;\ndeclare function tagOne(this: One, s: TemplateStringsArray): void;\nconst tagger = { t: tagOne };\ntype MakeTwo<T extends Two> = { v?: T };\ncomponent App {\n    <button onClick={ () => {loose.m()} }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:satisfies-alias-attribute",
+  "source": "interface Config { name: string; port: number }\ntype Settings = Config;\ninterface Opts<T = string> { v: T; w: T }\nconst defaults = { name: '', port: 0 };\ndeclare const ids: readonly number[];\ncomponent Child(props: { make: () => unknown }) { <p>x</p> }\nexport component App {\n    <Child make={() => ({ name: 'x' }) satisfies Settings} />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-array-readonly-attribute",
+  "source": "interface Config { name: string; port: number }\ntype Settings = Config;\ninterface Opts<T = string> { v: T; w: T }\nconst defaults = { name: '', port: 0 };\ndeclare const ids: readonly number[];\ncomponent Child(props: { make: () => unknown }) { <p>x</p> }\nexport component App {\n    <Child make={() => ids satisfies Array<number>} />\n}\n"
+ },
+ {
+  "id": "relation:computed-const-key",
+  "source": "interface Cell { label: string; value: string }\ninterface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nconst KEY = 'name' as const;\nenum Field { Name = 'name' }\ndeclare const SYM: unique symbol;\ndeclare function save(o: { name: Cell }): void;\ndeclare const inner: Generator<number, void, Cell>;\ndeclare const holder: { m(this: Cell): void; g<T>(this: Cell, x?: T): void };\ncomponent Child(props: { cfg: { name: Cell } }) { <p>x</p> }\ncomponent Child6(props: { cfg: { name: Six } }) { <p>x</p> }\ncomponent ChildSym(props: { cfg: { [SYM]: Cell } }) { <p>x</p> }\nexport component App {\n    <Child cfg={{ [KEY]: { label: 'x' } }} />\n}\n"
+ },
+ {
+  "id": "relation:computed-enum-key",
+  "source": "interface Cell { label: string; value: string }\ninterface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nconst KEY = 'name' as const;\nenum Field { Name = 'name' }\ndeclare const SYM: unique symbol;\ndeclare function save(o: { name: Cell }): void;\ndeclare const inner: Generator<number, void, Cell>;\ndeclare const holder: { m(this: Cell): void; g<T>(this: Cell, x?: T): void };\ncomponent Child(props: { cfg: { name: Cell } }) { <p>x</p> }\ncomponent Child6(props: { cfg: { name: Six } }) { <p>x</p> }\ncomponent ChildSym(props: { cfg: { [SYM]: Cell } }) { <p>x</p> }\nexport component App {\n    <Child cfg={{ [Field.Name]: { label: 'x' } }} />\n}\n"
+ },
+ {
+  "id": "relation:computed-symbol-key",
+  "source": "interface Cell { label: string; value: string }\ninterface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nconst KEY = 'name' as const;\nenum Field { Name = 'name' }\ndeclare const SYM: unique symbol;\ndeclare function save(o: { name: Cell }): void;\ndeclare const inner: Generator<number, void, Cell>;\ndeclare const holder: { m(this: Cell): void; g<T>(this: Cell, x?: T): void };\ncomponent Child(props: { cfg: { name: Cell } }) { <p>x</p> }\ncomponent Child6(props: { cfg: { name: Six } }) { <p>x</p> }\ncomponent ChildSym(props: { cfg: { [SYM]: Cell } }) { <p>x</p> }\nexport component App {\n    <ChildSym cfg={{ [SYM]: { label: 'x' } }} />\n}\n"
+ },
+ {
+  "id": "relation:computed-key-in-handler-call",
+  "source": "interface Cell { label: string; value: string }\ninterface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nconst KEY = 'name' as const;\nenum Field { Name = 'name' }\ndeclare const SYM: unique symbol;\ndeclare function save(o: { name: Cell }): void;\ndeclare const inner: Generator<number, void, Cell>;\ndeclare const holder: { m(this: Cell): void; g<T>(this: Cell, x?: T): void };\ncomponent Child(props: { cfg: { name: Cell } }) { <p>x</p> }\ncomponent Child6(props: { cfg: { name: Six } }) { <p>x</p> }\ncomponent ChildSym(props: { cfg: { [SYM]: Cell } }) { <p>x</p> }\nexport component App {\n    <button onClick={() => save({ [KEY]: { label: 'x' } })}>x</button>\n}\n"
+ },
+ {
+  "id": "relation:computed-key-host-attribute",
+  "source": "interface Cell { label: string; value: string }\ninterface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nconst KEY = 'name' as const;\nenum Field { Name = 'name' }\ndeclare const SYM: unique symbol;\ndeclare function save(o: { name: Cell }): void;\ndeclare const inner: Generator<number, void, Cell>;\ndeclare const holder: { m(this: Cell): void; g<T>(this: Cell, x?: T): void };\ncomponent Child(props: { cfg: { name: Cell } }) { <p>x</p> }\ncomponent Child6(props: { cfg: { name: Six } }) { <p>x</p> }\ncomponent ChildSym(props: { cfg: { [SYM]: Cell } }) { <p>x</p> }\nexport component App {\n    <div title={String(((o: { name: Cell }) => o)({ [KEY]: { label: 'x' } }))}>x</div>\n}\n"
+ },
+ {
+  "id": "relation:computed-plain-key-control",
+  "source": "interface Cell { label: string; value: string }\ninterface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nconst KEY = 'name' as const;\nenum Field { Name = 'name' }\ndeclare const SYM: unique symbol;\ndeclare function save(o: { name: Cell }): void;\ndeclare const inner: Generator<number, void, Cell>;\ndeclare const holder: { m(this: Cell): void; g<T>(this: Cell, x?: T): void };\ncomponent Child(props: { cfg: { name: Cell } }) { <p>x</p> }\ncomponent Child6(props: { cfg: { name: Six } }) { <p>x</p> }\ncomponent ChildSym(props: { cfg: { [SYM]: Cell } }) { <p>x</p> }\nexport component App {\n    <Child cfg={{ name: { label: 'x' } }} />\n}\n"
+ },
+ {
+  "id": "relation:computed-primitive-key-control",
+  "source": "interface Cell { label: string; value: string }\ninterface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nconst KEY = 'name' as const;\nenum Field { Name = 'name' }\ndeclare const SYM: unique symbol;\ndeclare function save(o: { name: Cell }): void;\ndeclare const inner: Generator<number, void, Cell>;\ndeclare const holder: { m(this: Cell): void; g<T>(this: Cell, x?: T): void };\ncomponent Child(props: { cfg: { name: Cell } }) { <p>x</p> }\ncomponent Child6(props: { cfg: { name: Six } }) { <p>x</p> }\ncomponent ChildSym(props: { cfg: { [SYM]: Cell } }) { <p>x</p> }\nexport component App {\n    <Child cfg={{ [KEY]: 1 }} />\n}\n"
+ },
+ {
+  "id": "relation:this-callee-instantiation",
+  "source": "interface Cell { label: string; value: string }\ninterface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nconst KEY = 'name' as const;\nenum Field { Name = 'name' }\ndeclare const SYM: unique symbol;\ndeclare function save(o: { name: Cell }): void;\ndeclare const inner: Generator<number, void, Cell>;\ndeclare const holder: { m(this: Cell): void; g<T>(this: Cell, x?: T): void };\ncomponent Child(props: { cfg: { name: Cell } }) { <p>x</p> }\ncomponent Child6(props: { cfg: { name: Six } }) { <p>x</p> }\ncomponent ChildSym(props: { cfg: { [SYM]: Cell } }) { <p>x</p> }\nexport component App {\n    <button onClick={() => (holder.g<string>)()}>x</button>\n}\n"
+ },
+ {
+  "id": "relation:this-callee-angle-assertion",
+  "source": "interface Cell { label: string; value: string }\ndeclare const holder: { m(this: Cell): void };\nexport component App {\n    <button onClick={() => (<(this: Cell) => void>holder.m)()}>x</button>\n}\n"
+ },
+ {
+  "id": "relation:argument-arrow-return-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface One { a: string }\ndeclare function takeArrow(v: () => Six): void;\ndeclare function takeOne(v: () => One): void;\ncomponent App {\n    <button onClick={ () => takeArrow(() => ({})) }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:argument-arrow-return-one",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface One { a: string }\ndeclare function takeArrow(v: () => Six): void;\ndeclare function takeOne(v: () => One): void;\ncomponent App {\n    <button onClick={ () => takeOne(() => ({})) }>x</button>\n}\n"
+ },
+ {
+  "id": "relation:tagged-type-argument-two",
+  "source": "function cx<T extends { a: string; b: string }>(strings: TemplateStringsArray, ...values: unknown[]): string { return strings.join(\"\"); }\nexport component C {\n    <p class={cx<{}>`card`}>x</p>\n}\n"
+ },
+ {
+  "id": "relation:tagged-type-argument-one",
+  "source": "function cx<T extends { a: string; b: string }>(strings: TemplateStringsArray, ...values: unknown[]): string { return strings.join(\"\"); }\nexport component C {\n    <p class={cx<{ a: string }>`card`}>x</p>\n}\n"
+ },
+ {
+  "id": "standin:two-files-two-surrogates",
+  "source": "import { Card } from './dep.azeroth';\ncomponent App {\n    <Card n=\"\udc00\" />\n}\n",
+  "fileName": "/sd/App.azeroth",
+  "files": {
+   "/sd/dep.azeroth": "export component Card(props: { n: '\ud800' }) {\n    <p>x</p>\n}\n"
+  }
+ },
+ {
+  "id": "relation:computed-literal-key",
+  "source": "interface Cell { label: string; value: string }\ninterface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nconst KEY = 'name' as const;\nenum Field { Name = 'name' }\ndeclare const SYM: unique symbol;\ndeclare function save(o: { name: Cell }): void;\ndeclare const inner: Generator<number, void, Cell>;\ndeclare const holder: { m(this: Cell): void; g<T>(this: Cell, x?: T): void };\ncomponent Child(props: { cfg: { name: Cell } }) { <p>x</p> }\ncomponent Child6(props: { cfg: { name: Six } }) { <p>x</p> }\ncomponent ChildSym(props: { cfg: { [SYM]: Cell } }) { <p>x</p> }\nexport component App {\n    <Child cfg={{ ['name']: { label: 'x' } }} />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-typeof-2741-attribute",
+  "source": "const defaults = { items: [] as Array<number>, a: '', b: '', c: '', d: '', e: '', n: 0 };\ncomponent Child(props: { v: object }) { <p>x</p> }\nexport component C {\n    <Child v={({ a: '', b: '', c: '', d: '', e: '', n: 1 }) satisfies typeof defaults} />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-single-quoted-key-attribute-2739",
+  "source": "component Child(props: { v: object }) { <p>x</p> }\nexport component C {\n    <Child v={({ b: '' }) satisfies { 'Content-Type': string; b: string; c: string }} />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-union-undefined-attribute",
+  "source": "interface A { kind: 'a'; x: number }\ninterface B { kind: 'b'; y: number }\ninterface C { c: string }\ntype U = A | B;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={({}) satisfies C | undefined} />\n}\n"
+ },
+ {
+  "id": "relation:computed-numeric-key",
+  "source": "interface Cell { label: string; value: string }\nconst KEY = 'name' as const;\ncomponent Child(props: { cfg: { name: Cell } }) { <p>x</p> }\ncomponent ChildN(props: { cfg: { 0: Cell } }) { <p>x</p> }\ncomponent ChildF(props: { cfg: { name: () => Cell } }) { <p>x</p> }\nexport component App {\n    <ChildN cfg={{ [0]: { label: 'x' } }} />\n}\n"
+ },
+ {
+  "id": "relation:computed-template-key",
+  "source": "interface Cell { label: string; value: string }\nconst KEY = 'name' as const;\ncomponent Child(props: { cfg: { name: Cell } }) { <p>x</p> }\ncomponent ChildN(props: { cfg: { 0: Cell } }) { <p>x</p> }\ncomponent ChildF(props: { cfg: { name: () => Cell } }) { <p>x</p> }\nexport component App {\n    <Child cfg={{ [`name`]: { label: 'x' } }} />\n}\n"
+ },
+ {
+  "id": "relation:computed-getter-key",
+  "source": "interface Cell { label: string; value: string }\nconst KEY = 'name' as const;\ncomponent Child(props: { cfg: { name: Cell } }) { <p>x</p> }\ncomponent ChildN(props: { cfg: { 0: Cell } }) { <p>x</p> }\ncomponent ChildF(props: { cfg: { name: () => Cell } }) { <p>x</p> }\nexport component App {\n    <Child cfg={{ get [KEY]() { return { label: 'x' }; } }} />\n}\n"
+ },
+ {
+  "id": "relation:numeral-start-missing-prop",
+  "source": "1e20;\ncomponent Card(props: { a: string }) {\n    <p>x</p>\n}\ncomponent App {\n    <Card />\n}\n"
+ },
+ {
+  "id": "relation:numeral-start-handler",
+  "source": "1e20;\ncomponent C {\n    state count = 0;\n    <button onClick={count}>x</button>\n}\n"
+ },
+ {
+  "id": "relation:satisfies-escaped-keyword-arrow",
+  "source": "interface A { a: string }\ninterface B { b: string }\nexport const make: () => B = () => ({}) satisfie\\u0073 A;\nexport component App {\n    <p>x</p>\n}\n",
+  "fileName": "/virtual/probe/escaped-keyword-arrow.azeroth"
+ },
+ {
+  "id": "relation:satisfies-escaped-keyword-statement",
+  "source": "interface A { a: string }\ninterface B { b: string }\ndeclare const v: {};\nv s\\u0061tisfies A;\nexport component App {\n    <p>x</p>\n}\n",
+  "fileName": "/virtual/probe/escaped-keyword-statement.azeroth"
+ },
+ {
+  "id": "relation:satisfies-attribute-arrow-both-fail",
+  "source": "interface A { a: string }\ninterface B { b: string }\ncomponent Child(props: { make: () => B }) { <p>x</p> }\nexport component App {\n    <Child make={() => ({}) satisfies A} />\n}\n",
+  "fileName": "/virtual/probe/attribute-arrow-both.azeroth"
+ },
+ {
+  "id": "relation:satisfies-attribute-value",
+  "source": "interface A { a: string }\ninterface B { b: string }\ncomponent Child(props: { v: B }) { <p>x</p> }\nexport component App {\n    <Child v={({}) satisfies A} />\n}\n",
+  "fileName": "/virtual/probe/attribute-value.azeroth"
+ },
+ {
+  "id": "relation:satisfies-handler-object",
+  "source": "interface A { a: string }\ninterface B { b: string }\nexport component App {\n    <button onClick={({}) satisfies A}>x</button>\n}\n",
+  "fileName": "/virtual/probe/handler-object.azeroth"
+ },
+ {
+  "id": "relation:satisfies-ref-object",
+  "source": "interface A { a: string }\ninterface B { b: string }\nexport component App {\n    <div ref={{}}>x</div>\n}\n",
+  "fileName": "/virtual/probe/ref-object.azeroth"
+ },
+ {
+  "id": "relation:satisfies-syntax-error-near",
+  "source": "interface A { a: string }\ninterface B { b: string }\nexport const make: () => B = () => ({}) satisfies A;\nconst broken = 1 +;\nexport component App {\n    <p>x</p>\n}\n",
+  "fileName": "/virtual/probe/syntax-error-near.azeroth"
+ },
+ {
+  "id": "relation:satisfies-missing-type",
+  "source": "interface A { a: string }\ninterface B { b: string }\nexport const make: () => B = () => ({}) satisfies ;\nexport component App {\n    <p>x</p>\n}\n",
+  "fileName": "/virtual/probe/missing-type.azeroth"
+ },
+ {
+  "id": "relation:satisfies-escaped-keyword-body",
+  "source": "interface Two { a: string; b: string }\ncomponent C {\n    const made = ({ a: '' }) satisfie\\u0073 Two;\n    <p>{ String(made) }</p>\n}\n"
+ },
+ {
+  "id": "relation:satisfies-adjacent-merged-attribute",
+  "source": "interface A { a: string }\ninterface B { b: string }\ncomponent Child(props: { f: () => B }) { <p>x</p> }\nexport component App {\n    <Child f={ () => ({}) satisfies (A)satisfies B } />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-adjacent-diff-attribute",
+  "source": "interface A { a: string }\ninterface B { b: string }\ncomponent Child(props: { f: () => B }) { <p>x</p> }\nexport component App {\n    <Child f={ () => ({}) satisfies (A)satisfies A } />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-adjacent-escaped-attribute",
+  "source": "interface A { a: string }\ninterface B { b: string }\ncomponent Child(props: { f: () => B }) { <p>x</p> }\nexport component App {\n    <Child f={ () => ({}) satisfies (A)s\\u0061tisfies B } />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-escaped-arrow-both-attribute",
+  "source": "interface A { a: string }\ninterface B { b: string }\ninterface AB { a: string; b: string }\ninterface Ab { b: string }\ninterface Bn { a: string; b: number }\ninterface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface D { [Symbol.dispose](): void; extra: string }\ninterface AD { [Symbol.asyncDispose](): Promise<void>; extra: string }\nnamespace N1 { export interface Cfg { a: string } }\nnamespace N2 { export interface Cfg { a: string } }\ncomponent Child(props: { f: () => B }) { <p>x</p> }\nexport component App {\n    <Child f={ () => ({}) s\\u{61}tisfies A } />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-yield-both-attribute",
+  "source": "interface A { a: string }\ninterface B { b: string }\ninterface AB { a: string; b: string }\ninterface Ab { b: string }\ninterface Bn { a: string; b: number }\ninterface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface D { [Symbol.dispose](): void; extra: string }\ninterface AD { [Symbol.asyncDispose](): Promise<void>; extra: string }\nnamespace N1 { export interface Cfg { a: string } }\nnamespace N2 { export interface Cfg { a: string } }\ncomponent Child(props: { f: () => Generator<B> }) { <p>x</p> }\nexport component App {\n    <Child f={ function* (): Generator<B> { yield ({}) satisfies A; } } />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-case-both-attribute",
+  "source": "interface A { a: string }\ninterface B { b: string }\ninterface AB { a: string; b: string }\ninterface Ab { b: string }\ninterface Bn { a: string; b: number }\ninterface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface D { [Symbol.dispose](): void; extra: string }\ninterface AD { [Symbol.asyncDispose](): Promise<void>; extra: string }\nnamespace N1 { export interface Cfg { a: string } }\nnamespace N2 { export interface Cfg { a: string } }\ndeclare const sw: B;\ncomponent Child(props: { f: () => number }) { <p>x</p> }\nexport component App {\n    <Child f={ () => { switch (sw) { case ({}) satisfies A: break; } return 0; } } />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-using-both-attribute",
+  "source": "interface A { a: string }\ninterface B { b: string }\ninterface AB { a: string; b: string }\ninterface Ab { b: string }\ninterface Bn { a: string; b: number }\ninterface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface D { [Symbol.dispose](): void; extra: string }\ninterface AD { [Symbol.asyncDispose](): Promise<void>; extra: string }\nnamespace N1 { export interface Cfg { a: string } }\nnamespace N2 { export interface Cfg { a: string } }\ncomponent Child(props: { f: () => number }) { <p>x</p> }\nexport component App {\n    <Child f={ () => { using x = ({}) satisfies A; return 0; } } />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-arrow-both-same-attribute",
+  "source": "interface A { a: string }\ninterface B { b: string }\ninterface AB { a: string; b: string }\ninterface Ab { b: string }\ninterface Bn { a: string; b: number }\ninterface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface D { [Symbol.dispose](): void; extra: string }\ninterface AD { [Symbol.asyncDispose](): Promise<void>; extra: string }\nnamespace N1 { export interface Cfg { a: string } }\nnamespace N2 { export interface Cfg { a: string } }\ncomponent Child(props: { f: () => A }) { <p>x</p> }\nexport component App {\n    <Child f={ () => ({}) satisfies A } />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-nested-both-attribute",
+  "source": "interface A { a: string }\ninterface B { b: string }\ninterface AB { a: string; b: string }\ninterface Ab { b: string }\ninterface Bn { a: string; b: number }\ninterface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface D { [Symbol.dispose](): void; extra: string }\ninterface AD { [Symbol.asyncDispose](): Promise<void>; extra: string }\nnamespace N1 { export interface Cfg { a: string } }\nnamespace N2 { export interface Cfg { a: string } }\ncomponent Child(props: { f: () => B }) { <p>x</p> }\nexport component App {\n    <Child f={ () => ({}) satisfies A satisfies AB } />\n}\n"
+ },
+ {
+  "id": "relation:satisfies-syntax-error-next-paren",
+  "source": "interface A { a: string }\ninterface B { b: string }\ninterface AB { a: string; b: string }\ndeclare const y: unknown;\ndeclare function r(f: () => B, g?: unknown): void;\nr(() => ({}) satisfies A\n(y));\nexport component App {\n    <p>x</p>\n}\n",
+  "fileName": "/virtual/relation-satisfies-syntax-error-next-paren.azeroth"
+ },
+ {
+  "id": "relation:satisfies-syntax-error-template-span",
+  "source": "interface A { a: string }\ninterface B { b: string }\ndeclare const y: unknown;\ndeclare const c: boolean;\ndeclare function tag(s: TemplateStringsArray, f: () => B): void;\ntag`${ () => ({}) satisfies A (y) }`;\nexport component App {\n    <p>x</p>\n}\n",
+  "fileName": "/virtual/relation-satisfies-syntax-error-template-span.azeroth"
+ },
+ {
+  "id": "relation:satisfies-directive-in-type-outer-attribute",
+  "source": "interface One { a: string }\ninterface Two { b: string }\ndeclare const c: boolean;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={(() => {\n        const make: () => One = () => ({}) satisfies {\n            // @ts-ignore\n        };\n        return 0; })()} />\n}\n",
+  "fileName": "/virtual/jd/dir-in-type-outer_a.azeroth"
+ },
+ {
+  "id": "relation:satisfies-directive-in-type-both-attribute",
+  "source": "interface One { a: string }\ninterface Two { b: string }\ndeclare const c: boolean;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={(() => {\n        const make: () => One = () => ({}) satisfies One &\n            // @ts-ignore\n            One;\n        return 0; })()} />\n}\n",
+  "fileName": "/virtual/jd/dir-in-type-both-same_a.azeroth"
+ },
+ {
+  "id": "relation:satisfies-directive-in-string-type",
+  "source": "interface One { a: string }\ninterface Two { b: string }\ndeclare const c: boolean;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={(() => {\n        const make: () => One = () => ({ k: '// @ts-ignore' }) satisfies {\n            k: '// @ts-ignore';\n            z: string;\n        };\n        return 0; })()} />\n}\n",
+  "fileName": "/virtual/jd/dir-string-type-both_a.azeroth"
+ },
+ {
+  "id": "relation:satisfies-async-arrow-order-attribute",
+  "source": "interface A { a: string }\ninterface B { b: string }\ninterface AB { a: string; b: string }\ndeclare const c: boolean;\ndeclare const gB: () => B;\ndeclare const bB: B;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={(() => { const f: () => Promise<B> = async () => ({}) satisfies A; return 0; })()} />\n}\n",
+  "fileName": "/virtual/relation-satisfies-async-arrow-order-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-async-arrow-order-second",
+  "source": "interface A { a: string }\ninterface B { b: string }\ninterface AB { a: string; b: string }\ninterface Ab { b: string }\ninterface Bn { a: string; b: number }\ninterface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface D { [Symbol.dispose](): void; extra: string }\ninterface AD { [Symbol.asyncDispose](): Promise<void>; extra: string }\nnamespace N1 { export interface Cfg { a: string } }\nnamespace N2 { export interface Cfg { a: string } }\ncomponent Child(props: { f: () => Promise<B> }) { <p>x</p> }\nexport component App {\n    <Child f={ async () => ({}) satisfies A } />\n}\n"
+ },
+ {
+  "id": "relation:import-options-missing-six-attribute",
+  "source": "interface A { a: string }\ninterface B { b: string }\ninterface AB { a: string; b: string }\ndeclare const y: unknown;\ndeclare global { interface ImportCallOptions { o1: string; o2: string; o3: string; o4: string; o5: string; o6: string } }\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={import('./dep', {} satisfies {})} />\n}\n",
+  "fileName": "/virtual/relation-import-options-missing-six-attribute.azeroth"
+ },
+ {
+  "id": "relation:excess-conditional-attribute",
+  "source": "interface Cfg { url: string; retries?: number }\ninterface K { k: Cfg }\ndeclare const c: boolean;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={(() => { const cfg = (c ? { url: '/p', timeout: 5 } : { url: '/d' }) satisfies Cfg; return 0; })()} />\n}\n",
+  "fileName": "/virtual/jr/sat-ternary_a.azeroth"
+ },
+ {
+  "id": "relation:excess-single-literal-attribute",
+  "source": "interface Cfg { url: string; retries?: number }\ninterface K { k: Cfg }\ndeclare const c: boolean;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={(() => { const cfg = { url: '/p', timeout: 5 } satisfies Cfg; return 0; })()} />\n}\n",
+  "fileName": "/virtual/jr/sat-single-literal_a.azeroth"
+ },
+ {
+  "id": "relation:excess-nested-literal-attribute",
+  "source": "interface Cfg { url: string; retries?: number }\ninterface K { k: Cfg }\ndeclare const c: boolean;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={(() => { const cfg = { k: { url: '/p', timeout: 5 } } satisfies K; return 0; })()} />\n}\n",
+  "fileName": "/virtual/jr/sat-nested-elaborated_a.azeroth"
+ },
+ {
+  "id": "relation:excess-case-label-nested-attribute",
+  "source": "interface Cfg { url: string; retries?: number }\ninterface K { k: Cfg }\ndeclare const c: boolean;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={(() => { declare const q: K; switch (q) { case { k: { url: '', timeout: 1 } }: break; } return 0; })()} />\n}\n",
+  "fileName": "/virtual/jr/case-nested_a.azeroth"
+ },
+ {
+  "id": "relation:excess-case-label-direct-attribute",
+  "source": "interface Cfg { url: string; retries?: number }\ninterface K { k: Cfg }\ndeclare const c: boolean;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={(() => { declare const p: Cfg; switch (p) { case { url: '', timeout: 1 }: break; } return 0; })()} />\n}\n",
+  "fileName": "/virtual/jr/case-direct_a.azeroth"
+ },
+ {
+  "id": "relation:excess-undefined-nullish-attribute",
+  "source": "interface Cfg { url: string; retries?: number }\ninterface K { k: Cfg }\ndeclare const c: boolean;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={(() => { const cfg = (undefined ?? { url: '/p', timeout: 5 }) satisfies Cfg; return 0; })()} />\n}\n",
+  "fileName": "/virtual/jr/sat-nullish_a.azeroth"
+ },
+ {
+  "id": "relation:excess-conditional-ref",
+  "source": "interface A { a: string }\ninterface Opt { a?: string }\ninterface Theme { color: string; size?: number }\ndeclare const c: boolean;\ndeclare const maybe: A | undefined;\nexport component App {\n    <div ref={c ? { current: null, extra: 1 } : null}>x</div>\n}\n",
+  "fileName": "/virtual/relation-excess-conditional-ref.azeroth"
+ },
+ {
+  "id": "relation:excess-conditional-handler",
+  "source": "interface A { a: string }\ninterface Opt { a?: string }\ninterface Theme { color: string; size?: number }\ndeclare const c: boolean;\ndeclare const maybe: A | undefined;\nexport component App {\n    <button onClick={c ? { handleEvent: 1 } : null}>x</button>\n}\n",
+  "fileName": "/virtual/relation-excess-conditional-handler.azeroth"
+ },
+ {
+  "id": "relation:excess-own-and-outer-attribute",
+  "source": "interface A { a: string }\ninterface B { b: string }\ninterface Cfg { url: string; retries?: number }\ndeclare const c: boolean;\ndeclare const bB: B;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={(() => { function load(): Cfg | undefined { return (c ? { url: '/a', retry: 3 } : undefined) satisfies Cfg | undefined; } void load; return 0; })()} />\n}\n",
+  "fileName": "/virtual/relation-excess-own-and-outer-attribute.azeroth"
+ },
+ {
+  "id": "relation:excess-handler-further",
+  "source": "interface One { a: string }\ninterface Two { a: string; z?: number }\ninterface Wide { a: string; z: number }\ninterface Holder { p: One }\ndeclare const c: boolean;\ndeclare const v: One;\ndeclare let w: Holder;\nexport component App {\n    <button onClick={ (c ? ({ handleEvent: () => {}, z: 1 } satisfies { handleEvent(): void; z: number }) : { handleEvent: () => {} }) } />\n}\n"
+ },
+ {
+  "id": "relation:excess-ref-merged",
+  "source": "interface One { a: string }\ninterface Two { a: string; z?: number }\ninterface Holder { a: string; p?: One }\ndeclare const c: boolean;\nexport component App {\n    <div ref={ (c ? ({ current: null, z: 1 } satisfies { current: HTMLDivElement | null }) : { current: null }) } />\n}\n"
+ },
+ {
+  "id": "relation:excess-merged-or-assignment-attribute",
+  "source": "interface A { a: string }\ninterface W { a: string; z?: number }\ninterface AQ { a: string; q?: number }\ndeclare const c: boolean;\ndeclare const key: string;\ndeclare const mode: 'x' | 'y';\ndeclare const i: number;\ndeclare function take(v: unknown): void;\ndeclare let o: A | undefined;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={ (o ||= { a: '', z: 1 }) satisfies A } />\n}\n",
+  "fileName": "/virtual/relation-excess-merged-or-assignment-attribute.azeroth"
+ },
+ {
+  "id": "relation:excess-merged-call-argument-attribute",
+  "source": "interface A { a: string }\ninterface W { a: string; z?: number }\ninterface TA { kind: 'a'; x: number }\ninterface TB { kind: 'b'; y: number }\ndeclare const c: boolean;\ndeclare function take(v: A): void;\ndeclare const base: { a: string };\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={ take((c ? { a: '', z: 1 } : { a: '' }) satisfies A) } />\n}\n",
+  "fileName": "/virtual/edges/call-argument-attribute.azeroth"
+ },
+ {
+  "id": "relation:excess-head-assertion-attribute",
+  "source": "interface A { a: string }\ndeclare const c: boolean;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={ (c ? { a: 1 } : { a: 1, z: 1 }) as A } />\n}\n",
+  "fileName": "/virtual/relation-excess-head-assertion-attribute.azeroth"
+ },
+ {
+  "id": "relation:excess-head-computed-key-attribute",
+  "source": "interface A { a: string }\ninterface Cell { a: string; m(this: Cell): void }\ndeclare const c: boolean;\nconst KEY = 'k';\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={ ({ [KEY]: c ? { a: '', z: 1 } : { a: '' } }) satisfies { k: A } } />\n}\n",
+  "fileName": "/virtual/relation-excess-head-computed-key-attribute.azeroth"
+ },
+ {
+  "id": "relation:excess-head-receiver-attribute",
+  "source": "interface Cell { a: string; m(this: Cell): void }\ndeclare const c: boolean;\ndeclare const cell: Cell;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={ (() => { (c ? { a: '', z: 1, m: cell.m } : cell).m(); return 0; })() } />\n}\n",
+  "fileName": "/virtual/relation-excess-head-receiver-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-directive-after-holder-attribute",
+  "source": "interface One { a: string }\ninterface Two { a: string; b: string }\ncomponent Child(props: { f: () => Two }) { <p>x</p> }\nexport component App {\n    <Child f={() => ({}) satisfies One} />\n    // @ts-ignore\n    <p>{ 1 }</p>\n}\n",
+  "fileName": "/virtual/relation-satisfies-directive-after-holder-attribute.azeroth"
+ },
+ {
+  "id": "relation:excess-case-label-satisfies-own-attribute",
+  "source": "interface Cfg { url: string; retries?: number }\ninterface K { k: Cfg }\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={ (q: K) => { switch (q) { case { k: { url: '', timeout: 1 } } satisfies K: break; } return 0; } } />\n}\n",
+  "fileName": "/virtual/relation-excess-case-label-satisfies-own-attribute.azeroth"
+ },
+ {
+  "id": "relation:excess-read-back-string-index-attribute",
+  "source": "interface One { a: string }\ninterface Wide { a: string; z: number }\ninterface A { a: string }\ndeclare const c: boolean;\ndeclare const i: number;\ndeclare const mode: 'k' | 'm';\ndeclare let w: One;\ndeclare let ww: Wide;\ndeclare let o: One | undefined;\ndeclare const y: Wide;\ndeclare function take(v: unknown): void;\nexport component App {\n    <button onClick={() => { const v = ({ k: { a: '', z: 1 } })['k'] satisfies One; take(0); }}>x</button>\n}\n",
+  "fileName": "/v6/readback-string-index-attribute.azeroth"
+ },
+ {
+  "id": "relation:excess-case-label-choice-attribute",
+  "source": "interface Cfg { url: string; retries?: number }\ninterface K { k: Cfg }\ndeclare const c: boolean;\ndeclare const rest: { k?: Cfg };\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={ (q: Cfg) => { switch (q) { case (c ? { url: 2 } : { url: '', timeout: 1 }): break; } return 0; } } />\n}\n",
+  "fileName": "/virtual/relation-excess-listed-case-label-union-attribute.azeroth"
+ },
+ {
+  "id": "relation:excess-spread-holding-attribute",
+  "source": "interface A { a: string }\ninterface Cfg { port: number; server: { host: string } }\ndeclare const dev: boolean;\ndeclare const base: Cfg;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={ ({ ...{ p: { a: '', z: 1 } } }) satisfies { p: A } } />\n}\n",
+  "fileName": "/virtual/elab7/spread-holding-property-attribute.azeroth"
+ },
+ {
+  "id": "argument:later-missing-members",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare function take(n: number, s: Six): void;\ndeclare function list(n: number, xs: string[]): void;\ndeclare const ro: readonly string[];\nexport component C\n{\n    <button onClick={() => take(1, {})}>x</button>\n}"
+ },
+ {
+  "id": "argument:later-readonly",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare function take(n: number, s: Six): void;\ndeclare function list(n: number, xs: string[]): void;\ndeclare const ro: readonly string[];\nexport component C\n{\n    <button onClick={() => list(1, ro)}>x</button>\n}"
+ },
+ {
+  "id": "argument:later-new-missing-members",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare class Box { constructor(n: number, s: Six); }\nexport component C\n{\n    <button onClick={() => new Box(1, {})}>x</button>\n}\n"
+ },
+ {
+  "id": "relation:excess-literal-itself-in-syntax-error-module",
+  "source": "interface A { a: string }\nexport const v = { a: '', z: 1 } satisfies A;\nexport const broken = 1 +;\nexport component App {\n    <p>x</p>\n}\n"
+ },
+ {
+  "id": "relation:excess-discriminated-step-attribute",
+  "source": "type Opt = { server: { port: number; host: string }; mode: 'dev' } | { server: { port: number }; mode: 'prod'; cdn: string };\ntype U = { p: { a: number; typo: number }; q: string } | { p: { a: number }; r: number };\ntype T2 = [{ a: number; typo: number }, string] | [{ a: number }, number];\ntype Field = { type: 'text'; props: { maxLength: number; placeholder: string } } | { type: 'number'; props: { min: number } };\ndeclare const c: boolean;\ndeclare function take(v: unknown): void;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={ { server: { port: 1, host: 'x' }, mode: 'prod', cdn: 'y' } satisfies Opt } />\n}\n",
+  "fileName": "/virtual/relation-excess-discriminated-step-attribute.azeroth"
+ },
+ {
+  "id": "relation:excess-followed-primitive-union-attribute",
+  "source": "interface A { a: string }\ndeclare const c: boolean;\ntype Primitive = string | number | bigint | boolean | symbol | null | undefined;\nexport component Box(props: { cfg: { k: A | Primitive } }) {\n    <p>x</p>\n}\nexport component Use {\n    <Box cfg={{ k: { a: '', z: 1 } } satisfies { k: A | Primitive }} />\n}\n",
+  "fileName": "/virtual/relation-excess-followed-primitive-union-attribute.azeroth"
+ },
+ {
+  "id": "relation:typing-template-empty-or-prop",
+  "source": "export component Card(props: { n: number; s: '' | 'x' }) {\n    <p>{ String(props.n) }</p>\n}\nexport component App {\n    <Card n={ `${ '' }` || 5 } s=\"x\" />\n}\n"
+ },
+ {
+  "id": "attribute:excess-plain-object",
+  "source": "interface A { a: number }\ninterface W { k: A }\ndeclare const c: boolean;\ncomponent Child(props: { v: A }) { <p>x</p> }\nexport component App {\n    <Child v={ { a: 1, z: 2 } } />\n}\n",
+  "fileName": "/virtual/attribute-excess-plain-object.azeroth"
+ },
+ {
+  "id": "attribute:excess-plain-nested-object",
+  "source": "interface A { a: number }\ninterface W { k: A }\ndeclare const c: boolean;\ncomponent Child(props: { v: W }) { <p>x</p> }\nexport component App {\n    <Child v={ { k: { a: 1, z: 2 } } } />\n}\n",
+  "fileName": "/virtual/attribute-excess-plain-nested-object.azeroth"
+ },
+ {
+  "id": "attribute:excess-plain-array",
+  "source": "interface A { a: number }\ninterface W { k: A }\ndeclare const c: boolean;\ncomponent Child(props: { v: A[] }) { <p>x</p> }\nexport component App {\n    <Child v={ [{ a: 1, z: 2 }] } />\n}\n",
+  "fileName": "/virtual/attribute-excess-plain-array.azeroth"
+ },
+ {
+  "id": "attribute:excess-plain-misspelled",
+  "source": "interface A { a: number }\ninterface W { k: A }\ndeclare const c: boolean;\ncomponent Child(props: { v: { titel?: number; a: number } }) { <p>x</p> }\nexport component App {\n    <Child v={ { title: 1, a: 1 } } />\n}\n",
+  "fileName": "/virtual/attribute-excess-plain-misspelled.azeroth"
+ },
+ {
+  "id": "relation:spread-order-two-discriminants-attribute",
+  "source": "type Panel =\n    | { open: boolean; tabs: { id: number }[] }\n    | { mode: 'compact'; open: false }\n    | { mode: string; open: true; tabs: readonly { id: number; label: string }[]; title: string };\ndeclare const defaults: { mode: 'wide' };\ndeclare const openDefaults: { open: false };\nconst compact = { mode: 'wide' } as const;\ndeclare function take(v: unknown): void;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={ { ...defaults, tabs: [{ id: 1, label: 'a' }], open: false } satisfies Panel } />\n}\n",
+  "fileName": "/virtual/relation-spread-order-two-discriminants-attribute.azeroth"
+ },
+ {
+  "id": "attribute:union-order-prop-dropped-failure",
+  "source": "interface Six { a: number; b: number; c: number; d: number; e: number; f: number }\ninterface Weak { on?: boolean; off?: boolean }\ndeclare const c: boolean;\ndeclare const ro: readonly string[];\ndeclare const plain: { q: number };\ninterface Range { from: Date; to: Date; min: Date; max: Date; step: number; unit: string }\ninterface TextField { range: Range }\ninterface DateField { label: string }\ncomponent Card(props: { item: TextField | DateField }) { <p>x</p> }\nexport component App()\n{\n    <Card item={ { range: {}, label: 1 } } />\n}\n",
+  "fileName": "/virtual/attribute-union-order-prop-dropped-failure.azeroth"
+ },
+ {
+  "id": "attribute:union-order-handler-argument",
+  "source": "interface Six { a: number; b: number; c: number; d: number; e: number; f: number }\ninterface Zeta { v: Six }\ninterface Alpha { w: string }\ninterface ZetaList { v: string[] }\ndeclare const c: boolean;\ndeclare const ro: readonly string[];\ndeclare function use(z: Zeta | Alpha): void;\nexport component App()\n{\n    <button onClick={ () => use({ v: {}, w: 1 }) }>x</button>\n}\n",
+  "fileName": "/virtual/attribute-union-order-handler-argument.azeroth"
+ },
+ {
+  "id": "attribute:union-order-prop-other-failure",
+  "source": "interface Six { a: number; b: number; c: number; d: number; e: number; f: number }\ninterface Weak { on?: boolean; off?: boolean }\ndeclare const c: boolean;\ndeclare const ro: readonly string[];\ndeclare const plain: { q: number };\ninterface Zeta { w: string }\ninterface Alpha { v: Six }\ncomponent Card(props: { item: Zeta | Alpha }) { <p>x</p> }\nexport component App()\n{\n    <Card item={ { v: {}, w: 1 } } />\n}\n",
+  "fileName": "/virtual/attribute-union-order-prop-other-failure.azeroth"
+ },
+ {
+  "id": "relation:excess-case-label-union-spread",
+  "source": "interface A { x: number }\ninterface B { x: number; y: number }\ntype S = { kind: 'a'; x: number } | { kind: 'b'; y: number };\ndeclare const c: boolean; declare const a0: A; declare const s0: S; declare let kept: A; declare let any: unknown;\ndeclare const text: string; declare const own: A; declare const wrap: { k: A }; declare const list: A[]; declare const either: A | string; declare const both: { k: A | string };\nexport component App {\n    <button onClick={ () => { switch (s0) { case { ...s0, z: 2 }: break; } } }>x</button>\n}\n",
+  "fileName": "/virtual/relation-excess-case-label-union-spread.azeroth"
+ },
+ {
+  "id": "relation:excess-as-const-rows",
+  "source": "interface A { x: number }\ninterface B { x: number; z: number }\ninterface Route { path: string; title?: string }\ntype State = { mode: 'on'; b: readonly A[] } | { mode: 'off'; b: readonly B[]; n: number };\ndeclare const c: boolean; declare const a0: A; declare const rows: readonly A[]; declare const base: { id?: string };\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App {\n    <Child v={ ([[{ x: 1 }, { x: 1, z: 2 }], [a0]] as const) satisfies readonly (readonly A[])[] } />\n}\n",
+  "fileName": "/virtual/relation-excess-as-const-rows.azeroth"
+ },
+ {
+  "id": "relation:argument-arrow-lines-attribute",
+  "source": "interface Mock { (...args: unknown[]): unknown; mock: object; mockName(n: string): Mock; mockClear(): void; mockReset(): void; mockRestore(): void; mockReturnValue(v: unknown): Mock }\ndeclare const el: HTMLElement;\ndeclare function verify(m: Mock): void;\nexport component App { <button onClick={ () => { verify(() => {\n    el.focus();\n}); } }>x</button> }\n",
+  "fileName": "/virtual/relation-argument-arrow-lines-attribute.azeroth"
+ },
+ {
+  "id": "relation:argument-arrow-async-lines-attribute",
+  "source": "interface Mock { (...args: unknown[]): unknown; mock: object; mockName(n: string): Mock; mockClear(): void; mockReset(): void; mockRestore(): void; mockReturnValue(v: unknown): Mock }\ndeclare const el: HTMLElement;\ndeclare function verify(m: Mock): void;\nexport component App { <button onClick={ () => { verify(async () => {\n    el.focus();\n}); } }>x</button> }\n",
+  "fileName": "/virtual/relation-argument-arrow-async-lines-attribute.azeroth"
+ },
+ {
+  "id": "relation:argument-function-attribute",
+  "source": "interface Mock { (...args: unknown[]): unknown; mock: object; mockName(n: string): Mock; mockClear(): void; mockReset(): void; mockRestore(): void; mockReturnValue(v: unknown): Mock }\ndeclare const el: HTMLElement;\ndeclare function verify(m: Mock): void;\nexport component App { <button onClick={ () => { verify(function () { el.focus(); }); } }>x</button> }\n",
+  "fileName": "/virtual/relation-argument-function-attribute.azeroth"
+ },
+ {
+  "id": "relation:argument-function-named-attribute",
+  "source": "interface Mock { (...args: unknown[]): unknown; mock: object; mockName(n: string): Mock; mockClear(): void; mockReset(): void; mockRestore(): void; mockReturnValue(v: unknown): Mock }\ndeclare const el: HTMLElement;\ndeclare function verify(m: Mock): void;\nexport component App { <button onClick={ () => { verify(function run() { el.focus(); }); } }>x</button> }\n",
+  "fileName": "/virtual/relation-argument-function-named-attribute.azeroth"
+ },
+ {
+  "id": "relation:argument-class-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare function takeSix(v: Six): void;\nexport component App { <button onClick={ () => { takeSix(class { x = 1; }); } }>x</button> }\n",
+  "fileName": "/virtual/relation-argument-class-attribute.azeroth"
+ },
+ {
+  "id": "relation:argument-class-named-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare function takeSix(v: Six): void;\nexport component App { <button onClick={ () => { takeSix(class Named { x = 1; }); } }>x</button> }\n",
+  "fileName": "/virtual/relation-argument-class-named-attribute.azeroth"
+ },
+ {
+  "id": "relation:argument-yield-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare function takeSix(v: Six): void;\ninterface Two { x: number; y: number }\nexport component App { <button onClick={ () => { const g = function* (): Generator<number, void, Two> { takeSix(yield 1); }; void g; } }>x</button> }\n",
+  "fileName": "/virtual/relation-argument-yield-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-class-for-instance-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nclass Big implements Six { a = ''; b = ''; c = ''; d = ''; e = ''; f = ''; }\ncomponent Child(props: { v?: unknown, six?: Six, f?: () => object }) { <p>x</p> }\nexport component App { <Child v={ Big satisfies Six } /> }\n",
+  "fileName": "/virtual/relation-satisfies-class-for-instance-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-class-for-instance-parens-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nclass Big implements Six { a = ''; b = ''; c = ''; d = ''; e = ''; f = ''; }\ncomponent Child(props: { v?: unknown, six?: Six, f?: () => object }) { <p>x</p> }\nexport component App { <Child v={ ((Big)) satisfies Six } /> }\n",
+  "fileName": "/virtual/relation-satisfies-class-for-instance-parens-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-class-for-instance-receiver-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nclass Big implements Six { a = ''; b = ''; c = ''; d = ''; e = ''; f = ''; }\nexport component App { <button onClick={ () => { (Big satisfies Six).a.trim(); } }>x</button> }\n",
+  "fileName": "/virtual/relation-satisfies-class-for-instance-receiver-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-function-uncalled-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare const make: { (): Six; cache: number };\ncomponent Child(props: { v?: unknown, six?: Six, f?: () => object }) { <p>x</p> }\nexport component App { <Child v={ make satisfies Six } /> }\n",
+  "fileName": "/virtual/relation-satisfies-function-uncalled-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-class-under-another-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nclass Big implements Six { a = ''; b = ''; c = ''; d = ''; e = ''; f = ''; }\ncomponent Child(props: { v?: unknown, six?: Six, f?: () => object }) { <p>x</p> }\nexport component App { <Child v={ Big satisfies unknown satisfies Six } /> }\n",
+  "fileName": "/virtual/relation-satisfies-class-under-another-attribute.azeroth"
+ },
+ {
+  "id": "relation:ref-class-for-box",
+  "source": "class Box { current: HTMLElement | null = null; }\nexport component App { <p ref={ Box }>x</p> }\n",
+  "fileName": "/virtual/relation-ref-class-for-box.azeroth"
+ },
+ {
+  "id": "relation:prop-class-for-instance",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nclass Big implements Six { a = ''; b = ''; c = ''; d = ''; e = ''; f = ''; }\ncomponent Child(props: { v?: unknown, six?: Six, f?: () => object }) { <p>x</p> }\nexport component App { <Child six={ Big } /> }\n",
+  "fileName": "/virtual/relation-prop-class-for-instance.azeroth"
+ },
+ {
+  "id": "relation:satisfies-own-class-expression-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nclass Big implements Six { a = ''; b = ''; c = ''; d = ''; e = ''; f = ''; }\ncomponent Child(props: { v?: unknown, six?: Six, f?: () => object }) { <p>x</p> }\nexport component App { <Child v={ class { x = 1; } satisfies Six } /> }\n",
+  "fileName": "/virtual/relation-satisfies-own-class-expression-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-own-nullable-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ncomponent Child(props: { v?: unknown, six?: Six, f?: () => object }) { <p>x</p> }\nexport component App { <Child v={ {} satisfies Six | null } /> }\n",
+  "fileName": "/virtual/relation-satisfies-own-nullable-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-own-empty-array-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ncomponent Child(props: { v?: unknown, six?: Six, f?: () => object }) { <p>x</p> }\nexport component App { <Child v={ [] satisfies Six } /> }\n",
+  "fileName": "/virtual/relation-satisfies-own-empty-array-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-own-postfix-type-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ncomponent Child(props: { v?: unknown, six?: Six, f?: () => object }) { <p>x</p> }\nexport component App { <Child v={ {} satisfies Six? } /> }\n",
+  "fileName": "/virtual/relation-satisfies-own-postfix-type-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-own-ignored-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ncomponent Child(props: { v?: unknown, six?: Six, f?: () => object }) { <p>x</p> }\nexport component App { <Child v={\n// @ts-ignore\n{} satisfies Six } /> }\n",
+  "fileName": "/virtual/relation-satisfies-own-ignored-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-outer-class-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nclass Big implements Six { a = ''; b = ''; c = ''; d = ''; e = ''; f = ''; }\ncomponent Child(props: { v?: unknown, six?: Six, f?: () => object }) { <p>x</p> }\nexport component App { <Child six={ Big satisfies unknown } /> }\n",
+  "fileName": "/virtual/relation-satisfies-outer-class-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-outer-six-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ncomponent Child(props: { v?: unknown, six?: Six, f?: () => object }) { <p>x</p> }\nexport component App { <Child six={ {} satisfies object } /> }\n",
+  "fileName": "/virtual/relation-satisfies-outer-six-attribute.azeroth"
+ },
+ {
+  "id": "relation:spread-first-unknown-attribute",
+  "source": "interface Loading { status: 'loading'; since: number }\ninterface Ready { status: 'ready'; since: number; items: string[] }\ntype State = Loading | Ready;\ndeclare const state: State;\ncomponent Child(props: { v?: unknown, f?: () => object }) { <p>x</p> }\nexport component App { <Child v={ { title: 't', ...state, retires: 1 } satisfies State } /> }\n",
+  "fileName": "/virtual/relation-spread-first-unknown-attribute.azeroth"
+ },
+ {
+  "id": "attribute:branded-primitive-for-array",
+  "source": "type Id = string & { readonly __brand: 'Id' };\ndeclare const id: Id;\ncomponent List(props: { items: number[] }) { <p>x</p> }\nexport component App { <List items={ id } /> }\n",
+  "fileName": "/virtual/attribute-branded-primitive-for-array.azeroth"
+ },
+ {
+  "id": "attribute:object-typed-for-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare const thing: object;\ncomponent Child(props: { v?: unknown, six?: Six, f?: () => object }) { <p>x</p> }\nexport component App { <Child six={ thing } /> }\n",
+  "fileName": "/virtual/attribute-object-typed-for-six.azeroth"
+ },
+ {
+  "id": "attribute:array-in-array-for-set",
+  "source": "component Tags(props: { rows: { tags: Set<string> }[] }) { <p>x</p> }\nexport component App { <Tags rows={ [{ tags: ['a', 'b'] }] } /> }\n",
+  "fileName": "/virtual/attribute-array-in-array-for-set.azeroth"
+ },
+ {
+  "id": "attribute:generic-call-nested-literal",
+  "source": "component Item(props: { item: { opts: { size: 'sm' | 'lg' } } | { raw: string } }) { <p>x</p> }\nexport component App { <Item item={ Object.freeze({ opts: { size: 'sm' } }) } /> }\n",
+  "fileName": "/virtual/attribute-generic-call-nested-literal.azeroth"
+ },
+ {
+  "id": "attribute:generic-call-nullable-union",
+  "source": "interface Link { kind: 'link'; href: string }\ninterface Group { kind: 'group'; items: string[] }\ndeclare function define<T extends object>(v: T): T;\ncomponent Item(props: { item: Link | Group | null }) { <p>x</p> }\nexport component App { <Item item={ define({ kind: 'link', href: '/' }) } /> }\n",
+  "fileName": "/virtual/attribute-generic-call-nullable-union.azeroth"
+ },
+ {
+  "id": "attribute:like-members-of-a-value",
+  "source": "component Row(props: { user: { name: string } }) { <p>x</p> }\nexport component App { <Row user={ cached() ?? { name: 'Guest', guest: true } } /> }\nfunction cached() { return Math.random() > 1 ? { name: 'x', guest: false } : null; }\n",
+  "fileName": "/virtual/attribute-like-members-of-a-value.azeroth"
+ },
+ {
+  "id": "attribute:function-uncalled",
+  "source": "component Item(props: { n: number }) { <p>x</p> }\nexport component App { <Item n={ function () { return 1; } } /> }\n",
+  "fileName": "/virtual/attribute-function-uncalled.azeroth"
+ },
+ {
+  "id": "attribute:conditional-spread-element",
+  "source": "declare const ok: boolean;\ncomponent List(props: { items: { a: string }[] }) { <p>x</p> }\nexport component App { <List items={ [...(ok ? [{ a: 1 }] : [])] } /> }\n",
+  "fileName": "/virtual/attribute-conditional-spread-element.azeroth"
+ },
+ {
+  "id": "attribute:export-default-in-body",
+  "source": "component Item(props: { n: number }) { <p>x</p> }\nexport component App {\n    export default <Item n=\"x\" />;\n    <p>x</p>\n}\n",
+  "fileName": "/virtual/attribute-export-default-in-body.azeroth"
+ },
+ {
+  "id": "attribute:template-empty-and-prop",
+  "source": "component Item(props: { text: '' }) { <p>x</p> }\nexport component App { <Item text={ `${ '' }` && 5 } /> }\n",
+  "fileName": "/virtual/attribute-template-empty-and-prop.azeroth"
+ },
+ {
+  "id": "ext:namespace-without-default",
+  "source": "import * as Parts from './Panel';\ncomponent Child(props: { parts: { Panel: unknown; default: string } }) { <p>x</p> }\nexport component App { <Child parts={ Parts } /> }\n",
+  "fileName": "/virtual/ext/App.azeroth",
+  "files": {
+   "/virtual/ext/Panel.azeroth": "export component Panel(props: { title: string }) {\n    <p>{ props.title }</p>\n}\n"
+  }
+ },
+ {
+  "id": "relation:satisfies-element-outer-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ncomponent Child(props: { list?: Six[], ones?: { a: string }[], make?: () => Six }) { <p>x</p> }\nexport component App { <Child list={ [{} satisfies object] } /> }\n",
+  "fileName": "/virtual/relation-satisfies-element-outer-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-element-outer-parens-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ncomponent Child(props: { list?: Six[], ones?: { a: string }[], make?: () => Six }) { <p>x</p> }\nexport component App { <Child list={ [(({}) satisfies object)] } /> }\n",
+  "fileName": "/virtual/relation-satisfies-element-outer-parens-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-element-outer-chain-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ncomponent Child(props: { list?: Six[], ones?: { a: string }[], make?: () => Six }) { <p>x</p> }\nexport component App { <Child list={ [({} satisfies object) satisfies {}] } /> }\n",
+  "fileName": "/virtual/relation-satisfies-element-outer-chain-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-element-own-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ncomponent Child(props: { list?: Six[], ones?: { a: string }[], make?: () => Six }) { <p>x</p> }\nexport component App { <Child list={ [{} satisfies Six] } /> }\n",
+  "fileName": "/virtual/relation-satisfies-element-own-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-element-enforced-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ncomponent Child(props: { list?: Six[], ones?: { a: string }[], make?: () => Six }) { <p>x</p> }\nexport component App { <Child ones={ [{} satisfies object] } /> }\n",
+  "fileName": "/virtual/relation-satisfies-element-enforced-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-element-class-outer-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nclass Big implements Six { a = ''; b = ''; c = ''; d = ''; e = ''; f = ''; }\ncomponent Child(props: { list?: Six[], ones?: { a: string }[], make?: () => Six }) { <p>x</p> }\nexport component App { <Child list={ [Big satisfies unknown] } /> }\n",
+  "fileName": "/virtual/relation-satisfies-element-class-outer-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-element-class-own-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\nclass Big implements Six { a = ''; b = ''; c = ''; d = ''; e = ''; f = ''; }\ncomponent Child(props: { list?: Six[], ones?: { a: string }[], make?: () => Six }) { <p>x</p> }\nexport component App { <Child list={ [Big satisfies Six] } /> }\n",
+  "fileName": "/virtual/relation-satisfies-element-class-own-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-arrow-body-outer-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ncomponent Child(props: { list?: Six[], ones?: { a: string }[], make?: () => Six }) { <p>x</p> }\nexport component App { <Child make={ (): Six => ({} satisfies object) } /> }\n",
+  "fileName": "/virtual/relation-satisfies-arrow-body-outer-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-return-choice-outer-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare const ok: boolean;\ncomponent Child(props: { list?: Six[], ones?: { a: string }[], make?: () => Six }) { <p>x</p> }\nexport component App { <Child make={ (): Six => { return ok ? {} satisfies object : [] satisfies object; } } /> }\n",
+  "fileName": "/virtual/relation-satisfies-return-choice-outer-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-type-named-asserts-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ntype asserts = {};\ncomponent Child(props: { list?: Six[], ones?: { a: string }[], make?: () => Six }) { <p>x</p> }\nexport component App { <Child make={ (): Six => ({} satisfies asserts) } /> }\n",
+  "fileName": "/virtual/relation-satisfies-type-named-asserts-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-outer-in-syntax-error-module",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ncomponent Child(props: { list?: Six[], ones?: { a: string }[], make?: () => Six }) { <p>x</p> }\nexport component App { <p><Child make={ (): Six => ({} satisfies object) } /><button onClick={ () => { 1 +; } }>x</button></p> }\n",
+  "fileName": "/virtual/relation-satisfies-outer-in-syntax-error-module.azeroth"
+ },
+ {
+  "id": "relation:satisfies-own-inferred-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare function each<T extends Six>(list: T[], use: (one: T) => void): void;\nexport component App { <button onClick={ () => { each([{} satisfies object], (one) => { void (one satisfies { g: 1; h: 1; i: 1; j: 1; k: 1; l: 1 }); }); } }>x</button> }\n",
+  "fileName": "/virtual/relation-satisfies-own-inferred-attribute.azeroth"
+ },
+ {
+  "id": "relation:using-declared-class-attribute",
+  "source": "class One { a = ''; }\nexport component App { <button onClick={ () => { using one: One | null = One; void one; } }>x</button> }\n",
+  "fileName": "/virtual/relation-using-declared-class-attribute.azeroth"
+ },
+ {
+  "id": "relation:using-declared-function-attribute",
+  "source": "declare function open(): { a: string };\nexport component App { <button onClick={ () => { using one: { a: string } = open; void one; } }>x</button> }\n",
+  "fileName": "/virtual/relation-using-declared-function-attribute.azeroth"
+ },
+ {
+  "id": "relation:using-declared-other-attribute",
+  "source": "export component App { <button onClick={ () => { using one: { a: string } = { a: '' }; void one; } }>x</button> }\n",
+  "fileName": "/virtual/relation-using-declared-other-attribute.azeroth"
+ },
+ {
+  "id": "relation:using-declared-one-missing-attribute",
+  "source": "interface Lock { a: string; [Symbol.dispose](): void }\nexport component App { <button onClick={ () => { using one: Lock = { [Symbol.dispose]() {} }; void one; } }>x</button> }\n",
+  "fileName": "/virtual/relation-using-declared-one-missing-attribute.azeroth"
+ },
+ {
+  "id": "attribute:alias-of-nullable-for-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ntype Selected = Six | null;\ncomponent Child(props: { at: { user: Selected } }) { <p>x</p> }\nexport component App { <Child at={ { user: {} } } /> }\n",
+  "fileName": "/virtual/attribute-alias-of-nullable-for-six.azeroth"
+ },
+ {
+  "id": "attribute:subclass-without-members-for-six",
+  "source": "class Base { a = 1; b = 1; c = 1; d = 1; e = 1; f = 1; }\nclass Sub extends Base {}\ncomponent Child(props: { at: { sub: Sub } }) { <p>x</p> }\nexport component App { <Child at={ { sub: {} } } /> }\n",
+  "fileName": "/virtual/attribute-subclass-without-members-for-six.azeroth"
+ },
+ {
+  "id": "attribute:alias-of-union-for-six",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ninterface Sev { k: 1; a: string; b: string; c: string; d: string; e: string; f: string }\ntype Selected = Six | Sev;\ncomponent Child(props: { at: { user: Selected } }) { <p>x</p> }\nexport component App { <Child at={ { user: {} } } /> }\n",
+  "fileName": "/virtual/attribute-alias-of-union-for-six.azeroth"
+ },
+ {
+  "id": "relation:case-label-alias-of-nullable-attribute",
+  "source": "interface Item { id: string; name: string }\ntype Selected = Item | null;\ndeclare const selected: Selected;\ndeclare const row: { id: string; label: string };\nexport component App { <button onClick={ () => { switch (selected) { case row: break; } } }>x</button> }\n",
+  "fileName": "/virtual/relation-case-label-alias-of-nullable-attribute.azeroth"
+ },
+ {
+  "id": "relation:case-label-nullish-attribute",
+  "source": "declare const one: { a: string };\ndeclare const maybe: {} | undefined;\nexport component App { <button onClick={ () => { switch (one) { case maybe ?? {}: break; } } }>x</button> }\n",
+  "fileName": "/virtual/relation-case-label-nullish-attribute.azeroth"
+ },
+ {
+  "id": "attribute:computed-key-for-record-of-unions",
+  "source": "declare const id: string;\ninterface Text { kind: 'text'; value: string }\ninterface Num { kind: 'num'; value: number }\ncomponent Child(props: { cells: Record<string, Text | Num> }) { <p>x</p> }\nexport component App { <Child cells={ { [id]: { kind: 'text', value: 5 } } } /> }\n",
+  "fileName": "/virtual/attribute-computed-key-for-record-of-unions.azeroth"
+ },
+ {
+  "id": "children:for-long-rows-of-two-lists",
+  "source": "const loadPlayers = () => [{ id: '', name: '', country: '', rating: 0, games: 0, wins: 0, draws: 0, losses: 0, streak: 0, joinedAt: '', lastSeenAt: '', bestRating: 0, favourite: '' }];\nconst loadTeams = () => [{ id: '', title: '', members: [''], points: 0, rank: 0, founded: '', region: '', captain: '', sponsor: '', website: '', homeGround: '', stadium: '', budget: 0 }];\ntype Player = ReturnType<typeof loadPlayers>[number];\ntype Team = ReturnType<typeof loadTeams>[number];\ndeclare const players: Player[];\ndeclare const teams: Team[];\ndeclare const tab: string;\nexport component App { <For each={ tab === 'players' ? players : teams } key={ (row) => row.id }>{ (row) => <p>{ row.id }</p> }</For> }\n",
+  "fileName": "{repo}/packages/compiler/src/children-for-long-rows-of-two-lists.azeroth"
+ },
+ {
+  "id": "attribute:long-rows-of-two-lists",
+  "source": "const loadPlayers = () => [{ id: '', name: '', country: '', rating: 0, games: 0, wins: 0, draws: 0, losses: 0, streak: 0, joinedAt: '', lastSeenAt: '', bestRating: 0, favourite: '' }];\nconst loadTeams = () => [{ id: '', title: '', members: [''], points: 0, rank: 0, founded: '', region: '', captain: '', sponsor: '', website: '', homeGround: '', stadium: '', budget: 0 }];\ntype Player = ReturnType<typeof loadPlayers>[number];\ntype Team = ReturnType<typeof loadTeams>[number];\ndeclare const players: Player[];\ndeclare const teams: Team[];\ndeclare const tab: string;\ncomponent Board(props: { rows: Player[] | (() => Player[]) }) { <p>x</p> }\nexport component App { <Board rows={ tab === 'players' ? players : teams } /> }\n",
+  "fileName": "/virtual/attribute-long-rows-of-two-lists.azeroth"
+ },
+ {
+  "id": "attribute:long-type-one-elided-member-apart",
+  "source": "interface Row { field0: string; field1: string; field2: string; field3: string }\ndeclare const wide: { field0: string; field1: string; field2: string; field3: string; field4: string; field5: string; field6: string; field7: string; field8: string; field9: string; field10: string; field11: string; field12: string; field13: string; field14: string; field15: string; field16: string; field17: string; field18: string; field19: string; field20: string; field21: string; field22: string; field23: string; field24: string; field25: string; field26: string; field27: string; field28: string; field29: string };\ndeclare const other: { field0: string; field1: string; field2: string; field3: string; field4: string; field5: string; field6: string; field7: string; field8: string; field9: string; field10: string; field11: string; field12: string; field13: string; field14: string; field15: number; field16: string; field17: string; field18: string; field19: string; field20: string; field21: string; field22: string; field23: string; field24: string; field25: string; field26: string; field27: string; field28: string; field29: string };\ncomponent Child(props: { row: Row, all: typeof wide }) { <p>x</p> }\nexport component App { <Child row={ wide } all={ other } /> }\n",
+  "fileName": "/virtual/attribute-long-type-one-elided-member-apart.azeroth"
+ },
+ {
+  "id": "attribute:quoted-name-function-uncalled",
+  "source": "component Child(props: { a: number, 'aria-owner': string }) { <p>x</p> }\nexport component App { <Child a={ 1 } aria-owner={ function () { return 'x'; } } /> }\n",
+  "fileName": "/virtual/attribute-quoted-name-function-uncalled.azeroth"
+ },
+ {
+  "id": "attribute:markup-in-a-wrong-value",
+  "source": "declare function take(n: number, x: unknown): void;\nexport component App { <button onClick={ () => { take([<b>x</b>], 1); } }>x</button> }\n",
+  "fileName": "/virtual/attribute-markup-in-a-wrong-value.azeroth"
+ },
+ {
+  "id": "standin:second-check",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ncomponent Child(props: { v: unknown, s: string }) { <p>x</p> }\nexport component App { <Child s={ '\ud800' } v={ (): Six => ({} satisfies Six) } /> }\n",
+  "fileName": "/virtual/standin-second-check.azeroth"
+ },
+ {
+  "id": "ext:export-equals",
+  "source": "import Panel from './Panel';\nimport Same from './Panel.azeroth';\ncomponent App {\n    <p><Panel title={ 1 } /><Same title={ 1 } /></p>\n}",
+  "fileName": "/ext/App.azeroth",
+  "files": {
+   "/ext/Panel.azeroth": "component Panel(props: { title: string }) {\n    <h2>{ props.title }</h2>\n}\nexport = Panel;\n"
+  }
+ },
+ {
+  "id": "relation:satisfies-line-start-no-semicolon-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare function load(): {};\ndeclare function view(): { six?: {} | Six };\nexport component App\n{\n    <button onClick={ () => {\n        const draft = load()\n        draft satisfies Six\n    } }>x</button>\n}\n",
+  "fileName": "/virtual/relation-satisfies-line-start-no-semicolon-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-line-end-before-parenthesis-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare function load(): {};\ndeclare function view(): { six?: {} | Six };\nexport component App\n{\n    <button onClick={ () => {\n        const page = view()\n        if (!page.six || 'a' in page.six) return\n        const empty = (): Six => load() satisfies {}\n        (page.six satisfies Six)\n        void empty\n    } }>x</button>\n}\n",
+  "fileName": "/virtual/relation-satisfies-line-end-before-parenthesis-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-field-before-computed-method-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare function load(): {};\ndeclare function view(): { six?: {} | Six };\nexport component App\n{\n    <button onClick={ () => {\n        void new (class {\n            empty = (): Six => load() satisfies {}\n            ['reset']() { return 1 }\n        })()\n    } }>x</button>\n}\n",
+  "fileName": "/virtual/relation-satisfies-field-before-computed-method-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-around-asked-satisfies-attribute",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare class Big { a: string; b: string; c: string; d: string; e: string; f: string; g: string }\ndeclare function make(x: object): typeof Big;\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App { <Child v={ make([{} satisfies Six]) satisfies Six } /> }\n",
+  "fileName": "/virtual/relation-satisfies-around-asked-satisfies-attribute.azeroth"
+ },
+ {
+  "id": "relation:using-declared-class-satisfies-attribute",
+  "source": "declare class Lock { constructor(x: number); held: string; [Symbol.dispose](): void }\nexport component App\n{\n    <button onClick={ () => {\n        using open: Lock = Lock satisfies object; void open;\n    } }>x</button>\n}\n",
+  "fileName": "/virtual/relation-using-declared-class-satisfies-attribute.azeroth"
+ },
+ {
+  "id": "relation:satisfies-outer-in-body-syntax-error-module",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare const row: {};\ncomponent Child(props: { v: unknown }) { <p>x</p> }\nexport component App { const bad = 1 +; <Child v={ (): Six[] => [row satisfies {}] } /> }\n",
+  "fileName": "/virtual/relation-satisfies-outer-in-body-syntax-error-module.azeroth"
+ },
+ {
+  "id": "attribute:conditional-spread-element-six-missing",
+  "source": "interface Six { a: string; b: string; c: string; d: string; e: string; f: string }\ndeclare const extra: {};\ndeclare const ok: boolean;\ncomponent Child(props: { rows: Six[] }) { <p>x</p> }\nexport component App { <Child rows={ [...(ok ? [extra] : [])] } /> }\n",
+  "fileName": "/virtual/attribute-conditional-spread-element-six-missing.azeroth"
+ },
+ {
+  "id": "relation:readonly-as-mutable-argument-attribute",
+  "source": "interface Item { id: number; name: string }\ndeclare function names(): readonly string[];\ndeclare function save(items: Item[]): void;\nexport component App { <button onClick={ () => save(names() as Item[]) }>x</button> }\n",
+  "fileName": "/virtual/relation-readonly-as-mutable-argument-attribute.azeroth"
+ },
+ {
+  "id": "attribute:object-typed-for-two",
+  "source": "interface Item { id: number; name: string }\ndeclare const boxed: Object;\ncomponent Child(props: { item: Item }) { <p>x</p> }\nexport component App { <Child item={ boxed } /> }\n",
+  "fileName": "/virtual/attribute-object-typed-for-two.azeroth"
+ },
+ {
+  "id": "attribute:class-for-typeof-other",
+  "source": "declare class Named { constructor(name: string); name: string }\ndeclare class Plain { size: number }\ncomponent Child(props: { type: typeof Named }) { <p>x</p> }\nexport component App { <Child type={ Plain } /> }\n",
+  "fileName": "/virtual/attribute-class-for-typeof-other.azeroth"
+ },
+ {
+  "id": "attribute:interface-without-members-for-six",
+  "source": "interface Item { id: number }\ninterface Rows extends Array<Item> {}\ndeclare const none: {};\ncomponent Child(props: { rows: Rows }) { <p>x</p> }\nexport component App { <Child rows={ none } /> }\n",
+  "fileName": "/virtual/attribute-interface-without-members-for-six.azeroth"
  }
 ]

@@ -1,14 +1,14 @@
 // @vitest-environment node
 /**
- * The type-checking layer - real TypeScript Program backend.
+ * The type-checking layer, over a real TypeScript program.
  *
  * These tests exercise the GENUINE checker: each case is projected to virtual TypeScript, run
- * through a real `ts.Program` / `TypeChecker`, and the resulting diagnostics are mapped back to
+ * through a real TypeScript program and its checker, and the resulting diagnostics are mapped back to
  * `.azeroth` spans. There is no heuristic/syntactic type inference under test here - a rejection
  * means the real TypeScript checker found the type error, and an acceptance means it did not.
  */
 
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, it, expect } from 'vitest';
@@ -19,7 +19,7 @@ import { createIncrementalChecker, typeCheckModuleTS } from '../src/typecheck-ts
 // workspace node_modules - which is what activates real-type checking of the built-in components.
 const REPO_FILE = fileURLToPath(new URL('../src/__typecheck_probe__.azeroth', import.meta.url));
 
-describe('typeCheckModuleTS - handler type checking (real ts.Program)', () =>
+describe('typeCheckModuleTS - handler type checking (TypeScript program)', () =>
 {
     it('rejects a number-typed state as an event handler', () =>
     {
@@ -33,6 +33,22 @@ describe('typeCheckModuleTS - handler type checking (real ts.Program)', () =>
         expect(diagnostics[0]!.severity).toBe('error');
         // The message carries the real TypeScript wording (a `satisfies` failure).
         expect(diagnostics[0]!.message).toContain('satisfy');
+    });
+
+    it('reports a generator in a handler that delegates to an iterator it cannot drive, as one that yields a wrong value', () =>
+    {
+        // TypeScript 7 reports both with the same member-level message, where TypeScript 6 headed the first 2766, which
+        // the build ignored.
+        const pre = 'interface Cell { label: string; value: string }\ndeclare const inner: Generator<number, void, Cell>;\ndeclare const cells: Generator<{}, void, unknown>;\n';
+        const handler = (body: string): string => `${ pre }component C {\n    <button onClick={() => { function* g()${ body } void g; }}>x</button>\n}`;
+        for (const [body, operand] of [[': Generator<number, void, {}> { yield* inner; }', 'inner'], [': Generator<Cell, void, unknown> { yield* cells; }', 'cells']])
+        {
+            const source = handler(body!);
+            const diagnostics = typeCheckModuleTS(source);
+            expect(diagnostics.map((d) => [d.code, source.slice(d.start, d.end)]), operand).toEqual([['azeroth/prop-type', operand]]);
+            expect(diagnostics[0]!.message).toContain("Type '{}' is missing the following properties from type 'Cell': label, value");
+        }
+        expect(typeCheckModuleTS(handler(': Generator<number, void, Cell> { yield* inner; }'))).toEqual([]);
     });
 
     it('locates the error on the offending handler value', () =>
@@ -142,6 +158,11 @@ component B {
         expect(source.slice(diagnostics[0]!.start, diagnostics[0]!.end)).toBe('n');
     });
 
+    it('checks no module without a component', () =>
+    {
+        expect(typeCheckModuleTS('export const v: string = (;\n')).toEqual([]);
+    });
+
     it('returns nothing for a component with no handlers', () =>
     {
         const source = `component Static {
@@ -214,7 +235,7 @@ component Menu(props: { first: unknown }) { <p>{ String(props.first) }</p> }
     });
 });
 
-describe('typeCheckModuleTS - component prop type checking (real ts.Program)', () =>
+describe('typeCheckModuleTS - component prop type checking (TypeScript program)', () =>
 {
     const CHILD = `component Child(props: { count: number }) {
     <p>{props.count}</p>
@@ -311,7 +332,7 @@ describe('typeCheckModuleTS - the with clause of a store or a selector', () =>
     });
 });
 
-describe('typeCheckModuleTS - form keyword (real ts.Program)', () =>
+describe('typeCheckModuleTS - form keyword (TypeScript program)', () =>
 {
     it('accepts a well-typed form (createForm infers the field shape from initial)', () =>
     {
@@ -355,7 +376,7 @@ component C {
     });
 });
 
-describe('typeCheckModuleTS - component bind: directive (real ts.Program)', () =>
+describe('typeCheckModuleTS - component bind: directive (TypeScript program)', () =>
 {
     const FIELD = `component Field(props: { value: string; onInput?: (v: string) => void }) {
     <input value={props.value} onInput={(e) => props.onInput?.((e.target as HTMLInputElement).value)} />
@@ -382,7 +403,7 @@ describe('typeCheckModuleTS - component bind: directive (real ts.Program)', () =
     });
 });
 
-describe('typeCheckModuleTS - cross-FILE resolution (real ts.Program module resolver)', () =>
+describe('typeCheckModuleTS - cross-FILE resolution (TypeScript module resolution)', () =>
 {
     const CHILD = `export component Child(props: { count: number }) {
     <p>{props.count}</p>
@@ -540,7 +561,7 @@ component App {
     });
 });
 
-describe('typeCheckModuleTS - missing required props (real ts.Program)', () =>
+describe('typeCheckModuleTS - missing required props (TypeScript program)', () =>
 {
     const CARD = `component Card(props: { title: string }) {
     <div>{props.title}</div>
@@ -792,7 +813,7 @@ component C {
     });
 });
 
-describe('typeCheckModuleTS - cross-region resolution (real ts.Program)', () =>
+describe('typeCheckModuleTS - cross-region resolution (TypeScript program)', () =>
 {
     it('resolves a module-level helper used in a handler', () =>
     {
@@ -851,7 +872,7 @@ component Box<T>(props: BoxProps<T>) { <p>{props.render(props.value)}</p> }
     });
 });
 
-describe('typeCheckModuleTS - factory props keep contextual typing (real ts.Program)', () =>
+describe('typeCheckModuleTS - factory props keep contextual typing (TypeScript program)', () =>
 {
     it('types ErrorBoundary fallback params from the prop signature (no implicit any)', () =>
     {
@@ -908,10 +929,14 @@ describe('typeCheckModuleTS - a project\'s own declarations', () =>
 
 describe('createIncrementalChecker - disk dependency invalidation', () =>
 {
-    // Inside the compiler package so `azerothjs` resolves through the workspace, same as REPO_FILE.
-    const dir = fileURLToPath(new URL('./.tmp-invalidate', import.meta.url));
+    // Inside the compiler package so `azerothjs` resolves through the workspace, same as REPO_FILE; one folder per run,
+    // so two runs never share it.
+    let dir: string;
 
-    beforeAll(() => mkdirSync(dir, { recursive: true }));
+    beforeAll(() =>
+    {
+        dir = mkdtempSync(fileURLToPath(new URL('./.tmp-invalidate-', import.meta.url)));
+    });
     afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
     it('re-reads a plain .ts dependency after invalidate(); stays pinned without it', () =>
@@ -937,9 +962,9 @@ component View {
 
         // The dependency changes incompatibly ON DISK. The checker holds the session-long
         // snapshot, so without an invalidation notice it must still (wrongly, but by
-        // design of the cache) report the module clean - the dev-server bug this API fixes.
+        // design of the cache) report an edited module clean - the dev-server bug this API fixes.
         writeFileSync(depPath, 'export type T = number;\n');
-        expect(checker.check(file, source)).toHaveLength(0);
+        expect(checker.check(file, `${ source }\n`)).toHaveLength(0);
 
         checker.invalidate(depPath);
         const diagnostics = checker.check(file, source);

@@ -6,6 +6,7 @@
 // transform is invoked directly with a mock plugin context (the real Rollup/Vite context's
 // error() throws; warn() reports) - the error path short-circuits before any vite import.
 import { describe, it, expect, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -180,13 +181,16 @@ describe('azeroth() plugin - type-check gate (on by default)', () =>
         expect(warnings.join('\n')).toMatch(/azeroth\/type-check \(deferred[\s\S]*X\.azeroth:1:49/);
     });
 
-    it('compiles the same type-unsafe handler when typeCheck is explicitly off', async () =>
+    it('compiles the same type-unsafe handler when typeCheck is explicitly off, and the cycle end says nothing', async () =>
     {
         const plugin = azeroth({ typeCheck: false });
         const ctx = throwingCtx();
+        (plugin.buildStart as () => void).call(ctx);
         const transform = plugin.transform as unknown as TransformFn;
         await expect(transform.call(ctx, TYPE_UNSAFE, '/X.azeroth')).resolves.toBeTruthy();
+        ctx.warn.mockClear();
         expect(() => (plugin.buildEnd as (e?: Error) => void).call(ctx)).not.toThrow();
+        expect(ctx.warn).not.toHaveBeenCalled();
     });
 
     it('compiles a well-typed handler, and the cycle end stays quiet', async () =>
@@ -233,6 +237,31 @@ describe('azeroth() plugin - type-check gate (on by default)', () =>
         // gutter width (1) + ': ' (2) + 49 spaces. An off-by-one in either direction fails this.
         expect(() => (plugin.buildEnd as (e?: Error) => void).call(ctx))
             .toThrow(new RegExp(`\\n${ ' '.repeat(1 + 2 + 49) }\\^`));
+    });
+
+    // Canaries: each fails only through the type check, and only when lib.dom or the installed azerothjs types are read.
+    it.each([
+        ['a KeyboardEvent handler on a click', 'component C { <button onClick={ (e: KeyboardEvent) => e.key }>x</button> }', /azeroth\/handler-type/],
+        ['Show without when', "import { Show } from 'azerothjs';\ncomponent C { <Show>x</Show> }", /azeroth\/prop-missing/]
+    ])('BUILD: %s fails the cycle with the type check on, and builds with it off', async (_name, source, code) =>
+    {
+        const id = fileURLToPath(new URL('../src/__canary__.azeroth', import.meta.url));
+        for (const typeCheck of [true, false])
+        {
+            const plugin = azeroth({ typeCheck });
+            const ctx = throwingCtx();
+            (plugin.buildStart as () => void).call(ctx);
+            await (plugin.transform as unknown as TransformFn).call(ctx, source, id);
+            const end = (): void => (plugin.buildEnd as (e?: Error) => void).call(ctx);
+            if (typeCheck)
+            {
+                expect(end).toThrow(code);
+            }
+            else
+            {
+                expect(end).not.toThrow();
+            }
+        }
     });
 
     it('BUILD: component-less modules are recorded quietly, virtual ids are genuinely checked', async () =>

@@ -2280,6 +2280,1621 @@
     191,
     "Element ref must be a callback or a createRef box: Type '{ current: null; extra: number; } | { current: null; }' does not satisfy the expected type 'AzerothRef<\"button\", \"html\">'.   Object literal may only specify known properties, and 'extra' does not exist in type '((element: HTMLButtonElement) => unknown) | { current: HTMLButtonElement | null; }'."
    ]
-  ]
+  ],
+  "relation:argument-parens-six": [
+   [
+    "azeroth/prop-type",
+    798,
+    800,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:argument-parens-readonly": [
+   [
+    "azeroth/prop-type",
+    800,
+    802,
+    "Component prop type mismatch: Argument of type 'readonly number[]' is not assignable to parameter of type 'number[]'.   The type 'readonly number[]' is 'readonly' and cannot be assigned to the mutable type 'number[]'."
+   ]
+  ],
+  "relation:argument-satisfies-six": [
+   [
+    "azeroth/prop-type",
+    797,
+    799,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:argument-as-six": [
+   [
+    "azeroth/prop-type",
+    797,
+    805,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:argument-comma-six": [
+   [
+    "azeroth/prop-type",
+    798,
+    803,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:argument-conditional-six": [
+   [
+    "azeroth/prop-type",
+    797,
+    811,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:argument-nullish-six": [
+   [
+    "azeroth/prop-type",
+    797,
+    808,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:argument-new-parens-six": [
+   [
+    "azeroth/prop-type",
+    802,
+    804,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:argument-tagged-parens-six": [
+   [
+    "azeroth/prop-type",
+    801,
+    803,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:argument-tagged-readonly": [
+   [
+    "azeroth/prop-type",
+    803,
+    805,
+    "Component prop type mismatch: Argument of type 'readonly number[]' is not assignable to parameter of type 'number[]'.   The type 'readonly number[]' is 'readonly' and cannot be assigned to the mutable type 'number[]'."
+   ]
+  ],
+  "relation:argument-comment-six": [
+   [
+    "azeroth/prop-type",
+    815,
+    817,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:argument-ogham-six": [
+   [
+    "azeroth/prop-type",
+    798,
+    800,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:satisfies-two": [
+   [
+    "azeroth/prop-type",
+    797,
+    806,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'Two'.   Type '{}' is missing the following properties from type 'Two': a, b"
+   ]
+  ],
+  "relation:type-argument-one": [],
+  "relation:type-argument-two": [],
+  "relation:type-argument-six": [],
+  "relation:this-context-one": [],
+  "relation:this-context-two": [],
+  "relation:this-context-parens": [],
+  "relation:argument-parens-six-prop": [
+   [
+    "azeroth/prop-type",
+    840,
+    842,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:type-argument-prop": [],
+  "probe:overload-component-arguments": [],
+  "probe:overload-handler-arguments": [
+   [
+    "azeroth/prop-type",
+    142,
+    144,
+    "Component prop type mismatch: No overload matches this call.   Overload 1 of 2, '(a: string, b: number): void', gave the following error.     Argument of type 'number' is not assignable to parameter of type 'string'.   Overload 2 of 2, '(a: number, b: string): void', gave the following error.     Argument of type 'number' is not assignable to parameter of type 'string'."
+   ]
+  ],
+  "probe:resolve-d-azeroth": [
+   [
+    "azeroth/prop-type",
+    67,
+    68,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "ext:default-assignment": [
+   [
+    "azeroth/prop-type",
+    56,
+    61,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "ext:default-in-list": [
+   [
+    "azeroth/prop-type",
+    56,
+    61,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "ext:default-namespace": [
+   [
+    "azeroth/prop-type",
+    77,
+    78,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "standin:raw-noncharacter": [
+   [
+    "azeroth/prop-type",
+    77,
+    78,
+    "Component prop type mismatch: Type '\"\ufdd0\"' is not assignable to type '\"x\"'."
+   ],
+   [
+    "azeroth/prop-type",
+    96,
+    97,
+    "Component prop type mismatch: Type '\"\ud800\"' is not assignable to type '\"x\"'."
+   ]
+  ],
+  "standin:escaped-noncharacter": [
+   [
+    "azeroth/prop-type",
+    77,
+    78,
+    "Component prop type mismatch: Type '\"\ufdd0\"' is not assignable to type '\"x\"'."
+   ],
+   [
+    "azeroth/prop-type",
+    105,
+    106,
+    "Component prop type mismatch: Type '\"\ud800\"' is not assignable to type '\"x\"'."
+   ]
+  ],
+  "relation:tagged-class-attribute": [
+   [
+    "azeroth/prop-type",
+    127,
+    143,
+    "Component prop type mismatch: Argument of type 'TemplateStringsArray' is not assignable to parameter of type 'string[]'.   Type 'TemplateStringsArray' is missing the following properties from type 'string[]': pop, push, reverse, shift, and 5 more."
+   ]
+  ],
+  "relation:tagged-component-prop": [
+   [
+    "azeroth/prop-type",
+    211,
+    217,
+    "Component prop type mismatch: Argument of type 'TemplateStringsArray' is not assignable to parameter of type 'string[]'.   Type 'TemplateStringsArray' is missing the following properties from type 'string[]': pop, push, reverse, shift, and 5 more."
+   ]
+  ],
+  "relation:tagged-in-handler": [
+   [
+    "azeroth/prop-type",
+    152,
+    161,
+    "Component prop type mismatch: Argument of type 'TemplateStringsArray' is not assignable to parameter of type 'string[]'.   Type 'TemplateStringsArray' is missing the following properties from type 'string[]': pop, push, reverse, shift, and 5 more."
+   ]
+  ],
+  "relation:tagged-substitution-control": [
+   [
+    "azeroth/prop-type",
+    112,
+    115,
+    "Component prop type mismatch: Argument of type 'string' is not assignable to parameter of type 'number'."
+   ]
+  ],
+  "relation:default-host-handler": [],
+  "relation:default-component-prop": [],
+  "relation:default-two-missing": [],
+  "relation:default-in-handler-body": [],
+  "relation:using-host-handler": [],
+  "relation:using-component-prop": [],
+  "relation:using-parenthesized": [],
+  "relation:using-satisfies-passing": [],
+  "relation:using-satisfies-failing": [
+   [
+    "azeroth/prop-type",
+    68,
+    77,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type '{ a: string; }'.   Property 'a' is missing in type '{}' but required in type '{ a: string; }'."
+   ]
+  ],
+  "relation:this-plain": [],
+  "relation:control-arg-one": [
+   [
+    "azeroth/prop-type",
+    470,
+    472,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'One'.   Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ],
+  "relation:this-element-access": [],
+  "relation:this-callee-as": [],
+  "relation:this-callee-satisfies": [],
+  "relation:this-callee-nonnull": [],
+  "relation:this-tagged": [],
+  "relation:this-call-as-argument": [],
+  "relation:this-call-as-argument-parens": [],
+  "relation:satisfies-type-argument-two": [],
+  "relation:satisfies-control-two": [
+   [
+    "azeroth/prop-type",
+    459,
+    468,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'Two'.   Type '{}' is missing the following properties from type 'Two': a, b"
+   ]
+  ],
+  "relation:satisfies-outer-prop-return-one": [
+   [
+    "azeroth/prop-type",
+    134,
+    143,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ],
+  "relation:satisfies-outer-prop-return-six": [],
+  "relation:satisfies-outer-prop-return-readonly": [],
+  "relation:satisfies-own-failure": [
+   [
+    "azeroth/prop-type",
+    119,
+    128,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'One'.   Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ],
+  "relation:satisfies-declared-return": [
+   [
+    "azeroth/prop-type",
+    135,
+    137,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ],
+  "relation:tagged-six-object": [
+   [
+    "azeroth/prop-type",
+    191,
+    194,
+    "Component prop type mismatch: Argument of type 'TemplateStringsArray' is not assignable to parameter of type 'Six'.   Type 'TemplateStringsArray' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:tagged-one-missing": [
+   [
+    "azeroth/prop-type",
+    136,
+    139,
+    "Component prop type mismatch: Argument of type 'TemplateStringsArray' is not assignable to parameter of type 'One'.   Property 'a' is missing in type 'TemplateStringsArray' but required in type 'One'."
+   ]
+  ],
+  "relation:satisfies-both-fail": [
+   [
+    "azeroth/prop-type",
+    173,
+    182,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'Two'.   Type '{}' is missing the following properties from type 'Two': a, b"
+   ],
+   [
+    "azeroth/prop-type",
+    173,
+    182,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ],
+  "relation:satisfies-both-fail-same-type": [
+   [
+    "azeroth/prop-type",
+    173,
+    182,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'One'.   Property 'a' is missing in type '{}' but required in type 'One'."
+   ],
+   [
+    "azeroth/prop-type",
+    173,
+    182,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ],
+  "suggest:persian-extra-letter": [
+   [
+    "azeroth/prop-type",
+    90,
+    91,
+    "Component prop type mismatch: Type '\"\u0686\u067e\u0647\"' is not assignable to type '\"\u0686\u067e\" | \"\u0631\u0627\u0633\u062a\"'."
+   ]
+  ],
+  "suggest:cyrillic-extra-letter": [
+   [
+    "azeroth/prop-type",
+    89,
+    90,
+    "Component prop type mismatch: Type '\"\u0434\u0430\u0436\"' is not assignable to type '\"\u0434\u0430\" | \"\u043d\u0435\u0442\"'."
+   ]
+  ],
+  "suggest:emoji-prefix": [
+   [
+    "azeroth/prop-type",
+    94,
+    95,
+    "Component prop type mismatch: Type '\"\ud83d\ude00done\"' is not assignable to type '\"\u2705done\" | \"\u274cfail\"'."
+   ]
+  ],
+  "suggest:persian-missing-letter": [
+   [
+    "azeroth/prop-type",
+    93,
+    94,
+    "Component prop type mismatch: Type '\"\u062a\u0645\u0627\u0646\"' is not assignable to type '\"\u062a\u0648\u0645\u0627\u0646\" | \"\u0631\u06cc\u0627\u0644\"'. Did you mean '\"\u062a\u0648\u0645\u0627\u0646\"'?"
+   ]
+  ],
+  "suggest:cyrillic-typo": [
+   [
+    "azeroth/prop-type",
+    93,
+    94,
+    "Component prop type mismatch: Type '\"\u043b\u0435\u0432\u0436\"' is not assignable to type '\"\u043b\u0435\u0432\u043e\" | \"\u043f\u0440\u0430\u0432\u043e\"'."
+   ]
+  ],
+  "suggest:latin-near-miss": [
+   [
+    "azeroth/prop-type",
+    93,
+    94,
+    "Component prop type mismatch: Type '\"lefte\"' is not assignable to type '\"left\" | \"right\"'. Did you mean '\"left\"'?"
+   ]
+  ],
+  "suggest:latin-far": [
+   [
+    "azeroth/prop-type",
+    93,
+    94,
+    "Component prop type mismatch: Type '\"up\"' is not assignable to type '\"left\" | \"right\"'."
+   ]
+  ],
+  "probe:escape-message": [
+   [
+    "azeroth/prop-type",
+    83,
+    84,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "probe:escape-pair-control": [
+   [
+    "azeroth/prop-type",
+    83,
+    84,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "probe:escape-two-differ": [
+   [
+    "azeroth/prop-type",
+    97,
+    98,
+    "Component prop type mismatch: Type '\"\ud801\"' is not assignable to type '\"\ud800\"'."
+   ]
+  ],
+  "probe:escape-versus-replacement": [
+   [
+    "azeroth/prop-type",
+    97,
+    98,
+    "Component prop type mismatch: Type '\"\ud800\"' is not assignable to type '\"\ufffd\"'."
+   ]
+  ],
+  "probe:escape-braced-differ": [
+   [
+    "azeroth/prop-type",
+    99,
+    100,
+    "Component prop type mismatch: Type '\"\udc00\"' is not assignable to type '\"\ud800\"'."
+   ]
+  ],
+  "probe:escape-template-differ": [
+   [
+    "azeroth/prop-type",
+    97,
+    98,
+    "Component prop type mismatch: Type '\"\ud801\"' is not assignable to type '\"\ud800\"'."
+   ]
+  ],
+  "probe:escape-union": [
+   [
+    "azeroth/prop-type",
+    108,
+    109,
+    "Component prop type mismatch: Type '\"\ud802\"' is not assignable to type 'K'."
+   ]
+  ],
+  "standin:braced-escape-noncharacter": [
+   [
+    "azeroth/prop-type",
+    99,
+    100,
+    "Component prop type mismatch: Type '\"\ud800\"' is not assignable to type '\"\ufdd0\"'."
+   ]
+  ],
+  "ext:default-string-name": [
+   [
+    "azeroth/prop-type",
+    56,
+    61,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "probe:grammar-jsdoc-unknown": [],
+  "relation:using-statement-end": [],
+  "relation:this-statement-start": [],
+  "relation:satisfies-alias-attribute": [
+   [
+    "azeroth/prop-type",
+    315,
+    324,
+    "Component prop type mismatch: Type '{ name: string; }' does not satisfy the expected type 'Config'.   Property 'port' is missing in type '{ name: string; }' but required in type 'Config'."
+   ]
+  ],
+  "relation:satisfies-array-readonly-attribute": [
+   [
+    "azeroth/prop-type",
+    303,
+    312,
+    "Component prop type mismatch: Type 'readonly number[]' does not satisfy the expected type 'number[]'.   The type 'readonly number[]' is 'readonly' and cannot be assigned to the mutable type 'number[]'."
+   ]
+  ],
+  "relation:computed-const-key": [],
+  "relation:computed-enum-key": [],
+  "relation:computed-symbol-key": [],
+  "relation:computed-key-in-handler-call": [],
+  "relation:computed-key-host-attribute": [],
+  "relation:computed-plain-key-control": [
+   [
+    "azeroth/prop-type",
+    629,
+    633,
+    "Component prop type mismatch: Property 'value' is missing in type '{ label: string; }' but required in type 'Cell'."
+   ]
+  ],
+  "relation:computed-primitive-key-control": [],
+  "relation:this-callee-instantiation": [],
+  "relation:this-callee-angle-assertion": [],
+  "relation:argument-arrow-return-six": [],
+  "relation:argument-arrow-return-one": [
+   [
+    "azeroth/prop-type",
+    263,
+    267,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ],
+  "relation:tagged-type-argument-two": [],
+  "relation:tagged-type-argument-one": [],
+  "standin:two-files-two-surrogates": [
+   [
+    "azeroth/prop-type",
+    64,
+    65,
+    "Component prop type mismatch: Type '\"\udc00\"' is not assignable to type '\"\ud800\"'."
+   ]
+  ],
+  "relation:computed-literal-key": [
+   [
+    "azeroth/prop-type",
+    629,
+    637,
+    "Component prop type mismatch: Property 'value' is missing in type '{ label: string; }' but required in type 'Cell'."
+   ]
+  ],
+  "relation:satisfies-typeof-2741-attribute": [
+   [
+    "azeroth/prop-type",
+    222,
+    231,
+    "Component prop type mismatch: Type '{ a: string; b: string; c: string; d: string; e: string; n: number; }' does not satisfy the expected type '{ items: Array<number>; a: string; b: string; c: string; d: string; e: string; n: number; }'.   Property 'items' is missing in type '{ a: string; b: string; c: string; d: string; e: string; n: number; }' but required in type '{ items: Array<number>; a: string; b: string; c: string; d: string; e: string; n: number; }'."
+   ]
+  ],
+  "relation:satisfies-single-quoted-key-attribute-2739": [
+   [
+    "azeroth/prop-type",
+    98,
+    107,
+    "Component prop type mismatch: Type '{ b: string; }' does not satisfy the expected type '{ 'Content-Type': string; b: string; c: string; }'.   Type '{ b: string; }' is missing the following properties from type '{ 'Content-Type': string; b: string; c: string; }': 'Content-Type', c"
+   ]
+  ],
+  "relation:satisfies-union-undefined-attribute": [
+   [
+    "azeroth/prop-type",
+    210,
+    219,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'C'.   Property 'c' is missing in type '{}' but required in type 'C'."
+   ]
+  ],
+  "relation:computed-numeric-key": [
+   [
+    "azeroth/prop-type",
+    307,
+    310,
+    "Component prop type mismatch: Property 'value' is missing in type '{ label: string; }' but required in type 'Cell'."
+   ]
+  ],
+  "relation:computed-template-key": [
+   [
+    "azeroth/prop-type",
+    306,
+    314,
+    "Component prop type mismatch: Property 'value' is missing in type '{ label: string; }' but required in type 'Cell'."
+   ]
+  ],
+  "relation:computed-getter-key": [
+   [
+    "azeroth/prop-type",
+    310,
+    315,
+    "Component prop type mismatch: Property 'value' is missing in type '{ label: string; }' but required in type 'Cell'."
+   ]
+  ],
+  "relation:numeral-start-missing-prop": [
+   [
+    "azeroth/prop-missing",
+    80,
+    85,
+    "Component is missing a required prop: Argument of type '{}' is not assignable to parameter of type '{ a: string; }'.   Property 'a' is missing in type '{}' but required in type '{ a: string; }'."
+   ]
+  ],
+  "relation:numeral-start-handler": [
+   [
+    "azeroth/handler-type",
+    62,
+    67,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "relation:satisfies-escaped-keyword-arrow": [
+   [
+    "azeroth/syntax",
+    92,
+    106,
+    "Syntax error: Keywords cannot contain escape characters."
+   ]
+  ],
+  "relation:satisfies-escaped-keyword-statement": [
+   [
+    "azeroth/syntax",
+    75,
+    89,
+    "Syntax error: Keywords cannot contain escape characters."
+   ]
+  ],
+  "relation:satisfies-attribute-arrow-both-fail": [
+   [
+    "azeroth/prop-type",
+    158,
+    167,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'A'.   Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    158,
+    167,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ],
+  "relation:satisfies-attribute-value": [
+   [
+    "azeroth/prop-type",
+    132,
+    133,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ],
+   [
+    "azeroth/prop-type",
+    140,
+    149,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'A'.   Property 'a' is missing in type '{}' but required in type 'A'."
+   ]
+  ],
+  "relation:satisfies-handler-object": [
+   [
+    "azeroth/prop-type",
+    101,
+    110,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'A'.   Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/handler-type",
+    96,
+    112,
+    "Event handler must be a function: Type '{}' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ],
+  "relation:satisfies-ref-object": [
+   [
+    "azeroth/ref-type",
+    89,
+    91,
+    "Element ref must be a callback or a createRef box: Type '{}' does not satisfy the expected type 'AzerothRef<\"div\", \"html\">'."
+   ]
+  ],
+  "relation:satisfies-syntax-error-near": [
+   [
+    "azeroth/syntax",
+    123,
+    124,
+    "Syntax error: Expression expected."
+   ]
+  ],
+  "relation:satisfies-missing-type": [
+   [
+    "azeroth/syntax",
+    102,
+    103,
+    "Syntax error: Type expected."
+   ]
+  ],
+  "relation:satisfies-escaped-keyword-body": [
+   [
+    "azeroth/syntax",
+    82,
+    96,
+    "Syntax error: Keywords cannot contain escape characters."
+   ]
+  ],
+  "relation:satisfies-adjacent-merged-attribute": [
+   [
+    "azeroth/prop-type",
+    153,
+    162,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'A'.   Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    166,
+    175,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'B'.   Property 'b' is missing in type '{}' but required in type 'B'."
+   ],
+   [
+    "azeroth/prop-type",
+    166,
+    175,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ],
+  "relation:satisfies-adjacent-diff-attribute": [
+   [
+    "azeroth/prop-type",
+    153,
+    162,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'A'.   Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    166,
+    175,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'A'.   Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    166,
+    175,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ],
+  "relation:satisfies-adjacent-escaped-attribute": [
+   [
+    "azeroth/syntax",
+    166,
+    180,
+    "Syntax error: Keywords cannot contain escape characters."
+   ],
+   [
+    "azeroth/prop-type",
+    153,
+    162,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'A'.   Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    166,
+    180,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'B'.   Property 'b' is missing in type '{}' but required in type 'B'."
+   ],
+   [
+    "azeroth/prop-type",
+    166,
+    180,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ],
+  "relation:satisfies-escaped-arrow-both-attribute": [
+   [
+    "azeroth/syntax",
+    570,
+    584,
+    "Syntax error: Keywords cannot contain escape characters."
+   ],
+   [
+    "azeroth/prop-type",
+    570,
+    584,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'A'.   Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    570,
+    584,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ],
+  "relation:satisfies-yield-both-attribute": [
+   [
+    "azeroth/prop-type",
+    610,
+    619,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'A'.   Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    610,
+    619,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ],
+  "relation:satisfies-case-both-attribute": [
+   [
+    "azeroth/prop-type",
+    617,
+    626,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'A'.   Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    617,
+    626,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ],
+  "relation:satisfies-using-both-attribute": [
+   [
+    "azeroth/prop-type",
+    587,
+    596,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'A'.   Property 'a' is missing in type '{}' but required in type 'A'."
+   ]
+  ],
+  "relation:satisfies-arrow-both-same-attribute": [
+   [
+    "azeroth/prop-type",
+    570,
+    579,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'A'.   Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    570,
+    579,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'A'."
+   ]
+  ],
+  "relation:satisfies-nested-both-attribute": [
+   [
+    "azeroth/prop-type",
+    570,
+    579,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'A'.   Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    582,
+    591,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'AB'.   Type '{}' is missing the following properties from type 'AB': a, b"
+   ],
+   [
+    "azeroth/prop-type",
+    582,
+    591,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ],
+  "relation:satisfies-syntax-error-next-paren": [
+   [
+    "azeroth/syntax",
+    192,
+    193,
+    "Syntax error: ',' expected."
+   ]
+  ],
+  "relation:satisfies-syntax-error-template-span": [
+   [
+    "azeroth/syntax",
+    199,
+    200,
+    "Syntax error: '}' expected."
+   ],
+   [
+    "azeroth/syntax",
+    203,
+    204,
+    "Syntax error: Declaration or statement expected."
+   ],
+   [
+    "azeroth/syntax",
+    244,
+    245,
+    "Syntax error: Unterminated template literal."
+   ]
+  ],
+  "relation:satisfies-directive-in-type-outer-attribute": [
+   [
+    "azeroth/prop-type",
+    223,
+    232,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ],
+  "relation:satisfies-directive-in-type-both-attribute": [
+   [
+    "azeroth/prop-type",
+    223,
+    232,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'One'.   Property 'a' is missing in type '{}' but required in type 'One'."
+   ],
+   [
+    "azeroth/prop-type",
+    223,
+    232,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ],
+  "relation:satisfies-directive-in-string-type": [
+   [
+    "azeroth/prop-type",
+    243,
+    252,
+    "Component prop type mismatch: Type '{ k: \"// @ts-ignore\"; }' does not satisfy the expected type '{ k: \"// @ts-ignore\"; z: string; }'.   Property 'z' is missing in type '{ k: \"// @ts-ignore\"; }' but required in type '{ k: \"// @ts-ignore\"; z: string; }'."
+   ],
+   [
+    "azeroth/prop-type",
+    243,
+    252,
+    "Component prop type mismatch: Property 'a' is missing in type '{ k: \"// @ts-ignore\"; }' but required in type 'One'."
+   ]
+  ],
+  "relation:satisfies-async-arrow-order-attribute": [
+   [
+    "azeroth/prop-type",
+    307,
+    316,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'A'.   Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    307,
+    316,
+    "Component prop type mismatch: Type 'Promise<{}>' is not assignable to type 'Promise<B>'.   Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ],
+  "relation:satisfies-async-arrow-order-second": [
+   [
+    "azeroth/prop-type",
+    585,
+    594,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'A'.   Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    585,
+    594,
+    "Component prop type mismatch: Type 'Promise<{}>' is not assignable to type 'Promise<B>'.   Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ],
+  "relation:import-options-missing-six-attribute": [],
+  "relation:excess-conditional-attribute": [
+   [
+    "azeroth/prop-type",
+    225,
+    232,
+    "Component prop type mismatch: Type '{ url: string; timeout: number; } | { url: string; }' does not satisfy the expected type 'Cfg'.   Object literal may only specify known properties, and 'timeout' does not exist in type 'Cfg'."
+   ]
+  ],
+  "relation:excess-single-literal-attribute": [
+   [
+    "azeroth/prop-type",
+    220,
+    227,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'timeout' does not exist in type 'Cfg'."
+   ]
+  ],
+  "relation:excess-nested-literal-attribute": [
+   [
+    "azeroth/prop-type",
+    225,
+    232,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'timeout' does not exist in type 'Cfg'."
+   ]
+  ],
+  "relation:excess-case-label-nested-attribute": [],
+  "relation:excess-case-label-direct-attribute": [
+   [
+    "azeroth/prop-type",
+    246,
+    253,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'timeout' does not exist in type 'Cfg'."
+   ]
+  ],
+  "relation:excess-undefined-nullish-attribute": [
+   [
+    "azeroth/prop-type",
+    234,
+    241,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'timeout' does not exist in type 'Cfg'."
+   ]
+  ],
+  "relation:excess-conditional-ref": [
+   [
+    "azeroth/ref-type",
+    203,
+    241,
+    "Element ref must be a callback or a createRef box: Type '{ current: null; extra: number; } | null' does not satisfy the expected type 'AzerothRef<\"div\", \"html\">'.   Object literal may only specify known properties, and 'extra' does not exist in type '((element: HTMLDivElement) => unknown) | { current: HTMLDivElement | null; }'."
+   ]
+  ],
+  "relation:excess-conditional-handler": [
+   [
+    "azeroth/handler-type",
+    210,
+    239,
+    "Event handler must be a function: Type '{ handleEvent: number; } | null' does not satisfy the expected type 'AzerothHandler<\"onClick\">'.   Object literal may only specify known properties, and 'handleEvent' does not exist in type '(event: PointerEvent) => unknown'."
+   ]
+  ],
+  "relation:excess-own-and-outer-attribute": [
+   [
+    "azeroth/prop-type",
+    305,
+    310,
+    "Component prop type mismatch: Type '{ url: string; retry: number; } | undefined' does not satisfy the expected type 'Cfg | undefined'.   Object literal may only specify known properties, and 'retry' does not exist in type 'Cfg'."
+   ],
+   [
+    "azeroth/prop-type",
+    305,
+    310,
+    "Component prop type mismatch: Type '{ url: string; retry: number; } | undefined' is not assignable to type 'Cfg | undefined'.   Object literal may only specify known properties, and 'retry' does not exist in type 'Cfg'."
+   ]
+  ],
+  "relation:excess-handler-further": [
+   [
+    "azeroth/handler-type",
+    252,
+    364,
+    "Event handler must be a function: Type '{ handleEvent: () => void; z: number; } | { handleEvent: () => void; }' does not satisfy the expected type 'AzerothHandler<\"onClick\">'.   Object literal may only specify known properties, and 'handleEvent' does not exist in type '(event: PointerEvent) => unknown'."
+   ]
+  ],
+  "relation:excess-ref-merged": [
+   [
+    "azeroth/ref-type",
+    172,
+    268,
+    "Element ref must be a callback or a createRef box: Type '{ current: null; z: number; } | { current: null; }' does not satisfy the expected type 'AzerothRef<\"div\", \"html\">'.   Object literal may only specify known properties, and 'z' does not exist in type '((element: HTMLDivElement) => unknown) | { current: HTMLDivElement | null; }'."
+   ],
+   [
+    "azeroth/prop-type",
+    195,
+    196,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type '{ current: HTMLDivElement | null; }'."
+   ]
+  ],
+  "relation:excess-merged-or-assignment-attribute": [
+   [
+    "azeroth/prop-type",
+    389,
+    390,
+    "Component prop type mismatch: Type 'A | { a: string; z: number; }' does not satisfy the expected type 'A'.   Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    389,
+    390,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ]
+  ],
+  "relation:excess-merged-call-argument-attribute": [
+   [
+    "azeroth/prop-type",
+    345,
+    346,
+    "Component prop type mismatch: Type '{ a: string; z: number; } | { a: string; }' does not satisfy the expected type 'A'.   Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    345,
+    346,
+    "Component prop type mismatch: Argument of type '{ a: string; z: number; } | { a: string; }' is not assignable to parameter of type 'A'.   Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ]
+  ],
+  "relation:excess-head-assertion-attribute": [],
+  "relation:excess-head-computed-key-attribute": [],
+  "relation:excess-head-receiver-attribute": [],
+  "relation:satisfies-directive-after-holder-attribute": [
+   [
+    "azeroth/prop-type",
+    169,
+    178,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'One'.   Property 'a' is missing in type '{}' but required in type 'One'."
+   ],
+   [
+    "azeroth/prop-type",
+    169,
+    178,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Two': a, b"
+   ]
+  ],
+  "relation:excess-case-label-satisfies-own-attribute": [
+   [
+    "azeroth/prop-type",
+    207,
+    214,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'timeout' does not exist in type 'Cfg'."
+   ]
+  ],
+  "relation:excess-read-back-string-index-attribute": [
+   [
+    "azeroth/prop-type",
+    391,
+    392,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type 'One'."
+   ]
+  ],
+  "relation:excess-case-label-choice-attribute": [],
+  "relation:excess-spread-holding-attribute": [
+   [
+    "azeroth/prop-type",
+    246,
+    247,
+    "Component prop type mismatch: Type '{ p: { a: string; z: number; }; }' does not satisfy the expected type '{ p: A; }'.   Types of property 'p' are incompatible.     Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ]
+  ],
+  "argument:later-missing-members": [
+   [
+    "azeroth/prop-type",
+    278,
+    280,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "argument:later-readonly": [
+   [
+    "azeroth/prop-type",
+    278,
+    280,
+    "Component prop type mismatch: Argument of type 'readonly string[]' is not assignable to parameter of type 'string[]'.   The type 'readonly string[]' is 'readonly' and cannot be assigned to the mutable type 'string[]'."
+   ]
+  ],
+  "argument:later-new-missing-members": [
+   [
+    "azeroth/prop-type",
+    196,
+    198,
+    "Component prop type mismatch: Argument of type '{}' is not assignable to parameter of type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:excess-literal-itself-in-syntax-error-module": [
+   [
+    "azeroth/syntax",
+    97,
+    98,
+    "Syntax error: Expression expected."
+   ]
+  ],
+  "relation:excess-discriminated-step-attribute": [
+   [
+    "azeroth/prop-type",
+    596,
+    600,
+    "Component prop type mismatch: Type '{ server: { port: number; host: string; }; mode: \"prod\"; cdn: string; }' does not satisfy the expected type 'Opt'.   Types of property 'server' are incompatible.     Object literal may only specify known properties, and 'host' does not exist in type '{ port: number; }'."
+   ]
+  ],
+  "relation:excess-followed-primitive-union-attribute": [
+   [
+    "azeroth/prop-type",
+    260,
+    261,
+    "Component prop type mismatch: Type '{ k: { a: string; z: number; }; }' is not assignable to type '{ k: A | Primitive; }'.   Types of property 'k' are incompatible.     Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    260,
+    261,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ]
+  ],
+  "relation:typing-template-empty-or-prop": [
+   [
+    "azeroth/prop-type",
+    125,
+    126,
+    "Component prop type mismatch: Type 'string | number' is not assignable to type 'number'.   Type 'string' is not assignable to type 'number'."
+   ]
+  ],
+  "attribute:excess-plain-object": [
+   [
+    "azeroth/prop-type",
+    165,
+    166,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ]
+  ],
+  "attribute:excess-plain-nested-object": [
+   [
+    "azeroth/prop-type",
+    170,
+    171,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ]
+  ],
+  "attribute:excess-plain-array": [
+   [
+    "azeroth/prop-type",
+    168,
+    169,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ]
+  ],
+  "attribute:excess-plain-misspelled": [
+   [
+    "azeroth/prop-type",
+    187,
+    192,
+    "Component prop type mismatch: Object literal may only specify known properties, but 'title' does not exist in type '{ titel?: number | undefined; a: number; }'. Did you mean to write 'titel'?"
+   ]
+  ],
+  "relation:spread-order-two-discriminants-attribute": [
+   [
+    "azeroth/prop-type",
+    491,
+    496,
+    "Component prop type mismatch: Type '{ tabs: { id: number; label: string; }[]; open: false; mode: \"wide\"; }' does not satisfy the expected type 'Panel'.   Types of property 'tabs' are incompatible.     Type '{ id: number; label: string; }[]' is not assignable to type '{ id: number; }[]'.       Object literal may only specify known properties, and 'label' does not exist in type '{ id: number; }'."
+   ]
+  ],
+  "attribute:union-order-prop-dropped-failure": [
+   [
+    "azeroth/prop-type",
+    518,
+    523,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "attribute:union-order-handler-argument": [
+   [
+    "azeroth/prop-type",
+    348,
+    349,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "attribute:union-order-prop-other-failure": [],
+  "relation:excess-case-label-union-spread": [],
+  "relation:excess-as-const-rows": [
+   [
+    "azeroth/prop-type",
+    433,
+    434,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ]
+  ],
+  "relation:argument-arrow-lines-attribute": [
+   [
+    "azeroth/prop-type",
+    311,
+    318,
+    "Component prop type mismatch: Argument of type '() => void' is not assignable to parameter of type 'Mock'.   Type '() => void' is missing the following properties from type 'Mock': mock, mockName, mockClear, mockReset, and 2 more."
+   ]
+  ],
+  "relation:argument-arrow-async-lines-attribute": [
+   [
+    "azeroth/prop-type",
+    311,
+    324,
+    "Component prop type mismatch: Argument of type '() => Promise<void>' is not assignable to parameter of type 'Mock'.   Type '() => Promise<void>' is missing the following properties from type 'Mock': mock, mockName, mockClear, mockReset, and 2 more."
+   ]
+  ],
+  "relation:argument-function-attribute": [
+   [
+    "azeroth/prop-type",
+    311,
+    319,
+    "Component prop type mismatch: Argument of type '() => void' is not assignable to parameter of type 'Mock'.   Type '() => void' is missing the following properties from type 'Mock': mock, mockName, mockClear, mockReset, and 2 more."
+   ]
+  ],
+  "relation:argument-function-named-attribute": [
+   [
+    "azeroth/prop-type",
+    320,
+    323,
+    "Component prop type mismatch: Argument of type '() => void' is not assignable to parameter of type 'Mock'.   Type '() => void' is missing the following properties from type 'Mock': mock, mockName, mockClear, mockReset, and 2 more."
+   ]
+  ],
+  "relation:argument-class-attribute": [
+   [
+    "azeroth/prop-type",
+    180,
+    185,
+    "Component prop type mismatch: Argument of type 'typeof (Anonymous class)' is not assignable to parameter of type 'Six'.   Type 'typeof (Anonymous class)' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:argument-class-named-attribute": [
+   [
+    "azeroth/prop-type",
+    186,
+    191,
+    "Component prop type mismatch: Argument of type 'typeof Named' is not assignable to parameter of type 'Six'.   Type 'typeof Named' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:argument-yield-attribute": [
+   [
+    "azeroth/prop-type",
+    274,
+    279,
+    "Component prop type mismatch: Argument of type 'Two' is not assignable to parameter of type 'Six'.   Type 'Two' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:satisfies-class-for-instance-attribute": [
+   [
+    "azeroth/prop-type",
+    276,
+    279,
+    "Component prop type mismatch: Type 'typeof Big' does not satisfy the expected type 'Six'.   Type 'typeof Big' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:satisfies-class-for-instance-parens-attribute": [
+   [
+    "azeroth/prop-type",
+    276,
+    283,
+    "Component prop type mismatch: Type 'typeof Big' does not satisfy the expected type 'Six'.   Type 'typeof Big' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:satisfies-class-for-instance-receiver-attribute": [
+   [
+    "azeroth/prop-type",
+    210,
+    213,
+    "Component prop type mismatch: Type 'typeof Big' does not satisfy the expected type 'Six'.   Type 'typeof Big' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:satisfies-function-uncalled-attribute": [
+   [
+    "azeroth/prop-type",
+    247,
+    251,
+    "Component prop type mismatch: Type '{ (): Six; cache: number; }' does not satisfy the expected type 'Six'.   Type '{ (): Six; cache: number; }' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:satisfies-class-under-another-attribute": [
+   [
+    "azeroth/prop-type",
+    280,
+    289,
+    "Component prop type mismatch: Type 'typeof Big' does not satisfy the expected type 'Six'.   Type 'typeof Big' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:ref-class-for-box": [
+   [
+    "azeroth/ref-type",
+    82,
+    85,
+    "Element ref must be a callback or a createRef box: Type 'typeof Box' does not satisfy the expected type 'AzerothRef<\"p\", \"html\">'."
+   ]
+  ],
+  "relation:prop-class-for-instance": [],
+  "relation:satisfies-own-class-expression-attribute": [
+   [
+    "azeroth/prop-type",
+    293,
+    302,
+    "Component prop type mismatch: Type 'typeof (Anonymous class)' does not satisfy the expected type 'Six'.   Type 'typeof (Anonymous class)' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:satisfies-own-nullable-attribute": [
+   [
+    "azeroth/prop-type",
+    202,
+    211,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:satisfies-own-empty-array-attribute": [
+   [
+    "azeroth/prop-type",
+    202,
+    211,
+    "Component prop type mismatch: Type 'never[]' does not satisfy the expected type 'Six'.   Type 'never[]' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:satisfies-own-postfix-type-attribute": [
+   [
+    "azeroth/prop-type",
+    202,
+    211,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:satisfies-own-ignored-attribute": [],
+  "relation:satisfies-outer-class-attribute": [],
+  "relation:satisfies-outer-six-attribute": [],
+  "relation:spread-first-unknown-attribute": [
+   [
+    "azeroth/prop-type",
+    310,
+    317,
+    "Component prop type mismatch: Type '{ retires: number; status: \"loading\"; since: number; title: string; } | { retires: number; status: \"ready\"; since: number; items: string[]; title: string; }' does not satisfy the expected type 'State'.   Object literal may only specify known properties, and 'retires' does not exist in type 'Loading'."
+   ]
+  ],
+  "attribute:branded-primitive-for-array": [],
+  "attribute:object-typed-for-six": [],
+  "attribute:array-in-array-for-set": [],
+  "attribute:generic-call-nested-literal": [],
+  "attribute:generic-call-nullable-union": [
+   [
+    "azeroth/prop-type",
+    244,
+    248,
+    "Component prop type mismatch: Type '{ kind: string; href: string; }' is not assignable to type 'Link | Group | null'.   Type '{ kind: string; href: string; }' is not assignable to type 'Link | Group'.     Type '{ kind: string; href: string; }' is not assignable to type 'Link'.       Types of property 'kind' are incompatible.         Type 'string' is not assignable to type '\"link\"'."
+   ]
+  ],
+  "attribute:like-members-of-a-value": [],
+  "attribute:function-uncalled": [
+   [
+    "azeroth/prop-type",
+    83,
+    91,
+    "Component prop type mismatch: Type '() => number' is not assignable to type 'number'."
+   ]
+  ],
+  "attribute:conditional-spread-element": [
+   [
+    "azeroth/prop-type",
+    119,
+    124,
+    "Component prop type mismatch: Type '{ a: number; }[]' is not assignable to type '{ a: string; }[]'.   Type '{ a: number; }' is not assignable to type '{ a: string; }'.     Types of property 'a' are incompatible.       Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "attribute:export-default-in-body": [],
+  "attribute:template-empty-and-prop": [
+   [
+    "azeroth/prop-type",
+    78,
+    82,
+    "Component prop type mismatch: Type '\"\" | 5' is not assignable to type '\"\"'.   Type '5' is not assignable to type '\"\"'."
+   ]
+  ],
+  "ext:namespace-without-default": [
+   [
+    "azeroth/prop-type",
+    148,
+    153,
+    "Component prop type mismatch: Property 'default' is missing in type 'typeof import(\"/virtual/ext/Panel.azeroth\")' but required in type '{ Panel: unknown; default: string; }'."
+   ]
+  ],
+  "relation:satisfies-element-outer-attribute": [],
+  "relation:satisfies-element-outer-parens-attribute": [],
+  "relation:satisfies-element-outer-chain-attribute": [],
+  "relation:satisfies-element-own-attribute": [
+   [
+    "azeroth/prop-type",
+    220,
+    229,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:satisfies-element-enforced-attribute": [
+   [
+    "azeroth/prop-type",
+    217,
+    219,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type '{ a: string; }'."
+   ]
+  ],
+  "relation:satisfies-element-class-outer-attribute": [],
+  "relation:satisfies-element-class-own-attribute": [
+   [
+    "azeroth/prop-type",
+    294,
+    297,
+    "Component prop type mismatch: Type 'typeof Big' does not satisfy the expected type 'Six'.   Type 'typeof Big' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:satisfies-arrow-body-outer-attribute": [],
+  "relation:satisfies-return-choice-outer-attribute": [],
+  "relation:satisfies-type-named-asserts-attribute": [],
+  "relation:satisfies-outer-in-syntax-error-module": [
+   [
+    "azeroth/syntax",
+    285,
+    286,
+    "Syntax error: Expression expected."
+   ]
+  ],
+  "relation:satisfies-own-inferred-attribute": [
+   [
+    "azeroth/prop-type",
+    259,
+    268,
+    "Component prop type mismatch: Type 'Six' does not satisfy the expected type '{ g: 1; h: 1; i: 1; j: 1; k: 1; l: 1; }'.   Type 'Six' is missing the following properties from type '{ g: 1; h: 1; i: 1; j: 1; k: 1; l: 1; }': g, h, i, j, and 2 more."
+   ]
+  ],
+  "relation:using-declared-class-attribute": [
+   [
+    "azeroth/prop-type",
+    95,
+    98,
+    "Component prop type mismatch: Property 'a' is missing in type 'typeof One' but required in type 'One'."
+   ]
+  ],
+  "relation:using-declared-function-attribute": [
+   [
+    "azeroth/prop-type",
+    116,
+    120,
+    "Component prop type mismatch: Type '() => { a: string; }' is not assignable to type '{ a: string; }'."
+   ]
+  ],
+  "relation:using-declared-other-attribute": [],
+  "relation:using-declared-one-missing-attribute": [
+   [
+    "azeroth/prop-type",
+    110,
+    113,
+    "Component prop type mismatch: Property 'a' is missing in type '{ [Symbol.dispose](): void; }' but required in type 'Lock'."
+   ]
+  ],
+  "attribute:alias-of-nullable-for-six": [],
+  "attribute:subclass-without-members-for-six": [],
+  "attribute:alias-of-union-for-six": [
+   [
+    "azeroth/prop-type",
+    300,
+    304,
+    "Component prop type mismatch: Type '{}' is not assignable to type 'Selected'."
+   ]
+  ],
+  "relation:case-label-alias-of-nullable-attribute": [
+   [
+    "azeroth/prop-type",
+    231,
+    234,
+    "Component prop type mismatch: Property 'name' is missing in type '{ id: string; label: string; }' but required in type 'Item'."
+   ]
+  ],
+  "relation:case-label-nullish-attribute": [],
+  "attribute:computed-key-for-record-of-unions": [],
+  "children:for-long-rows-of-two-lists": [
+   [
+    "azeroth/prop-type",
+    594,
+    598,
+    "Component prop type mismatch: Type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | { ...; }[]' is not assignable to type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | (() => { ...; }[])'.   Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }[]' is not assignable to type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | (() => { ...; }[])'.     Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }[]' is not assignable to type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[]'.       Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }' is missing the following properties from type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }': name, country, rating, games, and 8 more."
+   ]
+  ],
+  "attribute:long-rows-of-two-lists": [
+   [
+    "azeroth/prop-type",
+    671,
+    675,
+    "Component prop type mismatch: Type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | { ...; }[]' is not assignable to type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | (() => { ...; }[])'.   Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }[]' is not assignable to type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | (() => { ...; }[])'.     Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }[]' is not assignable to type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[]'.       Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }' is missing the following properties from type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }': name, country, rating, games, and 8 more."
+   ]
+  ],
+  "attribute:long-type-one-elided-member-apart": [],
+  "attribute:quoted-name-function-uncalled": [
+   [
+    "azeroth/prop-type",
+    124,
+    132,
+    "Component prop type mismatch: Type '() => string' is not assignable to type 'string'."
+   ]
+  ],
+  "attribute:markup-in-a-wrong-value": [
+   [
+    "azeroth/prop-type",
+    93,
+    107,
+    "Component prop type mismatch: Argument of type 'any[]' is not assignable to parameter of type 'number'."
+   ]
+  ],
+  "standin:second-check": [
+   [
+    "azeroth/prop-type",
+    205,
+    214,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "ext:export-equals": [
+   [
+    "azeroth/prop-type",
+    95,
+    100,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ],
+   [
+    "azeroth/prop-type",
+    115,
+    120,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ]
+  ],
+  "relation:satisfies-line-start-no-semicolon-attribute": [
+   [
+    "azeroth/prop-type",
+    253,
+    262,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:satisfies-line-end-before-parenthesis-attribute": [
+   [
+    "azeroth/prop-type",
+    358,
+    367,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:satisfies-field-before-computed-method-attribute": [],
+  "relation:satisfies-around-asked-satisfies-attribute": [
+   [
+    "azeroth/prop-type",
+    313,
+    337,
+    "Component prop type mismatch: Type 'typeof Big' does not satisfy the expected type 'Six'.   Type 'typeof Big' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ],
+   [
+    "azeroth/prop-type",
+    322,
+    331,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:using-declared-class-satisfies-attribute": [
+   [
+    "azeroth/prop-type",
+    171,
+    180,
+    "Component prop type mismatch: Type 'typeof Lock' is missing the following properties from type 'Lock': held, [Symbol.dispose]"
+   ]
+  ],
+  "relation:satisfies-outer-in-body-syntax-error-module": [
+   [
+    "azeroth/syntax",
+    196,
+    197,
+    "Syntax error: Expression expected."
+   ]
+  ],
+  "attribute:conditional-spread-element-six-missing": [
+   [
+    "azeroth/prop-type",
+    218,
+    222,
+    "Component prop type mismatch: Type '{}[]' is not assignable to type 'Six[]'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ],
+  "relation:readonly-as-mutable-argument-attribute": [],
+  "attribute:object-typed-for-two": [],
+  "attribute:class-for-typeof-other": [],
+  "attribute:interface-without-members-for-six": []
  }
 }

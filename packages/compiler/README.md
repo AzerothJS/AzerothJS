@@ -29,9 +29,10 @@ artifact and copies everything outside a component (imports, types, helpers) thr
 ## Install
 
 > [!NOTE]
-> ESM-only, Node >= 22.3. `typescript` (`>=5 <7`) is a required peer - it parses and type-checks component
-> expressions. `vite` (`>=8`) is an optional peer, loaded only at transform time; install it to use the
-> `azeroth()` plugin (a Vite project already has it):
+> ESM-only, Node >= 22.3. Component code is parsed and type-checked with the TypeScript 7.1 the compiler
+> depends on. `typescript` (`>=5 <7`) is a required peer for `azeroth-tsc` (`@azerothjs/compiler/check`).
+> `vite` (`>=8`) is an optional peer, loaded only at transform time; install it to use the `azeroth()`
+> plugin (a Vite project already has it):
 
 ```sh
 npm install -D @azerothjs/compiler typescript
@@ -89,8 +90,9 @@ The supported entry point is the Vite plugin; the lower-level pieces are exporte
 - `diagnoseModule(source)` - semantic diagnostics the type system can't see (inert effects, constant
   deriveds, setup-time event handlers, ...).
 - `typeCheckModuleTS(source, options?)` - real TypeScript-backed type checking of handlers and
-  component props (`options.fileName` enables cross-file resolution). Used by the plugin's
-  `typeCheck` option.
+  component props (`options.fileName` enables cross-file resolution). `createIncrementalChecker(options?)`
+  checks many modules on one program and is released with `dispose()`. Used by the plugin's `typeCheck`
+  option.
 - `lintSource(source)` / `lintMarkup(node)` - markup lint (duplicate attributes, lowercase event
   names).
 - `parseMarkup(source, start)` / `CompileError` - parse one markup region beginning at a `<`.
@@ -347,9 +349,9 @@ flagged. Runs in the Vite plugin
 (which has the compiled output); warning severity, located at the unused name.
 
 **Type checking** (`typeCheckModuleTS`) - a real TypeScript-backed checker, **on by default**
-(disable with `azeroth({ typeCheck: false })`). It projects each `.azeroth` module to TypeScript, runs
-the real TypeScript `TypeChecker`, and fails the build on a genuine type error, located back in the
-`.azeroth` source:
+(disable with `azeroth({ typeCheck: false })`). It projects each `.azeroth` module to TypeScript, checks
+it with TypeScript 7.1, and fails the build on a genuine type error, located back in the `.azeroth`
+source:
 
 - a **non-function event handler** - `onClick={count}` where `count` is a number (exactly the
   type-only mistake the handler rule above defers to the type system);
@@ -367,13 +369,19 @@ fail the build; [`azeroth-tsc`](#type-checking-azeroth-tsc) reports it.
 Component prop checks resolve across files: props on a component **imported from another `.azeroth`
 file** are checked through TypeScript's module resolver (the import may use the explicit `.azeroth`
 extension or omit it). `on*` props on a component are typed by the receiving component, not as DOM
-events. The check is **sound** - it never reports a false error. The deliberate flip side: markup
-CHILDREN are not checked against a component's declared `children` type (a wrong-shaped child is a
-known false negative; render-callback children like `<For>`'s row function ARE typed) - modeling
-every runtime child shape exactly would risk the false positives this layer promises never to
-produce. It is enabled by default; turn it off with `typeCheck: false` if you want to skip it. The
-(immutable) TypeScript lib files are parsed once and reused across files; `createIncrementalChecker`
-binds the lib a single time and reuses one checker across every file in a build.
+events. The check is designed never to report a false error. Known false errors remain: a
+`createRef` box of a supertype on a host element, a `Dynamic` component with typed props, types a
+project declares globally (the check does not see them), and, on Windows, two files whose names
+differ only in case, in a folder set to be case-sensitive, read as one file (a wrong prop of either
+can pass there too). The deliberate flip side: markup CHILDREN are not checked against a component's
+declared `children` type (a wrong-shaped child is a known false negative; render-callback children
+like `<For>`'s row function ARE typed) - modeling every runtime child shape exactly would risk the
+false errors this layer is designed never to produce. It is enabled by default; turn it off with
+`typeCheck: false` if you want to skip it. The check runs in a TypeScript 7.1 server process, started
+at the first check beside the parser's and kept for the life of the process.
+`createIncrementalChecker` builds one program over a build's files and checks each against it, so a
+build parses the lib files once; `dispose()` releases that program, and each `typeCheckModuleTS`
+call parses them again.
 
 ---
 

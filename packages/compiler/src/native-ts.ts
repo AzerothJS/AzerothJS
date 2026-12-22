@@ -6,21 +6,13 @@
  */
 
 /**
- * Loader for the NATIVE TypeScript compiler's API.
+ * azeroth-tsc's loader for the TypeScript 7.0 native API (`typescript/unstable/sync`), until azeroth-tsc moves to
+ * TypeScript 7.1 like the rest of the compiler. It loads the API if it is installed (under the repository's `tsc7`
+ * alias or a project's `typescript` 7.0), and adapts native diagnostics to the classic field names azeroth-tsc reads.
  *
- * TypeScript 7 ships the type checker as a native executable whose JS-facing API lives under
- * `typescript/unstable/sync`: a synchronous client that spawns the native server and exposes
- * projects, programs, and diagnostics over IPC, with a virtual-filesystem hook. The classic
- * in-process compiler API does not exist in that package, so this module is the ONE seam
- * through which AzerothJS talks to the native checker: it loads the API if it is installed
- * (under either the repo's `tsc7` alias or a consumer's `typescript` >= 7), spawns one client
- * per filesystem overlay, and adapts native diagnostics to the classic field names the rest of
- * the tooling consumes. Everything else keeps importing the classic `typescript` package.
- *
- * When the native API is NOT installed (or fails to spawn), every entry point here returns
- * null and callers fall back to their classic implementation - behavior is identical either
- * way, the native path is purely a speed upgrade. Set AZEROTH_NATIVE_TS=0 to force the
- * classic path (used by parity tests to compare both backends).
+ * When the API is not installed, loadNativeTs returns null and azeroth-tsc checks with the project's classic
+ * `typescript`; azeroth-tsc starts the API itself and falls back the same way when it fails to start. Set
+ * AZEROTH_NATIVE_TS=0 to force the classic path.
  */
 
 import { createRequire } from 'node:module';
@@ -30,8 +22,6 @@ export interface NativeFileSystem
 {
     fileExists?: (fileName: string) => boolean | undefined;
     readFile?: (fileName: string) => string | null | undefined;
-    directoryExists?: (directoryName: string) => boolean | undefined;
-    getAccessibleEntries?: (directoryName: string) => { files: string[]; directories: string[] } | undefined;
     realpath?: (path: string) => string | undefined;
 }
 
@@ -52,7 +42,6 @@ export interface NativeProgram
 {
     getSyntacticDiagnostics(file?: string): readonly NativeDiagnostic[];
     getSemanticDiagnostics(file?: string): readonly NativeDiagnostic[];
-    getSourceFileNames(): readonly string[];
 }
 
 /** One configured project inside a snapshot. */
@@ -70,12 +59,11 @@ export interface NativeSnapshot
     dispose(): void;
 }
 
-/** Snapshot-update request: which tsconfigs to (keep) open and what changed since last time. */
+/** Snapshot-update request: which tsconfigs to (keep) open, and whether every file is read again. */
 export interface NativeUpdateParams
 {
     openProjects?: string[];
-    closeProjects?: string[];
-    fileChanges?: { changed?: string[]; created?: string[]; deleted?: string[] } | { invalidateAll: true };
+    fileChanges?: { invalidateAll: true };
 }
 
 /** The synchronous native API client (one spawned server per instance). */
@@ -94,7 +82,7 @@ interface NativeModule
  * A native diagnostic re-shaped to the classic field names (`start`/`length`/`messageText`)
  * so it can flow through the same mapping code as a classic `ts.Diagnostic`. `file` carries
  * just enough for position formatting; it is undefined when the diagnostic has no file or the
- * caller supplied no content reader.
+ * file's contents are not known.
  */
 export interface AdaptedDiagnostic
 {
@@ -113,9 +101,9 @@ let cached: NativeModule | null | undefined;
 
 /**
  * Loads the native TypeScript API, or returns null when it is not installed. Resolution order:
- * the monorepo's `tsc7` alias first, then plain `typescript` (a consumer on TypeScript 7 has
- * the API under the real package name; on 6 the specifier does not exist and resolution moves
- * on). Loading is synchronous - the compile pipeline is synchronous.
+ * the monorepo's `tsc7` alias first, then plain `typescript` (a consumer on TypeScript 7.0 has
+ * the API under the real package name; on 6 and 7.1 the specifier does not exist and resolution
+ * moves on). Loading is synchronous - the compile pipeline is synchronous.
  */
 export function loadNativeTs(): NativeModule | null
 {
@@ -150,20 +138,19 @@ export function loadNativeTs(): NativeModule | null
 }
 
 /**
- * Re-shapes native diagnostics to the classic field names. `contentOf` (optional) supplies
- * file contents for line/character lookup shims; without it `file` stays undefined, which the
- * offset-based consumers never touch.
+ * Re-shapes native diagnostics to the classic field names. `contentOf` supplies file contents
+ * for the line and character lookup shims; a diagnostic of a file it does not know gets none.
  */
 export function adaptDiagnostics(
     diagnostics: readonly NativeDiagnostic[],
-    contentOf?: (fileName: string) => string | undefined
+    contentOf: (fileName: string) => string | undefined
 ): AdaptedDiagnostic[]
 {
     const shims = new Map<string, AdaptedDiagnostic['file']>();
 
     const shimFor = (fileName: string | undefined): AdaptedDiagnostic['file'] =>
     {
-        if (fileName === undefined || contentOf === undefined)
+        if (fileName === undefined)
         {
             return undefined;
         }

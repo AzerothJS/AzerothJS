@@ -236,6 +236,59 @@ console.log('lowering OK: an array hole in a handler and a prop default');
     writeFileSync(path.join(consumer, 'lowering.mjs'), lowering);
     run('node lowering.mjs', consumer);
 
+    // The type check runs on the TypeScript 7.1 the compiler depends on, never on the TypeScript 6 this install also
+    // holds for azeroth-tsc. The canaries report only when lib.dom and the installed azerothjs types are read.
+    mkdirSync(path.join(consumer, 'typecheck'));
+    writeFileSync(path.join(consumer, 'typecheck', 'Badge.azeroth'), 'export component Badge(props: { count: number })\n{\n    <span>{ props.count }</span>\n}\n');
+    const typecheck = `
+import { registerHooks } from 'node:module';
+import { fileURLToPath } from 'node:url';
+const loaded = new Set();
+registerHooks({
+    load(url, context, next)
+    {
+        for (const name of ['typescript7', 'typescript'])
+        {
+            if (url.includes('/node_modules/' + name + '/'))
+            {
+                loaded.add(name);
+            }
+        }
+        return next(url, context);
+    }
+});
+const { typeCheckModuleTS, createIncrementalChecker } = await import('@azerothjs/compiler');
+const lines = (...rows) => rows.join(String.fromCharCode(10));
+const found = (source, findings) => findings.map((f) => f.code + ' ' + source.slice(f.start, f.end)).join(', ');
+const expect = (label, got, want) =>
+{
+    if (got !== want)
+    {
+        throw new Error(label + ': got [' + got + '], want [' + want + ']');
+    }
+};
+const fileName = fileURLToPath(new URL('./typecheck/App.azeroth', import.meta.url));
+const clean = lines('component C', '{', '    <p>x</p>', '}');
+expect('a clean component', found(clean, typeCheckModuleTS(clean, { fileName })), '');
+const handler = lines('component C', '{', '    state count = 0;', '    <button onClick={ count }>x</button>', '}');
+expect('a number handler', found(handler, typeCheckModuleTS(handler, { fileName })), 'azeroth/handler-type count');
+const keyboard = 'component C { <button onClick={ (e: KeyboardEvent) => e.key }>x</button> }';
+expect('the lib.dom canary', found(keyboard, typeCheckModuleTS(keyboard, { fileName })), 'azeroth/handler-type (e: KeyboardEvent) => e.key');
+const show = lines("import { Show } from 'azerothjs';", 'component C { <Show>x</Show> }');
+expect('the azerothjs canary', found(show, typeCheckModuleTS(show, { fileName })), 'azeroth/prop-missing <Show');
+const app = lines("import { Badge } from './Badge.azeroth';", 'component App', '{', "    <Badge count={ 'x' } />", '}');
+const checker = createIncrementalChecker();
+expect('a prop read from a dependency on disk', found(app, checker.check(fileName, app)), 'azeroth/prop-type count');
+checker.dispose();
+if (!loaded.has('typescript7') || loaded.has('typescript'))
+{
+    throw new Error('the type check loaded ' + [...loaded].join(', '));
+}
+console.log('type check OK: TypeScript 7.1 alone, canaries, a dependency on disk, dispose');
+`;
+    writeFileSync(path.join(consumer, 'typecheck.mjs'), typecheck);
+    run('node typecheck.mjs', consumer);
+
     // No installed file may reference a sourcemap: the tarballs exclude
     // `dist/**/*.map`, so ANY surviving `sourceMappingURL` comment is a dangling
     // reference that consumer tooling (vitest stack mapping, editors) chases into

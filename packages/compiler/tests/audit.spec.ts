@@ -317,7 +317,7 @@ describe('correctness - handler edge cases (accept functions, reject setup effec
     }
 });
 
-describe('type-checker (real ts.Program)', () =>
+describe('type-checker (TypeScript program)', () =>
 {
     it('provides a build-time type-check path: non-function handlers are caught', () =>
     {

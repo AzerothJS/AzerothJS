@@ -302,6 +302,133 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   - `implements row.x` in a class inside a `For` row is no longer reported as a row-name collision: it is a type,
     erased at run time.
 
+### Changed (compiler) - the Vite type check runs on TypeScript 7.1 - BREAKING
+
+- The type check of the Vite plugin, of `typeCheckModuleTS` and of `createIncrementalChecker` runs on
+  TypeScript 7.1, the version the compiler depends on, in every project. It no longer uses the
+  project's `typescript`, which stays the peer of `azeroth-tsc` until that moves too. A type-check
+  server process starts beside the parse server at the first check and lives as long as the process.
+
+- `AzerothTypeChecker` gains `dispose()`, which releases what a checker holds in that server and lets a
+  later check start over; an object written to that interface must add it. The plugin disposes its
+  checkers after each build and when the dev server closes; code that creates checkers of its own
+  should dispose them when done.
+
+- Codes and locations are unchanged except where this section says otherwise. A call no overload
+  matches is reported at the failing argument of the last overload where TypeScript 6 reported the
+  callee, so the location can move, and a component whose overloads fail at different props, which
+  TypeScript 6 reported at the tag where the check reports nothing, is now reported. A generator in an
+  attribute that delegates with `yield*` to an iterator whose `next` expects what the generator never
+  sends now fails the check, as one that yields a wrong value already did; TypeScript 7 reports both
+  with the same missing-member message. An `export default` written inside a component body is now
+  checked, where TypeScript 6 reported it and checked nothing in it, so a failing prop there is
+  reported; the compiled module was already invalid JavaScript. An unnamed `function` expression given
+  where its result is asked for is reported at the prop's name. The check cannot point at a kebab-case
+  name yet: there such a function passes the check, or is called a missing prop where the attribute is
+  the tag's first. A wrong element of an array spread from a choice, as in `...(ok ? [x] : [])`, is
+  reported at the spread; one that lacks six or more members, or is a readonly array where a mutable one
+  is asked for, passes there, as it does without the spread. For a value whose type is a union,
+  TypeScript 7 can report the failure of another member, at another location.
+
+- An unknown or misspelled property in an attribute now fails the check where TypeScript 6 reported it
+  under a code the check does not enforce: nested in or in a branch of a `case` label, and in a branch
+  of a value under an `as` assertion, under a computed key that is not a literal, or on which a method
+  is called. So do a value that does not fit an index signature of a union, such as
+  `Record<string, Text | Num>`, under a key that is not a literal; a value typed `Object`; a class given
+  for `typeof Other` whose instances lack a member; and, given to a call, a readonly array asserted to a
+  mutable one of other elements, as in `save(names() as Item[])`. A handler or a ref given an object
+  literal in a branch, as in `onClick={ ready ? { handleEvent: run } : null }`, is reported at its
+  unknown property as a prop type error, as one given the literal directly already was. A failure that
+  two checks report at one place with one message, such as those of a `satisfies` expression and of the
+  prop it is given to, is reported once.
+
+- A value of a type that prints like the type asked for now fails the check. TypeScript reports two
+  such types, such as two inferred row types that differ only past where their print is cut, under a
+  code of their own, which the check did not enforce; TypeScript 7 cuts more, as after the first member
+  of the union a `<For>` takes its rows as.
+
+- The check does not enforce a failure that only lists six or more missing members, since a custom
+  element a project declares globally reads as `HTMLElement` in it. TypeScript 7 says more than the list
+  where the value or the type goes by another name than in it, and such a failure now fails the check:
+  for a value typed `object` or `T & { id: string }`, for a branded primitive, for an array literal inside
+  an array of objects, and for a type named by an alias of an array type or of a type with `null` or
+  `undefined`, as in `type Selected = Item | null`, or by a class or an interface that only extends
+  another, as in `interface Rows extends Array<Item> {}`. A valid use of a global custom element whose
+  type goes by such an alias now fails too; write the variable or the prop as `XWidget | null` instead. In
+  a `case` label the same naming hides a missing member that TypeScript 6 reported, so the label passes.
+
+- What TypeScript 7 infers can differ where a prop asks for a union. In a generic call it widens some
+  literals TypeScript 6 kept and keeps some it widened, so `item={ Object.freeze({ opts: { size: 'sm'
+  } }) }` fails for a prop typed `{ opts: { size: 'sm' | 'lg' } } | { raw: string }`, which TypeScript
+  6 accepted; write the literal `as const` or give the call its type argument. Of two like object
+  types in a value, as in `cached() ?? { name: 'Guest', guest: true }`, it can keep the other, and
+  only the literal's own type has its unknown properties reported or, in a `case` label, its missing
+  members.
+
+- TypeScript 7 orders the members of a union by kind, such as an intersection after an object type, and
+  then by name, where TypeScript 6 kept the order in which their types were first created, usually the
+  order they were declared in. It orders the properties of an object literal holding a spread by where
+  they are declared, where TypeScript 6 put the last written first. Either order can decide which of
+  several mistakes in one value is reported, and which member of a union a value is compared with, as for
+  `item: TextField | DateField`. Compared with another member, a value can fail in a way the check does
+  not enforce, such as an object missing more than five properties, and pass the check where TypeScript 6
+  failed it, or the other way round.
+
+- Some wording changes: a missing-member, readonly-array or unknown-property error loses its "Argument
+  of type ...", "does not satisfy ..." or "is not assignable to ..." first sentences, and the sentences
+  inside a message can differ, such as those on a callback's return type; a type can print as written in
+  its declaration, such as a string literal in single quotes and an `import('x')` type in its quotes; a
+  key named by an enum member can print as its value, or the other way round; object and union members
+  can print in another order, a call no overload matches describes only its last overload, an escaped
+  lone surrogate in a string is quoted as its escape, and whether a message ends with a spelling
+  suggestion can differ for text outside Latin script.
+
+- The DOM and ECMAScript types are TypeScript 7.1's: an expression using a member added or retyped
+  since TypeScript 6.0 is checked against the new type, and an elided member count follows them.
+
+- TypeScript 7 types a template string made only of constants whose result is the empty string, such
+  as `${ '' }`, as `""`, where TypeScript 6 typed it `string`. A prop given a value built from one,
+  after `||`, `&&` or `!` or through a constant holding it, can pass where TypeScript 6 failed it.
+
+- TypeScript 7 reads some syntax differently. An import assertion (`assert { ... }`) is reported; use
+  `with`. A source-phase import passes the type check, though a Vite build does not support it yet. A
+  JSDoc-only type written in TypeScript code, such as a JSDoc function type or `?` alone, is reported. A
+  decorator in an expression gets one diagnostic fewer. A U+2028 inside a regular expression literal is
+  no longer reported by the type check; the build still fails on it.
+
+- Imports resolve as TypeScript 7 resolves them: `./x` prefers `x.ts` over `x.azeroth`, `./dir` reaches
+  `dir/index.azeroth`, an absolute `.azeroth` specifier resolves, as does a package's where its
+  package.json has no `exports` map, and `./x.js` reaches `x.azeroth` in the check (Vite does not
+  resolve it). A linked package reached both by its name and by its path is one package, where
+  TypeScript 6 took a class with a private member from each for two types. A component file whose name
+  holds `.d.`, such as `Card.d.azeroth`, is refused with an error; rename the file. TypeScript reads
+  such a name as a declaration file and checks nothing in it, as TypeScript 6 did, and the check cannot
+  serve `<x>.d.azeroth.ts`, the name TypeScript looks for first when it resolves `./<x>.azeroth`, so an
+  import of a `.d.azeroth` file types as `any` and its props would go unchecked.
+
+- A dev session sees what TypeScript 6 missed: a dependency created, deleted or created again after the
+  first check, an edit noticed under another spelling of its path, a module named with `./`, `..` or
+  doubled slashes, and the imports of one named with a `\\?\` or `\\.\` prefix before a drive letter.
+  A dependency handed over under another spelling of the same path is read from the handed text, and a
+  relative name resolves against the working directory of the check. Each dev server, a restarted one
+  included, keeps a checker of its own.
+
+- `readFile` in `TypeCheckOptions` is asked only for `.azeroth` files outside `node_modules`; a
+  package's `.azeroth` files are read from disk, and every folder outside `node_modules` is taken to
+  exist. It returns `undefined` for a file it does not have; an error it throws is thrown by the check.
+  `readFile` must not use a type checker, the one it serves or another: that call throws. An
+  internal compiler error projecting a `.azeroth` file fails the check with an error naming the file,
+  where before the file typed as `any`; in a dev session every file under the root is part of each
+  check, so every module's check fails until that file projects again. An imported file whose markup
+  does not compile still types as `any`; its own transform reports the error.
+
+- A module whose name holds a lone surrogate, one on a Windows network share (a UNC path), or a
+  Windows device name such as `\\.\pipe\x`, is refused with an error; map the share to a drive
+  letter. On Windows, two files whose names differ only in case, in a folder set to be
+  case-sensitive, are read as one file, so an import of either can fail the check or be checked against
+  the other file; and the folder that is the working directory when the compiler first parses or
+  type-checks stays in use until the process exits.
+
 ### Changed (create-azeroth, cli) - `create-azeroth` moves to its own repository and versions on its own
 
 - **`create-azeroth` is developed and released from its own repository, on its own version
@@ -411,11 +538,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 - **`azeroth-tsc` now type-checks with the project's own `typescript`**, the compiler's peer
   (`>=5 <7`), where the language server installed TypeScript 6 for it. On TypeScript 6 its output
-  and exit codes are unchanged. A project on TypeScript 5.5 or later now gets TypeScript 5's checks
-  and defaults; earlier 5.x releases cannot load the compiler at all. TypeScript 6 changed several
-  defaults that apply when the tsconfig leaves an option unset, among them `strict`,
-  `noUncheckedSideEffectImports` and `esModuleInterop` (now on) and `types` (no longer every
-  `@types` package), so such a project can see different errors. Move to TypeScript 6 to keep the
+  and exit codes are unchanged. A project on TypeScript 5 now gets TypeScript 5's checks and defaults.
+  TypeScript 6 changed several defaults that apply when the tsconfig leaves an option unset, among
+  them `strict`, `noUncheckedSideEffectImports` and `esModuleInterop` (now on) and `types` (no longer
+  every `@types` package), so such a project can see different errors. Move to TypeScript 6 to keep the
   earlier results. On TypeScript 5, setting those options narrows the difference but does not
   remove it: TypeScript 5 has its own lib files, codes and messages, and
   `noUncheckedSideEffectImports` needs TypeScript 5.6 or later.

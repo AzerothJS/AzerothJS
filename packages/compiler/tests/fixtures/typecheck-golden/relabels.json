@@ -1,0 +1,2967 @@
+[
+ {
+  "id": "spec:15",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    94,
+    100,
+    "Component is missing a required prop: Property 'count' is missing in type '{}' but required in type '{ count: number; }'."
+   ]
+  ]
+ },
+ {
+  "id": "spec:36",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    94,
+    99,
+    "Component is missing a required prop: Property 'title' is missing in type '{}' but required in type '{ title: string; }'."
+   ]
+  ]
+ },
+ {
+  "id": "spec:37",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    94,
+    99,
+    "Component is missing a required prop: Property 'title' is missing in type '{ children: any; }' but required in type '{ title: string; }'."
+   ]
+  ]
+ },
+ {
+  "id": "spec:38",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    85,
+    89,
+    "Component is missing a required prop: Property 'children' is missing in type '{}' but required in type '{ children: unknown; }'."
+   ]
+  ]
+ },
+ {
+  "id": "spec:39",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    59,
+    64,
+    "Component is missing a required prop: Property 'title' is missing in type '{}' but required in type '{ title: string; }'."
+   ]
+  ]
+ },
+ {
+  "id": "spec:46",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    90,
+    94,
+    "Component prop type mismatch: Type '\"xl\"' is not assignable to type '\"lg\" | \"sm\"'."
+   ]
+  ]
+ },
+ {
+  "id": "spec:49",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    94,
+    100,
+    "Component is missing a required prop: Property 'title' is missing in type '{ slot: any; }' but required in type '{ title: string; slot: unknown; }'."
+   ]
+  ]
+ },
+ {
+  "id": "spec:51",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    50,
+    54,
+    "Component is missing a required prop: Property 'key' is missing in type '{ each: number[]; children: (item: () => number, index: () => number) => HTMLElement; }' but required in type 'ForProps<number>'."
+   ]
+  ]
+ },
+ {
+  "id": "spec:53",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    18,
+    23,
+    "Component is missing a required prop: Property 'when' is missing in type '{ children: any; }' but required in type 'ShowProps<unknown>'."
+   ]
+  ]
+ },
+ {
+  "id": "spec:62",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    114,
+    119,
+    "Component is missing a required prop: Property 'title' is missing in type '{}' but required in type 'CardProps'."
+   ]
+  ]
+ },
+ {
+  "id": "spec:92",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/ref-type",
+    86,
+    89,
+    "Element ref must be a callback or a createRef box: Type '{ current: HTMLCanvasElement | null; }' does not satisfy the expected type 'AzerothRef<\"input\", \"html\">'.   Type '{ current: HTMLCanvasElement | null; }' is not assignable to type '{ current: HTMLInputElement | null; }'.     Types of property 'current' are incompatible.       Type 'HTMLCanvasElement | null' is not assignable to type 'HTMLInputElement | null'.         Type 'HTMLCanvasElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, autocomplete, and 54 more."
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-1-of-1",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    82,
+    87,
+    "Component is missing a required prop: Property 'alpha' is missing in type '{}' but required in type '{ alpha: string; }'."
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-2-of-2",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    96,
+    101,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ alpha: string; beta: string; }': alpha, beta"
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-3-of-3",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    111,
+    116,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; }': alpha, beta, gamma"
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-4-of-4",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    126,
+    131,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; }': alpha, beta, gamma, delta"
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-5-of-5",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    143,
+    148,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; }': alpha, beta, gamma, delta, epsilon"
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-6-of-6",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    157,
+    162,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; }': alpha, beta, gamma, delta, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-8-of-8",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    185,
+    190,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; eta: string; theta: string; }': alpha, beta, gamma, delta, and 4 more."
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-5-of-6-one-given",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    157,
+    162,
+    "Component is missing a required prop: Type '{ alpha: string; }' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; }': beta, gamma, delta, epsilon, zeta"
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-4-of-6-two-given",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    157,
+    162,
+    "Component is missing a required prop: Type '{ alpha: string; beta: string; }' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; }': gamma, delta, epsilon, zeta"
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-5-children-given",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    143,
+    148,
+    "Component is missing a required prop: Type '{ children: any; }' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; }': alpha, beta, gamma, delta, epsilon"
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-5-interface",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    173,
+    178,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type 'CardProps': alpha, beta, gamma, delta, epsilon"
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-5-generic",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    157,
+    161,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type 'BoxProps<unknown>': value, a, b, c, d"
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-5-cross-file",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    59,
+    64,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; }': alpha, beta, gamma, delta, epsilon"
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-for-key-each",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    22,
+    26,
+    "Component is missing a required prop: Type '{ children: (item: () => unknown, index: () => number) => HTMLElement; }' is missing the following properties from type 'ForProps<unknown>': each, key"
+   ]
+  ]
+ },
+ {
+  "id": "probe:union-far",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    92,
+    96,
+    "Component prop type mismatch: Type '\"xl\"' is not assignable to type '\"lg\" | \"sm\"'."
+   ]
+  ]
+ },
+ {
+  "id": "probe:union-near",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    98,
+    102,
+    "Component prop type mismatch: Type '\"smal\"' is not assignable to type '\"large\" | \"small\"'. Did you mean '\"small\"'?"
+   ]
+  ]
+ },
+ {
+  "id": "probe:union-near-expr",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    98,
+    102,
+    "Component prop type mismatch: Type '\"larg\"' is not assignable to type '\"large\" | \"small\"'. Did you mean '\"large\"'?"
+   ]
+  ]
+ },
+ {
+  "id": "probe:overload-module-fn",
+  "kind": "overload",
+  "row": [
+   [
+    "azeroth/prop-type",
+    215,
+    216,
+    "Component prop type mismatch: No overload matches this call.   The last overload gave the following error.     Object literal may only specify known properties, and 'a' does not exist in type '{ b: number; }'."
+   ]
+  ]
+ },
+ {
+  "id": "probe:grammar-import-assert",
+  "kind": "syntax",
+  "reason": "TypeScript 7 refuses an assert clause on an import.",
+  "row": [
+   [
+    "azeroth/syntax",
+    31,
+    37,
+    "Syntax error: Import assertions have been replaced by import attributes. Use 'with' instead of 'assert'."
+   ]
+  ]
+ },
+ {
+  "id": "probe:grammar-jsdoc-function-type",
+  "kind": "syntax",
+  "reason": "TypeScript 7 does not parse a JSDoc function type.",
+  "row": [
+   [
+    "azeroth/syntax",
+    35,
+    36,
+    "Syntax error: ',' expected."
+   ],
+   [
+    "azeroth/syntax",
+    43,
+    44,
+    "Syntax error: ';' expected."
+   ],
+   [
+    "azeroth/syntax",
+    50,
+    51,
+    "Syntax error: Expression expected."
+   ]
+  ]
+ },
+ {
+  "id": "probe:grammar-u2028-regex",
+  "kind": "syntax",
+  "reason": "TypeScript 7 does not end a regular expression at a U+2028.",
+  "row": []
+ },
+ {
+  "id": "probe:pos-emoji-missing",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    100,
+    105,
+    "Component is missing a required prop: Property 'count' is missing in type '{}' but required in type '{ count: number; }'."
+   ]
+  ]
+ },
+ {
+  "id": "probe:builtin-suspense",
+  "kind": "reviewed",
+  "reason": "The argument head is gone, and TypeScript 7 prints the object members in the order the projection writes them.",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    56,
+    65,
+    "Component is missing a required prop: Property 'on' is missing in type '{ fallback: () => HTMLElement; children: any; }' but required in type 'SuspenseProps'."
+   ]
+  ]
+ },
+ {
+  "id": "probe:many-findings",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/handler-type",
+    134,
+    135,
+    "Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ],
+   [
+    "azeroth/prop-type",
+    163,
+    164,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ],
+   [
+    "azeroth/prop-type",
+    169,
+    170,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ],
+   [
+    "azeroth/prop-missing",
+    186,
+    192,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ n: number; s: string; }': n, s"
+   ],
+   [
+    "azeroth/ref-type",
+    216,
+    217,
+    "Element ref must be a callback or a createRef box: Type '3' does not satisfy the expected type 'AzerothRef<\"input\", \"html\">'."
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-spread-partial",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    129,
+    134,
+    "Component is missing a required prop: Type '{ a: string; }' is missing the following properties from type '{ a: string; b: string; c: string; }': b, c"
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-6-spread",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    188,
+    193,
+    "Component is missing a required prop: Type '{ other: number; }' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; }': alpha, beta, gamma, delta, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-index-signature",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    102,
+    107,
+    "Component is missing a required prop: Property 'a' is missing in type '{}' but required in type '{ [key: string]: unknown; a: string; }'."
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-6-optional-mix",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    187,
+    192,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; eta?: string | undefined; theta?: string | undefined; }': alpha, beta, gamma, delta, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-6-cross-file",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    59,
+    64,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; }': alpha, beta, gamma, delta, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "probe:missing-6-builtin-like",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    177,
+    182,
+    "Component is missing a required prop: Type '{ children: any; }' is missing the following properties from type '{ alpha: string; beta: string; gamma: string; delta: string; epsilon: string; zeta: string; children?: unknown; }': alpha, beta, gamma, delta, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "probe:parse-source-import",
+  "kind": "syntax",
+  "reason": "TypeScript 7 parses a source-phase import.",
+  "row": []
+ },
+ {
+  "id": "probe:parse-decorator-expression",
+  "kind": "syntax",
+  "row": [
+   [
+    "azeroth/syntax",
+    31,
+    32,
+    "Syntax error: Expression expected."
+   ],
+   [
+    "azeroth/syntax",
+    32,
+    32,
+    "Syntax error: Expression expected."
+   ]
+  ]
+ },
+ {
+  "id": "canary:azerothjs-for-key",
+  "kind": "reviewed",
+  "reason": "The argument head is gone, and TypeScript 7 prints the object members in the order the projection writes them.",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    73,
+    77,
+    "Component is missing a required prop: Property 'key' is missing in type '{ each: number[]; children: any; }' but required in type 'ForProps<number>'."
+   ]
+  ]
+ },
+ {
+  "id": "canary:azerothjs-show-when",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    48,
+    53,
+    "Component is missing a required prop: Property 'when' is missing in type '{ children: any; }' but required in type 'ShowProps<unknown>'."
+   ]
+  ]
+ },
+ {
+  "id": "argument:handler-call-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    313,
+    315,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "argument:handler-call-five",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    314,
+    316,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Five': a, b, c, d, e"
+   ]
+  ]
+ },
+ {
+  "id": "argument:handler-call-one",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    313,
+    315,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ]
+ },
+ {
+  "id": "argument:handler-call-six-partial",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    313,
+    323,
+    "Component prop type mismatch: Type '{ a: string; }' is missing the following properties from type 'Six': b, c, d, e, f"
+   ]
+  ]
+ },
+ {
+  "id": "argument:handler-call-seven-partial2",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    357,
+    367,
+    "Component prop type mismatch: Type '{ a: string; }' is missing the following properties from type 'Seven': g, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "argument:handler-item-for-array",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    354,
+    358,
+    "Component prop type mismatch: Type 'Item' is missing the following properties from type 'Item[]': length, pop, push, concat, and 35 more."
+   ]
+  ]
+ },
+ {
+  "id": "argument:handler-push-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    308,
+    310,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "argument:handler-new-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    325,
+    327,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "argument:handler-date",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    310,
+    312,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Date': toDateString, toTimeString, toLocaleDateString, toLocaleTimeString, and 38 more."
+   ]
+  ]
+ },
+ {
+  "id": "argument:handler-generic",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    316,
+    318,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "argument:handler-var-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    348,
+    352,
+    "Component prop type mismatch: Type '{ a: string; }' is missing the following properties from type 'Six': b, c, d, e, f"
+   ]
+  ]
+ },
+ {
+  "id": "argument:handler-var-five",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    349,
+    353,
+    "Component prop type mismatch: Type '{ a: string; }' is missing the following properties from type 'Five': b, c, d, e"
+   ]
+  ]
+ },
+ {
+  "id": "argument:prop-value-call-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    369,
+    371,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "argument:prop-value-call-one",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    369,
+    371,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ]
+ },
+ {
+  "id": "argument:prop-value-iife-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    341,
+    343,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "argument:intrinsic-attr-call-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    302,
+    304,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "argument:ref-callback-call-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    310,
+    312,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "argument:show-when-call-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    307,
+    309,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "argument:for-each-call-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    309,
+    311,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "children:for-each-wrong-six",
+  "kind": "reviewed",
+  "reason": "TypeScript 7 prints the members of a union of an object and an array type in another order.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    212,
+    216,
+    "Component prop type mismatch: Type 'Six[] | {}' is not assignable to type 'Six[] | (() => Six[])'.   Type '{}' is not assignable to type 'Six[] | (() => Six[])'."
+   ]
+  ]
+ },
+ {
+  "id": "nested:render-prop-nested",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    223,
+    228,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "nested:children-nested",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    206,
+    211,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "nested:host-children-nested",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    147,
+    152,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "nested:show-child",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    151,
+    156,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "nested:for-row",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    176,
+    181,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "nested:spread-then-attr",
+  "kind": "reviewed",
+  "reason": "The argument head is gone, and TypeScript 7 prints the members of a spread object in written order.",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    164,
+    169,
+    "Component is missing a required prop: Type '{ other: number; a: string; }' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': b, c, d, e, f"
+   ]
+  ]
+ },
+ {
+  "id": "nested:attr-then-spread",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    164,
+    169,
+    "Component is missing a required prop: Type '{ other: number; a: string; }' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': b, c, d, e, f"
+   ]
+  ]
+ },
+ {
+  "id": "nested:two-spreads",
+  "kind": "reviewed",
+  "reason": "The argument head is gone, and TypeScript 7 prints the members of a spread object in written order.",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    183,
+    188,
+    "Component is missing a required prop: Type '{ x: number; y: number; }' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "nested:cond-spread",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    158,
+    163,
+    "Component is missing a required prop: Type '{ x?: number | undefined; }' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "nested:namespace-component",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    154,
+    162,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "nested:generic-component",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    258,
+    262,
+    "Component is missing a required prop: Type '{ value: number; }' is missing the following properties from type '{ value: number; a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "nested:component-in-attr-object",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    223,
+    228,
+    "Component is missing a required prop: Type '{}' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "readonly:handler-readonly-to-mutable",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    167,
+    172,
+    "Component prop type mismatch: The type 'readonly Item[]' is 'readonly' and cannot be assigned to the mutable type 'Item[]'."
+   ]
+  ]
+ },
+ {
+  "id": "readonly:handler-as-const-tuple",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    162,
+    166,
+    "Component prop type mismatch: The type 'readonly [1, 2, 3]' is 'readonly' and cannot be assigned to the mutable type 'number[]'."
+   ]
+  ]
+ },
+ {
+  "id": "readonly:prop-value-call-readonly",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    212,
+    216,
+    "Component prop type mismatch: The type 'readonly string[]' is 'readonly' and cannot be assigned to the mutable type 'string[]'."
+   ]
+  ]
+ },
+ {
+  "id": "readonly:handler-filelist-to-files",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    165,
+    177,
+    "Component prop type mismatch: Type 'FileList' is missing the following properties from type 'File[]': pop, push, concat, join, and 33 more."
+   ]
+  ]
+ },
+ {
+  "id": "readonly:handler-nodelist-to-array",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    133,
+    163,
+    "Component prop type mismatch: Type 'NodeListOf<HTMLParagraphElement>' is missing the following properties from type 'Element[]': pop, push, concat, join, and 29 more."
+   ]
+  ]
+ },
+ {
+  "id": "readonly:handler-set-to-array",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    157,
+    163,
+    "Component prop type mismatch: Type 'Set<number>' is missing the following properties from type 'number[]': length, pop, push, concat, and 30 more."
+   ]
+  ]
+ },
+ {
+  "id": "readonly:handler-response-to-data",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    229,
+    232,
+    "Component prop type mismatch: Type 'Response' is missing the following properties from type 'Data': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:input-event-to-keyboard-helper",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    105,
+    106,
+    "Component prop type mismatch: Type 'InputEvent' is missing the following properties from type 'KeyboardEvent': altKey, charCode, code, ctrlKey, and 12 more."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:click-event-to-keyboard-helper",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    106,
+    107,
+    "Component prop type mismatch: Type 'PointerEvent' is missing the following properties from type 'KeyboardEvent': charCode, code, isComposing, key, and 8 more."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:submit-event-to-formdata",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    93,
+    94,
+    "Component prop type mismatch: Type 'SubmitEvent' is missing the following properties from type 'FormData': append, delete, get, getAll, and 7 more."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:textarea-to-input-helper",
+  "kind": "reviewed",
+  "reason": "The argument head is gone, and the elided member count follows TypeScript 7.1's lib.dom.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    111,
+    145,
+    "Component prop type mismatch: Type 'HTMLTextAreaElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 30 more."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:user-for-users",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    185,
+    189,
+    "Component prop type mismatch: Type 'User' is missing the following properties from type 'User[]': length, pop, push, concat, and 35 more."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:object-for-promise",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    180,
+    184,
+    "Component prop type mismatch: Type 'User' is missing the following properties from type 'Promise<User>': then, catch, finally, [Symbol.toStringTag]"
+   ]
+  ]
+ },
+ {
+  "id": "attribute:user-satisfies-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    177,
+    186,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:user-satisfies-one",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    122,
+    131,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:handler-satisfies-one",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    75,
+    84,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:map-for-record",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    101,
+    103,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Map<string, number>': clear, delete, forEach, get, and 10 more."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:method-on-store",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    157,
+    166,
+    "Component prop type mismatch: Type '{ id: number; }' is missing the following properties from type 'User': name, email"
+   ]
+  ]
+ },
+ {
+  "id": "attribute:method-on-store-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    191,
+    201,
+    "Component prop type mismatch: Type '{ a: string; }' is missing the following properties from type 'Row': b, c, d, e, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "spec:116",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    108,
+    112,
+    "Component prop type mismatch: Type '\"smal\"' is not assignable to type '\"large\" | \"small\"'. Did you mean '\"small\"'?"
+   ]
+  ]
+ },
+ {
+  "id": "satisfies:author-handler-body",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    135,
+    144,
+    "Component prop type mismatch: Property 'b' is missing in type '{ a: number; }' but required in type 'Need'."
+   ]
+  ]
+ },
+ {
+  "id": "satisfies:handler-in-value",
+  "kind": "property",
+  "row": [
+   [
+    "azeroth/prop-type",
+    150,
+    161,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'handleEvent' does not exist in type '(event: PointerEvent) => unknown'."
+   ]
+  ]
+ },
+ {
+  "id": "satisfies:ref-in-value",
+  "kind": "property",
+  "row": [
+   [
+    "azeroth/prop-type",
+    161,
+    166,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'extra' does not exist in type '((element: HTMLButtonElement) => unknown) | { current: HTMLButtonElement | null; }'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-parens-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    798,
+    800,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-parens-readonly",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    800,
+    802,
+    "Component prop type mismatch: The type 'readonly number[]' is 'readonly' and cannot be assigned to the mutable type 'number[]'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-satisfies-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    797,
+    799,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-as-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    797,
+    805,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-comma-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    798,
+    803,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-conditional-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    797,
+    811,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-nullish-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    797,
+    808,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-new-parens-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    802,
+    804,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-tagged-parens-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    801,
+    803,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-tagged-readonly",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    803,
+    805,
+    "Component prop type mismatch: The type 'readonly number[]' is 'readonly' and cannot be assigned to the mutable type 'number[]'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-comment-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    815,
+    817,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-ogham-six",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    798,
+    800,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-two",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    797,
+    806,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Two': a, b"
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-parens-six-prop",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    840,
+    842,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "probe:overload-component-arguments",
+  "kind": "overload",
+  "reason": "TypeScript 6 reported the callee, at the tag, where the check reports nothing; TypeScript 7 reports the failing argument of the last overload.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    240,
+    244,
+    "Component prop type mismatch: No overload matches this call.   The last overload gave the following error.     Type '\"a\"' is not assignable to type '\"b\"'."
+   ]
+  ]
+ },
+ {
+  "id": "probe:overload-handler-arguments",
+  "kind": "overload",
+  "row": [
+   [
+    "azeroth/prop-type",
+    148,
+    149,
+    "Component prop type mismatch: No overload matches this call.   The last overload gave the following error.     Argument of type 'number' is not assignable to parameter of type 'string'."
+   ]
+  ]
+ },
+ {
+  "id": "probe:resolve-d-azeroth",
+  "kind": "outcome",
+  "reason": "The check does not serve <x>.d.azeroth.ts, the name TypeScript looks for first when it resolves ./<x>.azeroth, so the import types as any and its props go unchecked; the check refuses the file itself.",
+  "row": []
+ },
+ {
+  "id": "relation:tagged-class-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    127,
+    143,
+    "Component prop type mismatch: Type 'TemplateStringsArray' is missing the following properties from type 'string[]': pop, push, reverse, shift, and 5 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:tagged-component-prop",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    211,
+    217,
+    "Component prop type mismatch: Type 'TemplateStringsArray' is missing the following properties from type 'string[]': pop, push, reverse, shift, and 5 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:tagged-in-handler",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    152,
+    161,
+    "Component prop type mismatch: Type 'TemplateStringsArray' is missing the following properties from type 'string[]': pop, push, reverse, shift, and 5 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:using-satisfies-failing",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    68,
+    77,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type '{ a: string; }'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:control-arg-one",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    470,
+    472,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-control-two",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    459,
+    468,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Two': a, b"
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-own-failure",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    119,
+    128,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:tagged-six-object",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    191,
+    194,
+    "Component prop type mismatch: Type 'TemplateStringsArray' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:tagged-one-missing",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    136,
+    139,
+    "Component prop type mismatch: Property 'a' is missing in type 'TemplateStringsArray' but required in type 'One'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-both-fail",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    173,
+    182,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Two': a, b"
+   ],
+   [
+    "azeroth/prop-type",
+    173,
+    182,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-both-fail-same-type",
+  "kind": "once",
+  "row": [
+   [
+    "azeroth/prop-type",
+    173,
+    182,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ]
+ },
+ {
+  "id": "suggest:persian-extra-letter",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    90,
+    91,
+    "Component prop type mismatch: Type '\"\u0686\u067e\u0647\"' is not assignable to type '\"\u0631\u0627\u0633\u062a\" | \"\u0686\u067e\"'. Did you mean '\"\u0686\u067e\"'?"
+   ]
+  ]
+ },
+ {
+  "id": "suggest:cyrillic-extra-letter",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    89,
+    90,
+    "Component prop type mismatch: Type '\"\u0434\u0430\u0436\"' is not assignable to type '\"\u0434\u0430\" | \"\u043d\u0435\u0442\"'. Did you mean '\"\u0434\u0430\"'?"
+   ]
+  ]
+ },
+ {
+  "id": "suggest:emoji-prefix",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    94,
+    95,
+    "Component prop type mismatch: Type '\"\ud83d\ude00done\"' is not assignable to type '\"\u2705done\" | \"\u274cfail\"'. Did you mean '\"\u2705done\"'?"
+   ]
+  ]
+ },
+ {
+  "id": "suggest:persian-missing-letter",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    93,
+    94,
+    "Component prop type mismatch: Type '\"\u062a\u0645\u0627\u0646\"' is not assignable to type '\"\u062a\u0648\u0645\u0627\u0646\" | \"\u0631\u06cc\u0627\u0644\"'."
+   ]
+  ]
+ },
+ {
+  "id": "probe:escape-two-differ",
+  "kind": "reviewed",
+  "reason": "TypeScript 7 quotes a lone surrogate written as an escape as its escape.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    97,
+    98,
+    "Component prop type mismatch: Type '\"\\uD801\"' is not assignable to type '\"\\uD800\"'."
+   ]
+  ]
+ },
+ {
+  "id": "probe:escape-versus-replacement",
+  "kind": "reviewed",
+  "reason": "TypeScript 7 quotes a lone surrogate written as an escape as its escape.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    97,
+    98,
+    "Component prop type mismatch: Type '\"\\uD800\"' is not assignable to type '\"\ufffd\"'."
+   ]
+  ]
+ },
+ {
+  "id": "probe:escape-braced-differ",
+  "kind": "reviewed",
+  "reason": "TypeScript 7 quotes a lone surrogate written as an escape as its escape.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    99,
+    100,
+    "Component prop type mismatch: Type '\"\\uDC00\"' is not assignable to type '\"\\uD800\"'."
+   ]
+  ]
+ },
+ {
+  "id": "probe:escape-template-differ",
+  "kind": "reviewed",
+  "reason": "TypeScript 7 quotes a lone surrogate written as an escape as its escape.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    97,
+    98,
+    "Component prop type mismatch: Type '\"\\uD801\"' is not assignable to type '\"\\uD800\"'."
+   ]
+  ]
+ },
+ {
+  "id": "probe:escape-union",
+  "kind": "reviewed",
+  "reason": "TypeScript 7 quotes a lone surrogate written as an escape as its escape, and offers a spelling suggestion.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    108,
+    109,
+    "Component prop type mismatch: Type '\"\\uD802\"' is not assignable to type 'K'. Did you mean '\"\\uD800\"'?"
+   ]
+  ]
+ },
+ {
+  "id": "probe:grammar-jsdoc-unknown",
+  "kind": "syntax",
+  "reason": "TypeScript 7 does not parse the JSDoc type ?.",
+  "row": [
+   [
+    "azeroth/syntax",
+    48,
+    49,
+    "Syntax error: Type expected."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-alias-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    315,
+    324,
+    "Component prop type mismatch: Property 'port' is missing in type '{ name: string; }' but required in type 'Config'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-array-readonly-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    303,
+    312,
+    "Component prop type mismatch: The type 'readonly number[]' is 'readonly' and cannot be assigned to the mutable type 'number[]'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-typeof-2741-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    222,
+    231,
+    "Component prop type mismatch: Property 'items' is missing in type '{ a: string; b: string; c: string; d: string; e: string; n: number; }' but required in type '{ items: Array<number>; a: string; b: string; c: string; d: string; e: string; n: number; }'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-single-quoted-key-attribute-2739",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    98,
+    107,
+    "Component prop type mismatch: Type '{ b: string; }' is missing the following properties from type '{ 'Content-Type': string; b: string; c: string; }': 'Content-Type', c"
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-union-undefined-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    210,
+    219,
+    "Component prop type mismatch: Property 'c' is missing in type '{}' but required in type 'C'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:numeral-start-missing-prop",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    80,
+    85,
+    "Component is missing a required prop: Property 'a' is missing in type '{}' but required in type '{ a: string; }'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-attribute-arrow-both-fail",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    158,
+    167,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    158,
+    167,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-attribute-value",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    132,
+    133,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ],
+   [
+    "azeroth/prop-type",
+    140,
+    149,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'A'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-handler-object",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    101,
+    110,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/handler-type",
+    96,
+    112,
+    "Event handler must be a function: Type '{}' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-adjacent-merged-attribute",
+  "kind": "once",
+  "row": [
+   [
+    "azeroth/prop-type",
+    153,
+    162,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    166,
+    175,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-adjacent-diff-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    153,
+    162,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    166,
+    175,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    166,
+    175,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-adjacent-escaped-attribute",
+  "kind": "once",
+  "row": [
+   [
+    "azeroth/syntax",
+    166,
+    180,
+    "Syntax error: Keywords cannot contain escape characters."
+   ],
+   [
+    "azeroth/prop-type",
+    153,
+    162,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    166,
+    180,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-escaped-arrow-both-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/syntax",
+    570,
+    584,
+    "Syntax error: Keywords cannot contain escape characters."
+   ],
+   [
+    "azeroth/prop-type",
+    570,
+    584,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    570,
+    584,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-yield-both-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    610,
+    619,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    610,
+    619,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-case-both-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    617,
+    626,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    617,
+    626,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-using-both-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    587,
+    596,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'A'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-arrow-both-same-attribute",
+  "kind": "once",
+  "row": [
+   [
+    "azeroth/prop-type",
+    570,
+    579,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'A'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-nested-both-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    570,
+    579,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'A'."
+   ],
+   [
+    "azeroth/prop-type",
+    582,
+    591,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'AB': a, b"
+   ],
+   [
+    "azeroth/prop-type",
+    582,
+    591,
+    "Component prop type mismatch: Property 'b' is missing in type '{}' but required in type 'B'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-directive-in-type-both-attribute",
+  "kind": "once",
+  "row": [
+   [
+    "azeroth/prop-type",
+    223,
+    232,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-directive-in-string-type",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    243,
+    252,
+    "Component prop type mismatch: Property 'a' is missing in type '{ k: \"// @ts-ignore\"; }' but required in type 'One'."
+   ],
+   [
+    "azeroth/prop-type",
+    243,
+    252,
+    "Component prop type mismatch: Property 'z' is missing in type '{ k: \"// @ts-ignore\"; }' but required in type '{ k: \"// @ts-ignore\"; z: string; }'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-async-arrow-order-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    307,
+    316,
+    "Component prop type mismatch: Type 'Promise<{}>' is not assignable to type 'Promise<B>'.   Property 'b' is missing in type '{}' but required in type 'B'."
+   ],
+   [
+    "azeroth/prop-type",
+    307,
+    316,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'A'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-async-arrow-order-second",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    585,
+    594,
+    "Component prop type mismatch: Type 'Promise<{}>' is not assignable to type 'Promise<B>'.   Property 'b' is missing in type '{}' but required in type 'B'."
+   ],
+   [
+    "azeroth/prop-type",
+    585,
+    594,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'A'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-conditional-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    225,
+    232,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'timeout' does not exist in type 'Cfg'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-case-label-nested-attribute",
+  "kind": "enforced",
+  "reason": "TypeScript 6 put the comparison's 2678 over an unknown property nested in a case label.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    249,
+    256,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'timeout' does not exist in type 'Cfg'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-conditional-ref",
+  "kind": "property",
+  "row": [
+   [
+    "azeroth/prop-type",
+    224,
+    229,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'extra' does not exist in type '((element: HTMLDivElement) => unknown) | { current: HTMLDivElement | null; }'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-conditional-handler",
+  "kind": "property",
+  "row": [
+   [
+    "azeroth/prop-type",
+    216,
+    227,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'handleEvent' does not exist in type '(event: PointerEvent) => unknown'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-own-and-outer-attribute",
+  "kind": "once",
+  "row": [
+   [
+    "azeroth/prop-type",
+    305,
+    310,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'retry' does not exist in type 'Cfg'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-handler-further",
+  "kind": "property",
+  "row": [
+   [
+    "azeroth/prop-type",
+    260,
+    271,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'handleEvent' does not exist in type '(event: PointerEvent) => unknown'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-ref-merged",
+  "kind": "property",
+  "row": [
+   [
+    "azeroth/prop-type",
+    195,
+    196,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type '((element: HTMLDivElement) => unknown) | { current: HTMLDivElement | null; }'."
+   ],
+   [
+    "azeroth/prop-type",
+    195,
+    196,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type '{ current: HTMLDivElement | null; }'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-merged-or-assignment-attribute",
+  "kind": "once",
+  "row": [
+   [
+    "azeroth/prop-type",
+    389,
+    390,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-merged-call-argument-attribute",
+  "kind": "once",
+  "row": [
+   [
+    "azeroth/prop-type",
+    345,
+    346,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-head-assertion-attribute",
+  "kind": "enforced",
+  "reason": "TypeScript 6 put the assertion's 2352 over an unknown property in a branch.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    166,
+    167,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-head-computed-key-attribute",
+  "kind": "enforced",
+  "reason": "TypeScript 6 put the computed key's 2418 over an unknown property in a branch.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    232,
+    233,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-head-receiver-attribute",
+  "kind": "enforced",
+  "reason": "TypeScript 6 put the receiver's 2684 over an unknown property in a branch.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    215,
+    216,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type 'Cell'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-directive-after-holder-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    169,
+    178,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Two': a, b"
+   ],
+   [
+    "azeroth/prop-type",
+    169,
+    178,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type 'One'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-case-label-choice-attribute",
+  "kind": "enforced",
+  "reason": "TypeScript 6 put the comparison's 2678 over an unknown property in a branch of a case label.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    281,
+    288,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'timeout' does not exist in type 'Cfg'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-spread-holding-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    246,
+    247,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ]
+  ]
+ },
+ {
+  "id": "argument:later-missing-members",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    278,
+    280,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "argument:later-readonly",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    278,
+    280,
+    "Component prop type mismatch: The type 'readonly string[]' is 'readonly' and cannot be assigned to the mutable type 'string[]'."
+   ]
+  ]
+ },
+ {
+  "id": "argument:later-new-missing-members",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    196,
+    198,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-discriminated-step-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    596,
+    600,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'host' does not exist in type '{ port: number; }'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-followed-primitive-union-attribute",
+  "kind": "once",
+  "row": [
+   [
+    "azeroth/prop-type",
+    260,
+    261,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type 'A'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:typing-template-empty-or-prop",
+  "kind": "outcome",
+  "reason": "TypeScript 7 types a template string of constants whose result is empty as \"\", where TypeScript 6 typed it string, so the number after || is the whole value.",
+  "row": []
+ },
+ {
+  "id": "relation:spread-order-two-discriminants-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    491,
+    496,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'label' does not exist in type '{ id: number; }'."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:union-order-prop-dropped-failure",
+  "kind": "outcome",
+  "reason": "TypeScript 7 orders the members of a union by name, where TypeScript 6 kept the order their types were created in, so the value is compared with another member, whose object lacks six of its members, which the check does not enforce.",
+  "row": []
+ },
+ {
+  "id": "attribute:union-order-handler-argument",
+  "kind": "outcome",
+  "reason": "TypeScript 7 orders the members of a union by name, where TypeScript 6 kept the order their types were created in, so the value is compared with another member, whose object lacks six of its members, which the check does not enforce.",
+  "row": []
+ },
+ {
+  "id": "attribute:union-order-prop-other-failure",
+  "kind": "outcome",
+  "reason": "TypeScript 7 orders the members of a union by name, where TypeScript 6 kept the order their types were created in, so the value is compared with another member, one of whose properties has the wrong type; TypeScript 6 reported six missing members, which the check does not enforce.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    395,
+    396,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:excess-case-label-union-spread",
+  "kind": "enforced",
+  "reason": "TypeScript 6 put the comparison's 2678 over an unknown property of a case label whose spread gives it a union's type.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    499,
+    500,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'z' does not exist in type '{ kind: \"b\"; y: number; }'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-arrow-lines-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    311,
+    318,
+    "Component prop type mismatch: Type '() => void' is missing the following properties from type 'Mock': mock, mockName, mockClear, mockReset, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-arrow-async-lines-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    311,
+    324,
+    "Component prop type mismatch: Type '() => Promise<void>' is missing the following properties from type 'Mock': mock, mockName, mockClear, mockReset, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-function-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    311,
+    319,
+    "Component prop type mismatch: Type '() => void' is missing the following properties from type 'Mock': mock, mockName, mockClear, mockReset, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-function-named-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    320,
+    323,
+    "Component prop type mismatch: Type '() => void' is missing the following properties from type 'Mock': mock, mockName, mockClear, mockReset, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-class-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    180,
+    185,
+    "Component prop type mismatch: Type 'typeof (Anonymous class)' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-class-named-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    186,
+    191,
+    "Component prop type mismatch: Type 'typeof Named' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:argument-yield-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    274,
+    279,
+    "Component prop type mismatch: Type 'Two' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-class-for-instance-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    276,
+    279,
+    "Component prop type mismatch: Type 'typeof Big' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-class-for-instance-parens-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    276,
+    283,
+    "Component prop type mismatch: Type 'typeof Big' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-class-for-instance-receiver-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    210,
+    213,
+    "Component prop type mismatch: Type 'typeof Big' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-function-uncalled-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    247,
+    251,
+    "Component prop type mismatch: Type '{ (): Six; cache: number; }' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-class-under-another-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    280,
+    289,
+    "Component prop type mismatch: Type 'typeof Big' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-own-class-expression-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    293,
+    302,
+    "Component prop type mismatch: Type 'typeof (Anonymous class)' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-own-nullable-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    202,
+    211,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-own-empty-array-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    202,
+    211,
+    "Component prop type mismatch: Type 'never[]' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-own-postfix-type-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    202,
+    211,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:spread-first-unknown-attribute",
+  "kind": "place",
+  "reason": "Of two unknown properties beside a spread TypeScript 7 reports the one declared first, TypeScript 6 the last written.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    288,
+    293,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'title' does not exist in type 'Loading'."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:branded-primitive-for-array",
+  "kind": "outcome",
+  "reason": "TypeScript 6 reported more than five missing members, which the check does not enforce; TypeScript 7 reports 2322 for a branded primitive.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    154,
+    159,
+    "Component prop type mismatch: Type 'Id' is not assignable to type 'number[]'.   Type 'String & { readonly __brand: \"Id\"; }' is missing the following properties from type 'number[]': pop, push, join, reverse, and 27 more."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:object-typed-for-six",
+  "kind": "outcome",
+  "reason": "TypeScript 6 reported more than five missing members, which the check does not enforce; TypeScript 7 reports 2322 for a value typed object.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    224,
+    227,
+    "Component prop type mismatch: Type 'object' is not assignable to type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:array-in-array-for-set",
+  "kind": "outcome",
+  "reason": "TypeScript 6 reported more than five missing members, which the check does not enforce; TypeScript 7 reads the inner array as a tuple and reports 2322.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    109,
+    113,
+    "Component prop type mismatch: Type '[string, string]' is not assignable to type 'Set<string>'."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:generic-call-nested-literal",
+  "kind": "outcome",
+  "reason": "TypeScript 7 widens a nested literal a generic call is given where a union is asked for, which TypeScript 6 kept.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    125,
+    129,
+    "Component prop type mismatch: Type 'Readonly<{ opts: { size: string; }; }>' is not assignable to type '{ opts: { size: \"lg\" | \"sm\"; }; } | { raw: string; }'.   Type 'Readonly<{ opts: { size: string; }; }>' is not assignable to type '{ opts: { size: \"lg\" | \"sm\"; }; }'.     The types of 'opts.size' are incompatible between these types.       Type 'string' is not assignable to type '\"lg\" | \"sm\"'."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:generic-call-nullable-union",
+  "kind": "outcome",
+  "reason": "TypeScript 7 keeps a literal a generic call is given where a union with null is asked for, which TypeScript 6 widened.",
+  "row": []
+ },
+ {
+  "id": "attribute:like-members-of-a-value",
+  "kind": "outcome",
+  "reason": "Of two like object types in a value the union keeps the first in its order, which differs, and only a literal's own type has its unknown property reported.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    126,
+    131,
+    "Component prop type mismatch: Object literal may only specify known properties, and 'guest' does not exist in type '{ name: string; }'."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:function-uncalled",
+  "kind": "place",
+  "reason": "TypeScript 7 reports an uncalled function expression at the prop's name, TypeScript 6 at the function.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    79,
+    80,
+    "Component prop type mismatch: Type '() => number' is not assignable to type 'number'."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:conditional-spread-element",
+  "kind": "place",
+  "reason": "TypeScript 7 reports a wrong element of a spread array at the spread, TypeScript 6 at the prop's name.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    128,
+    153,
+    "Component prop type mismatch: Type '{ a: number; }' is not assignable to type '{ a: string; }'.   Types of property 'a' are incompatible.     Type 'number' is not assignable to type 'string'."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:export-default-in-body",
+  "kind": "outcome",
+  "reason": "TypeScript 6 reported the misplaced export and checked nothing in it.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    98,
+    99,
+    "Component prop type mismatch: Type 'string' is not assignable to type 'number'."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:template-empty-and-prop",
+  "kind": "outcome",
+  "reason": "TypeScript 7 types a template string of constants whose result is empty as \"\", where TypeScript 6 typed it string, so what follows && is never the value.",
+  "row": []
+ },
+ {
+  "id": "ext:namespace-without-default",
+  "kind": "reviewed",
+  "reason": "An extensionless import reaches a component file through a module of the imported name, which TypeScript 7 prints.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    148,
+    153,
+    "Component prop type mismatch: Property 'default' is missing in type 'typeof import(\"/virtual/ext/Panel\")' but required in type '{ Panel: unknown; default: string; }'."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-element-own-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    220,
+    229,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-element-class-own-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    294,
+    297,
+    "Component prop type mismatch: Type 'typeof Big' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-own-inferred-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    259,
+    268,
+    "Component prop type mismatch: Type 'Six' is missing the following properties from type '{ g: 1; h: 1; i: 1; j: 1; k: 1; l: 1; }': g, h, i, j, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:alias-of-nullable-for-six",
+  "kind": "outcome",
+  "reason": "TypeScript 6 reported more than five missing members, which the check does not enforce; TypeScript 7 reports 2322 where an alias names the type with null.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    212,
+    216,
+    "Component prop type mismatch: Type '{}' is not assignable to type 'Selected'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:subclass-without-members-for-six",
+  "kind": "outcome",
+  "reason": "TypeScript 6 reported more than five missing members, which the check does not enforce; TypeScript 7 reports 2322 where a class that only extends another is asked for.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    178,
+    181,
+    "Component prop type mismatch: Type '{}' is not assignable to type 'Sub'.   Type '{}' is missing the following properties from type 'Base': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:case-label-alias-of-nullable-attribute",
+  "kind": "outcome",
+  "reason": "TypeScript 6 reported the member a case label lacks, which the check enforces; where an alias names the type with null, TypeScript 7 puts the comparison's 2678 over it.",
+  "row": []
+ },
+ {
+  "id": "relation:case-label-nullish-attribute",
+  "kind": "outcome",
+  "reason": "Of two like object types in a value the union keeps the first in its order, which differs, and a literal's own type is compared by the members it lacks.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    140,
+    151,
+    "Component prop type mismatch: Property 'a' is missing in type '{}' but required in type '{ a: string; }'."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:computed-key-for-record-of-unions",
+  "kind": "outcome",
+  "reason": "TypeScript 6 reported incompatible index signatures under a code the check does not enforce; TypeScript 7 reports 2322.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    223,
+    228,
+    "Component prop type mismatch: Type '{ [id]: { kind: \"text\"; value: number; }; }' is not assignable to type 'Record<string, Num | Text>'.   'string' index signatures are incompatible.     Type '{ kind: \"text\"; value: number; }' is not assignable to type 'Num | Text'.       Types of property 'value' are incompatible.         Type 'number' is not assignable to type 'string'."
+   ]
+  ]
+ },
+ {
+  "id": "children:for-long-rows-of-two-lists",
+  "kind": "reviewed",
+  "reason": "TypeScript 7 cuts the print of a long union after its first member, so that both types print alike, and says so.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    594,
+    598,
+    "Component prop type mismatch: Type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | ...' is not assignable to type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | ...'. Two different types with this name exist, but they are unrelated.   Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }[]' is not assignable to type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | ...'.     Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }[]' is not assignable to type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[]'.       Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }' is missing the following properties from type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }': name, country, rating, games, and 8 more."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:long-rows-of-two-lists",
+  "kind": "reviewed",
+  "reason": "TypeScript 7 cuts the print of a long union after its first member, so that both types print alike, and says so.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    671,
+    675,
+    "Component prop type mismatch: Type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | ...' is not assignable to type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | ...'. Two different types with this name exist, but they are unrelated.   Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }[]' is not assignable to type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | ...'.     Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }[]' is not assignable to type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[]'.       Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }' is missing the following properties from type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }': name, country, rating, games, and 8 more."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:long-type-one-elided-member-apart",
+  "kind": "outcome",
+  "reason": "Both types print alike, which both versions report under 2719; the check enforces it now.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    1241,
+    1244,
+    "Component prop type mismatch: Type '{ field0: string; field1: string; field2: string; field3: string; field4: string; field5: string; field6: string; field7: string; field8: string; field9: string; field10: string; field11: string; field12: string; ... 16 more ...; field29: string; }' is not assignable to type '{ field0: string; field1: string; field2: string; field3: string; field4: string; field5: string; field6: string; field7: string; field8: string; field9: string; field10: string; field11: string; field12: string; ... 16 more ...; field29: string; }'. Two different types with this name exist, but they are unrelated.   Types of property 'field15' are incompatible.     Type 'number' is not assignable to type 'string'."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:quoted-name-function-uncalled",
+  "kind": "outcome",
+  "reason": "TypeScript 7 reports an uncalled function expression at the prop's name, which the projection writes itself where the name is quoted.",
+  "row": []
+ },
+ {
+  "id": "standin:second-check",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    205,
+    214,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-line-start-no-semicolon-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    253,
+    262,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-line-end-before-parenthesis-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    358,
+    367,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "relation:satisfies-around-asked-satisfies-attribute",
+  "kind": "message",
+  "row": [
+   [
+    "azeroth/prop-type",
+    313,
+    337,
+    "Component prop type mismatch: Type 'typeof Big' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ],
+   [
+    "azeroth/prop-type",
+    322,
+    331,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:conditional-spread-element-six-missing",
+  "kind": "outcome",
+  "reason": "TypeScript 6 read an array of spread choices whole and reported 2322; TypeScript 7 reports the missing members at the spread, as at an element written without one, and the check does not enforce more than five.",
+  "row": []
+ },
+ {
+  "id": "relation:readonly-as-mutable-argument-attribute",
+  "kind": "outcome",
+  "reason": "TypeScript 6 reported the assertion, under a code the check does not enforce; TypeScript 7 reports a readonly array bare there, where the argument it is given to is read.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    185,
+    202,
+    "Component prop type mismatch: The type 'readonly string[]' is 'readonly' and cannot be assigned to the mutable type 'Item[]'."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:object-typed-for-two",
+  "kind": "outcome",
+  "reason": "TypeScript 6 reported a value typed Object under a code of its own, which the check does not enforce; TypeScript 7 reports 2322.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    155,
+    159,
+    "Component prop type mismatch: Type 'Object' is not assignable to type 'Item'.   The 'Object' type is assignable to very few other types. Did you mean to use the 'any' type instead?     Type 'Object' is missing the following properties from type 'Item': id, name"
+   ]
+  ]
+ },
+ {
+  "id": "attribute:class-for-typeof-other",
+  "kind": "outcome",
+  "reason": "TypeScript 6 reported incompatible construct signatures under a code the check does not enforce; TypeScript 7 reports 2322.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    191,
+    195,
+    "Component prop type mismatch: Type 'typeof Plain' is not assignable to type 'typeof Named'.   Property 'name' is missing in type 'Plain' but required in type 'Named'."
+   ]
+  ]
+ },
+ {
+  "id": "attribute:interface-without-members-for-six",
+  "kind": "outcome",
+  "reason": "TypeScript 6 reported more than five missing members, which the check does not enforce; TypeScript 7 reports 2322 where an interface that only extends another is asked for.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    174,
+    178,
+    "Component prop type mismatch: Type '{}' is not assignable to type 'Rows'.   Type '{}' is missing the following properties from type 'Item[]': length, pop, push, concat, and 35 more."
+   ]
+  ]
+ }
+]

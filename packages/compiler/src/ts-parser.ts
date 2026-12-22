@@ -17,7 +17,7 @@
  */
 
 import { version } from 'typescript7';
-import { API, DiagnosticCategory, type RetainedSourceFile } from 'typescript7/sync';
+import { API, DiagnosticCategory, type APIOptions, type RetainedSourceFile } from 'typescript7/sync';
 import {
     isJSDocNodeKind,
     isNoSubstitutionTemplateLiteral,
@@ -43,16 +43,16 @@ export const PARSE_CACHE_ENTRY_COST = 256;
 export const PARSE_CACHE_TEXT_LIMIT: number = 1 << 14;
 
 /**
- * The TypeScript server could not parse. Not a fault in the text being compiled, so a catch that tolerates malformed
- * source must let it through with {@link rethrowParseServerError}.
+ * A TypeScript server could not parse or type-check. Not a fault in the text being compiled, so a catch that tolerates
+ * malformed source must let it through with {@link rethrowParseServerError}.
  *
  * @internal
  */
 export class ParseServerError extends Error
 {
-    public constructor(cause: unknown)
+    public constructor(cause: unknown, task = 'parse')
     {
-        super(`AzerothJS could not parse with TypeScript ${ version }: ${ cause instanceof Error ? cause.message : String(cause) }`, { cause });
+        super(`AzerothJS could not ${ task } with TypeScript ${ version }: ${ cause instanceof Error ? cause.message : String(cause) }`, { cause });
         this.name = 'ParseServerError';
     }
 }
@@ -71,9 +71,24 @@ export function rethrowParseServerError(error: unknown): void
     }
 }
 
-let server: API | undefined;
-// Why the server could not start. Another start would fail the same way after the same wait, so the process keeps it.
-let startFailure: { cause: unknown } | undefined;
+/**
+ * A TypeScript server for one task in this thread, started by the first request that needs it.
+ *
+ * @internal
+ */
+export interface ServerSlot
+{
+    /** What the server does, as a failure message says it: `parse` or `type-check`. */
+    readonly task: string;
+    /** The options each new server starts with. */
+    readonly options: APIOptions;
+    /** The server answering requests, if one has started. */
+    api: API | undefined;
+    /** Why the server could not start. Another start would fail the same way after the same wait, so the slot keeps it. */
+    startFailure: { cause: unknown } | undefined;
+}
+
+const parser: ServerSlot = { task: 'parse', options: {}, api: undefined, startFailure: undefined };
 const cache = new Map<string, SourceFile>();
 let cached = 0;
 // The caller's text of every tree: a tree's own text holds the stand-ins sent to the server.
@@ -98,8 +113,8 @@ export const NUMERAL_RISK: RegExp = /\d_*\.?_*[eE]|\.\d|0[xXoObB]|\d{16}/;
 // spelling that write U+FEFF; an escaped backslash is matched first so its `\\` is never read as one.
 const BOM_PIECES = /\\\\|\\u\{(0*)[fF][eE][fF][fF]\}|\\u[fF][eE][fF][fF]|\ufeff/g;
 
-/** Whether text[i] is a surrogate that is not half of a pair. */
-function isLoneSurrogate(text: string, i: number): boolean
+/** Whether text[i] is a surrogate that is not half of a pair. @internal */
+export function isLoneSurrogate(text: string, i: number): boolean
 {
     const code = text.charCodeAt(i);
     if (code >= 0xD800 && code <= 0xDBFF)
@@ -165,59 +180,66 @@ function closeQuietly(api: API | undefined): void
     }
 }
 
-function dropServer(): void
+/** Closes a slot's server, which the slot's next request replaces. @internal */
+export function dropServer(slot: ServerSlot): void
 {
-    const failed = server;
-    server = undefined;
+    const failed = slot.api;
+    slot.api = undefined;
     closeQuietly(failed);
 }
 
 /** A server that answers a fixed first request: one that cannot has failed to start, whatever the caller's text. */
-function startServer(): API
+function startServer(slot: ServerSlot): API
 {
     let started: API | undefined;
     try
     {
-        started = new API({});
+        started = new API(slot.options);
         started.createSourceFile('/azeroth-start.ts', '', { scriptKind: ScriptKind.TS }).dispose();
         return started;
     }
     catch (cause)
     {
         closeQuietly(started);
-        // A RangeError is the caller's stack running out, not the server: the next parse starts again.
+        // A RangeError is the caller's stack running out, not the server: the next request starts again.
         if (cause instanceof RangeError)
         {
             throw cause;
         }
-        startFailure = { cause };
-        throw new ParseServerError(cause);
+        slot.startFailure = { cause };
+        throw new ParseServerError(cause, slot.task);
     }
 }
 
 const fileName = (kind: ScriptKind.TS | ScriptKind.TSX): string => (kind === ScriptKind.TSX ? '/azeroth-slice.tsx' : '/azeroth-slice.ts');
 
-/** One request under the failure rule: a server that fails it is dropped, and the next request starts a new one. */
-function request<T>(send: (api: API) => T): T
+/**
+ * One request to a slot's server under the failure rule: a server that could not start fails every later request, and
+ * a server that fails a request is dropped, so the next request starts a new one.
+ *
+ * @throws {@link ParseServerError} when the server fails; a RangeError, the caller's stack, passes through
+ * @internal
+ */
+export function serverRequest<T>(slot: ServerSlot, send: (api: API) => T): T
 {
-    if (startFailure !== undefined)
+    if (slot.startFailure !== undefined)
     {
-        throw new ParseServerError(startFailure.cause);
+        throw new ParseServerError(slot.startFailure.cause, slot.task);
     }
-    server ??= startServer();
+    const api = slot.api ??= startServer(slot);
     try
     {
-        return send(server);
+        return send(api);
     }
     catch (cause)
     {
         // The request may have died halfway, so this server is not asked again.
-        dropServer();
+        dropServer(slot);
         if (cause instanceof RangeError)
         {
             throw cause;
         }
-        throw new ParseServerError(cause);
+        throw new ParseServerError(cause, slot.task);
     }
 }
 
@@ -231,7 +253,7 @@ function release(lease: RetainedSourceFile): void
     catch
     {
         // Only the server is gone, and the next parse starts a new one.
-        dropServer();
+        dropServer(parser);
     }
 }
 
@@ -266,7 +288,7 @@ function respellNumerals(sent: string, kind: ScriptKind.TS | ScriptKind.TSX): { 
     const pad = '\n'.repeat(NUMERAL_WINDOW);
     // After the padding a shebang would read as code; blanked, it stays out of the probe as it stays out of the parse.
     const shebang = sent.startsWith('#!') ? /^#!.*/.exec(sent)?.[0].length ?? 0 : 0;
-    const probe: RetainedSourceFile = request((api) => api.createSourceFile(fileName(kind), pad + ' '.repeat(shebang) + sent.slice(shebang), { scriptKind: kind }));
+    const probe: RetainedSourceFile = serverRequest(parser, (api) => api.createSourceFile(fileName(kind), pad + ' '.repeat(shebang) + sent.slice(shebang), { scriptKind: kind }));
     const found: [start: number, end: number, decimal: string][] = [];
     try
     {
@@ -319,9 +341,9 @@ function respellNumerals(sent: string, kind: ScriptKind.TS | ScriptKind.TSX): { 
 export function parseSource(text: string, kind: ScriptKind.TS | ScriptKind.TSX): SourceFile
 {
     // Cached trees included: the process cannot parse any more.
-    if (startFailure !== undefined)
+    if (parser.startFailure !== undefined)
     {
-        throw new ParseServerError(startFailure.cause);
+        throw new ParseServerError(parser.startFailure.cause);
     }
     const key = `${ kind }:${ text }`;
     const hit = cache.get(key);
@@ -336,7 +358,7 @@ export function parseSource(text: string, kind: ScriptKind.TS | ScriptKind.TSX):
     // error is not taken for a server failure.
     const prepared = wellFormed(text.charCodeAt(0) === 0xFEFF ? ` ${ text.slice(1) }` : text);
     const { sent, numerals } = respellNumerals(prepared.sent, kind);
-    const lease: RetainedSourceFile = request((api) => api.createSourceFile(fileName(kind), sent, { scriptKind: kind }));
+    const lease: RetainedSourceFile = serverRequest(parser, (api) => api.createSourceFile(fileName(kind), sent, { scriptKind: kind }));
     const file = lease.sourceFile;
     callerText.set(file, text);
     if (prepared.standIn !== undefined)
@@ -387,7 +409,7 @@ export function parseErrorPositions(file: SourceFile): number[]
     {
         return [];
     }
-    const { diagnostics } = request((api) => api.transpileModule(file.text, { fileName: file.fileName, reportDiagnostics: true }));
+    const { diagnostics } = serverRequest(parser, (api) => api.transpileModule(file.text, { fileName: file.fileName, reportDiagnostics: true }));
     const starts = new Set<number>();
     for (const diagnostic of diagnostics ?? [])
     {

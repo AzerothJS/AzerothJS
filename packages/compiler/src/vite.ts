@@ -69,7 +69,7 @@ type MaybeCtx = {
         message: string | { message: string; id?: string; loc?: { file?: string; line: number; column: number }; cause?: unknown },
         position?: { line: number; column: number }
     ) => void;
-    environment?: { name?: string };
+    environment?: { name?: string; getTopLevelConfig?: () => unknown };
 } | undefined;
 
 /** Options for the AzerothJS Vite plugin. */
@@ -83,13 +83,17 @@ export interface AzerothPluginOptions
      * non-function event handler (`onClick={count}`), a wrong-typed component prop, or a missing
      * required prop, including across `.azeroth` file boundaries. **Default: `true`.**
      *
-     * The check is sound (segment-scoped, so it never reports a false error; markup children are a
-     * documented false negative - see the compiler README). Its cost is conditional on the mode: a
-     * production build checks ONCE at the end of each build cycle, over exactly the files that
-     * cycle compiled, in one shared Program - so the whole check costs one Program construction
-     * per cycle, whether the components live under the Vite root or in linked workspace packages.
-     * The dev server checks per file on an incremental checker, where a primed component adds
-     * single-digit milliseconds. Set it to `false` to skip type checking entirely.
+     * The check reports failures inside markup attributes; `azeroth check` reports every other type error. It
+     * is designed never to report a false error. Known false errors remain: a createRef box of a supertype, a
+     * Dynamic component with typed props, types a project declares globally, which the check does not see,
+     * and, on Windows, two files whose names differ only in case, in a folder set to be case-sensitive, read
+     * as one file. Markup children are a documented false negative (see the compiler README).
+     *
+     * A production build checks ONCE at the end of each build cycle, over exactly the files that cycle
+     * compiled, in one shared Program, so the whole check costs one Program construction per cycle, whether
+     * the components live under the Vite root or in linked workspace packages. The dev server checks each file
+     * as it is transformed, on one program that rereads only what changed. Set it to `false` to skip type
+     * checking entirely.
      */
     typeCheck?: boolean;
 
@@ -275,10 +279,15 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
     const typeCheck = options.typeCheck ?? true;
     const markupIndent = options.markupIndent ?? 4;
     const clientLogs = options.clientLogs ?? 'errors';
-    // ONE incremental type-checker for the whole build: it binds lib.d.ts once and reuses it across
-    // every `.azeroth` file (lazily created on first use), instead of building a fresh ts.Program per
-    // file. Persists for the plugin instance, so dev-server HMR re-checks are incremental too.
-    let checker: AzerothTypeChecker | null = null;
+    // Each DEV SERVER's incremental type-checker: it checks every `.azeroth` file against one program, so HMR re-checks
+    // are incremental, and it is released when that server closes. A server is its top-level config, which its
+    // environments share and a restart makes anew; a restarted server's buildStart can run before the old one closes.
+    const devCheckers = new WeakMap<object, AzerothTypeChecker>();
+    // Servers that closed: Vite still runs transforms for a closed server's SSR environment, and those check nothing.
+    const closedServers = new WeakSet<object>();
+    // A hook called without a server (a bare call) stands for one server of its own.
+    const bareServer = {};
+    const serverOf = (ctx: MaybeCtx): object => (ctx?.environment?.getTopLevelConfig?.() as object | undefined) ?? bareServer;
 
     // BUILD-mode cycles: buildStart assigns a FRESH map and a fresh checker per cycle, buildEnd
     // consumes its own cycle's record. Keyed by environment name because concurrent cycles (the
@@ -407,6 +416,7 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
         // gate guards this session). Vite's own block keeps the URLs; this one keeps
         // the identity. printBanner self-gates: TTY only, never in production.
         async configureServer(server: {
+            config?: object;
             httpServer?: { once(event: string, fn: () => void): void; address?: () => unknown } | null;
             watcher?: { on(event: string, fn: (path: string) => void): void };
         })
@@ -419,7 +429,7 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
             // copy (phantom "unknown" prop-type errors until a server restart).
             if (typeCheck && server.watcher !== undefined)
             {
-                const notice = (path: string): void => checker?.invalidate(path);
+                const notice = (path: string): void => devCheckers.get(server.config ?? bareServer)?.invalidate(path);
                 server.watcher.on('change', notice);
                 server.watcher.on('add', notice);
                 server.watcher.on('unlink', notice);
@@ -457,10 +467,20 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
         {
             if (typeCheck && dev)
             {
-                // DEV SERVER only: one long-lived incremental checker, primed up front with every
-                // `.azeroth` file, checking inline at transform for immediate feedback.
-                checker = createIncrementalChecker();
-                checker.prime(collectFiles(root, extension));
+                // DEV SERVER only: the server's long-lived incremental checker, primed up front with every
+                // `.azeroth` file, checking inline at transform for immediate feedback. Each environment of the
+                // server starts it again, SSR's maybe only at its first request, after the server closed.
+                const server = serverOf(this as MaybeCtx);
+                if (!closedServers.has(server))
+                {
+                    let checker = devCheckers.get(server);
+                    if (checker === undefined)
+                    {
+                        checker = createIncrementalChecker();
+                        devCheckers.set(server, checker);
+                    }
+                    checker.prime(collectFiles(root, extension));
+                }
             }
             if (typeCheck && !dev)
             {
@@ -472,12 +492,21 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
         },
 
         // BUILD-mode type check: prime the cycle's recorded set once, check every file, report
-        // ALL findings together. Never fires during a live dev server (buildEnd arrives only at
-        // session close there), which is why the dev path checks inline at transform instead.
+        // ALL findings together. In a dev server buildEnd arrives only at session close, so the dev
+        // path checks inline at transform instead, and here only releases the dev checker.
         buildEnd(err?: Error)
         {
-            if (!typeCheck || dev)
+            if (!typeCheck)
             {
+                return;
+            }
+            if (dev)
+            {
+                // The dev server is closing: its checker goes, and a transform it still runs checks nothing.
+                const server = serverOf(this as MaybeCtx);
+                closedServers.add(server);
+                devCheckers.get(server)?.dispose();
+                devCheckers.delete(server);
                 return;
             }
             const cycle = cycles.get(cycleName(this));
@@ -490,28 +519,36 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
                 return;
             }
 
-            cycle.checker.prime([...cycle.pending.keys()]);
             const findings: { file: string; source: string; code: string; message: string; line: number; column: number }[] = [];
             // Checks that threw, each with the module it was checking (one program spans every recorded module, so
             // the cause may be another). Every module is still checked, and the throws fail the build with the findings.
             const failures: { file: string; error: unknown }[] = [];
-            for (const [file, source] of cycle.pending)
+            try
             {
-                let results;
-                try
+                cycle.checker.prime([...cycle.pending.keys()]);
+                for (const [file, source] of cycle.pending)
                 {
-                    results = cycle.checker.check(file, source);
+                    let results;
+                    try
+                    {
+                        results = cycle.checker.check(file, source);
+                    }
+                    catch (error)
+                    {
+                        failures.push({ file, error });
+                        continue;
+                    }
+                    for (const finding of results)
+                    {
+                        const loc = locationFor(finding.start, buildLineStarts(source));
+                        findings.push({ file, source, code: finding.code, message: finding.message, line: loc.line + 1, column: loc.column });
+                    }
                 }
-                catch (error)
-                {
-                    failures.push({ file, error });
-                    continue;
-                }
-                for (const finding of results)
-                {
-                    const loc = locationFor(finding.start, buildLineStarts(source));
-                    findings.push({ file, source, code: finding.code, message: finding.message, line: loc.line + 1, column: loc.column });
-                }
+            }
+            finally
+            {
+                // The cycle's program is done with once every module is checked.
+                cycle.checker.dispose();
             }
             // While the build is already failing, a module the compile refused is reported by the compile, and its check
             // refusing the same text adds nothing.
@@ -625,10 +662,16 @@ export function azeroth(options: AzerothPluginOptions = {}): Plugin
                 if (dev)
                 {
                     // Pass the filename so relative imports of other `.azeroth` files resolve from
-                    // disk and cross-file component prop types are checked. One shared incremental
-                    // checker across the session (binds lib once).
-                    checker ??= createIncrementalChecker();
-                    for (const finding of checker.check(filename, code))
+                    // disk and cross-file component prop types are checked. The server's incremental
+                    // checker serves its session; a closed server's transform reaches nobody.
+                    const server = serverOf(this as MaybeCtx);
+                    let checker = devCheckers.get(server);
+                    if (checker === undefined && !closedServers.has(server))
+                    {
+                        checker = createIncrementalChecker();
+                        devCheckers.set(server, checker);
+                    }
+                    for (const finding of checker?.check(filename, code) ?? [])
                     {
                         const loc = locationFor(finding.start, lineStarts);
                         (this as MaybeCtx)?.error?.(`${ finding.code }: ${ finding.message }`, { line: loc.line + 1, column: loc.column });

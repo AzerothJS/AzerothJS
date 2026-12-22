@@ -34,12 +34,11 @@ export { azeroth, type AzerothPluginOptions } from './vite.ts';
 // The component pipeline: the parser/analysis/codegen for `component` syntax.
 export { parseModule } from './parser.ts';
 export type { Module, ModuleItem, OpaqueRegion, ComponentDecl, StateDecl, DerivedDecl, MarkupOutput, OpaqueStatements } from './ast.ts';
-// NOTE: this pipeline (and `diagnoseModule`) pulls the TypeScript-backed analysis
-// into this index; the compiler requires `typescript` as a peer dep.
+// This pipeline (and `diagnoseModule`) parses component code with the TypeScript 7.1 the compiler depends on.
 export { diagnoseModule, diagnoseUnusedImports, type AzerothDiagnostic } from './diagnostics.ts';
-// The TypeScript-program-backed type checker. The Vite plugin runs it as the build-blocking gate by
-// default (a non-function handler or a wrong/missing component prop fails the build); createIncrementalChecker
-// is the incremental form that binds the lib once and is reused across every file in a build.
+// The type checker, on TypeScript 7.1. The Vite plugin runs it as the build-blocking gate by default (a non-function
+// handler or a wrong/missing component prop fails the build); createIncrementalChecker is the incremental form that
+// checks every file of a build on one program, released with dispose().
 export { typeCheckModuleTS, createIncrementalChecker, type AzerothTypeChecker, type TypeCheckOptions } from './typecheck-ts.ts';
 // THE single Azeroth -> TypeScript projection. Every tool that type-checks `.azeroth` lowers it to
 // TypeScript through this one function.
