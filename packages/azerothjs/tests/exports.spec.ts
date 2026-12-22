@@ -175,3 +175,26 @@ describe('the compiled runtime lives on the internal subpath, not the public ent
         }
     });
 });
+
+describe('azerothjs/semantics', () =>
+{
+    // The compiler, released versions of it and other tools import this vocabulary, so a name comes or goes on purpose only.
+    it('exports these names and no others', async () =>
+    {
+        expect(Object.keys(await import('azerothjs/semantics')).sort()).toEqual([
+            'BINDING_ATTRS', 'BUILTIN_COMPONENTS', 'BUILTIN_SET', 'CONTENT_PROPERTIES', 'DELEGATED_EVENTS',
+            'DOM_PROPERTIES', 'FACTORY_ATTRS', 'FACTORY_COMPONENTS', 'ONE_ELEMENT_COMPONENTS', 'REFUSED_TAGS',
+            'URL_ATTRIBUTES', 'VOID_ELEMENTS', 'bindWriteBack', 'canonicalForeignTag', 'canonicalHandlerName',
+            'contentChildrenMessage', 'contentModel', 'elementNamespace', 'escapeCarriageReturns',
+            'executableScriptMessage', 'executableUrlMessage', 'externalRedirectMessage', 'fetcherReadMessage',
+            'handlerValueMessage', 'hashCss', 'hostChildContext', 'hostEventType', 'hostNamespaceForTag',
+            'isAbsoluteAppPath', 'isAriaStateAttribute', 'isBindingAttr', 'isBranchPosition', 'isChildResolvedProperty',
+            'isComponentTag', 'isDelegatedEvent', 'isEventNamespace', 'isExecutableUrl', 'isExternalUrl',
+            'isFactoryProp', 'isReservedHostAttribute', 'isTextValueProperty', 'leadingNewlinePad', 'neutralizeRawText',
+            'normalizeLineBreaks', 'rawTextParsedMessage', 'rawTextParsedRefusal', 'refValueMessage', 'refreshRefusal',
+            'refreshTarget', 'refusedTagMessage', 'rendersAsImage', 'reservedHostAttributeMessage',
+            'resolveMarkupContext', 'scopeSelectors', 'scriptTypeExecutes', 'srcdocMessage', 'textHoleValueMessage',
+            'textOnlyChildMessage', 'textValue', 'textValueOwnerMessage', 'titleValueMessage', 'voidChildrenMessage'
+        ]);
+    });
+});
