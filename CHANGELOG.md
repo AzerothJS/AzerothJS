@@ -1209,6 +1209,8 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   and until data fetched after it landed arrives, its change can show twice over data that already
   holds it, as no client can tell without server versions.
 
+- `azeroth test` ends a passing run with "all tests passed". It said "build complete".
+
 ### Security
 
 - **azeroth-tsc read and printed `.azeroth` files from outside the directory it checks.** The

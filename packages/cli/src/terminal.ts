@@ -154,13 +154,13 @@ export function cross(): string
     return supportsUnicode() ? '✖' : 'x';
 }
 
-/** A step heading for check/build: dim, on the grid - the full command lives in --print. */
+/** A step heading for check/build/test: dim, on the grid - the full command lives in --print. */
 export function stepHeading(label: string): string
 {
     return paint.dim(`  ${ supportsUnicode() ? '▸' : '>' } ${ label }`);
 }
 
-/** The green verdict moment that closes a successful check/build. */
+/** The green verdict moment that closes a successful check/build/test. */
 export function success(message: string): string
 {
     return `\n  ${ paint.green(supportsUnicode() ? '✓' : '+') } ${ paint.bold(message) }`;

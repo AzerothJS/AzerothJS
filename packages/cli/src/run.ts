@@ -9,7 +9,7 @@
  * Plan execution.
  *
  * Two executors, one honest contract: they run EXACTLY the plan's steps.
- * `runToCompletion` (check/build) runs steps sequentially with inherited stdio -
+ * `runToCompletion` (check/build/test) runs steps sequentially with inherited stdio -
  * tool output is never re-parsed or re-formatted, because re-formatting is how
  * wrappers start lying - and fails fast on the first non-zero exit.
  * `runDev` starts every step as a supervised child and owns the frame around them:
@@ -60,7 +60,7 @@ export function printNotes(plan: Plan): void
 }
 
 /**
- * Sequential executor for check/build: prints each step's heading, runs it with
+ * Sequential executor for check, build and test: prints each step's heading, runs it with
  * inherited stdio (tool output is never re-formatted), and fails fast.
  *
  * @returns The process exit code to use: 0 when every step passed, otherwise the
@@ -86,7 +86,7 @@ export function runToCompletion(plan: Plan): number
     }
     if (plan.steps.length > 0)
     {
-        print(success(plan.command === 'check' ? 'all checks passed' : 'build complete'));
+        print(success(plan.command === 'check' ? 'all checks passed' : plan.command === 'test' ? 'all tests passed' : 'build complete'));
     }
     return 0;
 }

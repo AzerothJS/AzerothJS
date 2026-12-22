@@ -40,7 +40,7 @@ export interface Step
     /** Arguments after the script (or after node itself when script is null). */
     args: string[];
 
-    /** Watcher that runs until killed (dev) vs a step that must exit 0 (check/build). */
+    /** Watcher that runs until killed (dev) vs a step that must exit 0 (check/build/test). */
     longRunning: boolean;
 
     /** The runner delays this step until the file exists (tsc -w first-emit gate); absolute. */

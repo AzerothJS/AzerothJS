@@ -55,7 +55,7 @@ function usage(): string
         ['info', 'A paste-able environment block for bug reports']
     ];
     const flags: ReadonlyArray<readonly [string, string]> = [
-        ['--print', 'Print the exact child invocations and exit (dev/check/build)'],
+        ['--print', 'Print the exact child invocations and exit (dev/check/build/test)'],
         ['--raw', 'Verbatim child output in dev - no rewriting, no color propagation (NO_COLOR/FORCE_COLOR/AZEROTH_LOG are honored either way)'],
         ['--app <dir>', 'Explicit frontend half of a fullstack root'],
         ['--server <dir>', 'Explicit backend half of a fullstack root'],
