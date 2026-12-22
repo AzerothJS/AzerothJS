@@ -5,7 +5,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 
 import { App } from '@azerothjs/http';
 import { MemoryPageCache, mountPages, type PageCache, type PageEntry, type PageRoute } from '@azerothjs/kit';
@@ -115,6 +115,24 @@ const get = (app: App, path: string, headers: Record<string, string> = {}): Prom
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 const page = (body: string): PageResult => ({ kind: 'html', status: 200, html: `<html><body>${ body }</body></html>` });
 
+/**
+ * Runs `body` with `Date` moved by hand and every timer left real. Freshness and holds are both
+ * decided from `Date.now()`, so a window ends when the test says so - never because a busy machine
+ * paused for longer than the few milliseconds a short window lasts.
+ */
+async function withClock<T>(body: (advance: (ms: number) => void) => Promise<T>): Promise<T>
+{
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() });
+    try
+    {
+        return await body((ms) => void vi.setSystemTime(Date.now() + ms));
+    }
+    finally
+    {
+        vi.useRealTimers();
+    }
+}
+
 describe.each([
     ['prefix routing', { supported: ['en', 'fa'], routing: 'prefix' as const }, '/fa/about', {}],
     ['negotiation', { supported: ['en', 'fa'] }, '/about', { cookie: 'locale=fa' }]
@@ -132,20 +150,23 @@ describe.each([
             },
             locales
         );
-        expect(await (await get(rig.app, path, headers)).text()).toContain('R1 LOCALE=fa');
-        expect((await get(rig.app, path, headers)).headers.get('x-azeroth-cache')).toBe('hit');
-        await sleep(30);
+        await withClock(async (advance) =>
+        {
+            expect(await (await get(rig.app, path, headers)).text()).toContain('R1 LOCALE=fa');
+            expect((await get(rig.app, path, headers)).headers.get('x-azeroth-cache')).toBe('hit');
+            advance(30);
 
-        const written = rig.nextWrite();
-        const stale = await get(rig.app, path, headers);
-        expect(stale.headers.get('x-azeroth-cache')).toBe('stale');
-        expect(await stale.text()).toContain('R1 LOCALE=fa');
-        expect(await written).toBe('set');
+            const written = rig.nextWrite();
+            const stale = await get(rig.app, path, headers);
+            expect(stale.headers.get('x-azeroth-cache')).toBe('stale');
+            expect(await stale.text()).toContain('R1 LOCALE=fa');
+            expect(await written).toBe('set');
 
-        const fresh = await get(rig.app, path, headers);
-        expect(fresh.headers.get('x-azeroth-cache')).toBe('hit');
-        expect(await fresh.text()).toContain('R2 LOCALE=fa');
-        expect(renders).toBe(2);
+            const fresh = await get(rig.app, path, headers);
+            expect(fresh.headers.get('x-azeroth-cache')).toBe('hit');
+            expect(await fresh.text()).toContain('R2 LOCALE=fa');
+            expect(renders).toBe(2);
+        });
     });
 });
 
@@ -311,18 +332,23 @@ describe('a failing regeneration is held for a window and reported once per faul
             attempts.push(Date.now());
             return renderer(attempts.length, options);
         });
-        await get(rig.app, '/about');
-        attempts.length = 0;
-        await sleep(WINDOW * 1000 + 15);
-        const started = Date.now();
-        const until = started + windows * WINDOW * 1000;
-        while (Date.now() < until)
+        return withClock(async (advance) =>
         {
             await get(rig.app, '/about');
-            await sleep(4);
-        }
-        await sleep(20);
-        return { rig, attempts, elapsed: Date.now() - started };
+            attempts.length = 0;
+            advance(WINDOW * 1000 + 15);
+            const started = Date.now();
+            const until = started + windows * WINDOW * 1000;
+            while (Date.now() < until)
+            {
+                await get(rig.app, '/about');
+                // A real turn for the background attempt to land in, then 4 ms on the clock.
+                await sleep(1);
+                advance(4);
+            }
+            await sleep(20);
+            return { rig, attempts, elapsed: Date.now() - started };
+        });
     }
 
     it('a constant fault: attempts bounded by the window, one notice, every reader served stale', async () =>
