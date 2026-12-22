@@ -51,10 +51,11 @@ export interface ShowProps<W = boolean>
     /**
      * Content shown while `when` is truthy, built lazily and only while visible. Either a
      * plain thunk, or a callback receiving an ACCESSOR to the narrowed non-nullish `when`
-     * value:
+     * value, which markup names with `let`:
      *
-     * ```
-     * <Show when={user()}>{(user) => <Avatar name={user().name}/>}</Show>
+     * ```ts
+     * // <Show when={ user() } let={ user }><Avatar name={ user.name } /></Show>
+     * Show({ when: user, children: (value) => Avatar({ name: value().name }) });
      * ```
      *
      * The accessor stays reactive while mounted. After the branch closes it returns the last

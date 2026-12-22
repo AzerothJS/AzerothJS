@@ -334,13 +334,16 @@ in markup position.
 
 Three independent layers run during a build, in increasing depth.
 
-**Lint** (`lintSource`) - markup nits that need no type knowledge: duplicate attributes, lowercase
-event names. Reported as warnings.
+**Lint** (`lintSource`) - markup nits that need no type knowledge, reported as warnings: the spacing
+inside the braces of `{ expression }` (`azeroth/interpolation-spacing`), a second read of what a
+`<Show>` checked, as `user()!` (`azeroth/unsafe-narrow-in-show`), and the indent of a tag that opens a
+line (`azeroth/markup-indent`: 4 spaces a level, or what the Vite option `markupIndent` says; `0` turns
+it off).
 
 **Semantic diagnostics** (`diagnoseModule`) - mistakes the parser can see but the type system cannot:
-an `effect` or `derived` with no reactive dependency (warning), a duplicate `props` block, a write to a
-read-only `derived`, or a misspelled option in a `with { }` clause (error). Error-severity diagnostics
-fail the build.
+an `effect` or `derived` with no reactive dependency (warning), a repeated attribute or prop, a lowercase
+event name such as `onclick`, a write to a read-only `derived`, or a misspelled option in a `with { }`
+clause (error). Error-severity diagnostics fail the build.
 
 **Unused imports** (`diagnoseUnusedImports(source, compiledJs)`) - an `azeroth/unused-import` warning
 for any import never used. Detection is reliable because it walks the COMPILED JS (markup already
@@ -370,19 +373,19 @@ fail the build; [`azeroth-tsc`](#type-checking-azeroth-tsc) reports it.
 Component prop checks resolve across files: props on a component **imported from another `.azeroth`
 file** are checked through TypeScript's module resolver (the import may use the explicit `.azeroth`
 extension or omit it). `on*` props on a component are typed by the receiving component, not as DOM
-events. The check is designed never to report a false error. Known false errors remain: a
-`createRef` box of a supertype on a host element, a `Dynamic` whose component is of a type parameter or
-chosen from two of which one takes more values for the same prop, types a project declares globally (the
-check does not see them), and, on Windows, two files whose names differ only in case, in a folder set to
-be case-sensitive, read as one file (a wrong prop of either can pass there too). The deliberate flip side: markup CHILDREN are not checked against a component's
-declared `children` type (a wrong-shaped child is a known false negative; render-callback children
-like `<For>`'s row function ARE typed) - modeling every runtime child shape exactly would risk the
-false errors this layer is designed never to produce. It is enabled by default; turn it off with
-`typeCheck: false` if you want to skip it. The check runs in a TypeScript 7.1 server process, started
-at the first check beside the parser's and kept for the life of the process.
-`createIncrementalChecker` builds one program over a build's files and checks each against it, so a
-build parses the lib files once; `dispose()` releases that program, and each `typeCheckModuleTS`
-call parses them again.
+events. The check is designed never to report a false error. Known false errors remain: a `createRef`
+box of a supertype on a host element, a `Dynamic` whose component is of a type parameter or chosen from
+two of which one takes more values for the same prop, types a project declares globally (the check does
+not see them), and, on Windows, two files whose names differ only in case, in a folder set to be
+case-sensitive, read as one file (a wrong prop of either can pass there too). The deliberate flip side:
+markup CHILDREN are not checked against a component's declared `children` type (a wrong-shaped child is
+a known false negative; the names that `let` and `index` bind, as in a `<For>` row, ARE typed) -
+modeling every runtime child shape exactly would risk the false errors this layer is designed never to
+produce. It is enabled by default; turn it off with `typeCheck: false` if you want to skip it. The
+check runs in a TypeScript 7.1 server process, started at the first check beside the parser's and kept
+for the life of the process. `createIncrementalChecker` builds one program over a build's files and
+checks each against it, so a build parses the lib files once; `dispose()` releases that program, and
+each `typeCheckModuleTS` call parses them again.
 
 ---
 
