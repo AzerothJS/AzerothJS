@@ -631,6 +631,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   component can no longer pass a plain record as `props`: cast the component there, as in
   `component={ view as (props: Record<string, unknown>) => MountNode }`.
 
+- A value that holds markup is type-checked whole. In a typed `state`, a `store`, a `form`, a
+  `resource`, a `stream` or a `selector`, the checks read the value only up to a comma, a quote or a
+  brace in the markup, as in `store page = { title: <b>Hello, world</b>, count: 7 };`. They refused a
+  valid module with an error about its markup or its syntax, or missed the rest of the value.
+
 - A type error in a `batch`, `untrack`, `effect` or `cleanup` block inside an attribute, such as an
   event handler, now fails the build like any other in the attribute. The build's type check skipped
   those blocks: `onClick={ () => save(5) }` failed for a `save` that takes a string, and

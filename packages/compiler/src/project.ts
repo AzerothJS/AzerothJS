@@ -49,7 +49,7 @@ import { hostEventType, isBindingAttr, isFactoryProp, bindWriteBack, BUILTIN_SET
 import { parseModule } from './parser.ts';
 import { moduleBindScope } from './diagnostics.ts';
 import { findConstructs, splitTopLevelCommaSpans } from './lower-reactive.ts';
-import { parseDeclarationSlice, factoryPlan, parseComponentParam } from './ts-slice.ts';
+import { parseDeclarationSlice, firstBindingEnd, factoryPlan, parseComponentParam } from './ts-slice.ts';
 import { componentPropNames } from './prop-aliases.ts';
 import { RUNTIME_FN, RUNTIME_FN_FIELD_ARRAY } from './keyword-spec.ts';
 import { CodeMapping, type MappingSegment, type MappingKind } from './mapping.ts';
@@ -868,7 +868,7 @@ export function generateVirtualCode(source: string): VirtualCode
                 // is type-check-only, so the doubled initial costs nothing at runtime.
                 const parsed = parseDeclarationSlice(source, c);
                 const initStart = parsed?.initializer ? parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile)) : null;
-                const initEnd = parsed?.initializer ? parsed.mapPos(parsed.initializer.getEnd()) : null;
+                const initEnd = parsed?.initializer ? firstBindingEnd(source, c, parsed) : null;
                 const emitInitial = (): void =>
                 {
                     if (initStart !== null && initEnd !== null)
@@ -941,7 +941,7 @@ export function generateVirtualCode(source: string): VirtualCode
                 usedRuntime.add(plan.fn);
 
                 const valueStart = parsed?.initializer ? parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile)) : c.nameEnd;
-                const valueEnd = parsed?.initializer ? parsed.mapPos(parsed.initializer.getEnd()) : c.valueEnd;
+                const valueEnd = parsed?.initializer ? firstBindingEnd(source, c, parsed) : c.valueEnd;
 
                 builder.emit('const ');
                 builder.copy(c.nameStart, c.nameEnd, kind);

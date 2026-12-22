@@ -48,7 +48,7 @@ export interface ParsedDeclaration extends ParsedSlice
     /** The declared name, as TypeScript parsed it. */
     name: string;
 
-    /** Original offset after the first name (including the form suffix), type or initializer. */
+    /** Original offset after the first name (including the form suffix), type or initializer, as raw TypeScript read it. */
     firstEnd: number;
 
     /** The type annotation node, when present (`state x: T = ...`). */
@@ -276,23 +276,26 @@ export function parseDeclarationSlice(
     };
 }
 
+/**
+ * Where a declaration's first binding ends in the source: after its value, or after its type or name where it has
+ * none. Raw TypeScript can end a value inside markup text or a nested framework declaration, or run through a later
+ * comma, so a value it could not read is read again with the markup masked, as the emitter reads it.
+ */
+export function firstBindingEnd(source: string, decl: Parameters<typeof parseDeclarationSlice>[1], parsed: ParsedDeclaration): number
+{
+    if (parsed.clean || !parsed.initializer)
+    {
+        return parsed.firstEnd;
+    }
+    const start = parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile));
+    const raw = source.slice(start, decl.valueEnd);
+    return raw.includes('<') || raw.includes('{') ? start + parseValueEnd(maskMarkupOperands(raw, true)).end : parsed.firstEnd;
+}
+
 /** The authored part of a declaration left over after the first binding or its options. */
 export function declarationTail(source: string, decl: Parameters<typeof parseDeclarationSlice>[1], parsed: ParsedDeclaration): Span | null
 {
-    let firstEnd = parsed.firstEnd;
-    if (!parsed.clean && parsed.initializer)
-    {
-        // Raw TS can end a value inside markup text, or run through a later comma.
-        // Mask complete markup operands before asking the emitter's value parser for its end.
-        const start = parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile));
-        const raw = source.slice(start, decl.valueEnd);
-        if (raw.includes('<') || raw.includes('{'))
-        {
-            const masked = maskMarkupOperands(raw, true);
-            firstEnd = start + parseValueEnd(masked).end;
-        }
-    }
-    let start = skipTrivia(source, firstEnd);
+    let start = skipTrivia(source, firstBindingEnd(source, decl, parsed));
     let end = decl.valueEnd;
     if (start >= end && decl.optionsEnd !== null)
     {
