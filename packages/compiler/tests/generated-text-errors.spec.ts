@@ -14,6 +14,7 @@ import { typeCheckModuleTS } from '../src/typecheck-ts.ts';
 
 const HEAD = `interface One { a: string }
 declare const id: number;
+declare const wrong: ((n: number) => void) | undefined;
 declare const same: () => boolean;
 component Card(props: { a?: number, 'data-size'?: 'small' | 'large', 'aria-owner'?: string, 'data-one'?: One }) { <p>x</p> }
 component Must(props: { a?: number, 'data-size': 'small' | 'large' }) { <p>x</p> }
@@ -37,6 +38,7 @@ declare function Either(props: { text: string }): HTMLElement;
 declare function Either(props: { count: number }): HTMLElement;
 const spin = () => <p>wait</p>;
 const log = (text: string): void => { void text; };
+declare const given: ((text: string) => void) | undefined;
 `;
 const BODY = "state name = ''; state on = false; void on; state count = 0; state size: 'small' | 'large' = 'small'; void size; form login = { age: 1, email: '', group: null }; state picked = null; state later with { name: 'later' }; form items[] = { qty: 1 }; void name; void count; void login; void items;";
 const app = (markup: string, script = ''): string => `${ HEAD }export component App { ${ BODY } ${ script } ${ markup } }\n`;
@@ -82,6 +84,9 @@ describe('an error on text the projection wrote', () =>
         ['a wrong handler before a binding of its callback', '<Field onInput={ (n: number) => n } bind:value={ name } />', ['prop-type onInput'], ['onInput']],
         ['the same after it', '<Field bind:value={ name } onInput={ (n: number) => n } />', ['prop-type onInput'], ['onInput']],
         ['a wrong binding beside a right handler', '<Numb onInput={ (n) => n } bind:value={ name } />', ['prop-type name'], ['name']],
+        ['a handler called in place of given', '<Field bind:value={ name } onInput={ log(name) } />', ['prop-type onInput'], ['onInput']],
+        ['a number that a condition may give', '<Field bind:value={ name } onInput={ count && log } />', ['prop-type onInput'], ['onInput']],
+        ['an optional handler of another type', '<Field bind:value={ name } onInput={ wrong } />', ['prop-type onInput'], ['onInput']],
         ['the same before it', '<Numb bind:value={ name } onInput={ (n) => n } />', ['prop-type name'], ['name']],
         ['a wrong binding of checked beside one', '<Odd bind:checked={ on } onChange={ log } />', ['prop-type on'], ['on']],
         ['a wrong call in the body of a handler beside a binding', '<Field bind:value={ name } onInput={ (text) => { Math.abs(text); } } />', ['prop-type text'], ['text']],
@@ -122,6 +127,8 @@ describe('an error on text the projection wrote', () =>
         ['a field that starts as null', '<Group bind:value={ login.group } />'],
         ['text for a number of a form', '<Text bind:value={ login.age } onInput={ log } />'],
         ['text for a number of a form\'s row', '<For each={ items.rows() } key={ (row) => row.key } let={ row }><Text bind:value={ row.qty } /></For>'],
+        ['an optional handler beside a binding', '<Field bind:value={ name } onInput={ given } />'],
+        ['a condition for one', '<Field onInput={ count > 1 && log } bind:value={ name } />'],
         ['a target that is no name, which has a finding of its own', '<Field bind:value={ (name as string) } />'],
         ['a fallback in place', '<Suspense on={ [] } fallback={ <p>wait</p> }><p>x</p></Suspense>'],
         ['a fallback by name', '<Suspense on={ [] } fallback={ spin }><p>x</p></Suspense>'],

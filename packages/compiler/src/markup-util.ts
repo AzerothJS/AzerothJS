@@ -59,18 +59,9 @@ export function markupBindingName(tag: string, attr: MarkupAttribute): string | 
     return /^[A-Za-z_$][\w$]*$/.test(name) ? name : undefined;
 }
 
-/**
- * Classify the whole expression. Looking only at its opening token makes a join,
- * index or immediately invoked function look like a value to pass through.
- */
-function literalKind(code: string): 'callback' | 'thunk' | 'collection' | undefined
+/** The whole of an expression without the parentheses and casts around it; undefined where it is not one expression. */
+function wholeExpression(text: string): ts.Expression | undefined
 {
-    const text = code.trim();
-    // Most expressions are simple reads or calls. Avoid parsing those a second time.
-    if (!/^[([{</]/.test(text) && !/^(?:async|function)\b/.test(text) && !text.includes('=>'))
-    {
-        return undefined;
-    }
     const input = text.includes('<') ? blankMarkupRegions(text, 0, text.length) : text;
     const { sourceFile } = parseExpressionSlice(input, 0);
     const statement = sourceFile.statements[0];
@@ -84,6 +75,33 @@ function literalKind(code: string): 'callback' | 'thunk' | 'collection' | undefi
         || ts.isNonNullExpression(expr) || ts.isTypeAssertion(expr))
     {
         expr = expr.expression;
+    }
+    return expr;
+}
+
+/** Whether a value is a member of an object, such as `book?.write` or `book[key]`: a method, called as such, keeps its object. */
+export function isMemberAccess(code: string): boolean
+{
+    const expr = wholeExpression(code);
+    return expr !== undefined && (ts.isPropertyAccessExpression(expr) || ts.isElementAccessExpression(expr));
+}
+
+/**
+ * Classify the whole expression. Looking only at its opening token makes a join,
+ * index or immediately invoked function look like a value to pass through.
+ */
+function literalKind(code: string): 'callback' | 'thunk' | 'collection' | undefined
+{
+    const text = code.trim();
+    // Most expressions are simple reads or calls. Avoid parsing those a second time.
+    if (!/^[([{</]/.test(text) && !/^(?:async|function)\b/.test(text) && !text.includes('=>'))
+    {
+        return undefined;
+    }
+    const expr = wholeExpression(text);
+    if (expr === undefined)
+    {
+        return undefined;
     }
     if (ts.isArrowFunction(expr) || ts.isFunctionExpression(expr))
     {

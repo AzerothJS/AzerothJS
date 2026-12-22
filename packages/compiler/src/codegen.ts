@@ -35,7 +35,7 @@ import { createMarkupSearch } from './scanner.ts';
 import { parseMarkup, CompileError, MAX_MARKUP_DEPTH, markupDepthError } from './markup-parser.ts';
 import { isFactoryProp, isBranchPosition, bindWriteBack, canonicalHandlerName, contentModel, hostNamespaceForTag, neutralizeRawText, leadingNewlinePad, escapeCarriageReturns, VOID_ELEMENTS } from 'azerothjs/semantics';
 import { isSetupHandler, setupHandlerMessage } from './handler.ts';
-import { quoteString, wrapDynamic, isFunctionLiteral, isBareReference, isLiteralValue, objectKey, alreadyImports } from './markup-util.ts';
+import { quoteString, wrapDynamic, isFunctionLiteral, isBareReference, isMemberAccess, isLiteralValue, objectKey, alreadyImports } from './markup-util.ts';
 import { buildLineStarts, locationFor, encodeMappings, type SourceMapV3, type RawSegment } from './sourcemap.ts';
 import type { MarkupContext, MarkupElement, MarkupFragment, Span } from './types.ts';
 import { parseModule } from './parser.ts';
@@ -1019,7 +1019,7 @@ function emitComponentCall(source: string, binding: ComponentBinding, sources: R
             const authored = binding.props
                 .filter((entry): entry is Extract<PropEntry, { kind: 'event' }> =>
                     entry.kind === 'event' && entry.name === callbackName)
-                .map(entry => `(${ markupRewrite(emit, handlerSource(source, entry.handler), sources, entry.handler.start) })($event)`);
+                .map(entry => authoredCall(source, entry.handler, sources, emit));
             const handler = authored.length === 0
                 ? writeBack
                 : `($event) => { (${ writeBack })($event); ${ authored.join('; ') }; }`;
@@ -1389,6 +1389,25 @@ function bindHandler(source: string, binding: BindBinding, sources: ReactiveSour
     return `($event) => ${ markupRewrite(emit, `${ target } = ${ read }`, sources, binding.expr.start) }`;
 }
 
+/** The call of an authored handler after a write-back. Like any handler it may be null, undefined or false for none. */
+function authoredCall(source: string, span: Span, sources: ReactiveSources, emit: Emit): string
+{
+    const raw = handlerSource(source, span);
+    const handler = markupRewrite(emit, raw, sources, span.start);
+    if (isFunctionLiteral(raw))
+    {
+        return `(${ handler })($event)`;
+    }
+    const dot = raw.lastIndexOf('.');
+    if (dot !== -1 && isBareReference(raw))
+    {
+        // A prop may hold false, which no call allows for. It is read once: a getter may be behind it.
+        const object = markupRewrite(emit, raw.slice(0, dot), sources, span.start);
+        return `{ const $handler = ${ handler }; if ($handler) { $handler.call(${ object }, $event); } }`;
+    }
+    return isMemberAccess(raw) ? `(${ handler })?.($event)` : `((${ handler }) || (() => {}))($event)`;
+}
+
 /**
  * The write-back for a `bind:` directive, with any author handler for the SAME event folded in.
  * `<input bind:value={draft} onInput={announce} />` is an ordinary thing to write - bind the
@@ -1411,7 +1430,7 @@ function composedBindHandler(
     }
 
     const calls = authored
-        .map(entry => `(${ markupRewrite(emit, handlerSource(source, entry.handler), sources, entry.handler.start) })($event)`)
+        .map(entry => authoredCall(source, entry.handler, sources, emit))
         .join('; ');
     return `($event) => { (${ writeBack })($event); ${ calls }; }`;
 }

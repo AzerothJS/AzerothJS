@@ -254,6 +254,7 @@ export function generateVirtualCode(source: string): VirtualCode
     let usedNarrow = false;
     let usedForNames = false;
     let usedAny = false;
+    let usedGiven = false;
     let usedField = false;
     /** Parser context for embedded markup and the current host's ref type. */
     let markupNamespace: MarkupContext | undefined;
@@ -502,10 +503,12 @@ export function generateVirtualCode(source: string): VirtualCode
         if (bind !== undefined)
         {
             usedAny = true;
-            builder.emit('__azAny ? (');
+            usedGiven = true;
+            builder.emit('__azAny ? __azGiven(');
             emitCode(span.start, span.end, 'attribute');
-            builder.emit(') : ');
+            builder.emit(') : (');
             emitWriteBack(bind);
+            builder.emit(')');
             return;
         }
         // A lazy-factory prop (e.g. `fallback`) is wrapped by codegen in `() => (value)`, so the author
@@ -1253,7 +1256,7 @@ export function generateVirtualCode(source: string): VirtualCode
             usedRuntime.delete('Show');
         }
     }
-    return finalize(builder, source, usedRuntime, usedHandler, usedRef, usedChildren, usedRender, usedRow, usedNarrow, usedForNames, usedAny, usedField);
+    return finalize(builder, source, usedRuntime, usedHandler, usedRef, usedChildren, usedRender, usedRow, usedNarrow, usedForNames, usedAny, usedGiven, usedField);
 }
 
 /** Re-bases every offset field of a {@link BodyItem} returned by a sub-region scan onto the full source. */
@@ -1276,7 +1279,7 @@ function shiftConstruct(c: BodyItem, delta: number): BodyItem
  * markup used - so the virtual module type-checks in any `ts.Program`. They are APPENDED (after all user
  * code) and ambient/module-scoped, so user offsets are unchanged and the segments map 1:1 with no shift.
  */
-function finalize(builder: Builder, source: string, usedRuntime: Set<string>, usedHandler: boolean, usedRef: boolean, usedChildren: boolean, usedRender: boolean, usedRow: boolean, usedNarrow: boolean, usedForNames: boolean, usedAny: boolean, usedField: boolean): VirtualCode
+function finalize(builder: Builder, source: string, usedRuntime: Set<string>, usedHandler: boolean, usedRef: boolean, usedChildren: boolean, usedRender: boolean, usedRow: boolean, usedNarrow: boolean, usedForNames: boolean, usedAny: boolean, usedGiven: boolean, usedField: boolean): VirtualCode
 {
     const parts: string[] = [];
     if (usedHandler)
@@ -1354,6 +1357,11 @@ function finalize(builder: Builder, source: string, usedRuntime: Set<string>, us
     if (usedAny)
     {
         parts.push('declare const __azAny: any;');
+    }
+    if (usedGiven)
+    {
+        // A handler beside a `bind:`, which may be null, undefined or false for none.
+        parts.push('declare function __azGiven<T>(handler: T | null | undefined | false): T;');
     }
     if (usedField)
     {

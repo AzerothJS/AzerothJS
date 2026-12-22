@@ -571,3 +571,58 @@ describe('bind contract - a host bind claims its target key (uniqueness)', () =>
         expect(diagnoseModule(source).map((d) => d.code)).toContain('azeroth/duplicate-prop');
     });
 });
+
+describe('bind contract - a handler beside a binding', () =>
+{
+    const page = (script: string, handler: string): HTMLElement => mount(`export default component C()
+{
+    state x = "a";
+    ${ script }
+    <div>
+        <input bind:value={ x } onInput={ ${ handler } } />
+        <Field bind:value={ x } onInput={ ${ handler } } />
+        <p>{ x }</p>
+    </div>
+}
+component Field(props) { <input value={ props.value } onInput={ (event) => { props.onInput(event.target.value); } } /> }`);
+    const inputs = (el: HTMLElement): HTMLInputElement[] => [...el.querySelectorAll('input')];
+
+    it.each(['undefined', 'null', 'false', 'props.none', 'props.off', 'props?.none', 'props["none"]', 'x === "never" && log', 'pick(1)'])('may be none, as any handler: %s', (handler) =>
+    {
+        const el = page('const props = { off: false }; const log = () => undefined; const pick = (n) => (n > 1 ? log : undefined);', handler);
+        const [host, inner] = inputs(el);
+        type(host!, 'host');
+        expect(el.querySelector('p')!.textContent).toBe('host');
+        type(inner!, 'component');
+        expect(el.querySelector('p')!.textContent).toBe('component');
+    });
+
+    it.each(['log', 'x !== "never" && log', 'pick(2)', 'book.write', 'shelf.book.write', 'book?.write', '(book.write)', 'book["write"]', 'take().write', 'book . write'])('is called after the state is written, a method with its object: %s', (handler) =>
+    {
+        const el = page('const seen = window.seen = []; const log = () => { seen.push(x); }; const pick = (n) => (n > 1 ? log : undefined); const book = { list: seen, write() { this.list.push(x); } }; const shelf = { book }; const take = () => ({ list: seen, write: book.write });', handler);
+        const [host, inner] = inputs(el);
+        type(host!, 'host');
+        type(inner!, 'component');
+        expect((window as unknown as { seen: string[] }).seen).toEqual(['host', 'component']);
+    });
+
+    it.each(['book!.write', '(book as any).write', 'book.write as () => void'])('keeps the object of a method behind a cast: %s', (handler) =>
+    {
+        const { code } = generateModule(`component C { state x = 'a'; const book = { write() {} }; <input bind:value={ x } onInput={ ${ handler } } /> }`, 'C.azeroth');
+        expect(code).toContain(`(${ handler })?.($event)`);
+    });
+
+    it('is evaluated once for each event', () =>
+    {
+        const el = page('const seen = window.seen = []; const pick = (n) => { seen.push(n); return () => undefined; };', 'pick(2)');
+        type(inputs(el)[0]!, 'host');
+        expect((window as unknown as { seen: number[] }).seen).toEqual([2]);
+    });
+
+    it('is read once for each event where a getter is behind it', () =>
+    {
+        const el = page('const seen = window.seen = []; const props = { get onInput() { seen.push(1); return () => undefined; } };', 'props.onInput');
+        type(inputs(el)[0]!, 'host');
+        expect((window as unknown as { seen: number[] }).seen).toEqual([1]);
+    });
+});
