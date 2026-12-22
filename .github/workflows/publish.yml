@@ -24,6 +24,9 @@ permissions:
     contents: read
     id-token: write # required for npm OIDC trusted publishing + provenance
 
+# Actions are pinned to a commit here and in release.yml, unlike in ci.yml: a tag can be moved to other code, and
+# these jobs can publish every package or write a release. Dependabot updates the pin and its version comment.
+
 concurrency:
     group: npm-publish
     cancel-in-progress: false
@@ -46,12 +49,12 @@ jobs:
                     printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' \
                         || { echo "Not a semantic version: $VERSION" >&2; exit 1; }
 
-            -   uses: actions/checkout@v7
+            -   uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
                 with:
                     # Publish the exact tagged code, not the branch head.
                     ref: v${{ inputs.version }}
 
-            -   uses: actions/setup-node@v6
+            -   uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
                 with:
                     node-version: 24
                     cache: npm
