@@ -639,6 +639,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   that was the tag's first attribute, and one anywhere hid a missing or a misspelled prop beside it. Another
   undeclared name, such as `on:click`, which a component ignores, is reported wherever it stands.
 
+- A handler written beside a `bind:` that uses its callback, as in
+  `<Field bind:value={ name } onInput={ log } />`, is type-checked with the binding it is composed with.
+  `azeroth check` refused the pair as a repeated name where the handler came last, and of the two only the
+  later one was checked against the callback the component declares.
+
 - `Dynamic` takes a component with typed props. Its `component` was typed for components whose props are a
   `Record<string, unknown>`, so TypeScript refused one that requires a prop. `props` is now typed by the
   component, or by each one an expression may choose: a wrong value in it is reported, and in an object a

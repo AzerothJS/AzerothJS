@@ -436,10 +436,14 @@ export function generateVirtualCode(source: string): VirtualCode
             builder.standFor(attr.start, nameEnd, 'attribute', () => builder.emit(objectKey(prop)));
             builder.emit(': (');
             emitCode(bindSpan.start, bindSpan.end, 'attribute');
-            builder.emit('), ');
-            builder.standFor(attr.start, nameEnd, 'attribute', () => builder.emit(callback));
-            builder.emit(': ');
-            emitWriteBack(attr);
+            builder.emit(')');
+            if (!node.attributes.some((other) => other.name === callback))
+            {
+                builder.emit(', ');
+                builder.standFor(attr.start, nameEnd, 'attribute', () => builder.emit(callback));
+                builder.emit(': ');
+                emitWriteBack(attr);
+            }
             return;
         }
         const key = objectKey(name);
@@ -491,6 +495,17 @@ export function generateVirtualCode(source: string): VirtualCode
             builder.emit('(');
             emitCode(span.start, span.end, 'attribute');
             builder.emit(`) satisfies ${ HANDLER_TYPE_NAME }<'${ name }'>`);
+            return;
+        }
+        // A handler of the callback a `bind:` writes back through is composed with it: the prop has to take both.
+        const bind = node.attributes.find((other) => other.name?.startsWith('bind:') && bindWriteBack(other.name.slice(5)).callback === name);
+        if (bind !== undefined)
+        {
+            usedAny = true;
+            builder.emit('__azAny ? (');
+            emitCode(span.start, span.end, 'attribute');
+            builder.emit(') : ');
+            emitWriteBack(bind);
             return;
         }
         // A lazy-factory prop (e.g. `fallback`) is wrapped by codegen in `() => (value)`, so the author
