@@ -78,6 +78,58 @@ export function ssr(html: string): SSRNode
     return new SSRNode(html);
 }
 
+const TEXT_SPECIAL = /[&<>]/;
+const ATTR_SPECIAL = /[&"<>]/;
+
+/**
+ * Replaces every special character by its entity, copying the runs between them.
+ *
+ * Most rendered strings have nothing to escape, so one scan that finds nothing returns the string
+ * as it is. Replacing one character at a time walked every string three or four times, and was
+ * the largest single cost of a server render.
+ *
+ * @param quotes - Whether `"` is special too, as it is in an attribute value.
+ * @internal
+ */
+function escapeSpecial(value: string, quotes: boolean): string
+{
+    const first = value.search(quotes ? ATTR_SPECIAL : TEXT_SPECIAL);
+    if (first === -1)
+    {
+        return value;
+    }
+    let out = '';
+    let copied = 0;
+    for (let i = first; i < value.length; i++)
+    {
+        let entity: string;
+        switch (value.charCodeAt(i))
+        {
+            case 38: // &
+                entity = '&amp;';
+                break;
+            case 60: // <
+                entity = '&lt;';
+                break;
+            case 62: // >
+                entity = '&gt;';
+                break;
+            case 34: // "
+                if (!quotes)
+                {
+                    continue;
+                }
+                entity = '&quot;';
+                break;
+            default:
+                continue;
+        }
+        out += value.slice(copied, i) + entity;
+        copied = i + 1;
+    }
+    return out + value.slice(copied);
+}
+
 /**
  * Escapes `&`, `<` and `>` for HTML text content between tags.
  *
@@ -86,10 +138,7 @@ export function ssr(html: string): SSRNode
  */
 export function escapeText(value: string): string
 {
-    return value
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+    return escapeSpecial(value, false);
 }
 
 /**
@@ -99,11 +148,7 @@ export function escapeText(value: string): string
  */
 export function escapeAttr(value: string): string
 {
-    return value
-        .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+    return escapeSpecial(value, true);
 }
 
 /**

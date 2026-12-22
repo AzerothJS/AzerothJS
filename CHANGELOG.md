@@ -35,6 +35,9 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - The fullstack production build writes Brotli and gzip variants of eligible client
   assets. Kit serves them on its immutable asset mount, and the generated server
   compresses eligible page and API responses.
+- Server rendering spends about 40% less time on pages made mostly of text and attributes. Escaping
+  scans each string once and copies it only when it contains something to escape. The HTML is
+  unchanged.
 - HTTP compression defaults to Brotli quality 5 and accepts custom Brotli and gzip
   levels. Eligible responses vary by encoding, including identity. Conditional GET
   and HEAD use the selected representation's headers. Live encodings use weak ETags

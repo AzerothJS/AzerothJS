@@ -38,6 +38,44 @@ describe('escapeAttr', () =>
     });
 });
 
+describe('escaping agrees with replacing one character at a time', () =>
+{
+    // The definition the single scan has to match, on inputs built from what matters: every special
+    // character, entities that must be escaped AGAIN, non-ASCII and unpaired surrogates.
+    const text = (value: string): string => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const attr = (value: string): string =>
+        value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const pieces = ['&', '<', '>', '"', "'", '&amp;', '&lt;', 'a', 'plain text', ' ', '\n', '\u0000', '\u00e9', '\u{1f600}', '\ud83d', '\udc00'];
+
+    it('on every piece alone, at each end, and in the middle', () =>
+    {
+        for (const piece of ['', ...pieces])
+        {
+            for (const value of [piece, `${ piece }x`, `x${ piece }`, `x${ piece }y`, piece + piece])
+            {
+                expect(escapeText(value)).toBe(text(value));
+                expect(escapeAttr(value)).toBe(attr(value));
+            }
+        }
+    });
+
+    it('on 5,000 mixed strings', () =>
+    {
+        let state = 1;
+        const next = (below: number): number =>
+        {
+            state = (state * 1103515245 + 12345) % 2147483648;
+            return Math.floor(state / 65536) % below;
+        };
+        for (let i = 0; i < 5000; i++)
+        {
+            const value = Array.from({ length: next(12) }, () => pieces[next(pieces.length)]).join('');
+            expect(escapeText(value)).toBe(text(value));
+            expect(escapeAttr(value)).toBe(attr(value));
+        }
+    });
+});
+
 describe('ssr / isSSRNode', () =>
 {
     it('brands finished html as an SSRNode that isSSRNode recognizes', () =>
