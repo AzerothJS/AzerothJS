@@ -85,9 +85,10 @@ export interface AzerothPluginOptions
      *
      * The check reports failures inside markup attributes; `azeroth check` reports every other type error. It
      * is designed never to report a false error. Known false errors remain: a createRef box of a supertype, a
-     * Dynamic component with typed props, types a project declares globally, which the check does not see,
-     * and, on Windows, two files whose names differ only in case, in a folder set to be case-sensitive, read
-     * as one file. Markup children are a documented false negative (see the compiler README).
+     * Dynamic whose component is of a type parameter or chosen from two of which one takes more values for the
+     * same prop, types a project declares globally, which the check does not see, and, on Windows, two files
+     * whose names differ only in case, in a folder set to be case-sensitive, read as one file. Markup children are a documented false negative (see the compiler
+     * README).
      *
      * A production build checks ONCE at the end of each build cycle, over exactly the files that cycle
      * compiled, in one shared Program, so the whole check costs one Program construction per cycle, whether

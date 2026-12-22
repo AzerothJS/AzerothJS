@@ -371,10 +371,10 @@ Component prop checks resolve across files: props on a component **imported from
 file** are checked through TypeScript's module resolver (the import may use the explicit `.azeroth`
 extension or omit it). `on*` props on a component are typed by the receiving component, not as DOM
 events. The check is designed never to report a false error. Known false errors remain: a
-`createRef` box of a supertype on a host element, a `Dynamic` component with typed props, types a
-project declares globally (the check does not see them), and, on Windows, two files whose names
-differ only in case, in a folder set to be case-sensitive, read as one file (a wrong prop of either
-can pass there too). The deliberate flip side: markup CHILDREN are not checked against a component's
+`createRef` box of a supertype on a host element, a `Dynamic` whose component is of a type parameter or
+chosen from two of which one takes more values for the same prop, types a project declares globally (the
+check does not see them), and, on Windows, two files whose names differ only in case, in a folder set to
+be case-sensitive, read as one file (a wrong prop of either can pass there too). The deliberate flip side: markup CHILDREN are not checked against a component's
 declared `children` type (a wrong-shaped child is a known false negative; render-callback children
 like `<For>`'s row function ARE typed) - modeling every runtime child shape exactly would risk the
 false errors this layer is designed never to produce. It is enabled by default; turn it off with

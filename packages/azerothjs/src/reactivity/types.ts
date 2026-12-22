@@ -251,3 +251,20 @@ export interface SelectorOptions<T>
     /** Debug name for devtools; labels the selector's watcher effect. */
     name?: string;
 }
+
+/** What a contextual type has to hold for TypeScript to keep a literal, or a tuple, as written. */
+type Written = '' | 0 | 0n | true | [] | (() => Written) | { [name: string]: Written };
+
+/**
+ * No value has this type. Where a function may return it beside another type, TypeScript types a list or an object
+ * written in place as it is written: `[id, 'new']` as a pair, and `'new'` as itself. As a promise of nothing it says
+ * nothing of what an async function returns. The key of a resource or a stream is typed this way, and a function of
+ * your own that passes a source on can ask for the same.
+ *
+ * @example
+ * function usePosts<S>(source: () => S | AsWritten, load: (key: S) => Promise<Post[]>)
+ * {
+ *     return createResource(source, load);
+ * }
+ */
+export type AsWritten = PromiseLike<never> & { 0: Written; [name: string]: Written };

@@ -616,6 +616,15 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   passed the build while the same error without a correction failed it, and a misspelled required
   prop left the missing prop unreported too.
 
+- `Dynamic` takes a component with typed props. Its `component` was typed for components whose props are a
+  `Record<string, unknown>`, so TypeScript refused one that requires a prop. `props` is now typed by the
+  component, or by each one an expression may choose: a wrong value in it is reported, and in an object a
+  misspelled name too. A missing prop is not, because TypeScript may see only one component of a choice.
+  The props of a tag, and of a generic or an overloaded component, stay open. `component` also takes
+  `undefined` and `false`, which render nothing. A function or a component that is itself generic over the
+  component can no longer pass a plain record as `props`: cast the component there, as in
+  `component={ view as (props: Record<string, unknown>) => MountNode }`.
+
 - A type error in a `batch`, `untrack`, `effect` or `cleanup` block inside an attribute, such as an
   event handler, now fails the build like any other in the attribute. The build's type check skipped
   those blocks: `onClick={ () => save(5) }` failed for a `save` that takes a string, and

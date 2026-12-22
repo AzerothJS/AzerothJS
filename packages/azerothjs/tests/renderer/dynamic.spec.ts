@@ -5,7 +5,7 @@
 // untracked props (a prop change does NOT rebuild the tree), and disposal of the
 // old component on swap.
 import { describe, it, expect } from 'vitest';
-import { createSignal, createRoot, createResource, h, render, Dynamic, Portal, Suspense } from 'azerothjs';
+import { createSignal, createRoot, createResource, h, render, Dynamic, Portal, Suspense, type DynamicProps, type MountNode } from 'azerothjs';
 import { subscriberCount } from 'azerothjs/internal';
 
 type Comp = (props: Record<string, unknown>) => HTMLElement;
@@ -432,5 +432,110 @@ describe('Dynamic - contract matrix', () =>
         expect(container.querySelector('.wait')).toBeNull();
         expect(container.querySelector('.lazy')?.textContent).toBe('ready');
         container.remove();
+    });
+});
+
+describe('Dynamic - the types of component and props', () =>
+{
+    type User = { label: string; count?: number };
+    const Kid = (props: User): MountNode => h('p', {}, props.label);
+    const Titled = (props: { title: string }): MountNode => h('p', {}, props.title);
+    const Bare = (): MountNode => h('p', {}, 'bare');
+    const Table = <T,>(props: { rows: T[]; pick: (row: T) => void }): MountNode => h('p', {}, String(props.rows.length));
+    const Optional = (props?: { at?: number }): MountNode => h('p', {}, String(props?.at));
+    type Look = { tone: 'info' | 'warn'; at?: [number, number]; size?: { step: 1 | 2 }; path?: `/${ string }`; kind?: () => 'a' | 'b'; open?: true; id?: 7n };
+    const Styled = (props: Look): MountNode => h('p', {}, props.tone);
+    function Either(props: { text: string }): MountNode;
+    function Either(props: { count: number }): MountNode;
+    function Either(props: { text?: string; count?: number }): MountNode
+    {
+        return h('p', {}, props.text ?? String(props.count));
+    }
+
+    it('takes a component with typed props and renders it with them', () =>
+    {
+        const container = mount(() => h('main', {}, Dynamic({ component: () => Kid, props: { label: 'typed' } })));
+        expect(container.textContent).toBe('typed');
+        container.remove();
+    });
+
+    // The uses below are held to by the type check; none is run.
+    it('takes the literals of a props thunk as written', () =>
+    {
+        const uses = (ok: boolean, name: string): void =>
+        {
+            Dynamic({ component: () => Styled, props: () => ({ tone: 'warn' }) });
+            Dynamic({ component: () => Styled, props: () => ({ tone: ok ? 'info' : 'warn', at: [1, 2], size: { step: 1 } }) });
+            Dynamic({ component: () => Styled, props: () => ({ tone: 'info', path: `/${ name }`, kind: () => 'a' }) });
+            Dynamic({ component: () => (ok ? Styled : null), props: () => ({ tone: 'info', open: true, id: 7n }) });
+            // @ts-expect-error a literal the component does not take
+            Dynamic({ component: () => Styled, props: () => ({ tone: 'loud' }) });
+        };
+        expect(uses).toBeTypeOf('function');
+    });
+
+    it('leaves the props of a tag, and of a generic or an overloaded component, open', () =>
+    {
+        const uses = (ok: boolean, users: { id: number; name: string }[], open: Record<string, unknown>): void =>
+        {
+            Dynamic({ component: () => (ok ? Kid : 'button'), props: { type: 'button', label: 'x' } });
+            Dynamic({ component: () => (ok ? 'a' : null), props: () => open });
+            Dynamic({ component: () => null, props: open });
+            Dynamic({ component: () => Table, props: { rows: users, pick: (row: { name: string }) => row.name } });
+            Dynamic({ component: () => Either, props: { text: 'x' } });
+            Dynamic({ component: () => Either, props: { count: 1 } });
+            // @ts-expect-error no props at all
+            Dynamic({ component: () => 'p', props: 5 });
+            // @ts-expect-error nor for a component without any
+            Dynamic({ component: () => Bare, props: 5 });
+        };
+        expect(uses).toBeTypeOf('function');
+    });
+
+    it('reads the props of a component written in place as unknown', () =>
+    {
+        const uses = (all: Record<string, Comp>, name: string): void =>
+        {
+            Dynamic({ component: () => (props) => h('p', {}, typeof props.label === 'string' ? props.label : ''), props: { label: 'x' } });
+            Dynamic({ component: () => all[name] ?? null, props: () => ({ any: 1 }) });
+            const held: DynamicProps[] = [{ component: () => all[name] ?? null }, { component: () => 'a', props: { href: '/' } }, { component: () => null }];
+            held.forEach((each) => Dynamic(each));
+            // @ts-expect-error not text
+            Dynamic({ component: () => (props) => h('p', {}, props.label.length) });
+        };
+        expect(uses).toBeTypeOf('function');
+    });
+
+    it('types props by the component, and by every one it may choose', () =>
+    {
+        const uses = (ok: boolean, chosen: typeof Kid | null, tag: 'path' | 'g'): void =>
+        {
+            Dynamic({ component: () => Kid, props: () => ({ label: 'x', count: 1 }) });
+            Dynamic({ component: () => chosen, props: { label: 'x' } });
+            Dynamic({ component: () => (ok ? Kid : Titled), props: ok ? { label: 'x' } : { title: 'y' } });
+            Dynamic({ component: () => (ok ? Kid : null) });
+            Dynamic({ component: () => ok && Kid, props: { label: 'x' } });
+            Dynamic({ component: () => [Kid].find(() => ok), props: { label: 'x' } });
+            Dynamic({ component: () => Table, props: { rows: [1], pick: () => undefined } });
+            Dynamic({ component: () => Bare, props: { anything: 1 } });
+            Dynamic({ component: () => tag, props: () => ({ d: 'M0', onClick: () => undefined }) });
+            Dynamic({ component: () => (ok ? Kid : 'p'), props: { label: 'x' } });
+            // @ts-expect-error a misspelled prop
+            Dynamic({ component: () => Kid, props: { labl: 'x' } });
+            // @ts-expect-error a wrong value
+            Dynamic({ component: () => Kid, props: () => ({ label: 5 }) });
+            // TypeScript keeps one component of a choice: the one with more props.
+            Dynamic({ component: () => (ok ? Kid : Bare), props: ok ? { label: 'x' } : {} });
+            Dynamic({ component: () => (ok ? Kid : null), props: () => (ok ? { label: 'x' } : {}) });
+            // @ts-expect-error a wrong value for one that may be null
+            Dynamic({ component: () => chosen, props: { label: 1 } });
+            // @ts-expect-error a wrong value of an optional parameter
+            Dynamic({ component: () => Optional, props: { at: 'x' } });
+            // @ts-expect-error a thunk has to answer some
+            Dynamic({ component: () => Optional, props: () => undefined });
+            // @ts-expect-error neither a component nor a tag
+            Dynamic({ component: () => 5 });
+        };
+        expect(uses).toBeTypeOf('function');
     });
 });

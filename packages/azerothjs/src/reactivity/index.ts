@@ -68,6 +68,7 @@ export type { Stream, StreamOptions, StreamParseMode } from './create-stream.ts'
 
 // Core reactive type contracts.
 export type {
+    AsWritten,
     CleanupFn,
     Getter,
     Setter,

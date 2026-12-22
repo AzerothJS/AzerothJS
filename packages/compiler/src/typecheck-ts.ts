@@ -29,9 +29,9 @@
  * before a component TAG are surfaced; a diagnostic anywhere else (component body, an initializer, a
  * child render), an author's own `satisfies` there included, is dropped: `azeroth check` reports it. Combined with an
  * enforced-code allowlist ({@link ENFORCED_CODES}), the checker is designed never to report a false error. Known
- * false errors remain: a createRef box of a supertype, a Dynamic component with typed props, types a project declares
- * globally, which the check does not see, and, on Windows, two files whose names differ only in case, in a folder set
- * to be case-sensitive, read as one file.
+ * false errors remain: a createRef box of a supertype, a Dynamic whose component is of a type parameter or chosen from
+ * two of which one takes more values for the same prop, types a project declares globally, which the check does not see,
+ * and, on Windows, two files whose names differ only in case, in a folder set to be case-sensitive, read as one file.
  *
  * KNOWN FALSE NEGATIVE - children are NOT checked against a component's declared `children` type.
  * Markup children reach a component through the `any`-typed `...__children` spread (project.ts,

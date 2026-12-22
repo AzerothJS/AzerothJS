@@ -54,28 +54,47 @@
 
 import { withHydrationRoots } from './adopt-roots.ts';
 import { createHydrationEffect } from '../reactivity/create-effect.ts';
-import type { DisposeFn } from '../reactivity/index.ts';
+import type { AsWritten, DisposeFn } from '../reactivity/index.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
 import { createMemo, createRoot, untrack, isStringMode, isHydrating } from '../reactivity/index.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
 import { type CoTarget, type MountNode, createCoMarkers, appendToCo, clearCo, adoptCoRange } from '../component/index.ts';
 import { hydrateChild, materializeChild, h } from './h.ts';
 
+/** What `component` may answer; null, undefined and false render nothing. */
+type ComponentOrTag = ((props: never) => MountNode) | string | null | undefined | false;
+
+/** The props of a tag. The second arm only keeps the literals of a props thunk, which is read before the component is known. */
+type AnyProps = Record<string, unknown> | AsWritten;
+
+/**
+ * The props of a selection: those its component declares, and any for a tag. None is required: of a choice between two
+ * components TypeScript may keep only the one with more props. Of a generic or an overloaded component only one
+ * signature can be read, so its props stay open.
+ */
+type PropsOf<Chosen> = [Chosen] extends [null | undefined | false]
+    ? Record<string, unknown>
+    : Chosen extends (props: infer Props) => MountNode
+        ? (((props: Props) => never) extends Chosen ? Partial<NonNullable<Props>> : Record<string, unknown>)
+        : Chosen extends string ? AnyProps : never;
+
 /**
  * Props for {@link Dynamic}.
+ *
+ * @typeParam Chosen - What `component` answers, which types `props`.
  */
-export interface DynamicProps
+export interface DynamicProps<Chosen extends ComponentOrTag = ((props: Record<string, unknown>) => MountNode) | string | null>
 {
     /**
      * Reactive getter returning what to render: a COMPONENT function, an element TAG name
      * (`'path'`, `'div'` - built through h(), so SVG/MathML tags land in their namespace),
-     * or null to render nothing. The selection is MEMOIZED under Object.is: the tree is
+     * or null, undefined or false to render nothing. The selection is MEMOIZED under Object.is: the tree is
      * torn down and rebuilt only when the RESOLVED value actually changes, never because a
      * dependency of the expression re-fired to the same result. In markup,
      * `component={ expr }` supplies the inner value - the compiler wraps it into this
      * getter (the factory-prop contract, like `fallback`).
      */
-    component: () => ((props: Record<string, unknown>) => MountNode) | string | null;
+    component: () => Chosen;
 
     /**
      * Props for the rendered output - a plain object or a thunk returning one. An OBJECT
@@ -86,9 +105,10 @@ export interface DynamicProps
      * rebuilds the tree; only the selection does. Tag selections apply props once at
      * build (function-valued entries are h()'s reactive-attribute path). The rendered
      * output's props always ride here; spreads on `<Dynamic>` itself target
-     * {@link DynamicProps}, not the output.
+     * {@link DynamicProps}, not the output. A missing prop is not reported, nor is leaving
+     * `props` out.
      */
-    props?: Record<string, unknown> | (() => Record<string, unknown>);
+    props?: PropsOf<Chosen> | (() => PropsOf<Chosen>);
 }
 
 /**
@@ -99,7 +119,7 @@ export interface DynamicProps
  *
  * @internal
  */
-function resolveComponent(value: ((props: Record<string, unknown>) => MountNode) | string | null): ((props: Record<string, unknown>) => MountNode) | null
+function resolveComponent(value: ReturnType<DynamicProps['component']>): ((props: Record<string, unknown>) => MountNode) | null
 {
     if (typeof value === 'string')
     {
@@ -181,6 +201,7 @@ function resolveProps(dynamicProps: DynamicProps): Record<string, unknown>
  *
  * @see {@link Show} for a fixed two-way condition and {@link Switch} for a fixed set of cases.
  */
+export function Dynamic<Chosen extends ComponentOrTag = ((props: Record<string, unknown>) => MountNode) | string | null>(dynamicProps: DynamicProps<Chosen>): MountNode;
 export function Dynamic(dynamicProps: DynamicProps): MountNode
 {
     // SSR: resolve component + props ONCE and emit its output in a contents anchor.
