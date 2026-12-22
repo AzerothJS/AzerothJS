@@ -171,8 +171,11 @@ describe('a mistake in nested markup', () =>
         ['a fragment closed by a tag', '<div><>x</b></div>', 'Mismatched closing tag: expected </> but found </b>', 'x</b'],
         ['a tag after an attribute read in the namespace of its place', '<svg><Card view={ <link>x</link> } /><g></svg>', 'Mismatched closing tag: expected </g> but found </svg>', '<g></svg'],
         ['the same after a spread', '<svg><Card { ...{ view: <link>x</link> } } /><g></svg>', 'Mismatched closing tag: expected </g> but found </svg>', '<g></svg'],
-        // The rest of the file is part of this opening tag, so where it ends says nothing.
-        ['an element around an attribute left open', '<ul>{ xs.map((x) => <li title={ x>{ x }</li>) }</ul>', 'Unclosed <ul>: expected a closing </ul>', '{\n    state q = 1;\n    ']
+        // An attribute without its closing brace or quote takes in what follows.
+        ['a missing brace', '<section><button onClick={ () => q++ >Add</button><p>{ q }</p></section>', 'Unclosed opening tag <button>: expected a \'>\'', '<section>'],
+        ['a missing brace in a hole', '<ul>{ xs.map((x) => <li title={ x>{ x }</li>) }</ul>', 'Unclosed opening tag <li>: expected a \'>\'', '(x) => '],
+        ['a missing brace in a component\'s attribute', '<Card view={ <b title={ q>x</b> } />', 'Unclosed opening tag <b>: expected a \'>\'', 'view={ '],
+        ['a missing bracket', '<div><p title="x" <b>x</b></div>', 'Unclosed opening tag <p>: expected a \'>\'', '<div>']
     ])('is reported where it is: %s', (_what, markup, message, before) =>
     {
         const source = component(markup);

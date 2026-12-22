@@ -673,7 +673,8 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   where it is. Its place was counted from the start of the expression around it, so the build pointed at
   unrelated text near the top of the file. A tag with no closing tag after it is reported where it opens,
   not at the end of the file, and so is one left open inside a hole or an attribute, such as a forgotten
-  `</li>` in a list: the element around it, or a comment further down, was blamed. `azeroth check` ended with
+  `</li>` in a list: the element around it, or a comment further down, was blamed. An opening tag that never
+  ends, as after a forgotten `}` of an attribute, is reported where it opens too. `azeroth check` ended with
   a stack trace at such a mistake in a hole or an attribute; it reports it now, and checks the other files.
   The dev server's error for markup that does not parse now says where the mistake is: with the type check
   on, which is the default, it had no line and no column.

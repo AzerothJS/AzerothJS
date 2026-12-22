@@ -23,7 +23,6 @@
  *     synthesized argument (generated scaffolding) and is anchored to the component tag.
  *   - EVENT HANDLERS on host elements: `onClick={...}` projects to `(...) satisfies AzerothHandler<'onClick'>`,
  *     so a non-function handler is a real `satisfies` failure (TS 1360).
- *
  *   - TEXT WRITTEN FOR AN ATTRIBUTE: a name in quotes, both props of a `bind:`, the key of a render callback. The
  *     projection records what each stands for, and an error over exactly that text is reported there.
  *

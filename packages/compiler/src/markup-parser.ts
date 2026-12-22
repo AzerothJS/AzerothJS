@@ -275,6 +275,12 @@ class MarkupParser
         }
         this.#skipWs();
 
+        if (this.#peek() === '' || this.#peek() === '<')
+        {
+            // An attribute without its closing brace or quote takes in what follows, so where the tag stops says nothing.
+            throw new CompileError(`Unclosed opening tag <${ tag }>: expected a '>'`, start);
+        }
+
         // Self-closing: `<tag ... />` (the `/>` is unambiguously markup).
         if (this.#peek() === '/')
         {
@@ -400,8 +406,8 @@ class MarkupParser
             this.#skipWs();
             const ch = this.#peek();
 
-            // End of the opening tag.
-            if (ch === '>' || ch === '/' || ch === '')
+            // End of the opening tag, or no end to it.
+            if (ch === '>' || ch === '/' || ch === '<' || ch === '')
             {
                 break;
             }
