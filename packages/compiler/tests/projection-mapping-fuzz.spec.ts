@@ -58,11 +58,24 @@ function makeProgram(seed: number): string
             body.push(`    const c${ i } = s0 == 0 ? "${ UNICODE[Math.floor(r() * UNICODE.length)] }" : "x";`);
         }
     }
+    const text = (): string => `"${ UNICODE[Math.floor(r() * UNICODE.length)] }"`;
+    // Attributes and holes over several lines, on elements and components, and markup inside an expression.
+    const MARKUP: (() => string[])[] = [
+        () => ['<p', `    title={ ${ text() } + s0 }`, '    class={ s0 > 1', `        ? ${ text() }`, "        : 'b' }>", `    { s0 + ${ text() } }`, '</p>'],
+        () => ['<Card', `    label={ ${ text() } }`, '    data-id={ s0 }', '    onPick={ (one) =>', '    {', `        console.log(one, ${ text() });`, '    } } />'],
+        () => ['<For', '    each={ [1, 2] }', '    key={ (n) => n }', '    let={ n }>', `    <b title={ ${ text() } }>{ n + ${ text() } }</b>`, '</For>'],
+        () => [`<div { ...{ title: ${ text() } } }>{ s0 > 1`, `    ? <i title={ ${ text() } }>{ ${ text() } }</i>`, '    : null }</div>'],
+        () => [`<Card label="x" bind:value={ s0 }>{ ${ text() } }</Card>`]
+    ];
     const lines = [
+        'component Card({ label }: { label: string }) { <p>{ label }</p> }',
         'export default component Fuzz',
         '{',
         ...body,
-        `    <div title="${ UNICODE[Math.floor(r() * UNICODE.length)] } 😀">{ s0 }</div>`,
+        `    <div title="${ UNICODE[Math.floor(r() * UNICODE.length)] } 😀">`,
+        '        { s0 }',
+        ...[0, 1].flatMap(() => MARKUP[Math.floor(r() * MARKUP.length)]!()).map((line) => `        ${ line }`),
+        '    </div>',
         '}'
     ];
     return lines.join(eol) + eol;
@@ -72,10 +85,9 @@ describe('projection mapping fuzz: randomized .azeroth programs (CRLF + Unicode/
 {
     it('preserves VERBATIM + BIJECTIVE mapping at every interior offset across 600 programs', () =>
     {
-        let offsetsChecked = 0;
         let crlfPrograms = 0;
-        let carriageReturnsChecked = 0;
-        let highSurrogatesChecked = 0;
+        // What was checked in the segments of each kind, the holes of markup apart from the script.
+        const checked = new Map<string, { offsets: number; carriageReturns: number; highSurrogates: number }>();
         for (let seed = 1; seed <= 600; seed++)
         {
             const source = makeProgram(seed);
@@ -84,6 +96,7 @@ describe('projection mapping fuzz: randomized .azeroth programs (CRLF + Unicode/
                 crlfPrograms++;
             }
             const { code, mapping } = generateVirtualCode(source);
+            const markup = source.indexOf('    <div title=');
             for (let o = 0; o < source.length; o++)
             {
                 const g = mapping.toGenerated(o);
@@ -96,16 +109,14 @@ describe('projection mapping fuzz: randomized .azeroth programs (CRLF + Unicode/
                 {
                     continue; // only offsets strictly interior to a segment (boundaries are ambiguous)
                 }
-                offsetsChecked++;
+                const segment = mapping.segmentAt(g)!.kind;
+                const kind = segment === 'script' && o > markup ? 'hole' : segment;
+                const counts = checked.get(kind) ?? { offsets: 0, carriageReturns: 0, highSurrogates: 0 };
+                checked.set(kind, counts);
+                counts.offsets++;
                 const unit = source.charCodeAt(o);
-                if (unit === 13)
-                {
-                    carriageReturnsChecked++;
-                }
-                else if (unit >= 0xD800 && unit <= 0xDBFF)
-                {
-                    highSurrogatesChecked++;
-                }
+                counts.carriageReturns += unit === 13 ? 1 : 0;
+                counts.highSurrogates += unit >= 0xD800 && unit <= 0xDBFF ? 1 : 0;
                 // Quote failures with the seed + offset so any fuzz failure is reproducible.
                 if (source[o] !== code[g])
                 {
@@ -117,10 +128,15 @@ describe('projection mapping fuzz: randomized .azeroth programs (CRLF + Unicode/
                 }
             }
         }
-        expect(offsetsChecked).toBeGreaterThan(10000); // the fuzz actually exercised many offsets
-        // These keep the CRLF and UTF-16 checks from passing vacuously.
-        expect(crlfPrograms).toBeGreaterThan(0);
-        expect(carriageReturnsChecked).toBeGreaterThanOrEqual(crlfPrograms);
-        expect(highSurrogatesChecked).toBeGreaterThan(0);
+        // These keep the checks from passing vacuously: every kind of text that holds code was checked, with the line
+        // breaks and the characters that move an offset.
+        expect(crlfPrograms).toBeGreaterThan(200);
+        for (const kind of ['script', 'hole', 'attribute'])
+        {
+            expect(checked.get(kind)?.offsets, kind).toBeGreaterThan(5000);
+            expect(checked.get(kind)?.carriageReturns, kind).toBeGreaterThan(100);
+            expect(checked.get(kind)?.highSurrogates, kind).toBeGreaterThan(100);
+        }
+        expect(checked.get('tag')?.offsets).toBeGreaterThan(1000);
     });
 });
