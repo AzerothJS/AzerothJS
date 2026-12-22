@@ -83,6 +83,15 @@ export class CompileError extends Error
         this.name = 'CompileError';
         this.offset = offset;
     }
+
+    /** This error as the source holds it, where the text it was found in starts at `base`. */
+    public from(base: number): CompileError
+    {
+        const placed = new CompileError(this.message, base + this.offset);
+        placed.committed = this.committed;
+        placed.depthExceeded = this.depthExceeded;
+        return placed;
+    }
 }
 
 /**
@@ -188,7 +197,7 @@ class MarkupParser
             }
             this.pos++; // past '>'
             const children = this.#parseChildren(parent);
-            this.#expectClosingTag(''); // </>
+            this.#expectClosingTag('', start); // </>
             return { kind: 'fragment', children, start, end: this.pos };
         }
 
@@ -282,7 +291,7 @@ class MarkupParser
             const childContext = isComponent ? parent : hostChildContext(tag, namespace ?? 'html', encoding?.kind === 'static' ? encoding.value : undefined);
             node.children = this.#parseChildren(childContext);
         }
-        this.#expectClosingTag(tag);
+        this.#expectClosingTag(tag, start);
         node.end = this.pos;
         return node;
     }
@@ -628,8 +637,8 @@ class MarkupParser
         }
     }
 
-    /** Consumes `</tag>` (or `</>` when `tag === ''`). */
-    #expectClosingTag(tag: string): void
+    /** Consumes `</tag>` (or `</>` when `tag === ''`) of the element that opens at `start`. */
+    #expectClosingTag(tag: string, start: number): void
     {
         // We reach here at a `</` close or at EOF (parseChildren only stops on those). A non-`<`
         // here means the element was never closed - the common "forgot the closing tag" mistake.
@@ -639,7 +648,7 @@ class MarkupParser
                 tag === ''
                     ? 'Unclosed fragment: expected a closing </>'
                     : `Unclosed <${ tag }>: expected a closing </${ tag }>`,
-                this.pos
+                start
             );
         }
         this.#expect('<');

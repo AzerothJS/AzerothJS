@@ -30,10 +30,11 @@
  */
 
 import * as ts from 'typescript7/ast';
-import { isTriviaSpace, nodeStart, nodeText } from './ts-parser.ts';
+import { isTriviaSpace, nodeStart, nodeText, rethrowParseServerError } from './ts-parser.ts';
 import type { ReactiveSources } from './dep.ts';
 import type { BodyItem, StateDecl, DerivedDecl, DeferredDecl, EffectBlock, WatchBlock, WrapperBlock } from './ast.ts';
 
+import { CompileError } from './markup-parser.ts';
 import { createCodeWalker, maskMarkupOperands, tryParseConstruct, skipTrivia } from './parser.ts';
 import { parseDeclarationSlice, parseExpressionSlice, parseStatementsSlice, type ParsedSlice } from './ts-slice.ts';
 import { rewriteStatements, rewriteReactive, setterName } from './rewrite.ts';
@@ -207,9 +208,23 @@ function constructPositions(code: string, expression: boolean): { statements: Ma
  * Finds every reactive keyword construct at a statement position, at ANY nesting depth, in `code`.
  * Descends into bodies (the scan continues past just the keyword) so a keyword nested inside an effect
  * body or an arrow block is found too. Strings/templates/comments/regex are skipped via {@link createCodeWalker}.
- * Object and class members are not statements; `expression` starts the scan in expression position.
+ * Object and class members are not statements; `expression` starts the scan in expression position. The offsets are
+ * those of `code`; an error in markup it holds is thrown at its place in the source, where `code` starts at `base`.
  */
-export function findConstructs(code: string, expression = false): BodyItem[]
+export function findConstructs(code: string, expression = false, base = 0): BodyItem[]
+{
+    try
+    {
+        return scanConstructs(code, expression);
+    }
+    catch (error)
+    {
+        rethrowParseServerError(error);
+        throw error instanceof CompileError ? error.from(base) : error;
+    }
+}
+
+function scanConstructs(code: string, expression: boolean): BodyItem[]
 {
     const out: BodyItem[] = [];
     let i = 0;

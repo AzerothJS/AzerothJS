@@ -824,7 +824,7 @@ function shapeDeclarations(code: string, base: number, expression: boolean, out:
         return flagged;
     }
     diagnoseOperatorDeclarationTails(code, base, expression, out, componentBody);
-    for (const construct of findConstructs(code, expression))
+    for (const construct of findConstructs(code, expression, base))
     {
         diagnoseOptions(code, construct, base, out);
         if (!DECLARATION_KINDS.has(construct.kind))
@@ -1920,7 +1920,7 @@ function diagnoseBindTargets(
         }
         // Keyword constructs nested in this slice (`state` in a .map callback, a `store` in an
         // effect body) declare scoped sources the TS parse cannot see.
-        const declared = findConstructs(source.slice(start, end))
+        const declared = findConstructs(source.slice(start, end), false, start)
             .map(construct => 'name' in construct ? construct.name : null)
             .filter((name): name is string => typeof name === 'string');
         const keywords = declared.length > 0 ? new Set([...scope.keywords, ...declared]) : scope.keywords;
@@ -2357,7 +2357,7 @@ export function moduleBindScope(source: string, items: readonly ModuleItem[], di
         const reactive = new Set<string>();
         for (const { item, starts } of sourceRegions)
         {
-            for (const decl of findConstructs(source.slice(item.start, item.end)))
+            for (const decl of findConstructs(source.slice(item.start, item.end), false, item.start))
             {
                 if ((decl.kind === 'state' || decl.kind === 'derived' || decl.kind === 'deferred') && starts.has(decl.start))
                 {

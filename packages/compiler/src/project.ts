@@ -247,7 +247,7 @@ export function generateVirtualCode(source: string): VirtualCode
      */
     const emitCode = (start: number, end: number, kind: MappingKind = 'script', statements = false): void =>
     {
-        const found = findConstructs(source.slice(start, end), !statements).map((c) => shiftConstruct(c, start));
+        const found = findConstructs(source.slice(start, end), !statements, start).map((c) => shiftConstruct(c, start));
         // Keep only the constructs at THIS level; ones nested inside another are emitted by the recursive
         // emitCode over that construct's body.
         const top = found.filter((c) => !found.some((o) => o !== c && o.start <= c.start && c.end <= o.end));
