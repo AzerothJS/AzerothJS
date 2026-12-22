@@ -42,18 +42,19 @@ const VERSION = ((): string =>
     }
 })();
 
+const COMMANDS: ReadonlyArray<readonly [string, string]> = [
+    ['dev', 'Run the app in watch mode - the fullstack conductor'],
+    ['check', "Every quality gate the project's shape demands (both halves, server first)"],
+    ['build', 'Deployable artifacts in dependency order (a native backend has none - by design)'],
+    ['test', "Run each half's vitest suite (server first)"],
+    ['upgrade', 'Move every AzerothJS pin to a target version, install, and run the doctor'],
+    ['doctor', 'Diagnose the environment against the known failure catalog'],
+    ['info', 'A paste-able environment block for bug reports']
+];
+
 /** The help screen in the house language: brand header, brand command names, dim flags. */
 function usage(): string
 {
-    const commands: ReadonlyArray<readonly [string, string]> = [
-        ['dev', 'Run the app in watch mode - the fullstack conductor'],
-        ['check', "Every quality gate the project's shape demands (both halves, server first)"],
-        ['build', 'Deployable artifacts in dependency order (a native backend has none - by design)'],
-        ['test', "Run each half's vitest suite (server first)"],
-        ['upgrade', 'Move every AzerothJS pin to a target version, install, and run the doctor'],
-        ['doctor', 'Diagnose the environment against the known failure catalog'],
-        ['info', 'A paste-able environment block for bug reports']
-    ];
     const flags: ReadonlyArray<readonly [string, string]> = [
         ['--print', 'Print the exact child invocations and exit (dev/check/build/test)'],
         ['--raw', 'Verbatim child output in dev - no rewriting, no color propagation (NO_COLOR/FORCE_COLOR/AZEROTH_LOG are honored either way)'],
@@ -65,7 +66,7 @@ function usage(): string
     let out = `\n${ brand(`${ mark() } ${ bold('azeroth') }`) } ${ dim(`v${ VERSION }`) }  ${ dim('the AzerothJS command line') }\n`;
     out += `\n  ${ dim('Usage:') } azeroth ${ brand('<command>') } ${ dim('[flags]') }\n`;
     out += `\n  ${ bold('Commands') }\n`;
-    for (const [name, description] of commands)
+    for (const [name, description] of COMMANDS)
     {
         out += `    ${ brand(name.padEnd(8)) } ${ description }\n`;
     }
@@ -169,7 +170,8 @@ async function main(): Promise<number>
     }
     catch (error)
     {
-        fail(error instanceof Error ? error.message : String(error));
+        // Node goes on to say how to pass an unknown flag as an argument, which no command takes.
+        fail((error instanceof Error ? error.message : String(error)).replace(/\. To specify a positional argument[^]*$/, ''));
         print(usage());
         return 2;
     }
@@ -185,6 +187,15 @@ async function main(): Promise<number>
     {
         print(usage());
         return command === undefined && !values.help ? 2 : 0;
+    }
+
+    const given = positionals.slice(1);
+    const taken = command === 'upgrade' ? 1 : 0;
+    if (given.length > taken && COMMANDS.some(([name]) => name === command))
+    {
+        fail(`${ command } takes ${ taken === 0 ? 'no arguments' : 'one argument' }, got '${ given.join(' ') }'`);
+        print(usage());
+        return 2;
     }
 
     const cwd = canonicalCwd(process.cwd());

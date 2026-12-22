@@ -20,12 +20,7 @@ import { precompressAssets } from './precompress-assets.ts';
 import type { PageServerEntry } from './index.ts';
 import { validatePageLocales } from './page-config.ts';
 
-const { values } = parseArgs({
-    options: {
-        entry: { type: 'string', default: 'dist-server/entry.server.js' },
-        client: { type: 'string', default: 'dist' }
-    }
-});
+const values = readArguments();
 
 const entryUrl = pathToFileURL(resolve(values.entry)).href;
 const module = await import(entryUrl) as Partial<PageServerEntry>;
@@ -48,3 +43,22 @@ await precompressAssets(clientDir);
 console.log(written.length === 0
     ? 'kit prerender: no render: \'static\' pages - shell preserved.'
     : `kit prerender: ${ written.join(', ') } -> ${ values.client }`);
+
+function readArguments(): { entry: string; client: string }
+{
+    try
+    {
+        return parseArgs({
+            options: {
+                entry: { type: 'string', default: 'dist-server/entry.server.js' },
+                client: { type: 'string', default: 'dist' }
+            }
+        }).values;
+    }
+    catch (error)
+    {
+        console.error(`azeroth-kit-prerender: ${ error instanceof Error ? error.message : String(error) }`);
+        console.error('usage: azeroth-kit-prerender [--entry <server bundle>] [--client <vite dist>]');
+        process.exit(1);
+    }
+}

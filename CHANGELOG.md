@@ -1215,6 +1215,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   both halves, and names the directories it read. It looked in `server/scripts/` alone, so a fullstack
   project with its scripts at the root was told it had none, and a frontend project got no such check.
 
+- An `azeroth` command refuses a positional argument it does not take, with exit code 2.
+  `azeroth build -- --locales en` dropped it without a word and built, and the message for an unknown flag
+  advised that very form. `azeroth-kit-prerender` names an argument it does not take and prints its usage,
+  where it ended with a stack trace.
+
 ### Security
 
 - **azeroth-tsc read and printed `.azeroth` files from outside the directory it checks.** The
