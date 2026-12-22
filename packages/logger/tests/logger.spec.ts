@@ -279,9 +279,9 @@ describe('pretty face', () =>
         sink({ level: 'info', message: 'request', time: 0, fields: { method: 'POST', path: '/a', status: 201, durationMs: 1 } });
         sink({ level: 'info', message: 'request', time: 0, fields: { method: 'DELETE', path: '/a', status: 204, durationMs: 1 } });
         const lines = out.lines();
-        expect(lines[0]).toContain('[36mGET[39m');
-        expect(lines[1]).toContain('[32mPOST[39m');
-        expect(lines[2]).toContain('[31mDELETE[39m');
+        expect(lines[0]).toContain('\u001b[36mGET\u001b[39m');
+        expect(lines[1]).toContain('\u001b[32mPOST\u001b[39m');
+        expect(lines[2]).toContain('\u001b[31mDELETE\u001b[39m');
     });
 
     it('a 5xx request sentence keeps its error level word', () =>
@@ -322,8 +322,8 @@ describe('pretty face', () =>
         sink({ level: 'info', message: 'up', time: 0, fields: { url: 'http://localhost:5200', docs: 'https://azerothjs.dev' } });
         const raw = out.raw();
         // basic-tier brand is cyan (36); both the url key and the url-shaped value get it.
-        expect(raw).toContain('[36mhttp://localhost:5200[39m');
-        expect(raw).toContain('[36mhttps://azerothjs.dev[39m');
+        expect(raw).toContain('\u001b[36mhttp://localhost:5200\u001b[39m');
+        expect(raw).toContain('\u001b[36mhttps://azerothjs.dev\u001b[39m');
         expect(strip(raw)).toContain('· http://localhost:5200');
         expect(strip(raw)).toContain('docs=https://azerothjs.dev');
     });
@@ -338,11 +338,11 @@ describe('pretty face', () =>
         sink({ level: 'info', message: 'r', time: 0, fields: { status: 500 } });
         sink({ level: 'info', message: 'r', time: 0, fields: { status: 999, state: 'active' } });
         const lines = out.lines();
-        expect(lines[0]).toContain('[32m200[39m'); // green
-        expect(lines[1]).toContain('[36m302[39m'); // cyan
-        expect(lines[2]).toContain('[33m404[39m'); // yellow
-        expect(lines[3]).toContain('[31m500[39m'); // red
-        expect(lines[4]).toContain('status=[22m999'); // plain after the dim key closes
+        expect(lines[0]).toContain('\u001b[32m200\u001b[39m'); // green
+        expect(lines[1]).toContain('\u001b[36m302\u001b[39m'); // cyan
+        expect(lines[2]).toContain('\u001b[33m404\u001b[39m'); // yellow
+        expect(lines[3]).toContain('\u001b[31m500\u001b[39m'); // red
+        expect(lines[4]).toContain('status=\u001b[22m999'); // plain after the dim key closes
     });
 
     it('warn and error messages wear their level color; info stays plain', () =>
@@ -353,9 +353,9 @@ describe('pretty face', () =>
         sink({ level: 'error', message: 'broken', time: 0, fields: {} });
         sink({ level: 'info', message: 'calm', time: 0, fields: {} });
         const lines = out.lines();
-        expect(lines[0]).toContain('[33mcareful[39m');
-        expect(lines[1]).toContain('[31mbroken[39m');
-        expect(lines[2]).not.toContain('[33mcalm');
+        expect(lines[0]).toContain('\u001b[33mcareful\u001b[39m');
+        expect(lines[1]).toContain('\u001b[31mbroken\u001b[39m');
+        expect(lines[2]).not.toContain('\u001b[33mcalm');
         expect(strip(lines[2] ?? '')).toContain('calm');
     });
 
