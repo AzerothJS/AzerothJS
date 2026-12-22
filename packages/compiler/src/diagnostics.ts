@@ -64,7 +64,7 @@
 import * as ts from 'typescript7/ast';
 
 import type { MarkupAttribute, MarkupElement, MarkupFragment } from './types.ts';
-import type { ComponentDecl, ModuleItem } from './ast.ts';
+import type { BodyItem, ComponentDecl, ModuleItem } from './ast.ts';
 import type { ReactiveAnalysis } from './analyze.ts';
 import type { ReactiveSources } from './dep.ts';
 
@@ -74,6 +74,7 @@ import { findConstructs } from './lower-reactive.ts';
 import { evalConstant } from './optimize.ts';
 import { arrayFormEachName } from './analyze.ts';
 import { DECLARATION_KEYWORDS, SOURCE_KINDS } from './keyword-spec.ts';
+import { KEYWORD_OPTIONS } from './keyword-options.ts';
 import { diagnoseOperatorDeclarationTails } from './operator-declaration-tails.ts';
 import {
     hostEventType,
@@ -108,7 +109,7 @@ import {
 } from 'azerothjs/semantics';
 import { attributeMarkupContext, isRenderCallback, loneFunctionChild, markupBindingName, withoutSpacing } from './markup-util.ts';
 import { analyzeComponent } from './analyze.ts';
-import { parseStatementsSlice, parseExpressionSlice, parseDeclarationSlice, declarationTail } from './ts-slice.ts';
+import { parseStatementsSlice, parseExpressionSlice, parseDeclarationSlice, declarationTail, optionNames } from './ts-slice.ts';
 import { createMarkupSearch, findMarkupStart, isIdentStart, isIdentPart, isWhitespace, scanTypeParams, skipBalanced } from './scanner.ts';
 import { traverseReactive } from './walk.ts';
 import { isSetupHandler, setupHandlerMessage } from './handler.ts';
@@ -631,8 +632,8 @@ const DECLARATION_KINDS: ReadonlySet<string> = new Set([
     'state', 'derived', 'deferred', 'resource', 'stream', 'store', 'selector', 'form'
 ]);
 
-/** Text without one of these words holds no declaration for the shape rules to check. */
-const DECLARATION_WORD = new RegExp(`\\b(?:${ [...DECLARATION_KINDS].join('|') })\\b`);
+/** Text without one of these words holds no declaration for the shape rules to check, and no `with` clause. */
+const DECLARATION_WORD = new RegExp(`\\b(?:${ [...DECLARATION_KINDS, 'with'].join('|') })\\b`);
 
 /**
  * Every span of a component body that holds TypeScript the compiler may find markup in: opaque
@@ -685,7 +686,7 @@ function* embeddedSpans(source: string, component: ComponentDecl): Generator<[nu
  *     Detect a declaration keyword at depth 0 inside a value and point at it.
  *   - `azeroth/array-suffix` / `azeroth/malformed-declaration` - the shape rules
  *     ({@link diagnoseDeclarationShape}), run over top-level declarations AND every nested
- *     span that can hold one.
+ *     span that can hold one, together with the option rule ({@link diagnoseOptions}).
  *
  * Returns the shape-flagged declaration spans, so the caller can suppress hints (the
  * constant-derived pair) that a malformed value would otherwise mistrigger.
@@ -802,6 +803,7 @@ function diagnoseDeclarationSlips(source: string, component: ComponentDecl, out:
                 flagged.push(...shapeDeclarations(source.slice(start, end), start, true, out));
             }
         }
+        diagnoseOptions(source, item, 0, out);
         if ('optionsStart' in item && item.optionsStart !== null && item.optionsEnd !== null)
         {
             flagged.push(...shapeDeclarations(source.slice(item.optionsStart, item.optionsEnd), item.optionsStart, true, out));
@@ -811,8 +813,8 @@ function diagnoseDeclarationSlips(source: string, component: ComponentDecl, out:
 }
 
 /**
- * The declaration shape rules over one code region and its embedded markup; returns the flagged
- * spans. `base` rebases positions; `expression` says the region starts in expression position.
+ * The declaration shape rules and the option rule over one code region and its embedded markup; returns the
+ * spans the shape rules flagged. `base` rebases positions; `expression` says the region starts in expression position.
  */
 function shapeDeclarations(code: string, base: number, expression: boolean, out: AzerothDiagnostic[], componentBody = false): Array<[number, number]>
 {
@@ -824,6 +826,7 @@ function shapeDeclarations(code: string, base: number, expression: boolean, out:
     diagnoseOperatorDeclarationTails(code, base, expression, out, componentBody);
     for (const construct of findConstructs(code, expression))
     {
+        diagnoseOptions(code, construct, base, out);
         if (!DECLARATION_KINDS.has(construct.kind))
         {
             continue;
@@ -840,6 +843,40 @@ function shapeDeclarations(code: string, base: number, expression: boolean, out:
         flagged.push(...shapeDeclarations(expr.code, base + expr.codeStart, true, out));
     }
     return flagged;
+}
+
+/**
+ * @internal `azeroth/unknown-option` - a name in a keyword's `with { ... }` clause that the keyword does
+ * not take. The runtime ignores it, so a misspelled option is lost without a sign. TypeScript checks
+ * the values of the options it is shown. A syntax error in the clause is `azeroth/syntax`: no check sees
+ * the clause of a `state`, and lowering the reads in `{ filter.page }` would make it valid.
+ */
+function diagnoseOptions(code: string, item: BodyItem, base: number, out: AzerothDiagnostic[]): void
+{
+    const kind = item.kind === 'form' && item.isArray ? 'form[]' : item.kind;
+    const allowed = KEYWORD_OPTIONS[kind];
+    if (allowed === undefined || !('optionsStart' in item) || item.optionsStart === null || item.optionsEnd === null)
+    {
+        return;
+    }
+    const start = item.optionsStart;
+    // An effect with dependencies is written `effect (...)`.
+    const keyword = kind === 'watch' ? 'effect (...)' : kind;
+    const { names, error } = optionNames(code.slice(start, item.optionsEnd));
+    if (error !== null)
+    {
+        out.push({ code: 'azeroth/syntax', severity: 'error', message: `Syntax error in the options of \`${ keyword }\`.`, start: base + start + error, end: base + start + error + 1 });
+    }
+    for (const option of names.filter(({ text }) => !allowed.includes(text)))
+    {
+        out.push({
+            code: 'azeroth/unknown-option',
+            severity: 'error',
+            message: `Unknown option '${ option.text }' for \`${ keyword }\`. Allowed: ${ allowed.join(', ') }.`,
+            start: base + start + option.start,
+            end: base + start + option.end
+        });
+    }
 }
 
 /**

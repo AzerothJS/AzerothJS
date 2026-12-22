@@ -116,8 +116,8 @@ describe('generateModule - reactive desugaring', () =>
 
     it('passes `effect (deps)` deferral + previous values through to on()', () =>
     {
-        const code = gen('component C { state a = 0; effect (a) (cur, prev) with { defer: true } { log(cur, prev); } <p>{a}</p> }');
-        expect(code).toContain('on([() => (a())], (cur, prev) => { log(cur, prev); }, { defer: true });');
+        const code = gen('component C { state a = 0; effect (a) (cur, prev) with { skipInitial: true } { log(cur, prev); } <p>{a}</p> }');
+        expect(code).toContain('on([() => (a())], (cur, prev) => { log(cur, prev); }, { skipInitial: true });');
     });
 
     it('desugars `deferred` to createDeferred (a read-only reactive value, like derived)', () =>
@@ -629,10 +629,10 @@ describe('generateModule - keyword options (`with { ... }` clause)', () =>
             .toContain('createEffect(() => { sync(n()); }, { name: "sync" })');
     });
 
-    it('passes an `effect (deps)` defer option through to on()', () =>
+    it('passes an `effect (deps)` option through to on()', () =>
     {
-        const code = gen('component C { state n = 0; effect (n) with { defer: true } { work(n); } <p>{n}</p> }');
-        expect(code).toContain('on([() => (n())], () => { work(n()); }, { defer: true });');
+        const code = gen('component C { state n = 0; effect (n) with { skipInitial: true } { work(n); } <p>{n}</p> }');
+        expect(code).toContain('on([() => (n())], () => { work(n()); }, { skipInitial: true });');
     });
 
     it('rewrites reactive reads inside the options object', () =>

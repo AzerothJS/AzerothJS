@@ -921,6 +921,113 @@ describe('diagnoseModule - the embedded-markup walks cover every span that compi
     });
 });
 
+describe('diagnoseModule - azeroth/unknown-option', () =>
+{
+    const unknown = (source: string): [string, string][] => diagnoseModule(source)
+        .filter((each) => each.code === 'azeroth/unknown-option')
+        .map((each) => [source.slice(each.start, each.end), each.message]);
+    const component = (body: string, markup = '<p>x</p>'): string => `component C { state q = 1; ${ body } ${ markup } }`;
+
+    it.each([
+        ['state', 'state a = 1 with { equls: () => true };', 'equls', 'equals, name'],
+        ['derived', 'derived a = q + 1 with { equls: () => true };', 'equls', 'equals, name'],
+        ['deferred', 'deferred a = q with { dealy: 3 };', 'dealy', 'delay, name'],
+        ['effect', "effect with { nmae: 'x' } { void q; }", 'nmae', 'name'],
+        ['effect (...)', 'effect (q) with { skipInitail: true } { void q; }', 'skipInitail', 'skipInitial, name'],
+        ['store', "store a = { n: 1 } with { nmae: 'x' };", 'nmae', 'name'],
+        ['resource', 'resource a = async () => 1 with { sorce: q };', 'sorce', 'source, equals, initialValue, initialError, name'],
+        ['stream', "stream a = async () => new Response('') with { parze: 'text' };", 'parze', 'source, equals, parse, initial, name'],
+        ['selector', 'selector a = q with { equls: () => true };', 'equls', 'equals, name'],
+        ['form', "form a = { n: '' } with { onSubmitt: () => undefined };", 'onSubmitt', 'validate, schema, validateForm, validateAsync, asyncDebounceMs, onSubmit, initial, name'],
+        ['form', "form a = { n: '' } with { validateArray: () => null };", 'validateArray', 'validate, schema, validateForm, validateAsync, asyncDebounceMs, onSubmit, initial, name'],
+        ['form[]', "form a[] = { n: '' } with { initail: [] };", 'initail', 'validate, validateForm, validateAsync, asyncDebounceMs, initial, validateArray, name'],
+        ['form[]', "form a[] = { n: '' } with { onSubmit: () => undefined };", 'onSubmit', 'validate, validateForm, validateAsync, asyncDebounceMs, initial, validateArray, name'],
+        ['form[]', "form a[] = { n: '' } with { schema: rows };", 'schema', 'validate, validateForm, validateAsync, asyncDebounceMs, initial, validateArray, name']
+    ])('is an error at an option %s does not take', (keyword, declaration, name, allowed) =>
+    {
+        const source = component(declaration);
+        expect(unknown(source)).toEqual([[name, `Unknown option '${ name }' for \`${ keyword }\`. Allowed: ${ allowed }.`]]);
+        expect(diagnoseModule(source).find((each) => each.code === 'azeroth/unknown-option')?.severity).toBe('error');
+    });
+
+    it('is found wherever a keyword is lowered', () =>
+    {
+        const clause = 'effect (q) with { skipInitail: true } { void q; }';
+        for (const source of [
+            component(`function go() { ${ clause } }`),
+            component(`effect { ${ clause } }`),
+            component(`selector a = q with { equals: () => { ${ clause } return true; } };`),
+            component(`store a = () => { ${ clause } return {}; };`),
+            component(`derived a = (() => { ${ clause } return q; })();`),
+            component(`resource a = async () => { ${ clause } return 1; };`),
+            component(`form a = { n: (() => { ${ clause } return ''; })() };`),
+            component('function go() { state a = 1 with { skipInitail: 1 }; }'),
+            component('function go() { derived a = q with { skipInitail: 1 }; }'),
+            component('function go() { deferred a = q with { skipInitail: 1 }; }'),
+            component('effect (q)\n    with\n    {\n        skipInitail: true\n    }\n    { void q; }'),
+            component('', `<button onClick={ () => { ${ clause } } }>x</button>`),
+            component('', `<p>{ (() => { ${ clause } return 1; })() }</p>`),
+            `export function useQ(q: number) { ${ clause } }\ncomponent C { <p>x</p> }`,
+            "state cart = 1 with { skipInitail: 'x' };\ncomponent C { <p>x</p> }"
+        ])
+        {
+            expect(unknown(source).map(([name]) => name), source).toEqual(['skipInitail']);
+        }
+    });
+
+    it('reads every way of writing a name, and only the clause\'s own names', () =>
+    {
+        const names = (clause: string): string[] => unknown(component(`const equls = () => true; const key = 'x'; const more = {}; state a = 1 with ${ clause };`)).map(([name]) => name);
+        expect(names("{ 'equls': () => true }")).toEqual(["'equls'"]);
+        expect(names('{ equls }')).toEqual(['equls']);
+        expect(names('{ equls() { return true; } }')).toEqual(['equls']);
+        expect(names('{ get equls() { return () => true; } }')).toEqual(['equls']);
+        expect(names("{ Equals: () => true, nmae: 'a' }")).toEqual(['Equals', 'nmae']);
+        expect(names("{ 'equals': () => true, n\\u0061me: 'a' }")).toEqual([]);
+        expect(names("{ [key]: 1, ['equls']: 1, ...more }")).toEqual([]);
+        expect(names("{ equals: () => ({ nested: { equls: 1 } }) === null, name: 'a' }")).toEqual([]);
+        expect(names('{}')).toEqual([]);
+    });
+
+    it('reads a clause whose values hold markup or a keyword', () =>
+    {
+        const names = (clause: string): string[] => unknown(component(`form a = { n: '' } with ${ clause };`)).map(([name]) => name);
+        const submit = (body: string, after = ''): string => `{\n    onSubmit: async (values) => {\n        ${ body }\n    }${ after }\n}`;
+        const saved = "toast(<b>Saved</b>, {\n                kind: 'ok'\n            });";
+        expect(names(submit(`try {\n            await save(values);\n            ${ saved }\n        }\n        catch (error) {\n            hide(error);\n        }`))).toEqual([]);
+        expect(names(submit(`if (q > 0) {\n            ${ saved }\n        }\n        else {\n            hide(q);\n        }`, ', nmae: 1'))).toEqual(['nmae']);
+        expect(names("{ onSubmit: () => toast(<b>Saved</b>, { action: link(<i>Undo</i>), kind: 'ok' }) }")).toEqual([]);
+        expect(names("{ onSubmit: () => { show(<p>it's saved</p>); }, validat: {} }")).toEqual(['validat']);
+        expect(names('{ onSubmit: () => show(<p>{ `a${ 1 }` }</p>), validat: {} }')).toEqual(['validat']);
+        expect(names("{ validateForm: (v: import('./x', { with: { 'resolution-mode': 'import' } }).T) => null, validat: {} }")).toEqual(['validat']);
+        expect(names(submit('state seen: { readonly n: number } = { n: 1 };\n        return seen.n;', ', validat: {}'))).toEqual(['validat']);
+    });
+
+    it.each([
+        ['state', (clause: string) => `state a = 1 with ${ clause };`],
+        ['derived', (clause: string) => `derived a = q with ${ clause };`],
+        ['effect', (clause: string) => `effect with ${ clause } { void q; }`],
+        ['effect (...)', (clause: string) => `effect (q) with ${ clause } { void q; }`],
+        ['resource', (clause: string) => `resource a = async () => 1 with ${ clause };`],
+        ['form[]', (clause: string) => `form a[] = { n: '' } with ${ clause };`]
+    ])('reports a clause that does not parse at its first error, and names nothing in it, for %s', (keyword, declare) =>
+    {
+        for (const [clause, at] of [['{ ..more }', 2], ["{ name 'x' }", 7], ["{ equls: 1, name 'x' }", 17], ['{ q.page }', 3]] as const)
+        {
+            const source = component(declare(clause));
+            const from = source.indexOf(clause) + at;
+            expect(diagnoseModule(source).filter((each) => /syntax|unknown-option/.test(each.code)), clause).toEqual([
+                { code: 'azeroth/syntax', severity: 'error', message: `Syntax error in the options of \`${ keyword }\`.`, start: from, end: from + 1 }
+            ]);
+        }
+    });
+
+    it('takes a resource\'s seeds', () =>
+    {
+        expect(unknown(component('resource a = async () => 1 with { source: q, initialValue: 1, initialError: null };'))).toEqual([]);
+    });
+});
+
 describe('diagnoseModule - the absorbed-markup message names both fixes', () =>
 {
     const sentence = 'Markup at the top level of a value is not part of the value. If this markup is the '

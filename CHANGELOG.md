@@ -12,6 +12,14 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 ### Changed
 
+- **BREAKING: a misspelled option in a `with { }` clause fails the build.** A build ignored
+  `effect (query) with { skipInitail: true } { ... }` without a word, and only `azeroth check` reported
+  it, at the top level of a component. Both now report it wherever a keyword is lowered: in a function,
+  a block, a handler and at module scope. An option only the other kind of `form` takes is reported too:
+  `onSubmit` or `schema` on `form rows[]`, `validateArray` on a flat form. The message names the keyword
+  as it is written, where an effect with dependencies was called `watch`.
+- `resource` takes `initialValue` and `initialError` in its `with { }` clause. The runtime already took
+  them; `azeroth check` refused them.
 - `azeroth-tsc` opens every `.azeroth` file before it checks the first one, so a check pass builds
   the program once instead of once per file and reads each file from disk once. On a 150-component
   project a check took 11 s and now takes under 1 s with TypeScript 6. An error TypeScript reports
@@ -612,6 +620,18 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   event handler, now fails the build like any other in the attribute. The build's type check skipped
   those blocks: `onClick={ () => save(5) }` failed for a `save` that takes a string, and
   `onClick={ () => { batch { save(5); } } }` passed.
+
+- A `resource` or a `stream` no longer loses its `source` when the option is written as `{ source }` or
+  in quotes, or when another option in the clause declares a `state` or another keyword with a
+  `readonly` member or a constructor type in its annotation, as in
+  `equals: (a, b) => { state seen: { readonly n: number } = { n: 1 }; ... }`. The compiled module passed
+  the source among the options: a change of it loaded nothing for a resource, and a stream threw when it
+  was created. A valid clause of either that holds markup no longer fails the build and `azeroth check`
+  with false syntax errors.
+
+- A `with { }` clause with a syntax error, such as a missing comma, fails the build and `azeroth check` at
+  the error, for every keyword. A `resource` or a `stream` was compiled from what could be read of it, and
+  `state made = 1 with { filter.page }` passed as `{ filter: filter().page }`.
 
 - `azeroth check` now reports type errors in the `with { }` clause of a `store` or a `selector` where
   they stand, such as `selector picked = id with { equals: 5 }`. It dropped most of them and placed the

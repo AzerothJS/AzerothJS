@@ -13,7 +13,7 @@
 // `state` and `derived` both produce a reactive getter, so both take SignalOptions.
 const SIGNAL_OPTIONS: readonly string[] = ['equals', 'name'];
 
-/** The `with { ... }` option keys per keyword. A keyword absent here takes no options. */
+/** The `with { ... }` option keys per keyword, `form[]` for `form name[]`. A keyword absent here takes no options. */
 export const KEYWORD_OPTIONS: Readonly<Record<string, readonly string[]>> =
 {
     state: SIGNAL_OPTIONS,
@@ -22,16 +22,9 @@ export const KEYWORD_OPTIONS: Readonly<Record<string, readonly string[]>> =
     effect: ['name'],
     watch: ['skipInitial', 'name'],
     store: ['name'],
-    resource: ['source', 'equals', 'name'],
+    resource: ['source', 'equals', 'initialValue', 'initialError', 'name'],
     stream: ['source', 'equals', 'parse', 'initial', 'name'],
     selector: ['equals', 'name'],
-    // `form` covers a flat form (createForm) and an array form `form name[]` (createFieldArray); the
-    // projection type-checks which keys apply to which.
-    form: ['validate', 'schema', 'validateForm', 'validateAsync', 'asyncDebounceMs', 'onSubmit', 'initial', 'validateArray', 'name']
+    form: ['validate', 'schema', 'validateForm', 'validateAsync', 'asyncDebounceMs', 'onSubmit', 'initial', 'name'],
+    'form[]': ['validate', 'validateForm', 'validateAsync', 'asyncDebounceMs', 'initial', 'validateArray', 'name']
 };
-
-/** The `with { ... }` option keys for an authoring keyword, or undefined when it takes none. */
-export function keywordOptions(keyword: string): readonly string[] | undefined
-{
-    return KEYWORD_OPTIONS[keyword];
-}

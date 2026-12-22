@@ -21,13 +21,11 @@
 
 import ts from 'typescript';
 import { createMarkupSearch } from '../scanner.ts';
-import { parseModule } from '../parser.ts';
 import { CompileError, parseMarkup } from '../markup-parser.ts';
 import { lintMarkup } from '../lint.ts';
 import { diagnoseModule } from '../diagnostics.ts';
 import { failedContract, type VirtualCode } from '../project.ts';
 import { DiagnosticSeverity, type Diagnostic, type DiagnosticSeverityValue } from './types.ts';
-import { keywordOptions } from './keyword-options.ts';
 import type { AzerothProject } from './ts-project.ts';
 import type { LineIndex } from './text.ts';
 import { rethrowParseServerError } from '../ts-parser.ts';
@@ -57,7 +55,7 @@ export function getDiagnostics(ctx: DocumentContext): Diagnostic[]
     {
         return errors;
     }
-    return [...warnings, ...semanticDiagnostics(ctx), ...withOptionDiagnostics(ctx), ...typeScriptDiagnostics(ctx)];
+    return [...warnings, ...semanticDiagnostics(ctx), ...typeScriptDiagnostics(ctx)];
 }
 
 /**
@@ -85,95 +83,6 @@ function semanticDiagnostics(ctx: DocumentContext): Diagnostic[]
         message: finding.message,
         code: finding.code
     }));
-}
-
-/**
- * Flags an unknown key inside a keyword's `with { ... }` options clause - e.g. a typo'd or made-up
- * option. The allowed set comes from the KEYWORD_OPTIONS registry, so adding an option there clears
- * this error too. Only the KEYS are checked here: TypeScript checks the values of a resource's, a
- * stream's, a store's, a selector's and a form's clause, and the projection leaves the others' out.
- */
-function withOptionDiagnostics(ctx: DocumentContext): Diagnostic[]
-{
-    let module: ReturnType<typeof parseModule>;
-    try
-    {
-        module = parseModule(ctx.source);
-    }
-    catch (error)
-    {
-        rethrowParseServerError(error);
-        return [];
-    }
-
-    const out: Diagnostic[] = [];
-    for (const item of module.items)
-    {
-        if (item.kind !== 'component')
-        {
-            continue;
-        }
-        for (const bodyItem of item.body)
-        {
-            if (!('optionsStart' in bodyItem) || bodyItem.optionsStart === null || bodyItem.optionsEnd === null)
-            {
-                continue;
-            }
-            const allowed = keywordOptions(bodyItem.kind);
-            if (allowed === undefined)
-            {
-                continue;
-            }
-            const allowedNames = new Set(allowed);
-            const allowedList = allowed.join(', ');
-            for (const key of optionKeys(ctx.source, bodyItem.optionsStart, bodyItem.optionsEnd))
-            {
-                if (!allowedNames.has(key.name))
-                {
-                    out.push({
-                        range: ctx.lineIndex.rangeAt(key.start, key.end),
-                        severity: DiagnosticSeverity.Error,
-                        message: `Unknown option '${ key.name }' for \`${ bodyItem.kind }\`. Allowed: ${ allowedList }.`,
-                        code: 'azeroth/unknown-option'
-                    });
-                }
-            }
-        }
-    }
-    return out;
-}
-
-/**
- * The top-level keys of the `{ ... }` options object spanning `[start, end)`, with their source spans.
- * Parses through TypeScript so nested objects, function values, and strings in the option values are
- * skipped correctly; positions are rebased from the wrapped `({ ... })` parse back onto the source.
- */
-function optionKeys(source: string, start: number, end: number): { name: string; start: number; end: number }[]
-{
-    const sourceFile = ts.createSourceFile('__opts.ts', `(${ source.slice(start, end) })`, ts.ScriptTarget.Latest, false);
-    const statement = sourceFile.statements[0];
-    if (statement === undefined || !ts.isExpressionStatement(statement) || !ts.isParenthesizedExpression(statement.expression))
-    {
-        return [];
-    }
-    const object = statement.expression.expression;
-    if (!ts.isObjectLiteralExpression(object))
-    {
-        return [];
-    }
-    const keys: { name: string; start: number; end: number }[] = [];
-    for (const property of object.properties)
-    {
-        const nameNode = property.name;
-        if (nameNode === undefined || !ts.isIdentifier(nameNode))
-        {
-            continue;
-        }
-        // Positions are into the wrapping `(` + slice, so drop the leading `(` and rebase to source.
-        const relative = nameNode.getStart(sourceFile) - 1;
-        keys.push({ name: nameNode.text, start: start + relative, end: start + relative + nameNode.text.length });
-    }
-    return keys;
 }
 
 /**

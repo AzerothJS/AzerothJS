@@ -24,7 +24,7 @@
 
 import * as ts from 'typescript7/ast';
 
-import { hasParseError, literalText, nodeStart, nodeText, parseSource } from './ts-parser.ts';
+import { hasParseError, literalText, nodeStart, nodeText, parseErrorPositions, parseSource } from './ts-parser.ts';
 
 import type { StateDecl, DerivedDecl, DeferredDecl, ResourceDecl, StreamDecl, StoreDecl, SelectorDecl, FormDecl } from './ast.ts';
 import type { Span } from './types.ts';
@@ -100,6 +100,16 @@ export function parseValueEnd(code: string): { end: number; dirty: boolean }
     // A nested framework declaration is not a TS statement. Recovery inside a function
     // can terminate the *outer* initializer halfway through its body. For the boundary
     // alone a balanced block, object or type literal can keep just its two braces.
+    const emptied = emptyBraces(code, 1);
+    return emptied === code ? raw : readValueEnd(emptied);
+}
+
+/** What stands before the attributes of an import type, the one pair of braces TypeScript does not read empty. */
+const BEFORE_ATTRIBUTES = /\bimport\s*\(\s*(?:'[^'\n]*'|"[^"\n]*")\s*,\s*$/;
+
+/** The text with what each brace pair `level` deep holds as spaces, so every offset holds. */
+function emptyBraces(code: string, level: number): string
+{
     const walk = createCodeWalker(code, 0, code.length, true, true);
     const parts: string[] = [];
     let depth = 0;
@@ -110,24 +120,24 @@ export function parseValueEnd(code: string): { end: number; dirty: boolean }
         const token = walk(i);
         if (token.kind === 'open' && token.text === '{')
         {
-            if (depth === 0)
-            {
-                open = token.next;
-            }
             depth++;
+            if (depth === level)
+            {
+                open = BEFORE_ATTRIBUTES.test(code.slice(from, i)) ? code.length : token.next;
+            }
         }
         else if (token.kind === 'close' && token.text === '}' && depth > 0)
         {
-            depth--;
-            if (depth === 0 && i > open)
+            if (depth === level && i > open)
             {
-                parts.push(code.slice(from, open), code.slice(open, i).replace(/[^\r\n\u2028\u2029]/g, ' '));
+                parts.push(code.slice(from, open), ' '.repeat(i - open));
                 from = i;
             }
+            depth--;
         }
         i = token.next;
     }
-    return from === 0 ? raw : readValueEnd(parts.join('') + code.slice(from));
+    return parts.join('') + code.slice(from);
 }
 
 function readValueEnd(code: string): { end: number; dirty: boolean }
@@ -350,31 +360,88 @@ interface FactoryOptionSpans
     rest: Span[];
 }
 
-/** Splits off the source initializer, keeping the original ranges for diagnostics. */
-function parseFactoryOptions(optionsText: string): FactoryOptionSpans | null
+/** One property of a `with` clause, every span counted from the opening brace. */
+interface ClauseOption
+{
+    span: Span;
+    /** The name it gives, however it is written, and where; null for a spread or a computed name. */
+    name: ({ text: string } & Span) | null;
+    /** The value it gives, for a shorthand the name itself; null for a spread, a method, an accessor or a marked name. */
+    value: Span | null;
+}
+
+/** Whether a property's name has a mark that TypeScript parses and then refuses: `source?`, `async source`, `source = 1`. */
+function isMarked(property: ts.PropertyAssignment | ts.ShorthandPropertyAssignment): boolean
+{
+    return property.modifiers !== undefined || property.postfixToken !== undefined
+        || (ts.isShorthandPropertyAssignment(property) && property.objectAssignmentInitializer !== undefined);
+}
+
+/**
+ * The properties of a `with` clause and the place of its first syntax error, null where it has none, all counted from
+ * the opening brace. A value may hold markup, which TypeScript is not shown, or a framework declaration, for which the
+ * braces inside the clause are emptied.
+ */
+function parseClause(optionsText: string): { options: ClauseOption[]; error: number | null }
 {
     const prefix = 'const __o = ';
-    const sf = parse(`${ prefix }${ optionsText };`);
-    const stmt = sf.statements[0];
+    const masked = maskMarkupOperands(optionsText, true);
+    const whole = parse(`${ prefix }${ masked };`);
+    const sourceFile = hasParseError(whole) ? parse(`${ prefix }${ emptyBraces(masked, 2) };`) : whole;
+    const stmt = sourceFile.statements[0];
     const init = stmt !== undefined && ts.isVariableStatement(stmt)
         ? stmt.declarationList.declarations[0]?.initializer
         : undefined;
     if (init === undefined || !ts.isObjectLiteralExpression(init))
     {
+        return { options: [], error: 0 };
+    }
+    const span = (node: ts.Node): Span => ({ start: nodeStart(node, sourceFile) - prefix.length, end: node.getEnd() - prefix.length });
+    const options = init.properties.map((property): ClauseOption =>
+    {
+        const name = ts.isSpreadAssignment(property) ? undefined : property.name;
+        const text = name === undefined ? null : ts.isIdentifier(name) ? name.text : ts.isStringLiteral(name) ? literalText(name, sourceFile) : null;
+        const assigned = ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property);
+        return {
+            span: span(property),
+            name: name === undefined || text === null ? null : { text, ...span(name) },
+            value: !assigned || isMarked(property) ? null : span(ts.isPropertyAssignment(property) ? property.initializer : property.name)
+        };
+    });
+    const error = hasParseError(sourceFile) ? (parseErrorPositions(sourceFile)[0] ?? prefix.length) - prefix.length : null;
+    // An error at the end of the text is shown at the last character.
+    return { options, error: error === null ? null : Math.min(error, optionsText.length - 1) };
+}
+
+/**
+ * The names a `with` clause gives its options and the place of its first syntax error, null where it has none, all
+ * counted from the opening brace. A clause with an error names nothing.
+ */
+export function optionNames(optionsText: string): { names: ({ text: string } & Span)[]; error: number | null }
+{
+    const { options, error } = parseClause(optionsText);
+    return { names: error === null ? options.flatMap(({ name }) => (name === null ? [] : [name])) : [], error };
+}
+
+/** Splits off the source initializer, keeping the original ranges for diagnostics; null for a clause with a syntax error. */
+function parseFactoryOptions(optionsText: string): FactoryOptionSpans | null
+{
+    const clause = parseClause(optionsText);
+    if (clause.error !== null)
+    {
         return null;
     }
-    const span = (node: ts.Node): Span => ({ start: nodeStart(node, sf) - prefix.length, end: node.getEnd() - prefix.length });
     let source: Span | null = null;
     const rest: Span[] = [];
-    for (const prop of init.properties)
+    for (const { name, value, span } of clause.options)
     {
-        if (ts.isPropertyAssignment(prop) && nodeText(prop.name, sf) === 'source')
+        if (name?.text === 'source' && value !== null)
         {
-            source = span(prop.initializer);
+            source = value;
         }
         else
         {
-            rest.push(span(prop));
+            rest.push(span);
         }
     }
     return { source, rest };

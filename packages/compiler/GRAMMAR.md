@@ -250,6 +250,20 @@ nesting depth 0, followed (after trivia) by `{`. A `with` inside the value - in 
 string, a nested lambda, an object literal - is at depth > 0 or not the recognized
 word, and is never mistaken for the clause.
 
+A name the declaration does not take is an error (`azeroth/unknown-option`). A spread or a computed
+name is not checked.
+
+| Declaration | Options |
+|---|---|
+| `state`, `derived`, `selector` | `equals`, `name` |
+| `deferred` | `delay`, `name` |
+| `effect { }`, `store` | `name` |
+| `effect (...) { }` | `skipInitial`, `name` |
+| `resource` | `source`, `equals`, `initialValue`, `initialError`, `name` |
+| `stream` | `source`, `equals`, `parse`, `initial`, `name` |
+| `form name` | `validate`, `schema`, `validateForm`, `validateAsync`, `asyncDebounceMs`, `onSubmit`, `initial`, `name` |
+| `form name[]` | `validate`, `validateForm`, `validateAsync`, `asyncDebounceMs`, `initial`, `validateArray`, `name` |
+
 **TC39 import-attributes note.** ES modules use `import ... with { type: "json" }`.
 No collision exists: the `.azeroth` `with` clause is read only where it is attached
 to a reactive declaration's value or an `effect` header, in a component body or

@@ -41,6 +41,23 @@ describe('azeroth() plugin - diagnostic severity routing', () =>
         expect(ctx.warn).not.toHaveBeenCalled();
     });
 
+    it('fails the build on a misspelled option, with the type check off too, and passes the option spelled right', async () =>
+    {
+        const transform = azeroth({ typeCheck: false }).transform as unknown as TransformFn;
+        const ctx =
+        {
+            warn: vi.fn(),
+            error: (message: unknown): never =>
+            {
+                throw new Error(String(message));
+            }
+        };
+        const source = 'component C { state q = 1; effect (q) with { skipInitail: true } { void q; } <p>{ q }</p> }';
+        await expect(transform.call(ctx, source, '/X.azeroth')).rejects.toThrow(/^azeroth\/unknown-option: Unknown option 'skipInitail' for `effect \(\.\.\.\)`\./);
+        await expect(transform.call(ctx, source.replace('skipInitail', 'skipInitial'), '/X.azeroth')).resolves.toBeTruthy();
+        await expect(transform.call(ctx, 'component C { state q = { page: 1 }; state a = 1 with { q.page }; <p>{ a }</p> }', '/X.azeroth')).rejects.toThrow(/^azeroth\/syntax: Syntax error in the options of `state`\./);
+    });
+
     it('reports a warning-severity diagnostic without failing the build', async () =>
     {
         const transform = transformOf();

@@ -77,14 +77,35 @@ describe('store and selector with-clause TypeScript mappings', () =>
     });
 });
 
+describe('a with clause with a syntax error', () =>
+{
+    it('is reported for a keyword whose clause TypeScript is not shown', () =>
+    {
+        const src = "export default component Editor\n{\n    state q = 1 with { equls: same name: 'q' };\n    <p>{ q }</p>\n}";
+        const { service, uri } = open('With.azeroth', src);
+        const found = service.getDiagnostics(uri).filter((each) => String(each.code).startsWith('azeroth/'));
+        expect(found.map((each) => [each.code, each.range.start])).toEqual([['azeroth/syntax', posAfter(src, 'equls: same ')]]);
+    });
+
+    it.each(['resource', 'stream'] as const)('is reported where TypeScript reads it, for a %s too', (keyword) =>
+    {
+        const src = `declare const load: () => Promise<never>;\ndeclare const same: () => boolean;\nexport default component Editor\n{\n    state q = 1;\n    ${ keyword } made = load with { equals: same source: q };\n    <p>{ String(made) + q }</p>\n}`;
+        const workspaceConfig = fileURLToPath(new URL('../../../../../tsconfig.json', import.meta.url));
+        const { service, uri } = open('With.azeroth', src, workspaceConfig);
+        const found = service.getDiagnostics(uri).filter((each) => each.code === 1005);
+        expect(found.map((each) => each.range.start)).toEqual([posAfter(src, 'equals: same ')]);
+    });
+});
+
 describe('a valid with clause holding markup or a reactive block', () =>
 {
     it.each([
         'selector made = q with { equals: (next, previous) => { untrack { void next; } return next === previous; } };',
-        'store made = { total: 1 } with { name: (() => { const mark = <b>1</b>; void mark; return \'cart\'; })() };'
+        'store made = { total: 1 } with { name: (() => { const mark = <b>1</b>; void mark; return \'cart\'; })() };',
+        'resource made = async () => 1 with { equals: (a, b) => { note(<b>Same</b>, {\n        kind: 1\n    }); return a === b; }, source: q };'
     ])('reports nothing for %s', (declaration) =>
     {
-        const src = `export default component Editor\n{\n    state q = 1;\n    ${ declaration }\n    <p>{ String(made) + q }</p>\n}`;
+        const src = `declare function note(node: Node, more: { kind: number }): void;\nexport default component Editor\n{\n    state q = 1;\n    ${ declaration }\n    <p>{ String(made) + q }</p>\n}`;
         const workspaceConfig = fileURLToPath(new URL('../../../../../tsconfig.json', import.meta.url));
         const { service, uri } = open('With.azeroth', src, workspaceConfig);
         expect(service.getDiagnostics(uri)).toEqual([]);

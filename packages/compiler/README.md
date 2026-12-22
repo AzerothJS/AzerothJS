@@ -338,8 +338,9 @@ Three independent layers run during a build, in increasing depth.
 event names. Reported as warnings.
 
 **Semantic diagnostics** (`diagnoseModule`) - mistakes the parser can see but the type system cannot:
-an `effect` or `derived` with no reactive dependency (warning), a duplicate `props` block or a write
-to a read-only `derived` (error). Error-severity diagnostics fail the build.
+an `effect` or `derived` with no reactive dependency (warning), a duplicate `props` block, a write to a
+read-only `derived`, or a misspelled option in a `with { }` clause (error). Error-severity diagnostics
+fail the build.
 
 **Unused imports** (`diagnoseUnusedImports(source, compiledJs)`) - an `azeroth/unused-import` warning
 for any import never used. Detection is reliable because it walks the COMPILED JS (markup already
@@ -396,7 +397,7 @@ program:
   and type exports, with no `declare module '*.azeroth'` shim;
 - imports resolve in both directions between `.ts` and `.azeroth`;
 - component scripts, markup expressions and component tags are type-checked, together with markup
-  parse errors, markup lint, the compiler's semantic rules and unknown `with` options;
+  parse errors, markup lint and the compiler's semantic rules;
 - diagnostics map back to the original `.ts` and `.azeroth` positions, printed in `tsc`'s
   `file(line,col): error TSnnnn: message` format, and the process exits 1 when any error is found.
 

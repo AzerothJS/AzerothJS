@@ -318,14 +318,16 @@ component Parent {
     });
 });
 
-describe('typeCheckModuleTS - the with clause of a store or a selector', () =>
+describe('typeCheckModuleTS - the with clause of a store, a selector, a resource or a stream', () =>
 {
     it.each([
         ['a reactive block', '{ untrack { void 0; } return true; }'],
-        ['markup', '{ const mark = <b>1</b>; void mark; return true; }']
+        ['markup', '{ const mark = <b>1</b>; void mark; return true; }'],
+        ['markup beside an object over several lines', '{ const pair = [<b>1</b>, {\n    n: 1\n}]; void pair; return true; }']
     ])('accepts %s in it', (_, body) =>
     {
-        for (const declaration of [`selector made = q with { equals: () => ${ body } };`, `store made = { n: 1 } with { name: String((() => ${ body })()) };`])
+        for (const declaration of [`selector made = q with { equals: () => ${ body } };`, `store made = { n: 1 } with { name: String((() => ${ body })()) };`,
+            `resource made = async () => 1 with { equals: () => ${ body }, source: q };`, `stream made = async () => new Response('') with { equals: () => ${ body }, source: q };`])
         {
             expect(typeCheckModuleTS(`component C { state q = 1; ${ declaration } <p>{ String(made) }</p> }`), declaration).toEqual([]);
         }

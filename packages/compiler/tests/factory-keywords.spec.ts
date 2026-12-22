@@ -22,6 +22,64 @@ describe('resource keyword', () =>
         expect(out).toContain('createResource'); // auto-imported
     });
 
+    it('finds the source in a clause whose values hold markup or a keyword', () =>
+    {
+        const out = code('state id = 1; resource r = load with { equals: (a, b) => { state seen: { readonly n: number } = { n: 1 }; return a === b; }, source: id };');
+        expect(out).toContain('createResource(() => (id()), load, { equals: ');
+        expect(code('state id = 1; resource r = load with { equals: () => toast(<b>Same</b>, { kind: 1 }), source: id };')).toContain('createResource(() => (id()), load, { equals: ');
+        expect(code('state id = 1; resource r = load with { equals: pick(same, { of() { untrack { void id; } return true; } }), source: id };')).toContain('createResource(() => (id()), load, { equals: ');
+    });
+
+    it('finds the source however it is written, and leaves a computed name or a method among the options', () =>
+    {
+        const made = (clause: string): string | undefined => code(`state id = 1; state source = 2; resource r = load with ${ clause };`).match(/createResource\(.*?\);/)?.[0];
+        expect(made('{ source }')).toBe('createResource(() => (source()), load);');
+        expect(made('{ source, equals: same }')).toBe('createResource(() => (source()), load, { equals: same });');
+        expect(made("{ 'source': id }")).toBe('createResource(() => (id()), load);');
+        expect(made('{ s\\u006furce: id, name: \'r\' }')).toBe("createResource(() => (id()), load, { name: 'r' });");
+        expect(made('{ [source]: id }')).toBe('createResource(load, { [source()]: id() });');
+        expect(code('state id = 1; resource r = load with { source() { return id; } };')).toContain('createResource(load, { source() { return id(); } });');
+        expect(code("state source = 1; stream s = load with { source, parse: 'text' };")).toContain("createStream(() => (source()), load, { parse: 'text' })");
+    });
+
+    it('refuses a clause with a syntax error, and keeps it whole in the checked text', () =>
+    {
+        // Calling the state in `{ id.page }` would give `{ id: id().page }`, which is valid.
+        for (const clause of ['{ equals: same source: id }', '{ source: id; name: 1 }', '{ id.page }', '{ source as any }'])
+        {
+            const source = `state id = 1; const same = Object.is; resource r = load with ${ clause };`;
+            expect(() => code(source), clause).toThrow('azeroth/syntax: Syntax error in the options of `resource`.');
+            expect(proj(source), clause).toContain(`createResource(load, ${ clause })`);
+        }
+    });
+
+    it('takes no source from a name with a mark, which is left for TypeScript to refuse', () =>
+    {
+        for (const property of ['source = id', 'source?', 'source!', 'async source', 'readonly source', 'source?: id', 'source!: id', 'async source: id'])
+        {
+            const source = `state id = 1; resource r = load with { ${ property } };`;
+            expect(code(source), property).toContain(`createResource(load, { ${ property.replace(/\bid$/, 'id()') } })`);
+            expect(proj(source), property).toContain(`createResource(load, { ${ property } })`);
+        }
+    });
+
+    it('finds the source beside an import type with attributes', () =>
+    {
+        const equals = (type: string, body: string): string => code(`state id = 1; resource r = load with { equals: (a: ${ type }.T, b) => ${ body }, source: id };`);
+        for (const type of ["import('./x', { with: { 'resolution-mode': 'import' } })", 'import( "./x" , { with: { "resolution-mode": "import" } })'])
+        {
+            expect(equals(type, 'a === b'), type).toContain('createResource(() => (id()), load, { equals: ');
+            // The block is no TypeScript, so the clause is read with its braces emptied, all but the type's.
+            expect(equals(type, '{ untrack { void id; } return a === b; }'), type).toContain('createResource(() => (id()), load, { equals: ');
+        }
+    });
+
+    it('passes every option a resource takes', () =>
+    {
+        const out = code("state id = 1; resource r = load with { source: id, equals: same, initialValue: 1, initialError: null, name: 'r' };");
+        expect(out).toContain("createResource(() => (id()), load, { equals: same, initialValue: 1, initialError: null, name: 'r' })");
+    });
+
     it('standalone: no source argument', () =>
     {
         expect(code('resource config = () => fetchConfig();')).toContain('createResource(() => fetchConfig())');
