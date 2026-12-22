@@ -236,6 +236,20 @@ component Parent {
     });
 });
 
+describe('typeCheckModuleTS - the with clause of a store or a selector', () =>
+{
+    it.each([
+        ['a reactive block', '{ untrack { void 0; } return true; }'],
+        ['markup', '{ const mark = <b>1</b>; void mark; return true; }']
+    ])('accepts %s in it', (_, body) =>
+    {
+        for (const declaration of [`selector made = q with { equals: () => ${ body } };`, `store made = { n: 1 } with { name: String((() => ${ body })()) };`])
+        {
+            expect(typeCheckModuleTS(`component C { state q = 1; ${ declaration } <p>{ String(made) }</p> }`), declaration).toEqual([]);
+        }
+    });
+});
+
 describe('typeCheckModuleTS - form keyword (real ts.Program)', () =>
 {
     it('accepts a well-typed form (createForm infers the field shape from initial)', () =>

@@ -90,9 +90,8 @@ function semanticDiagnostics(ctx: DocumentContext): Diagnostic[]
 /**
  * Flags an unknown key inside a keyword's `with { ... }` options clause - e.g. a typo'd or made-up
  * option. The allowed set comes from the KEYWORD_OPTIONS registry, so adding an option there clears
- * this error too. Only the KEYS are checked (a made-up option
- * is a real mistake the projection can't catch, since it drops the options object); value types are
- * the runtime's concern.
+ * this error too. Only the KEYS are checked here: TypeScript checks the values of a resource's, a
+ * stream's, a store's, a selector's and a form's clause, and the projection leaves the others' out.
  */
 function withOptionDiagnostics(ctx: DocumentContext): Diagnostic[]
 {

@@ -482,6 +482,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   passed the build while the same error without a correction failed it, and a misspelled required
   prop left the missing prop unreported too.
 
+- `azeroth check` now reports type errors in the `with { }` clause of a `store` or a `selector` where
+  they stand, such as `selector picked = id with { equals: 5 }`. It dropped most of them and placed the
+  rest at the value before the clause. A valid clause holding markup or a reactive block, such as an
+  `equals` with an `untrack { }` block, no longer fails the build with a false syntax error.
+
 - A Vite build now fails when its type check throws. The plugin skipped every module whose check
   threw and the build passed without them; on TypeScript 6, one deeply nested expression could make
   every check of the build throw, so type errors in other components shipped. The error names each

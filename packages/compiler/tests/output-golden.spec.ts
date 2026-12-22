@@ -2,8 +2,9 @@
 //
 // The compiler's output over a fixed corpus: every leg of every entry (lint, diagnostics, the four generateModule
 // modes, unused imports, the projection) must keep the digest recorded in fixtures/output-golden/golden.json, which
-// holds the output from before the compiler read its code slices with TypeScript 7. relabels.json lists the reviewed
-// entries whose output that change moved, each with its divergence class, the reason and both rows.
+// holds the output from before the compiler read its code slices with TypeScript 7, and the new row where a later change
+// meant to move one. relabels.json lists the reviewed entries whose output the TypeScript 7 change moved, each with its
+// divergence class, the reason and both rows.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { generateModule } from '../src/codegen.ts';

@@ -60,6 +60,37 @@ describe('resource and stream with-clause TypeScript mappings', () =>
     });
 });
 
+describe('store and selector with-clause TypeScript mappings', () =>
+{
+    it.each([
+        ['selector made = q with { equals: 5 };', 2322, 'equals'],
+        ['selector made = q with { equals: (next, previous) => next.missing === previous };', 2339, 'missing'],
+        ['store made = { total: 1 } with { name: 5 };', 2322, 'name'],
+        ['store made = { total: 1 } with { name: absent };', 2304, 'absent']
+    ])('reports the type error in %s where it stands', (declaration, code, text) =>
+    {
+        const src = `export default component Editor\n{\n    state q = 1;\n    ${ declaration }\n    <p>{ String(made) + q }</p>\n}`;
+        const workspaceConfig = fileURLToPath(new URL('../../../../../tsconfig.json', import.meta.url));
+        const { service, uri } = open('With.azeroth', src, workspaceConfig);
+        const end = posAfter(src, text);
+        expect(service.getDiagnostics(uri).map((each) => [each.code, each.range])).toEqual([[code, { start: { ...end, character: end.character - text.length }, end }]]);
+    });
+});
+
+describe('a valid with clause holding markup or a reactive block', () =>
+{
+    it.each([
+        'selector made = q with { equals: (next, previous) => { untrack { void next; } return next === previous; } };',
+        'store made = { total: 1 } with { name: (() => { const mark = <b>1</b>; void mark; return \'cart\'; })() };'
+    ])('reports nothing for %s', (declaration) =>
+    {
+        const src = `export default component Editor\n{\n    state q = 1;\n    ${ declaration }\n    <p>{ String(made) + q }</p>\n}`;
+        const workspaceConfig = fileURLToPath(new URL('../../../../../tsconfig.json', import.meta.url));
+        const { service, uri } = open('With.azeroth', src, workspaceConfig);
+        expect(service.getDiagnostics(uri)).toEqual([]);
+    });
+});
+
 describe('unknown-option diagnostic: no false positives on current options', () =>
 {
     /** The azeroth/unknown-option diagnostics reported for a source. */

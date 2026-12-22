@@ -956,7 +956,7 @@ export function generateVirtualCode(source: string): VirtualCode
                 {
                     emitCode(valueStart, valueEnd);
                 }
-                if (plan.rest !== null && c.optionsStart !== null && c.optionsEnd !== null)
+                if ((plan.rest !== null || plan.opts !== null) && c.optionsStart !== null && c.optionsEnd !== null)
                 {
                     builder.emit(', ');
                     if (plan.spans)
@@ -976,10 +976,6 @@ export function generateVirtualCode(source: string): VirtualCode
                     {
                         emitCode(c.optionsStart, c.optionsEnd);
                     }
-                }
-                else if (plan.opts !== null)
-                {
-                    builder.emit(`, ${ plan.opts }`);
                 }
                 builder.emit(');\n');
                 return;
