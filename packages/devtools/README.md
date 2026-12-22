@@ -139,25 +139,6 @@ Logs and traces stay [`@azerothjs/logger`](../logger)'s job.
 
 ---
 
-## The agent (headless use)
-
-The panel is one consumer of the agent - the piece that installs the runtime hook and keeps
-the model. Drive it yourself for a custom overlay, a test harness, or an extension
-transport:
-
-```ts
-import { createAgent } from '@azerothjs/devtools';
-
-const agent = createAgent();
-agent.subscribe(() => console.log(agent.getModel().counts));
-agent.handle({ kind: 'peek', id: 42 }); // JSON-serializable request/response boundary
-```
-
-Everything the agent returns is JSON-serializable: `getModel()`, `getGraph()`,
-`getTimeline()`, `getHealth()`, `exportSession()`, and per-node `peek`/`poke`/`getHistory`.
-
----
-
 ## Related
 
 Part of the [AzerothJS](../../README.md) monorepo. Related packages:

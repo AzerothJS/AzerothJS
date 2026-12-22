@@ -15,8 +15,8 @@ released together. The support statement is deliberately simple and honest:
 - **Older releases are not patched.** Pre-release versions (betas) are superseded
   the moment the next release publishes.
 - **There is no LTS designation yet.** Long-term support lines are a promise that
-  must be backed by capacity; one will be considered at the 2.0 horizon rather
-  than promised now. How the project is run - and what binds its decisions - is
+  must be backed by capacity; one will be introduced when production adoption
+  requires it, and [VERSIONING.md](VERSIONING.md) will state the policy first. How the project is run - and what binds its decisions - is
   documented in [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Documentation first

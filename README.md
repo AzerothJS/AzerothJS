@@ -176,9 +176,9 @@ Every package ships from this repository and is versioned in lockstep under the 
 
 ## Status
 
-AzerothJS is in beta - the npm badge above carries the published version. The API surface is
-settled and the full suite runs green on every commit, but the release contract in
-[VERSIONING.md](VERSIONING.md) does not freeze until 2.1.0 proper.
+AzerothJS 2.1 is a stable release; the npm badge above carries the published version. It follows
+the contract in [VERSIONING.md](VERSIONING.md): breaking changes ship only in a major version. The
+latest release is the one that gets fixes ([SUPPORT.md](SUPPORT.md)).
 
 Until the documentation site is published, each package README is the reference for that package.
 

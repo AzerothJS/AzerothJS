@@ -45,7 +45,7 @@ type-checking, that is where to look.
 ## Everyday commands
 
 ```bash
-npm test           # run the full vitest suite (runs against src, no build needed)
+npm test           # run the full vitest suite (build first: some specs run the built packages)
 npm run test:watch # watch mode
 npm run build      # compile + emit declarations for all packages
 npm run typecheck  # whole-monorepo type-check (no emit)
@@ -118,19 +118,19 @@ command.
 ## Commit messages
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/):
-`type(scope): summary`. The **scope is a repository path**, not a bare package
-name - it names where the change lives:
+`type(scope): summary`. The **scope names where the change lives** - for a package, the name of its
+folder under `packages/`:
 
 | Scope | Used for | Example |
 | --- | --- | --- |
-| `packages/<name>` | one package | `feat(packages/form): field arrays and async validation` |
+| `<package>` | one package | `fix(compiler): fail a Vite build when its type check throws` |
 | `packages` | a change spanning several packages | `feat(packages): typed route params and form field arrays` |
 | `ci` / `actions` | workflows | `chore(ci): GitHub Actions to latest versions` |
 | `scripts` | repo scripts | `chore(scripts): support resuming interrupted version bumps` |
 | `build` | build wiring (tsconfig, build order) | `fix(build): missing packages to tsconfig and build order` |
 | `deps` / `deps-dev` | dependency bumps (dependabot's prefixes) | `chore(deps): bump vite to 8.1.5` |
 | `github` | issue/PR templates and community health files | `chore(github): refresh the affected-package lists` |
-| `hooks` | the git hooks in `.husky/` | `feat(hooks): enforce Conventional Commits on commit-msg` |
+| `hooks` | the git hooks in `.husky/` | `chore(hooks): type-check before a push` |
 | `changelog` / `readme` / `contributing` | one root document | `docs(changelog): promote the 1.1.0 section` |
 | `release` | the release commit itself (created by `release.mjs`) | `chore(release): v1.1.0` |
 
@@ -141,10 +141,10 @@ reads better in `git log --oneline`:
   the areas share a parent: `feat(packages): store, reactivity, and the renderer
   share one thunk-unwrap`.
 - **A comma list**, when there is no common parent: `docs(changelog,readme):
-  promote 1.0.0`, `feat(http,api): streaming multipart and contract file routes`.
+  promote 1.0.0`, `test(http,kit,cli): remove every temp folder the specs create`.
 
-Keep the header under ~100 characters (the hook nudges, it does not block) and
-put the detail in the body after a blank line.
+Keep the header under ~100 characters and put the detail in the body after a blank line. Nothing
+enforces this; review does.
 
 Common types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`,
 `chore`, `ci`. Mark a breaking change with `!` after the scope and a

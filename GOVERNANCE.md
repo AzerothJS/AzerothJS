@@ -13,7 +13,7 @@ every release, and changing a policy is itself a documented decision:
 - **[GRAMMAR.md](packages/compiler/GRAMMAR.md)** - the normative `.azeroth` grammar.
   Where the compiler and the document disagree, one of the two has a defect.
 - **[STABILITY.md](packages/compiler/STABILITY.md)** - the syntax-stability policy:
-  the 1.x keyword freeze, the rubric any future keyword must pass, and
+  the keyword freeze within each major, the rubric any future keyword must pass, and
   semver-for-syntax (PATCH: never; MINOR: rubric-passing additions only; MAJOR:
   everything else, with codemods).
 - **[VERSIONING.md](VERSIONING.md)** - the release contract:

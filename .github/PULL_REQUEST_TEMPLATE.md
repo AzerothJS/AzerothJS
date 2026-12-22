@@ -71,5 +71,5 @@ don't. See CONTRIBUTING.md for the full workflow and coding conventions.
 - [ ] Bug fixes include a regression test
 - [ ] Public API additions/changes have doc comments that explain **why**, not just what
 - [ ] `CHANGELOG.md` `[Unreleased]` section updated *(required when published behaviour changes)*
-- [ ] Commit message(s) follow Conventional Commits with a **path scope** - e.g. `feat(packages/form): ...`, `fix(packages/http): ...` (see CONTRIBUTING.md for the scope table)
+- [ ] Commit message(s) follow Conventional Commits, scoped by package folder - e.g. `feat(kit): ...`, `fix(http): ...` (see CONTRIBUTING.md for the scope table)
 - [ ] Comments are ASCII-only and contain no internal lineage references (no ADR IDs, milestone links, internal RFC paths - see CONTRIBUTING.md)
