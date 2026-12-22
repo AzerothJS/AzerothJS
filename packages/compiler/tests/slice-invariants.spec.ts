@@ -192,14 +192,10 @@ describe('JSDoc types in a declaration tail', () =>
 
     it('starts a JSDoc type at a comment before it, and an ordinary type after the comment', () =>
     {
-        const projected = (body: string): string =>
-        {
-            const code = generateVirtualCode(`export component C()\n{\n    ${ body }\n    <p>x</p>\n}\n`).code;
-            return code.slice(code.indexOf('let x'), code.indexOf(';', code.indexOf('let x')) + 1);
-        };
-        expect(projected('state x: /*c*/ ?number = 1;')).toBe('let x: /*c*/ ?number = (1 as /*c*/ ?number);');
-        expect(projected('state x: /*c*/ number! = 1;')).toBe('let x: /*c*/ number! = (1 as /*c*/ number!);');
-        expect(projected('state x: /*c*/ number = 1;')).toBe('let x: /*c*/ number = (1 as number);');
+        const compiled = (body: string): string => /createSignal<[^;]*;/.exec(generateModule(`export component C()\n{\n    ${ body }\n    <p>x</p>\n}\n`, 'c.azeroth').code)![0];
+        expect(compiled('state x: /*c*/ ?number = 1;')).toBe('createSignal</*c*/ ?number>(1);');
+        expect(compiled('state x: /*c*/ number! = 1;')).toBe('createSignal</*c*/ number!>(1);');
+        expect(compiled('state x: /*c*/ number = 1;')).toBe('createSignal<number>(1);');
     });
 });
 

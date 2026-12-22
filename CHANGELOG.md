@@ -616,6 +616,12 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   passed the build while the same error without a correction failed it, and a misspelled required
   prop left the missing prop unreported too.
 
+- The initial value of a typed `state` is checked as that of a plain variable. The checks wrote a cast
+  around it, so a function with a block body, as in `state open: () => void = () => { ... };`, failed the
+  build with a syntax error, `azeroth check` refused `state one: () => number = () => 1;`, and
+  `state user: User = {}` passed it, as did a missing or an undeclared member. In an attribute, such as an
+  event handler, a wrong initial value now fails the build too.
+
 - `Dynamic` takes a component with typed props. Its `component` was typed for components whose props are a
   `Record<string, unknown>`, so TypeScript refused one that requires a prop. `props` is now typed by the
   component, or by each one an expression may choose: a wrong value in it is reported, and in an object a

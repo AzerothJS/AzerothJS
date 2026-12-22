@@ -4,7 +4,7 @@
 // type check (the build's and azeroth-tsc's) consumes. Asserts
 // the projected shape of each component-body construct, the component call/signature contract, and the
 // four subtle correctness rules the projection enforces:
-// - state with a type annotation is cast (`= (init as T)`) so reads aren't flow-narrowed to the init;
+// - state with a type annotation is followed by an assignment of `any`, so reads aren't flow-narrowed to the init;
 // - effect/wrapper bodies are arrows (`void (() => ...)`) so a `return` does not leak into the component;
 // - props is a DEFAULTED parameter (optional for callers, typed `P` in the body);
 // - a render-callback child is passed bare to `__azRender`, an IIFE child is wrapped.
@@ -58,17 +58,19 @@ describe('generateVirtualCode - component signature', () =>
 
 describe('generateVirtualCode - reactive body keywords', () =>
 {
-    it('casts a TYPED state initializer to its declared type (no flow-narrowing)', () =>
+    it('leaves a TYPED state as written and gives its declared type back (no flow-narrowing)', () =>
     {
         const out = code('component C { state x: number | null = null; <p>x</p> }');
-        expect(out).toContain('let x: number | null = (null as number | null)');
+        expect(out).toMatch(/let x: number \| null = null;;?\nx = __azAny;\n/);
+        expect(out).toContain('declare const __azAny: any;');
     });
 
-    it('projects an UNTYPED state as a plain let (no cast)', () =>
+    it('projects an UNTYPED state, or a typed one with no value, as a plain let', () =>
     {
         const out = code('component C { state n = 0; <p>x</p> }');
         expect(out).toMatch(/let n = 0;/);
-        expect(out).not.toContain('0 as');
+        expect(out).not.toContain('__azAny');
+        expect(code('component C { state n: number | undefined; <p>x</p> }')).not.toContain('__azAny');
     });
 
     it('projects derived and deferred as const', () =>

@@ -71,10 +71,9 @@ describe('keyword drift guard', () =>
     {
         const proofs: Record<(typeof PROJECTION_STYLE)[ConstructKind], () => void> =
         {
-            'value-let-cast': () =>
+            'value-let': () =>
             {
-                expect(projected).toContain('let count');
-                expect(projected).toContain('as number');
+                expect(projected).toMatch(/let count: number = 0;+\s*count = __azAny;/);
             },
             'value-const': () =>
             {

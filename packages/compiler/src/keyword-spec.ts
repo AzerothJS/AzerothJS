@@ -148,15 +148,15 @@ export function isFactoryItem<T extends { kind: string }>(item: T): item is Extr
  * place, and covered by the keyword-drift spec - an emitter changing a kind's shape without
  * updating this table fails the drift test.
  *
- *   value-let-cast  - `let NAME: T = (init as T)`   (state: reads are plain, flow type = declared type)
+ *   value-let       - `let NAME: T = init; NAME = any` (state: reads are plain, and have the declared type)
  *   value-const     - `const NAME = init`           (derived/deferred: read-only plain reads)
  *   real-call       - `const NAME = createX(...)`   (factories + watch: the api's inferred type IS the type)
  *   api-and-fields  - `Object.assign(createForm(...), initial)` (form: FormApi<T> & T field sugar)
  *   void-arrow      - `void (() => { body })`       (effect/wrapper: statements type-check, no runtime type)
  */
-export const PROJECTION_STYLE: Record<ConstructKind, 'value-let-cast' | 'value-const' | 'real-call' | 'api-and-fields' | 'void-arrow'> =
+export const PROJECTION_STYLE: Record<ConstructKind, 'value-let' | 'value-const' | 'real-call' | 'api-and-fields' | 'void-arrow'> =
 {
-    state: 'value-let-cast',
+    state: 'value-let',
     derived: 'value-const',
     deferred: 'value-const',
     resource: 'real-call',

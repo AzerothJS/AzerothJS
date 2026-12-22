@@ -53,7 +53,7 @@ import { parseDeclarationSlice, factoryPlan, parseComponentParam } from './ts-sl
 import { componentPropNames } from './prop-aliases.ts';
 import { RUNTIME_FN, RUNTIME_FN_FIELD_ARRAY } from './keyword-spec.ts';
 import { CodeMapping, type MappingSegment, type MappingKind } from './mapping.ts';
-import { nodeStart, nodeText, rethrowParseServerError } from './ts-parser.ts';
+import { nodeStart, rethrowParseServerError } from './ts-parser.ts';
 
 /** Module the auto-injected runtime bindings point at (matches the compiler's codegen). */
 const RUNTIME_MODULE = 'azerothjs';
@@ -221,6 +221,7 @@ export function generateVirtualCode(source: string): VirtualCode
     let usedRow = false;
     let usedNarrow = false;
     let usedForNames = false;
+    let usedAny = false;
     /** Parser context for embedded markup and the current host's ref type. */
     let markupNamespace: MarkupContext | undefined;
     /** Expression-hole nesting depth of the markup walk, and the offset of the region it is inside. */
@@ -831,30 +832,23 @@ export function generateVirtualCode(source: string): VirtualCode
         {
             case 'state':
             {
-                // `state` is a mutable, REACTIVE source: at runtime it is a signal accessor that reads the
-                // CURRENT value (its full declared type), reassigned over time. Projected as a plain `let`,
-                // though, TypeScript flow-narrows it to its INITIALIZER's type, so a synchronous read in
-                // markup (e.g. an IIFE attribute value before any setter has run) would see only the
-                // initial value's type - producing spurious "possibly undefined" / `never` diagnostics. So
-                // a TYPED state is projected `let name: T = (init as T)`: the cast keeps the declared type
-                // as the flow type, matching the reactive read. (An untyped `state x = v` widens naturally,
-                // and a wrong initializer is still caught - `init as T` fails when they don't overlap.)
                 const parsed = parseDeclarationSlice(source, c);
-                if (parsed !== null && parsed.type !== undefined && parsed.initializer !== undefined)
+                builder.emit('let ');
+                if (parsed?.type === undefined || parsed.initializer === undefined)
                 {
-                    const typeText = nodeText(parsed.type, parsed.sourceFile);
-                    builder.emit('let ');
-                    builder.copy(c.nameStart, parsed.mapPos(parsed.type.getEnd()), kind);
-                    builder.emit(' = (');
-                    emitCode(parsed.mapPos(nodeStart(parsed.initializer, parsed.sourceFile)), parsed.mapPos(parsed.initializer.getEnd()), kind);
-                    builder.emit(' as ' + typeText + ');\n');
-                }
-                else
-                {
-                    builder.emit('let ');
                     emitCode(c.nameStart, c.valueEnd, kind);
                     builder.emit(';\n');
+                    return;
                 }
+                // A type can start with `<`, as markup does.
+                const typeEnd = parsed.mapPos(parsed.type.getEnd());
+                builder.copy(c.nameStart, typeEnd, kind);
+                emitCode(typeEnd, c.valueEnd, kind);
+                // TypeScript narrows a variable to what it was last given, so a read in markup would see the initial value's
+                // type alone, while the state may hold any value of its type by then. An assignment of `any` gives the
+                // declared type back. (An untyped state widens by itself.)
+                usedAny = true;
+                builder.emit(`;\n${ c.name } = __azAny;\n`);
                 return;
             }
             case 'derived':
@@ -1167,7 +1161,7 @@ export function generateVirtualCode(source: string): VirtualCode
             usedRuntime.delete('Show');
         }
     }
-    return finalize(builder, source, usedRuntime, usedHandler, usedRef, usedChildren, usedRender, usedRow, usedNarrow, usedForNames);
+    return finalize(builder, source, usedRuntime, usedHandler, usedRef, usedChildren, usedRender, usedRow, usedNarrow, usedForNames, usedAny);
 }
 
 /** Re-bases every offset field of a {@link BodyItem} returned by a sub-region scan onto the full source. */
@@ -1190,7 +1184,7 @@ function shiftConstruct(c: BodyItem, delta: number): BodyItem
  * markup used - so the virtual module type-checks in any `ts.Program`. They are APPENDED (after all user
  * code) and ambient/module-scoped, so user offsets are unchanged and the segments map 1:1 with no shift.
  */
-function finalize(builder: Builder, source: string, usedRuntime: Set<string>, usedHandler: boolean, usedRef: boolean, usedChildren: boolean, usedRender: boolean, usedRow: boolean, usedNarrow: boolean, usedForNames: boolean): VirtualCode
+function finalize(builder: Builder, source: string, usedRuntime: Set<string>, usedHandler: boolean, usedRef: boolean, usedChildren: boolean, usedRender: boolean, usedRow: boolean, usedNarrow: boolean, usedForNames: boolean, usedAny: boolean): VirtualCode
 {
     const parts: string[] = [];
     if (usedHandler)
@@ -1264,6 +1258,10 @@ function finalize(builder: Builder, source: string, usedRuntime: Set<string>, us
             'declare function __azForNames<T, R>(each: () => readonly T[], row: (item: T, index: number) => R): R;\n'
             + 'declare function __azForNames<T, R>(each: readonly T[] | undefined, row: (item: T, index: number) => R): R;'
         );
+    }
+    if (usedAny)
+    {
+        parts.push('declare const __azAny: any;');
     }
     if (parts.length === 0)
     {
