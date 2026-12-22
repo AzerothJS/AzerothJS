@@ -667,6 +667,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   brace in the markup, as in `store page = { title: <b>Hello, world</b>, count: 7 };`. They refused a
   valid module with an error about its markup or its syntax, or missed the rest of the value.
 
+- A dependency of an `effect` may hold type arguments, as in
+  `effect (read<string, number>(row), count) { ... }`. The list was split at every comma, so the effect got a
+  getter for `read<string`, which threw as the component was set up. A line comment after a dependency no
+  longer takes in the rest of the list.
+
 - An attribute's value may end in a line comment, and so may a hole whose value reads no state. What the
   compiler wrote after the value became part of the comment, so the bundler refused the module with a
   syntax error in generated code. The name that a `let=` or an `index=` declares still stands alone.

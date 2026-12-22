@@ -30,7 +30,7 @@
  */
 
 import * as ts from 'typescript7/ast';
-import { isTriviaSpace, nodeStart, nodeText, rethrowParseServerError } from './ts-parser.ts';
+import { hasParseError, isTriviaSpace, nodeStart, nodeText, rethrowParseServerError } from './ts-parser.ts';
 import type { ReactiveSources } from './dep.ts';
 import type { BodyItem, StateDecl, DerivedDecl, DeferredDecl, EffectBlock, WatchBlock, WrapperBlock } from './ast.ts';
 
@@ -51,6 +51,14 @@ import { RUNTIME_FN, LOWERABLE, LOWERABLE_WORDS } from './keyword-spec.ts';
  */
 export function splitTopLevelCommaSpans(source: string, start: number, end: number): { start: number; end: number }[]
 {
+    const text = source.slice(start, end);
+    // Only TypeScript tells a comma between type arguments from one between two comparisons. A line comment may follow an
+    // expression, and must not be part of it.
+    const parsed = /<|\/\//.test(text) ? listElements(text, start) : null;
+    if (parsed !== null)
+    {
+        return parsed;
+    }
     const spans: { start: number; end: number }[] = [];
     let depth = 0;
     let segStart = start;
@@ -93,6 +101,21 @@ export function splitTopLevelCommaSpans(source: string, start: number, end: numb
     }
     push(segStart, end);
     return spans;
+}
+
+/** The spans of the expressions in a comma list, comments beside them left out; null where TypeScript cannot read it. */
+function listElements(text: string, start: number): { start: number; end: number }[] | null
+{
+    const { sourceFile, mapPos } = parseExpressionSlice(`[${ text }]`, start - 1);
+    const statement = sourceFile.statements[0];
+    if (hasParseError(sourceFile) || statement === undefined || !ts.isExpressionStatement(statement)
+        || !ts.isParenthesizedExpression(statement.expression) || !ts.isArrayLiteralExpression(statement.expression.expression))
+    {
+        return null;
+    }
+    return statement.expression.expression.elements
+        .filter((element) => !ts.isOmittedExpression(element))
+        .map((element) => ({ start: mapPos(nodeStart(element, sourceFile)), end: mapPos(element.end) }));
 }
 
 /** Splits a comma list at TOP-LEVEL commas; the string form of {@link splitTopLevelCommaSpans}. */
