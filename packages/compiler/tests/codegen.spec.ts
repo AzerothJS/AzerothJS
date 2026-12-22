@@ -648,6 +648,18 @@ describe('generateModule - keyword options (`with { ... }` clause)', () =>
         expect(code).toContain('const active = createMemo(() => (i.id === count()), { equals: byId })');
     });
 
+    it('passes the options of a `state` that has no value, in a component and in a function', () =>
+    {
+        for (const [declaration, call] of [
+            ['state draft with { name: "draft" };', 'createSignal(undefined, { name: "draft" });'],
+            ['state draft: string | undefined with { name: "draft" };', 'createSignal<string | undefined>(undefined, { name: "draft" });']
+        ])
+        {
+            expect(gen(`component C { ${ declaration } <p>{draft}</p> }`)).toContain(`const [draft, setDraft] = ${ call }`);
+            expect(gen(`component C { function open() { ${ declaration } return draft; } <p>{open()}</p> }`)).toContain(`const [draft, setDraft] = ${ call } return draft();`);
+        }
+    });
+
     it('supports `effect (deps)` on a nested (composable) scope', () =>
     {
         const code = gen('component C { state count = 0; const r = (() => { effect (count) { log(count); } return count; })(); <p>{r}</p> }');

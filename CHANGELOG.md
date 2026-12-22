@@ -636,6 +636,9 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   brace in the markup, as in `store page = { title: <b>Hello, world</b>, count: 7 };`. They refused a
   valid module with an error about its markup or its syntax, or missed the rest of the value.
 
+- A `state` with options and no value compiles inside a function too, as in
+  `state draft with { name: 'draft' };`. It became invalid JavaScript, which the bundler refused.
+
 - A type error in a `batch`, `untrack`, `effect` or `cleanup` block inside an attribute, such as an
   event handler, now fails the build like any other in the attribute. The build's type check skipped
   those blocks: `onClick={ () => save(5) }` failed for a `save` that takes a string, and

@@ -408,7 +408,9 @@ function stateEdits(code: string, decl: StateDecl): Edit[]
         }
         return [{ ...header, end: initStart }, { start: initEnd, end: initEnd, text: ')' }];
     }
-    return [{ start: decl.start, end: decl.valueEnd, text: `const [${ decl.name }, ${ setter }] = ${ MARKER_SIGNAL }${ typeArg }();` }];
+    return decl.optionsStart !== null && decl.optionsEnd !== null
+        ? [{ start: decl.start, end: decl.optionsEnd, text: `${ header.text }undefined, ${ code.slice(decl.optionsStart, decl.optionsEnd) })` }]
+        : [{ start: decl.start, end: decl.valueEnd, text: `${ header.text });` }];
 }
 
 /** Edge edits turning a `derived`/`deferred` declaration into its marker (initializer left in place). */
