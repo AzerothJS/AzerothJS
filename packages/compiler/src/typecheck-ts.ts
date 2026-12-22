@@ -25,8 +25,9 @@
  *     so a non-function handler is a real `satisfies` failure (TS 1360).
  *
  * SOUNDNESS: only diagnostics that map to an ATTRIBUTE segment (a provided prop / handler value), a
- * handler `satisfies` (1360), or the missing-argument scaffolding before a component TAG are surfaced;
- * a diagnostic anywhere else (component body, an initializer, a child render) is dropped. Combined with an
+ * failure of the projection's own handler or ref contract (1360), or the missing-argument scaffolding
+ * before a component TAG are surfaced; a diagnostic anywhere else (component body, an initializer, a
+ * child render), an author's own `satisfies` there included, is dropped: `azeroth check` reports it. Combined with an
  * enforced-code allowlist ({@link ENFORCED_CODES}), the checker stays free of false positives.
  *
  * KNOWN FALSE NEGATIVE - children are NOT checked against a component's declared `children` type.
@@ -53,7 +54,7 @@ import type { CodeMapping } from './mapping.ts';
 import type { AzerothDiagnostic } from './diagnostics.ts';
 
 import { parseModule } from './parser.ts';
-import { generateVirtualCode, isRefTypeFailure } from './project.ts';
+import { failedContract, generateVirtualCode } from './project.ts';
 import { nativeCheckOnce, createNativeIncrementalBackend } from './native-check.ts';
 import { rethrowParseServerError } from './ts-parser.ts';
 
@@ -106,7 +107,7 @@ const COMPILER_OPTIONS: ts.CompilerOptions =
 
 /**
  * The TypeScript diagnostic codes we ENFORCE - genuine type-safety failures only:
- *   1360 Type X does not satisfy the expected type   (a bad host handler or ref value)
+ *   1360 Type X does not satisfy the expected type   (a bad host handler or ref value, or an author's own in a prop)
  *   2322 Type X is not assignable to type Y           (wrong-typed prop / on* component prop)
  *   2345 Argument of type X not assignable to param   (missing/!assignable component props)
  *   2353 Object literal may only specify known props  (a typo'd / unknown component prop)
@@ -396,17 +397,17 @@ function mapDiagnostics(diagnostics: readonly DiagnosticLike[], mapping: CodeMap
         const detail = ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ');
         const seg = mapping.segmentAt(start);
 
-        // A `satisfies` failure (1360) is one of the projection's two contracts - the event
-        // handler or the element ref - told apart by the contract's own type name
-        // (isRefTypeFailure, exported beside the decl). TypeScript reports it at the
-        // `satisfies` keyword - generated scaffolding - so anchor it to the value, the
-        // attribute segment immediately before.
-        if (diagnostic.code === 1360)
+        // A `satisfies` failure (1360) of one of the projection's two contracts - the event handler
+        // or the element ref - is reported at the `satisfies` keyword, generated scaffolding, so
+        // anchor it to the value, the attribute segment immediately before. An author's own is judged
+        // by its place, like any other code.
+        const contract = diagnostic.code === 1360 ? failedContract(detail) : null;
+        if (contract !== null)
         {
             const valueSeg = seg ?? mapping.nearestSegmentBefore(start);
             if (valueSeg !== null)
             {
-                const kind = isRefTypeFailure(detail) ? 'azeroth/ref-type' : 'azeroth/handler-type';
+                const kind = contract === 'ref' ? 'azeroth/ref-type' : 'azeroth/handler-type';
                 out.push(make(kind, detail, valueSeg.sourceStart, valueSeg.sourceEnd));
             }
             continue;

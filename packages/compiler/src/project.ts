@@ -58,6 +58,13 @@ import { nodeStart, nodeText, rethrowParseServerError } from './ts-parser.ts';
 /** Module the auto-injected runtime bindings point at (matches the compiler's codegen). */
 const RUNTIME_MODULE = 'azerothjs';
 
+/** The contracts' type names, which the decls below declare. */
+const HANDLER_TYPE_NAME = 'AzerothHandler';
+const REF_TYPE_NAME = 'AzerothRef';
+
+/** Either contract in a message, whatever its language: the type's whole name with its arguments. */
+const CONTRACT = new RegExp(`(?<![\\w$.])(${ HANDLER_TYPE_NAME }|${ REF_TYPE_NAME })<`);
+
 /**
  * `AzerothHandler<'onClick'>` encodes the handler contract: the VALUE rule (a function, or
  * null/undefined/false for "no handler" - attachEvent's exact accepted set, as GRAMMAR
@@ -68,13 +75,10 @@ const RUNTIME_MODULE = 'azerothjs';
  * encodes the handler-name rule would be two owners of it.
  */
 export const AZEROTH_HANDLER_DECL: string =
-    'type AzerothHandler<N extends string> = (N extends `on${infer E}`'
+    `type ${ HANDLER_TYPE_NAME }<N extends string> = (N extends \`on\${infer E}\``
     + ' ? (event: Lowercase<E> extends keyof GlobalEventHandlersEventMap'
     + ' ? GlobalEventHandlersEventMap[Lowercase<E>] : Event) => unknown'
     + ' : (event: Event) => unknown) | null | undefined | false;';
-
-/** The ref contract's type name; the decl below and the 1360 classifier both key on it. */
-const REF_TYPE_NAME = 'AzerothRef';
 
 /**
  * `AzerothRef<'input'>` types a host `ref` value the way {@link AZEROTH_HANDLER_DECL} types a
@@ -98,14 +102,19 @@ export const AZEROTH_REF_DECL: string =
     + ' | null | undefined | false;';
 
 /**
- * Whether a TS 1360 (`satisfies` failure) came from the REF contract rather than the handler
- * one. The projection emits exactly two `satisfies` forms, so its consumers (the build's type
- * check and azeroth-tsc) dispatch the diagnostic's label and anchor on this - keyed
- * here, beside the decl that owns the name, so they can never drift from it.
+ * Which of the two contracts the projection writes with `satisfies` a TS 1360 reports, by the
+ * type it names: a host element's event handler or its ref. Null for a `satisfies` the author
+ * wrote. The build's type check and azeroth-tsc take the diagnostic's label and anchor from this -
+ * keyed here, beside the decls that own the names, so they can never drift from them.
  */
-export function isRefTypeFailure(flattenedMessage: string): boolean
+export function failedContract(flattenedMessage: string): 'handler' | 'ref' | null
 {
-    return flattenedMessage.includes(`${ REF_TYPE_NAME }<`);
+    const named = CONTRACT.exec(flattenedMessage);
+    if (named === null)
+    {
+        return null;
+    }
+    return named[1] === REF_TYPE_NAME ? 'ref' : 'handler';
 }
 
 /** Offset fields a {@link BodyItem} can carry; shifted in bulk when re-basing a nested-scan result. */
@@ -407,7 +416,7 @@ export function generateVirtualCode(source: string): VirtualCode
             usedHandler = true;
             builder.emit('(');
             emitCode(span.start, span.end, 'attribute');
-            builder.emit(`) satisfies AzerothHandler<'${ name }'>`);
+            builder.emit(`) satisfies ${ HANDLER_TYPE_NAME }<'${ name }'>`);
             return;
         }
         // A lazy-factory prop (e.g. `fallback`) is wrapped by codegen in `() => (value)`, so the author

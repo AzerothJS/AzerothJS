@@ -492,6 +492,17 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   rest at the value before the clause. A valid clause holding markup or a reactive block, such as an
   `equals` with an `untrack { }` block, no longer fails the build with a false syntax error.
 
+- The build's type check no longer fails on a type error in a `satisfies` expression of your own
+  outside an attribute. The check covers event handlers and component props, and `azeroth check`
+  reports every other type error. Such a `satisfies` failed the build all the same where TypeScript
+  reported the value rather than a property in it. One inside an attribute still fails the build, now
+  as a prop type error at the place TypeScript reports, unless it stands between the tags of markup
+  written there, as in `fallback={ <p>{ value satisfies Row }</p> }`.
+
+- `azeroth check` and the build no longer call a failed `satisfies` of your own an event handler
+  ("Event handler must be a function"). `azeroth check` now gives TypeScript's own message where
+  TypeScript reports it; it used to point at the start of the surrounding code.
+
 - A Vite build now fails when its type check throws. The plugin skipped every module whose check
   threw and the build passed without them; on TypeScript 6, one deeply nested expression could make
   every check of the build throw, so type errors in other components shipped. The error names each

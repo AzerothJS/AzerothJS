@@ -1764,5 +1764,45 @@
  {
   "id": "probe:suggest-children-name",
   "source": "component Wrap(props: { Children?: (n: number) => unknown }) {\n    <div>x</div>\n}\ncomponent App {\n    <Wrap>{(n: number) => <p>{n}</p>}</Wrap>\n}"
+ },
+ {
+  "id": "satisfies:author-module",
+  "source": "interface Need { a: string; b: string }\ndeclare const port: { a: number };\nexport const home = port satisfies Need;\nexport component App { <p>{ String(home) }</p> }\n",
+  "fileName": "/virtual/satisfies-author-module.azeroth"
+ },
+ {
+  "id": "satisfies:author-function",
+  "source": "interface Need { a: string; b: string }\ndeclare const port: { a: number };\nexport function home() { return port satisfies Need; }\nexport component App { <p>x</p> }\n",
+  "fileName": "/virtual/satisfies-author-function.azeroth"
+ },
+ {
+  "id": "satisfies:author-component-body",
+  "source": "interface Need { a: string; b: string }\ndeclare const port: { a: number };\nexport component App { const home = port satisfies Need; <p>{ String(home) }</p> }\n",
+  "fileName": "/virtual/satisfies-author-component-body.azeroth"
+ },
+ {
+  "id": "satisfies:author-between-tags",
+  "source": "interface Need { a: string; b: string }\ndeclare const port: { a: number };\nexport component App { <p>{ String(port satisfies Need) }</p> }\n",
+  "fileName": "/virtual/satisfies-author-between-tags.azeroth"
+ },
+ {
+  "id": "satisfies:author-handler-body",
+  "source": "interface Need { a: string; b: string }\ndeclare const port: { a: number };\nexport component App { <button onClick={ () => { void (port satisfies Need); } }>x</button> }\n",
+  "fileName": "/virtual/satisfies-author-handler-body.azeroth"
+ },
+ {
+  "id": "satisfies:author-with-clause",
+  "source": "interface Need { a: string; b: string }\ndeclare const port: { a: number };\ndeclare const ok: boolean;\nexport component App { state q = 1; selector is = q with { equals: () => !(port satisfies Need) }; <p>{ String(is) }</p> }\n",
+  "fileName": "/virtual/satisfies-author-with-clause.azeroth"
+ },
+ {
+  "id": "satisfies:handler-in-value",
+  "source": "interface Need { a: string; b: string }\ndeclare const port: { a: number };\ndeclare const ok: boolean;\nexport component App { <button onClick={ ok ? { handleEvent: 1 } : null }>x</button> }\n",
+  "fileName": "/virtual/satisfies-handler-in-value.azeroth"
+ },
+ {
+  "id": "satisfies:ref-in-value",
+  "source": "interface Need { a: string; b: string }\ndeclare const port: { a: number };\ndeclare const ok: boolean;\nexport component App { <button ref={ ok ? { current: null, extra: 1 } : { current: null } }>x</button> }\n",
+  "fileName": "/virtual/satisfies-ref-in-value.azeroth"
  }
 ]

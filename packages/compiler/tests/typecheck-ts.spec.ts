@@ -12,6 +12,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, it, expect } from 'vitest';
+import { failedContract } from '../src/project.ts';
 import { createIncrementalChecker, typeCheckModuleTS } from '../src/typecheck-ts.ts';
 
 // A real path inside the compiler package so a bare `azerothjs` import resolves through the
@@ -160,6 +161,56 @@ component B {
     <button onClick={() => (read, count++)}>x</button>
 }`;
         expect(typeCheckModuleTS(source)).toHaveLength(0);
+    });
+});
+
+describe('typeCheckModuleTS - a satisfies expression an author writes', () =>
+{
+    const PRE = `interface Route { path: string }
+declare const port: { path: number };
+component Menu(props: { first: unknown }) { <p>{ String(props.first) }</p> }
+`;
+
+    it.each([
+        ['a module initializer', 'const home = port satisfies Route;\nexport component App { <p>{ String(home) }</p> }'],
+        ['a function', 'export function home() { return port satisfies Route; }\nexport component App { <p>x</p> }'],
+        ['a component body', 'export component App { const home = 5 satisfies Route; <p>{ String(home) }</p> }'],
+        ['an expression between tags', 'export component App { <p>{ String(port satisfies Route) }</p> }'],
+        ['an expression between the tags of markup in an attribute', 'export component App { <Menu first={ <p>{ String(port satisfies Route) }</p> } /> }'],
+        ['a with clause', 'export component App { state q = 1; selector is = q with { equals: () => !(port satisfies Route) }; <p>{ String(is) }</p> }']
+    ])('is left to azeroth check in %s', (_, code) =>
+    {
+        expect(typeCheckModuleTS(`${ PRE }${ code }`)).toEqual([]);
+    });
+
+    it('fails the check inside an attribute, as a prop type error where TypeScript reports it', () =>
+    {
+        for (const markup of ['<Menu first={ port satisfies Route } />', '<button onClick={ () => { void (port satisfies Route); } }>x</button>'])
+        {
+            const source = `${ PRE }export component App { ${ markup } }`;
+            const diagnostics = typeCheckModuleTS(source);
+            expect(diagnostics.map((each) => [each.code, source.slice(each.start, each.end)]), markup).toEqual([['azeroth/prop-type', 'satisfies']]);
+            expect(diagnostics[0]!.message).toContain("does not satisfy the expected type 'Route'");
+        }
+    });
+
+    it('is told from the two contracts of a host element by the type it names', () =>
+    {
+        const named = (type: string): string | null => failedContract(`Type '5' does not satisfy the expected type '${ type }'.`);
+        expect(['AzerothHandler<"onClick">', 'AzerothRef<"p", "html">'].map(named)).toEqual(['handler', 'ref']);
+        // Whatever language and quotes TypeScript words the message in.
+        expect(failedContract('Der Typ "5" erf\u00fcllt den erwarteten Typ "AzerothRef<"p", "html">" nicht.')).toBe('ref');
+        expect(failedContract('Typ 5 nevyhovuje typu AzerothHandler<"onClick">.')).toBe('handler');
+        for (const type of ['AzerothHandlerMap', 'AzerothRefMap', 'MyAzerothHandler<string>', 'MyAzerothRef<string>', 'Anchor'])
+        {
+            expect(named(type), type).toBeNull();
+        }
+    });
+
+    it('leaves the handler and ref contracts of a host element as they are', () =>
+    {
+        const source = `${ PRE }export component App { <button ref={ 5 } onClick={ 7 }>x</button> }`;
+        expect(typeCheckModuleTS(source).map((each) => [each.code, source.slice(each.start, each.end).trim()])).toEqual([['azeroth/ref-type', '5'], ['azeroth/handler-type', '7']]);
     });
 });
 

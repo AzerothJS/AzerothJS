@@ -1803,18 +1803,18 @@
   ],
   "attribute:user-satisfies-six": [
    [
-    "azeroth/handler-type",
-    174,
-    190,
-    "Event handler must be a function: Type '{}' does not satisfy the expected type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+    "azeroth/prop-type",
+    177,
+    186,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'Six'.   Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
    ]
   ],
   "attribute:user-satisfies-one": [
    [
-    "azeroth/handler-type",
-    119,
-    135,
-    "Event handler must be a function: Type '{}' does not satisfy the expected type 'One'.   Property 'a' is missing in type '{}' but required in type 'One'."
+    "azeroth/prop-type",
+    122,
+    131,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'One'.   Property 'a' is missing in type '{}' but required in type 'One'."
    ]
   ],
   "attribute:user-satisfies-wrongtype": [
@@ -1827,10 +1827,10 @@
   ],
   "attribute:handler-satisfies-one": [
    [
-    "azeroth/handler-type",
-    65,
-    89,
-    "Event handler must be a function: Type '{}' does not satisfy the expected type 'One'.   Property 'a' is missing in type '{}' but required in type 'One'."
+    "azeroth/prop-type",
+    75,
+    84,
+    "Component prop type mismatch: Type '{}' does not satisfy the expected type 'One'.   Property 'a' is missing in type '{}' but required in type 'One'."
    ]
   ],
   "attribute:map-for-record": [
@@ -2250,6 +2250,35 @@
     102,
     107,
     "Component is missing a required prop: Object literal may only specify known properties, but 'children' does not exist in type '{ Children?: ((n: number) => unknown) | undefined; }'. Did you mean to write 'Children'?"
+   ]
+  ],
+  "satisfies:author-module": [],
+  "satisfies:author-function": [],
+  "satisfies:author-component-body": [],
+  "satisfies:author-between-tags": [],
+  "satisfies:author-handler-body": [
+   [
+    "azeroth/prop-type",
+    135,
+    144,
+    "Component prop type mismatch: Type '{ a: number; }' does not satisfy the expected type 'Need'.   Property 'b' is missing in type '{ a: number; }' but required in type 'Need'."
+   ]
+  ],
+  "satisfies:author-with-clause": [],
+  "satisfies:handler-in-value": [
+   [
+    "azeroth/handler-type",
+    143,
+    173,
+    "Event handler must be a function: Type '{ handleEvent: number; } | null' does not satisfy the expected type 'AzerothHandler<\"onClick\">'.   Object literal may only specify known properties, and 'handleEvent' does not exist in type '(event: PointerEvent) => unknown'."
+   ]
+  ],
+  "satisfies:ref-in-value": [
+   [
+    "azeroth/ref-type",
+    139,
+    191,
+    "Element ref must be a callback or a createRef box: Type '{ current: null; extra: number; } | { current: null; }' does not satisfy the expected type 'AzerothRef<\"button\", \"html\">'.   Object literal may only specify known properties, and 'extra' does not exist in type '((element: HTMLButtonElement) => unknown) | { current: HTMLButtonElement | null; }'."
    ]
   ]
  }

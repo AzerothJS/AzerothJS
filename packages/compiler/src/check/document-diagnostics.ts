@@ -25,7 +25,7 @@ import { parseModule } from '../parser.ts';
 import { CompileError, parseMarkup } from '../markup-parser.ts';
 import { lintMarkup } from '../lint.ts';
 import { diagnoseModule } from '../diagnostics.ts';
-import { isRefTypeFailure, type VirtualCode } from '../project.ts';
+import { failedContract, type VirtualCode } from '../project.ts';
 import { DiagnosticSeverity, type Diagnostic, type DiagnosticSeverityValue } from './types.ts';
 import { keywordOptions } from './keyword-options.ts';
 import type { AzerothProject } from './ts-project.ts';
@@ -242,12 +242,12 @@ function typeScriptDiagnostics(ctx: DocumentContext): Diagnostic[]
         {
             continue;
         }
-        // A `satisfies` failure (TS 1360) is one of the projection's two contracts - the
-        // event handler or the element ref, told apart by isRefTypeFailure (exported beside
-        // the decls). It is reported on the generated `satisfies` keyword, which is
+        // A `satisfies` failure (TS 1360) of one of the projection's two contracts - the event
+        // handler or the element ref - is reported on the generated `satisfies` keyword, which is
         // scaffolding; anchor it to the value segment and present it under the same label the
-        // build's type check uses.
-        if (diag.code === 1360)
+        // build's type check uses. An author's own is reported like any other error.
+        const contract = diag.code === 1360 ? failedContract(ts.flattenDiagnosticMessageText(diag.messageText, '\n')) : null;
+        if (contract !== null)
         {
             const handler = ctx.virtual.mapping.segmentAt(diag.start)
                 ?? ctx.virtual.mapping.nearestSegmentBefore(diag.start);
@@ -256,7 +256,7 @@ function typeScriptDiagnostics(ctx: DocumentContext): Diagnostic[]
                 out.push({
                     range: ctx.lineIndex.rangeAt(handler.sourceStart, handler.sourceEnd),
                     severity: categoryToSeverity(diag.category),
-                    message: (isRefTypeFailure(ts.flattenDiagnosticMessageText(diag.messageText, '\n'))
+                    message: (contract === 'ref'
                         ? 'Element ref must be a callback or a createRef box: '
                         : 'Event handler must be a function: ') + ts.flattenDiagnosticMessageText(diag.messageText, '\n'),
                     code: diag.code
@@ -264,7 +264,14 @@ function typeScriptDiagnostics(ctx: DocumentContext): Diagnostic[]
             }
             continue;
         }
-        const mapped = ctx.virtual.mapping.toOriginalRange(diag.start, diag.start + diag.length);
+        let mapped = ctx.virtual.mapping.toOriginalRange(diag.start, diag.start + diag.length);
+        const holding = mapped === null && diag.code === 1360 ? ctx.virtual.mapping.segmentAt(diag.start) : null;
+        if (holding !== null)
+        {
+            // An author's `satisfies` whose value TypeScript reports whole, and the value holds markup or
+            // a reactive block, so its range runs into generated text: report the author's text it starts in.
+            mapped = { start: holding.sourceStart + (diag.start - holding.generatedStart), end: holding.sourceEnd };
+        }
         if (mapped === null)
         {
             // A component-tag props mismatch (a missing required prop, or a

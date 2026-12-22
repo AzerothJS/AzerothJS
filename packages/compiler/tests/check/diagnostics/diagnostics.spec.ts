@@ -15,9 +15,9 @@ const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtur
 const tsconfig = path.join(fixtures, 'tsconfig.json');
 
 /** Opens an in-memory `.azeroth` module in a fresh service and returns its diagnostics. */
-function diagnose(name: string, source: string)
+function diagnose(name: string, source: string, nativeDiagnostics = false)
 {
-    const service = new AzerothChecker(fixtures, tsconfig);
+    const service = new AzerothChecker(fixtures, tsconfig, { nativeDiagnostics });
     const uri = pathToFileURL(path.join(fixtures, name)).href;
     service.didChange(uri, source);
     return service.getDiagnostics(uri);
@@ -114,6 +114,49 @@ describe('diagnostics: event handler type', () =>
             'export default component Good {\n    state n = 0;\n    <button onClick={() => { n = n + 1; }}>x</button>\n}\n'
         );
         expect(diagnostics.filter((d) => d.code === 1360)).toHaveLength(0);
+    });
+});
+
+describe.each([['TypeScript 6', false], ['TypeScript 7.0', true]] as const)('diagnostics: a satisfies expression an author writes, on %s', (_engine, native) =>
+{
+    const PRE = 'interface Route { path: string }\ndeclare const port: { path: number };\n';
+
+    it.each([
+        ['a module initializer', 'export const home = port satisfies Route;\nexport component App { <p>x</p> }'],
+        ['a component body', 'export component App { const home = port satisfies Route; <p>{ String(home) }</p> }'],
+        ['an expression between tags', 'export component App { <p>{ String(port satisfies Route) }</p> }'],
+        ['an attribute', 'export component App { <p title={ String(port satisfies Route) }>x</p> }'],
+        ['a handler body', 'export component App { <button onClick={ () => { void (port satisfies Route); } }>x</button> }'],
+        ['a with clause', 'export component App { state q = 1; selector is = q with { equals: () => !(port satisfies Route) }; <p>{ String(is) }</p> }']
+    ])('is reported in %s as TypeScript words it, at the keyword', (_, code) =>
+    {
+        const source = `${ PRE }${ code }`;
+        const found = diagnose('Own.azeroth', source, native).filter((d) => d.code === 1360);
+        const line = source.split('\n').findIndex((text) => text.includes('port satisfies'));
+        const character = source.split('\n')[line]!.indexOf('satisfies');
+        expect(found.map((d) => d.range)).toEqual([{ start: { line, character }, end: { line, character: character + 'satisfies'.length } }]);
+        // The TypeScript 7.0 adapter keeps a message's first line.
+        const reasons = native ? '' : "\n  Types of property 'path' are incompatible.\n    Type 'number' is not assignable to type 'string'.";
+        expect(found[0]!.message).toBe(`Type '{ path: number; }' does not satisfy the expected type 'Route'.${ reasons }`);
+    });
+
+    it.each([
+        ['markup', 'const made = (() => <p>x</p>) satisfies HTMLElement;', "'() => HTMLElement' does not satisfy the expected type 'HTMLElement'"],
+        ['a reactive block', 'const made = (() => { untrack { void 0; } return port; }) satisfies { path: number };', "'() => { path: number; }' does not satisfy the expected type '{ path: number; }'"]
+    ])('is reported at a value TypeScript reports whole, one that was never called and holds %s', (_, declaration, message) =>
+    {
+        const source = `${ PRE }export component App { ${ declaration } <p>{ String(made) }</p> }`;
+        const found = diagnose('Whole.azeroth', source, native).filter((d) => d.code === 1360);
+        expect(found.map((d) => d.range.start)).toEqual([{ line: 2, character: source.split('\n')[2]!.indexOf('(() =>') }]);
+        expect(found[0]!.message).toContain(message);
+    });
+
+    it('leaves the handler and ref contracts of a host element their labels, over the value', () =>
+    {
+        const source = 'export component App { <button ref={ 55 } onClick={ 77 }>x</button> }';
+        const found = diagnose('Host.azeroth', source, native).filter((d) => d.code === 1360);
+        expect(found.map((d) => [d.message.split(':')[0], source.slice(d.range.start.character, d.range.end.character).trim()]))
+            .toEqual([['Element ref must be a callback or a createRef box', '55'], ['Event handler must be a function', '77']]);
     });
 });
 

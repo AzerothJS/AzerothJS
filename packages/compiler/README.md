@@ -361,6 +361,9 @@ the real TypeScript `TypeChecker`, and fails the build on a genuine type error, 
   checked against their real runtime prop types, so a `<For>` missing its required `key` (a runtime
   crash) or with a non-iterable `each` is caught.
 
+A type error anywhere else in the file, such as in a `satisfies` expression outside an attribute, does not
+fail the build; [`azeroth-tsc`](#type-checking-azeroth-tsc) reports it.
+
 Component prop checks resolve across files: props on a component **imported from another `.azeroth`
 file** are checked through TypeScript's module resolver (the import may use the explicit `.azeroth`
 extension or omit it). `on*` props on a component are typed by the receiving component, not as DOM
