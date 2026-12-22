@@ -5,7 +5,7 @@
 // warns, fullstack version skew warns, and clean setups pass.
 
 import { describe, it, expect, afterEach } from 'vitest';
-import { join } from 'node:path';
+import { join, toNamespacedPath } from 'node:path';
 import { detectProject } from '../src/detect.ts';
 import { runDoctor } from '../src/doctor.ts';
 import { makeRoot, write, cleanup, packageJson } from './fixtures.ts';
@@ -158,6 +158,62 @@ describe('spawn hazards', () =>
         const dir = root();
         project(dir, 'execFile(process.execPath, [script], { shell: true }, done);');
         expect(resultFor(runDoctor(detectProject(dir)), 'spawn hazards')?.status).toBe('warn');
+    });
+
+    const HAZARD = 'spawnSync(\'npm\', [\'run\', \'build\'], { shell: true });';
+
+    it('a fullstack project is checked in its root and in both halves, each file named with its directory', () =>
+    {
+        const dir = root();
+        write(dir, 'application/package.json', packageJson({ azerothjs: '^1.0.0' }));
+        write(dir, 'application/vite.config.ts', 'export default {}');
+        write(dir, 'server/package.json', packageJson({ '@azerothjs/http': '^1.0.0' }));
+        write(dir, 'server/src/main.ts', '');
+        const hazards = (): ReturnType<typeof resultFor> => resultFor(runDoctor(detectProject(dir)), 'spawn hazards');
+
+        expect(hazards()).toEqual({ name: 'spawn hazards', status: 'skip', detail: 'no scripts/, application/scripts/, server/scripts/ directory' });
+
+        write(dir, 'server/scripts/release.mjs', '');
+        expect(hazards()).toEqual({ name: 'spawn hazards', status: 'ok', detail: 'no shell:true spawns in server/scripts/' });
+
+        write(dir, 'server/scripts/qa.mjs', HAZARD);
+        expect(hazards()?.detail).toMatch(/^server\/scripts\/qa\.mjs: shell:true/);
+
+        for (const half of ['', 'application/'])
+        {
+            write(dir, `${ half }scripts/qa.mjs`, HAZARD);
+        }
+        expect(hazards()?.status).toBe('warn');
+        expect(hazards()?.detail).toContain('scripts/qa.mjs, application/scripts/qa.mjs, server/scripts/qa.mjs: shell:true');
+    });
+
+    it('a half on another volume is read where it is', () =>
+    {
+        const dir = root();
+        write(dir, 'application/package.json', packageJson({ azerothjs: '^1.0.0' }));
+        write(dir, 'application/vite.config.ts', 'export default {}');
+        write(dir, 'server/package.json', packageJson({ '@azerothjs/http': '^1.0.0' }));
+        write(dir, 'server/src/main.ts', '');
+        write(dir, 'server/scripts/qa.mjs', HAZARD);
+        // On Windows a path of this form shares no volume with the root, as one on another drive does not.
+        const project = detectProject(dir, { app: 'application', server: toNamespacedPath(join(dir, 'server')) });
+        expect(resultFor(runDoctor(project), 'spawn hazards')?.detail).toMatch(/server\/scripts\/qa\.mjs: shell:true/);
+    });
+
+    it('a frontend project is checked too', () =>
+    {
+        const dir = root();
+        write(dir, 'package.json', packageJson({ azerothjs: '^1.0.0' }));
+        write(dir, 'vite.config.ts', 'export default {}');
+        write(dir, 'scripts/qa.js', HAZARD);
+        expect(resultFor(runDoctor(detectProject(dir)), 'spawn hazards')?.detail).toContain('scripts/qa.js: shell:true');
+    });
+
+    it('a directory is read once where the root is one of the halves', () =>
+    {
+        const dir = root();
+        project(dir, HAZARD);
+        expect(resultFor(runDoctor(detectProject(dir)), 'spawn hazards')?.detail).toMatch(/^scripts\/build\.mjs: /);
     });
 });
 

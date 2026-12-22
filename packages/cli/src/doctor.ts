@@ -18,7 +18,7 @@
 
 import { readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 import { allDeps, readPackage, type BackendProject, type FrontendProject, type Project } from './detect.ts';
 import { resolveTool } from './plan.ts';
@@ -305,32 +305,43 @@ function stripComments(source: string): string
     return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
 }
 
-function checkSpawnHazards(dir: string): DoctorResult
+/** Reads the scripts/ directory of the project's root and of each half, each named as the root sees it. */
+function checkSpawnHazards(root: string, dirs: readonly string[]): DoctorResult
 {
-    const scriptsDir = join(dir, 'scripts');
-    let files: string[];
-    try
+    const folders = new Map([root, ...dirs].map((dir) => join(dir, 'scripts')).map((path) => [`${ relative(root, path).replaceAll('\\', '/') }/`, path]));
+    const read: string[] = [];
+    const hazardous: string[] = [];
+    for (const [folder, path] of folders)
     {
-        files = readdirSync(scriptsDir).filter((name) => name.endsWith('.mjs') || name.endsWith('.js'));
-    }
-    catch
-    {
-        return { name: 'spawn hazards', status: 'skip', detail: 'no scripts/ directory' };
-    }
-    const hazardous = files.filter((name) =>
-    {
+        let files: string[];
         try
         {
-            return SHELL_TRUE_SPAWN.test(stripComments(readFileSync(join(scriptsDir, name), 'utf8')));
+            files = readdirSync(path).filter((name) => name.endsWith('.mjs') || name.endsWith('.js'));
         }
         catch
         {
-            return false;
+            continue;
         }
-    });
+        read.push(folder);
+        hazardous.push(...files.filter((name) =>
+        {
+            try
+            {
+                return SHELL_TRUE_SPAWN.test(stripComments(readFileSync(join(path, name), 'utf8')));
+            }
+            catch
+            {
+                return false;
+            }
+        }).map((name) => `${ folder }${ name }`));
+    }
+    if (read.length === 0)
+    {
+        return { name: 'spawn hazards', status: 'skip', detail: `no ${ [...folders.keys()].join(', ') } directory` };
+    }
     if (hazardous.length === 0)
     {
-        return { name: 'spawn hazards', status: 'ok', detail: 'no shell:true spawns in project scripts' };
+        return { name: 'spawn hazards', status: 'ok', detail: `no shell:true spawns in ${ read.join(', ') }` };
     }
     return {
         name: 'spawn hazards',
@@ -369,7 +380,6 @@ export function runDoctor(project: Project): DoctorResult[]
     {
         results.push(checkStripOnlyTrap(server));
         results.push(checkTypesNode(server));
-        results.push(checkSpawnHazards(server.dir));
     }
     for (const app of apps)
     {
@@ -381,6 +391,7 @@ export function runDoctor(project: Project): DoctorResult[]
     }
     if (project.kind !== 'library' && project.kind !== 'none')
     {
+        results.push(checkSpawnHazards(project.dir, [...apps, ...servers].map(({ dir }) => dir)));
         results.push(checkDevCapability(project));
         results.push(checkDevVite(project));
     }

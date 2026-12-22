@@ -1211,6 +1211,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 - `azeroth test` ends a passing run with "all tests passed". It said "build complete".
 
+- `azeroth doctor` looks for `shell: true` spawns in the `scripts/` directory of the project's root and of
+  both halves, and names the directories it read. It looked in `server/scripts/` alone, so a fullstack
+  project with its scripts at the root was told it had none, and a frontend project got no such check.
+
 ### Security
 
 - **azeroth-tsc read and printed `.azeroth` files from outside the directory it checks.** The
