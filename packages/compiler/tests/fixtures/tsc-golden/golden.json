@@ -1,0 +1,3922 @@
+{
+ "typescript": "6.0.3",
+ "projects": {
+  "run:no-arguments": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "run:p-bare-name": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 3 file(s) (3 .azeroth, 0 .ts)."
+   ]
+  },
+  "run:p-dot-slash": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "run:p-absolute": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "run:p-folder": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "run:p-missing": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 3 file(s) (3 .azeroth, 0 .ts)."
+   ]
+  },
+  "run:p-folder-without-config": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 3 file(s) (3 .azeroth, 0 .ts)."
+   ]
+  },
+  "run:p-no-value": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 3 file(s) (3 .azeroth, 0 .ts)."
+   ]
+  },
+  "run:project-equals": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "run:folder": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "run:folder-and-p": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/main.ts(1,17): error TS2307: Cannot find module './App.azeroth' or its corresponding type declarations.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 3 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "run:from-a-subfolder": {
+   "exit": 1,
+   "findings": [
+    "Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "run:config-in-its-own-folder": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "run:config-beside-the-checked-folder": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/main.ts(1,17): error TS2307: Cannot find module './App.azeroth' or its corresponding type declarations.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 3 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "run:config-elsewhere-without-include": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 3 file(s) (3 .azeroth, 0 .ts)."
+   ]
+  },
+  "run:one-config-above-the-packages": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 2 file(s) (2 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "run:below-node-modules": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "run:unknown-flag": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "run:mistyped-flag": {
+   "exit": 1,
+   "findings": [
+    "../src/main.ts(1,17): error TS2307: Cannot find module './App.azeroth' or its corresponding type declarations.",
+    "../src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 2 file(s) (0 .azeroth, 2 .ts)."
+   ]
+  },
+  "run:missing-folder": {
+   "exit": 1,
+   "findings": [
+    "../src/main.ts(1,17): error TS2307: Cannot find module './App.azeroth' or its corresponding type declarations.",
+    "../src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 2 file(s) (0 .azeroth, 2 .ts)."
+   ]
+  },
+  "run:file-for-a-folder": {
+   "exit": 1,
+   "findings": [
+    "../src/main.ts(1,17): error TS2307: Cannot find module './App.azeroth' or its corresponding type declarations.",
+    "../src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 2 file(s) (0 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:none": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 3 file(s) (3 .azeroth, 0 .ts)."
+   ]
+  },
+  "config:none-clean": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 2 file(s) (2 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "config:none-and-no-component": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 0 file(s) (0 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "config:none-above-packages": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "config:extends": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:extends-include": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:extends-several": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:extends-package": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:extends-missing": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:extends-a-component": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "config:extends-a-missing-component": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "config:unknown-option": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:unknown-option-clean-code": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 2 file(s) (2 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "config:broken-value": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:broken-brace": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:bad-value": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:comments-and-commas": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:empty-file": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:declaration-map-alone": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "config:removed-base-url": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:removed-target": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:removed-resolution": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:deprecated-interop": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:removed-others": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "config:content-mapper": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "config:composite": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:references": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "config:reference-missing": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "config:reference-not-composite": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "config:reference-without-emit": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "config:solution": {
+   "exit": 1,
+   "findings": [
+    "app/src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 3 file(s) (3 .azeroth, 0 .ts)."
+   ]
+  },
+  "config:solution-of-two": {
+   "exit": 1,
+   "findings": [
+    "src/App.azeroth(4,11): error TS2322: Type 'number' is not assignable to type 'string'."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+   ]
+  },
+  "config:solution-nested": {
+   "exit": 1,
+   "findings": [
+    "packages/ui/src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "config:solution-reference-missing": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "config:library-and-its-user": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 2 file(s) (2 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "config:library-with-an-error": {
+   "exit": 1,
+   "findings": [
+    "ui/src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+   ]
+  },
+  "config:library-barrel-in-a-module-package": {
+   "exit": 1,
+   "findings": [
+    "web/src/Page.azeroth(4,11): error TS2322: Type 'number' is not assignable to type 'string'."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+   ]
+  },
+  "files:no-include": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "files:include-ts-pattern": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "files:include-azeroth-pattern": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 3 file(s) (3 .azeroth, 0 .ts)."
+   ]
+  },
+  "files:include-both-patterns": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "files:azeroth-pattern-from-a-base": {
+   "exit": 1,
+   "findings": [
+    "more/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 4 file(s) (4 .azeroth, 0 .ts)."
+   ]
+  },
+  "files:include-one-file": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 4 file(s) (3 .azeroth, 1 .ts)."
+   ]
+  },
+  "files:files-main": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 4 file(s) (3 .azeroth, 1 .ts)."
+   ]
+  },
+  "files:files-component": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [],
+   "throws": "Error: Could not find source file: '{dir}/src/App.azeroth'."
+  },
+  "files:files-missing": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [],
+   "throws": "Error: Could not find source file: '{dir}/src/Gone.azeroth'."
+  },
+  "files:files-empty": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "files:exclude-folder": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/old/Old.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 3 error(s) across 6 file(s) (4 .azeroth, 2 .ts)."
+   ]
+  },
+  "files:exclude-azeroth-pattern": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "files:excluded-but-imported": {
+   "exit": 1,
+   "findings": [
+    "old/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "files:outside-include": {
+   "exit": 1,
+   "findings": [
+    "stories/Card.stories.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+   ]
+  },
+  "files:forgotten-beside-the-config-folder": {
+   "exit": 1,
+   "findings": [
+    "app/Forgotten.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+   ]
+  },
+  "files:many-outside-include": {
+   "exit": 1,
+   "findings": [
+    "src/deep/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 21 file(s) (21 .azeroth, 0 .ts)."
+   ]
+  },
+  "files:dot-folder": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "files:dist-and-node-modules": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "files:nothing-matches": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "files:only-components": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+   ]
+  },
+  "files:config-dir-variable": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 5 file(s) (3 .azeroth, 2 .ts)."
+   ]
+  },
+  "files:tsx-mts-cts": {
+   "exit": 1,
+   "findings": [
+    "src/a.tsx(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/b.mts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/c.cts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 3 error(s) across 4 file(s) (1 .azeroth, 3 .ts)."
+   ]
+  },
+  "files:other-half": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 2 file(s) (1 .azeroth, 1 .ts); no type errors."
+   ]
+  },
+  "files:server-in-the-package": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "files:include-outside": {
+   "exit": 1,
+   "findings": [
+    "../shared/src/value.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/use.ts(2,14): error TS2322: Type 'number' is not assignable to type 'string'."
+   ],
+   "other": [
+    "Found 2 error(s) across 3 file(s) (1 .azeroth, 2 .ts)."
+   ]
+  },
+  "files:include-outside-pattern": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "files:outside-component-named": {
+   "exit": 1,
+   "findings": [],
+   "other": [],
+   "throws": "Error: Could not find source file: '{dir}/Out.azeroth.ts'."
+  },
+  "files:json": {
+   "exit": 1,
+   "findings": [
+    "src/Card.azeroth(4,11): error TS2322: Type 'number' is not assignable to type 'string'."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "javascript:not-asked-for": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 2 file(s) (1 .azeroth, 1 .ts); no type errors."
+   ]
+  },
+  "javascript:script-beside-the-project": {
+   "exit": 1,
+   "findings": [
+    "src/Use.azeroth(3,10): error TS2304: Cannot find name 'settings'."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "javascript:tool-config-outside-root-dir": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 2 file(s) (2 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "javascript:allowed": {
+   "exit": 1,
+   "findings": [
+    "src/asked.js(3,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/cut.js(1,18): error TS1109: Expression expected.",
+    "src/typed.js(1,17): error TS8010: Type annotations can only be used in TypeScript files."
+   ],
+   "other": [
+    "Found 3 error(s) across 5 file(s) (1 .azeroth, 4 .ts)."
+   ]
+  },
+  "javascript:checked": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 2 file(s) (1 .azeroth, 1 .ts); no type errors."
+   ]
+  },
+  "resolve:alias": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/alias.ts(1,18): error TS2307: Cannot find module '@/Card.azeroth' or its corresponding type declarations.",
+    "src/alias.ts(2,19): error TS2307: Cannot find module '@/Card' or its corresponding type declarations.",
+    "src/alias.ts(3,19): error TS2307: Cannot find module 'card' or its corresponding type declarations.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 5 error(s) across 6 file(s) (3 .azeroth, 3 .ts)."
+   ]
+  },
+  "resolve:alias-in-a-component": {
+   "exit": 1,
+   "findings": [
+    "src/App.azeroth(1,18): error TS2307: Cannot find module '@/Card.azeroth' or its corresponding type declarations."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+   ]
+  },
+  "resolve:extensionless": {
+   "exit": 1,
+   "findings": [
+    "src/App.azeroth(4,11): error TS2322: Type 'number' is not assignable to type 'string'.",
+    "src/use.ts(2,25): error TS2322: Type 'number' is not assignable to type 'string'."
+   ],
+   "other": [
+    "Found 2 error(s) across 3 file(s) (2 .azeroth, 1 .ts)."
+   ]
+  },
+  "resolve:extensionless-without-exports": {
+   "exit": 1,
+   "findings": [
+    "src/main.ts(1,23): error TS2306: File '{dir}/src/Setup.azeroth.ts' is not a module."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "resolve:real-ts-wins": {
+   "exit": 1,
+   "findings": [
+    "src/use.ts(2,23): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 3 file(s) (1 .azeroth, 2 .ts)."
+   ]
+  },
+  "resolve:missing-component": {
+   "exit": 1,
+   "findings": [
+    "src/App.azeroth(1,18): error TS2307: Cannot find module './Gone.azeroth' or its corresponding type declarations.",
+    "src/use.ts(1,18): error TS2307: Cannot find module './Gone.azeroth' or its corresponding type declarations.",
+    "src/use.ts(2,10): error TS2614: Module '\"./Card.azeroth\"' has no exported member 'nope'. Did you mean to use 'import nope from \"./Card.azeroth\"' instead?"
+   ],
+   "other": [
+    "Found 3 error(s) across 3 file(s) (2 .azeroth, 1 .ts)."
+   ]
+  },
+  "resolve:types-both-ways": {
+   "exit": 1,
+   "findings": [
+    "src/Card.azeroth(5,21): error TS2551: Property 'nme' does not exist on type 'User'. Did you mean 'name'?",
+    "src/model.ts(3,39): error TS2322: Type 'number' is not assignable to type 'string'."
+   ],
+   "other": [
+    "Found 2 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "resolve:package-component": {
+   "exit": 1,
+   "findings": [
+    "src/App.azeroth(1,17): error TS2307: Cannot find module 'kit/Kit.azeroth' or its corresponding type declarations."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "resolve:package-exports": {
+   "exit": 1,
+   "findings": [
+    "src/App.azeroth(1,17): error TS2307: Cannot find module 'kit/Kit.azeroth' or its corresponding type declarations."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "resolve:package-imports": {
+   "exit": 1,
+   "findings": [
+    "src/App.azeroth(1,18): error TS2307: Cannot find module '#ui/Card.azeroth' or its corresponding type declarations."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+   ]
+  },
+  "resolve:declaration-beside": {
+   "exit": 1,
+   "findings": [
+    "src/use.ts(2,25): error TS2322: Type 'number' is not assignable to type 'string'."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "resolve:declaration-of-the-extension-beside": {
+   "exit": 1,
+   "findings": [],
+   "other": [],
+   "throws": "Error: Could not find source file: '{dir}/src/Card.d.azeroth.ts'."
+  },
+  "resolve:shim": {
+   "exit": 1,
+   "findings": [
+    "src/use.ts(2,25): error TS2322: Type 'number' is not assignable to type 'string'."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "links:package-component": {
+   "exit": 1,
+   "findings": [
+    "apps/web/src/Page.azeroth(1,17): error TS2307: Cannot find module '@acme/ui/src/Bad.azeroth' or its corresponding type declarations.",
+    "packages/ui/src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+   ]
+  },
+  "links:package-module-loaded-once": {
+   "exit": 1,
+   "findings": [
+    "apps/web/src/Page.azeroth(1,18): error TS2307: Cannot find module '@acme/ui/src/List.azeroth' or its corresponding type declarations."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+   ]
+  },
+  "links:folder-in-src": {
+   "exit": 1,
+   "findings": [
+    "shared/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/shared/a.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 3 file(s) (2 .azeroth, 1 .ts)."
+   ]
+  },
+  "links:folder-from-outside": {
+   "exit": 1,
+   "findings": [
+    "src/outside/a.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "links:loop": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "types:global-declarations": {
+   "exit": 1,
+   "findings": [
+    "src/App.azeroth(3,17): error TS2339: Property 'close' does not exist on type '{ open(): void; }'.",
+    "src/App.azeroth(4,11): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/App.azeroth(5,47): error TS2554: Expected 0 arguments, but got 1."
+   ],
+   "other": [
+    "Found 3 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "types:broken-declaration-file": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "types:named-package": {
+   "exit": 1,
+   "findings": [
+    "src/use.ts(1,14): error TS2322: Type 'number' is not assignable to type 'string'."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (0 .azeroth, 1 .ts)."
+   ]
+  },
+  "types:unnamed-package": {
+   "exit": 1,
+   "findings": [
+    "src/use.ts(1,26): error TS2304: Cannot find name 'GLOBAL_NUMBER'."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (0 .azeroth, 1 .ts)."
+   ]
+  },
+  "types:missing-package": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "types:no-dom": {
+   "exit": 1,
+   "findings": [
+    "src/use.ts(1,18): error TS2584: Cannot find name 'document'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "types:contract-names": {
+   "exit": 1,
+   "findings": [
+    "src/use.ts(1,14): error TS2322: Type '5' is not assignable to type 'AzerothHandler<\"onClick\">'."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "types:contract-name-in-props": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "vite:installed": {
+   "exit": 1,
+   "findings": [
+    "src/App.azeroth(5,11): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "vite:installed-with-other-types": {
+   "exit": 1,
+   "findings": [
+    "src/App.azeroth(3,11): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "vite:named": {
+   "exit": 1,
+   "findings": [
+    "src/App.azeroth(3,11): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "vite:type-roots": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "vite:without-config": {
+   "exit": 1,
+   "findings": [
+    "src/App.azeroth(3,22): error TS2339: Property 'env' does not exist on type 'ImportMeta'."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "vite:not-installed": {
+   "exit": 1,
+   "findings": [
+    "src/App.azeroth(3,38): error TS2339: Property 'env' does not exist on type 'ImportMeta'."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "options:not-strict": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 2 file(s) (1 .azeroth, 1 .ts); no type errors."
+   ]
+  },
+  "options:nothing-but-strict": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/dom.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 3 error(s) across 6 file(s) (3 .azeroth, 3 .ts)."
+   ]
+  },
+  "options:old-target-without-lib": {
+   "exit": 1,
+   "findings": [
+    "src/a.ts(2,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "options:node-next": {
+   "exit": 1,
+   "findings": [
+    "src/main.ts(3,25): error TS2322: Type 'number' is not assignable to type 'string'."
+   ],
+   "other": [
+    "Found 1 error(s) across 3 file(s) (1 .azeroth, 2 .ts)."
+   ]
+  },
+  "options:node-next-commonjs": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 2 file(s) (2 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "options:node-next-module": {
+   "exit": 1,
+   "findings": [
+    "src/App.azeroth(4,11): error TS2322: Type 'number' is not assignable to type 'string'.",
+    "src/main.ts(4,28): error TS2322: Type 'number' is not assignable to type 'string'."
+   ],
+   "other": [
+    "Found 2 error(s) across 4 file(s) (2 .azeroth, 2 .ts)."
+   ]
+  },
+  "options:no-library": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 2 file(s) (1 .azeroth, 1 .ts); no type errors."
+   ]
+  },
+  "options:lib-check": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 2 file(s) (1 .azeroth, 1 .ts); no type errors."
+   ]
+  },
+  "options:unused": {
+   "exit": 1,
+   "findings": [
+    "src/App.azeroth(1,1): error TS6133: 'x' is declared but its value is never read.",
+    "src/App.azeroth(4,11): error TS6133: 'unused' is declared but its value is never read.",
+    "src/App.azeroth(5,11): error TS6133: 'count' is declared but its value is never read.",
+    "src/a.ts(1,7): error TS6133: 'unused' is declared but its value is never read."
+   ],
+   "other": [
+    "Found 4 error(s) across 3 file(s) (1 .azeroth, 2 .ts)."
+   ]
+  },
+  "options:exact-optional": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 2 file(s) (2 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "options:exact-optional-alone": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "options:verbatim": {
+   "exit": 1,
+   "findings": [
+    "src/App.azeroth(1,10): error TS1484: 'T' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.",
+    "src/App.azeroth(4,20): error TS2322: Type 'number' is not assignable to type 'string'.",
+    "src/a.ts(1,10): error TS1484: 'T' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.",
+    "src/a.ts(2,23): error TS2322: Type 'number' is not assignable to type 'string'."
+   ],
+   "other": [
+    "Found 4 error(s) across 3 file(s) (1 .azeroth, 2 .ts)."
+   ]
+  },
+  "options:isolated-declarations": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 6 file(s) (3 .azeroth, 3 .ts)."
+   ]
+  },
+  "options:declaration": {
+   "exit": 1,
+   "findings": [
+    "src/Made.azeroth(1,17): error TS4094: Property 'secret' of exported anonymous class type may not be private or protected.",
+    "src/make.ts(1,17): error TS4094: Property 'secret' of exported anonymous class type may not be private or protected."
+   ],
+   "other": [
+    "Found 2 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "options:declaration-beside-an-error": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/make.ts(1,17): error TS4094: Property 'secret' of exported anonymous class type may not be private or protected."
+   ],
+   "other": [
+    "Found 2 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "component:markup-error": {
+   "exit": 1,
+   "findings": [
+    "src/Open.azeroth(4,19): error: Mismatched closing tag: expected </p> but found </div>"
+   ],
+   "other": [
+    "Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "component:nested-markup-error": {
+   "exit": 1,
+   "findings": [
+    "src/Hole.azeroth(4,30): error: Mismatched closing tag: expected </p> but found </b>",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "component:deep-markup": {
+   "exit": 1,
+   "findings": [
+    "src/Tower.azeroth(3,2510): error: Markup nested deeper than 500 levels. This is almost always an unclosed tag; check that every element has a matching closing tag.",
+    "src/plain.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 3 file(s) (1 .azeroth, 2 .ts)."
+   ]
+  },
+  "component:warnings-only": {
+   "exit": 0,
+   "findings": [
+    "src/Warn.azeroth(4,8): warning: Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+    "src/Warn.azeroth(3,13): warning: This `effect` reads no reactive source, so it runs once and never re-runs - call it during setup, or read a `state`/`derived` to make it reactive."
+   ],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "component:lint-errors": {
+   "exit": 1,
+   "findings": [
+    "src/Lint.azeroth(3,18): error: Duplicate attribute 'class' - render modes disagree on which one wins",
+    "src/Lint.azeroth(3,28): error: 'onclick' - the on* namespace on host elements is reserved for event handlers; write 'onClick' to handle the 'click' event, or use a data-* attribute for data.",
+    "src/Lint.azeroth(3,18): error TS1117: An object literal cannot have multiple properties with the same name."
+   ],
+   "other": [
+    "Found 3 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "component:semantic-errors": {
+   "exit": 1,
+   "findings": [
+    "src/Set.azeroth(3,24): error: Unknown option 'nmae' for `state`. Allowed: equals, name.",
+    "src/Set.azeroth(5,5): error: Cannot assign to `twice`: a `derived` value is read-only. Compute it from `state`, or make `twice` a `state` if it must change.",
+    "src/Set.azeroth(6,13): error: Event handler \"onClick\" must be a function - `n++` runs at setup, not on the event. Wrap it: onClick={() => n++}.",
+    "src/Set.azeroth(5,5): error TS2588: Cannot assign to 'twice' because it is a constant.",
+    "src/Set.azeroth(6,23): error TS1360: Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ],
+   "other": [
+    "Found 5 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "component:handler-and-ref": {
+   "exit": 1,
+   "findings": [
+    "src/Host.azeroth(4,23): error TS1360: Event handler must be a function: Type 'number' does not satisfy the expected type 'AzerothHandler<\"onClick\">'.",
+    "src/Host.azeroth(4,33): error TS1360: Element ref must be a callback or a createRef box: Type '5' does not satisfy the expected type 'AzerothRef<\"button\", \"html\">'."
+   ],
+   "other": [
+    "Found 2 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "component:handler-and-ref-in-a-branch": {
+   "exit": 1,
+   "findings": [
+    "src/Host.azeroth(4,23): error TS1360: Event handler must be a function: Type '{ handleEvent: number; } | null' does not satisfy the expected type 'AzerothHandler<\"onClick\">'.\n  Object literal may only specify known properties, and 'handleEvent' does not exist in type '(event: PointerEvent) => unknown'.",
+    "src/Host.azeroth(4,62): error TS1360: Element ref must be a callback or a createRef box: Type '{ now: null; } | null' does not satisfy the expected type 'AzerothRef<\"button\", \"html\">'.\n  Object literal may only specify known properties, and 'now' does not exist in type '((element: HTMLButtonElement) => unknown) | { current: HTMLButtonElement | null; }'."
+   ],
+   "other": [
+    "Found 2 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "component:props": {
+   "exit": 1,
+   "findings": [
+    "src/Six.azeroth(6,10): error TS2345: Argument of type '{}' is not assignable to parameter of type '{ a: string; b: string; c: string; d: string; e: string; f: string; }'.\n  Type '{}' is missing the following properties from type '{ a: string; b: string; c: string; d: string; e: string; f: string; }': a, b, c, d, and 2 more.",
+    "src/Six.azeroth(7,10): error TS2345: Argument of type '{}' is not assignable to parameter of type '{ a: string; b: number; }'.\n  Type '{}' is missing the following properties from type '{ a: string; b: number; }': a, b",
+    "src/Six.azeroth(8,10): error TS2345: Argument of type '{ a: string; }' is not assignable to parameter of type '{ a: string; b: number; }'.\n  Property 'b' is missing in type '{ a: string; }' but required in type '{ a: string; b: number; }'.",
+    "src/Six.azeroth(9,20): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/Six.azeroth(10,28): error TS2353: Object literal may only specify known properties, and 'c' does not exist in type '{ a: string; b: number; }'.",
+    "src/Six.azeroth(11,20): error TS2353: Object literal may only specify known properties, and 'bb' does not exist in type '{ a: string; b: number; }'."
+   ],
+   "other": [
+    "Found 6 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "component:nothing-in-common": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "component:overloaded-callee": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 2 file(s) (1 .azeroth, 1 .ts); no type errors."
+   ]
+  },
+  "component:spread-of-a-number": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "component:kebab-names": {
+   "exit": 1,
+   "findings": [
+    "src/Card.azeroth(6,25): error TS2322: Type '\"smal\"' is not assignable to type '\"small\"'."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "component:error-behind-a-kebab-name": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "component:value-projected-twice": {
+   "exit": 1,
+   "findings": [
+    "src/Sign.azeroth(1,28): error TS2307: Cannot find module 'azerothjs' or its corresponding type declarations.",
+    "src/Sign.azeroth(5,27): error TS2304: Cannot find name 'nowhere'.",
+    "src/Sign.azeroth(5,27): error TS2304: Cannot find name 'nowhere'."
+   ],
+   "other": [
+    "Found 3 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "component:long-chain": {
+   "exit": 1,
+   "findings": [
+    "src/Deep.azeroth(5,11): error TS2322: Type '{ a: { b: { c: { d: number; }; }; }; }' is not assignable to type 'A'.\n  The types of 'a.b.c.d' are incompatible between these types.\n    Type 'number' is not assignable to type 'string'.",
+    "src/deep.ts(3,14): error TS2322: Type '{ a: { b: { c: { d: number; }; }; }; }' is not assignable to type 'A'.\n  The types of 'a.b.c.d' are incompatible between these types.\n    Type 'number' is not assignable to type 'string'."
+   ],
+   "other": [
+    "Found 2 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "component:overload": {
+   "exit": 1,
+   "findings": [
+    "src/Pick.azeroth(6,10): error TS2345: Argument of type 'boolean' is not assignable to parameter of type 'string'."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "component:satisfies": {
+   "exit": 1,
+   "findings": [
+    "src/Sat.azeroth(2,16): error TS1360: Type '{}' does not satisfy the expected type 'Six'.\n  Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more.",
+    "src/Sat.azeroth(3,15): error TS2322: Type 'number' is not assignable to type 'string'."
+   ],
+   "other": [
+    "Found 2 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "component:syntax": {
+   "exit": 1,
+   "findings": [
+    "src/Cut.azeroth(3,20): error TS1109: Expression expected.",
+    "src/cut.ts(1,23): error TS1109: Expression expected."
+   ],
+   "other": [
+    "Found 2 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "component:unterminated-comment": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "component:unterminated-template": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "component:unclosed-brace": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "component:two-scripts": {
+   "exit": 1,
+   "findings": [
+    "src/A.azeroth(1,11): error TS2393: Duplicate function implementation.",
+    "src/A.azeroth(3,23): error TS1360: Event handler must be a function: Type '5' does not satisfy the expected type 'AzerothHandler<\"onClick\">'.",
+    "src/B.azeroth(1,11): error TS2393: Duplicate function implementation.",
+    "src/B.azeroth(3,23): error TS1360: Event handler must be a function: Type '6' does not satisfy the expected type 'AzerothHandler<\"onClick\">'."
+   ],
+   "other": [
+    "Found 4 error(s) across 2 file(s) (2 .azeroth, 0 .ts)."
+   ]
+  },
+  "component:empty-files": {
+   "exit": 1,
+   "findings": [
+    "src/use.ts(1,24): error TS2306: File '{dir}/src/Empty.azeroth.ts' is not a module."
+   ],
+   "other": [
+    "Found 1 error(s) across 3 file(s) (2 .azeroth, 1 .ts)."
+   ]
+  },
+  "component:style-section": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors."
+   ]
+  },
+  "canary:azerothjs": {
+   "exit": 1,
+   "findings": [
+    "src/List.azeroth(5,23): error: A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state.",
+    "src/List.azeroth(5,5): error: `<For>` needs a `key`: it tracks rows by key across updates, and without one the page renders on the server and then throws as soon as it mounts. Add `key={(item) => item.id}` - any expression that is unique and stable per row.",
+    "src/List.azeroth(4,11): error TS2322: Type 'HTMLElement' is not assignable to type 'string'.",
+    "src/List.azeroth(5,6): error TS2345: Argument of type '{ each: number[]; children: (item: () => number, index: () => number) => HTMLElement; }' is not assignable to parameter of type 'ForProps<number>'.\n  Property 'key' is missing in type '{ each: number[]; children: (item: () => number, index: () => number) => HTMLElement; }' but required in type 'ForProps<number>'.",
+    "src/List.azeroth(5,40): error TS2349: This expression is not callable.\n  Type 'Number' has no call signatures."
+   ],
+   "other": [
+    "Found 5 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "canary:lib-dom": {
+   "exit": 1,
+   "findings": [
+    "src/Dom.azeroth(3,23): error TS1360: Event handler must be a function: Type '(e: KeyboardEvent) => string' does not satisfy the expected type 'AzerothHandler<\"onClick\">'.\n  Type '(e: KeyboardEvent) => string' is not assignable to type '(event: PointerEvent) => unknown'.\n    Types of parameters 'e' and 'event' are incompatible.\n      Type 'PointerEvent' is missing the following properties from type 'KeyboardEvent': charCode, code, isComposing, key, and 8 more."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "text:byte-order-mark": {
+   "exit": 1,
+   "findings": [
+    "src/Mark.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/mark.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "text:crlf": {
+   "exit": 1,
+   "findings": [
+    "src/Crlf.azeroth(2,14): error TS2322: Type 'number' is not assignable to type 'string'.",
+    "src/Crlf.azeroth(3,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/x.ts(2,14): error TS2322: Type 'number' is not assignable to type 'string'."
+   ],
+   "other": [
+    "Found 3 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "text:carriage-return": {
+   "exit": 1,
+   "findings": [
+    "src/Cr.azeroth(1,27): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/cr.ts(2,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "text:line-separator": {
+   "exit": 1,
+   "findings": [
+    "src/Ls.azeroth(1,27): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/ls.ts(2,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "text:utf-16": {
+   "exit": 1,
+   "findings": [
+    "src/Wide.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/wide.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "text:astral": {
+   "exit": 1,
+   "findings": [
+    "src/Party.azeroth(1,37): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/party.ts(1,37): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  },
+  "text:lone-surrogate": {
+   "exit": 1,
+   "findings": [
+    "src/Half.azeroth(1,14): error TS2322: Type '\"\ud800\"' is not assignable to type '\"a\"'."
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "names:route-parameters": {
+   "exit": 1,
+   "findings": [
+    "src/routes/(shop)/index.page.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/routes/100%.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/routes/[id].page.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/routes/a b.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/routes/c#.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/routes/\u06a9\u0627\u0631\u062a.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 6 error(s) across 6 file(s) (6 .azeroth, 0 .ts)."
+   ]
+  },
+  "names:declaration-like": {
+   "exit": 0,
+   "findings": [],
+   "other": [
+    "Checked 2 file(s) (1 .azeroth, 1 .ts); no type errors."
+   ]
+  },
+  "names:declaration-in-the-middle": {
+   "exit": 1,
+   "findings": [
+    "src/Bad.d.x.azeroth(3,19): error: Mismatched closing tag: expected </p> but found </div>"
+   ],
+   "other": [
+    "Found 1 error(s) across 1 file(s) (1 .azeroth, 0 .ts)."
+   ]
+  },
+  "names:real-twin": {
+   "exit": 1,
+   "findings": [
+    "src/Card.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/Card.azeroth.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/Card.azeroth.ts(7,32): error TS2307: Cannot find module 'azerothjs' or its corresponding type declarations.",
+    "src/use.ts(1,10): error TS2614: Module '\"./Card.azeroth\"' has no exported member 'real'. Did you mean to use 'import real from \"./Card.azeroth\"' instead?"
+   ],
+   "other": [
+    "Found 4 error(s) across 3 file(s) (1 .azeroth, 2 .ts)."
+   ]
+  },
+  "names:minified": {
+   "exit": 1,
+   "findings": [
+    "src/Card.min.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+    "src/lib.min.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'."
+   ],
+   "other": [
+    "Found 2 error(s) across 2 file(s) (1 .azeroth, 1 .ts)."
+   ]
+  }
+ },
+ "modules": {
+  "spec:0": [
+   "App.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,22) error Event handler"
+  ],
+  "spec:1": [
+   "App.azeroth(2,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:2": [],
+  "spec:3": [],
+  "spec:4": [
+   "App.azeroth(1,57) error Event handler"
+  ],
+  "spec:5": [
+   "App.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:6": [
+   "App.azeroth(4,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:7": [
+   "App.azeroth(4,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,22) error Event handler"
+  ],
+  "spec:8": [
+   "App.azeroth(2,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(2,22) error Event handler"
+  ],
+  "spec:9": [
+   "App.azeroth(2,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:10": [
+   "App.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,22) error Event handler",
+   "App.azeroth(7,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:11": [
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:12": [
+   "App.azeroth(4,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,29) error TypeScript"
+  ],
+  "spec:13": [
+   "App.azeroth(2,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,12) error TypeScript",
+   "App.azeroth(5,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:14": [
+   "App.azeroth(2,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(6,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:15": [
+   "App.azeroth(2,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "spec:16": [
+   "App.azeroth(2,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(6,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:17": [
+   "App.azeroth(2,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,12) error TypeScript",
+   "App.azeroth(5,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:18": [
+   "App.azeroth(10,26) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(8,22) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(9,12) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:19": [
+   "App.azeroth(4,25) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:20": [
+   "App.azeroth(4,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,27) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(6,12) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(6,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,26) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:21": [
+   "App.azeroth(2,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(2,40) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(6,23) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:22": [
+   "App.azeroth(2,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(2,40) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(6,12) error TypeScript",
+   "App.azeroth(6,23) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(6,24) error TypeScript"
+  ],
+  "spec:23": [
+   "child.azeroth(2,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "parent.azeroth(3,12) error TypeScript",
+   "parent.azeroth(3,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:24": [
+   "child.azeroth(2,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "parent.azeroth(4,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:25": [
+   "child.azeroth(2,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "parent.azeroth(3,12) error TypeScript",
+   "parent.azeroth(3,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:26": [
+   "parent.azeroth(1,23) error TypeScript",
+   "parent.azeroth(3,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:27": [
+   "App.azeroth(1,43) error `<For>` needs a `key`: it tracks rows by key across updates, and without one the page renders on the server and then throws as soon as it mounts. Add `key={(item) => item.id}` - any expression that is unique and stable per row.",
+   "App.azeroth(1,44) error TypeScript",
+   "App.azeroth(1,53) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(1,60) error A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state.",
+   "App.azeroth(1,60) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:28": [
+   "App.azeroth(3,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,33) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,57) error A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state.",
+   "App.azeroth(3,57) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:29": [
+   "App.azeroth(2,11) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(6,15) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(6,29) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(6,53) error A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state.",
+   "App.azeroth(6,53) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:30": [],
+  "spec:31": [
+   "App.azeroth(1,43) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:32": [
+   "App.azeroth(2,10) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:33": [],
+  "spec:34": [
+   "App.azeroth(6,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(6,23) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:35": [],
+  "spec:36": [
+   "App.azeroth(2,10) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "spec:37": [
+   "App.azeroth(2,10) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "spec:38": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "spec:39": [
+   "app.azeroth(3,6) error TypeScript",
+   "card.azeroth(2,10) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:40": [
+   "App.azeroth(2,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:41": [],
+  "spec:42": [
+   "App.azeroth(2,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:43": [],
+  "spec:44": [],
+  "spec:45": [
+   "App.azeroth(2,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,12) error TypeScript"
+  ],
+  "spec:46": [
+   "App.azeroth(5,12) error TypeScript"
+  ],
+  "spec:47": [
+   "App.azeroth(5,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:48": [
+   "App.azeroth(1,31) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(1,38) error TypeScript"
+  ],
+  "spec:49": [
+   "App.azeroth(5,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "spec:50": [
+   "__typecheck_probe__.azeroth(3,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__typecheck_probe__.azeroth(3,30) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__typecheck_probe__.azeroth(3,49) error A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state.",
+   "__typecheck_probe__.azeroth(3,49) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:51": [
+   "__typecheck_probe__.azeroth(3,10) error TypeScript",
+   "__typecheck_probe__.azeroth(3,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__typecheck_probe__.azeroth(3,26) error A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state.",
+   "__typecheck_probe__.azeroth(3,26) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__typecheck_probe__.azeroth(3,9) error `<For>` needs a `key`: it tracks rows by key across updates, and without one the page renders on the server and then throws as soon as it mounts. Add `key={(item) => item.id}` - any expression that is unique and stable per row."
+  ],
+  "spec:52": [
+   "__typecheck_probe__.azeroth(2,14) error TypeScript",
+   "__typecheck_probe__.azeroth(2,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__typecheck_probe__.azeroth(2,20) error TypeScript",
+   "__typecheck_probe__.azeroth(2,27) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__typecheck_probe__.azeroth(2,46) error A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state.",
+   "__typecheck_probe__.azeroth(2,46) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:53": [
+   "__typecheck_probe__.azeroth(2,6) error TypeScript"
+  ],
+  "spec:54": [
+   "__typecheck_probe__.azeroth(3,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__typecheck_probe__.azeroth(3,30) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:55": [
+   "__typecheck_probe__.azeroth(3,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__typecheck_probe__.azeroth(3,21) error TypeScript",
+   "__typecheck_probe__.azeroth(3,30) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:56": [
+   "__typecheck_probe__.azeroth(1,11) error TypeScript",
+   "__typecheck_probe__.azeroth(2,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__typecheck_probe__.azeroth(5,15) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__typecheck_probe__.azeroth(5,5) error A <For> row must be exactly one host element - this row has no element to render. The list reconciler moves rows by element identity, so wrap the row in an element (`<li>`, `<div>`, `<g>` inside SVG) and put the control flow inside it.",
+   "__typecheck_probe__.azeroth(5,5) error `<For>` needs a `key`: it tracks rows by key across updates, and without one the page renders on the server and then throws as soon as it mounts. Add `key={(item) => item.id}` - any expression that is unique and stable per row."
+  ],
+  "spec:57": [
+   "App.azeroth(2,14) error TypeScript",
+   "App.azeroth(2,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(2,20) error TypeScript",
+   "App.azeroth(2,27) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(2,46) error A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state.",
+   "App.azeroth(2,46) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:58": [
+   "App.azeroth(3,13) error Event handler \"onClick\" must be a function - `makeHandler()` runs at setup, not on the event. Wrap it: onClick={() => makeHandler()}.",
+   "App.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:59": [
+   "App.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,22) error Event handler"
+  ],
+  "spec:60": [
+   "App.azeroth(2,40) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,29) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:61": [
+   "App.azeroth(2,40) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,23) error TypeScript",
+   "App.azeroth(3,29) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:62": [
+   "App.azeroth(2,40) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,18) error TypeScript"
+  ],
+  "spec:63": [
+   "App.azeroth(2,43) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,28) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,32) error TypeScript",
+   "App.azeroth(3,39) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:64": [
+   "App.azeroth(3,29) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:65": [
+   "App.azeroth(3,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,32) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:66": [
+   "App.azeroth(2,10) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:67": [
+   "App.azeroth(2,10) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:68": [
+   "App.azeroth(1,48) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(1,49) error Event handler"
+  ],
+  "spec:69": [
+   "App.azeroth(2,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,12) error TypeScript",
+   "App.azeroth(5,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:70": [
+   "App.azeroth(1,48) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(1,49) error Event handler",
+   "App.azeroth(1,50) error TypeScript"
+  ],
+  "spec:71": [
+   "App.azeroth(1,40) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:72": [
+   "App.azeroth(1,26) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(1,27) error Element ref"
+  ],
+  "spec:73": [
+   "App.azeroth(1,27) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:74": [
+   "App.azeroth(1,27) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(1,28) error Element ref"
+  ],
+  "spec:75": [
+   "App.azeroth(1,43) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:76": [
+   "App.azeroth(1,33) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(1,72) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:77": [
+   "App.azeroth(1,34) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(1,73) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:78": [
+   "App.azeroth(1,42) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(1,81) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:79": [
+   "App.azeroth(1,44) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:80": [
+   "App.azeroth(1,40) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:81": [
+   "App.azeroth(1,123) error TypeScript",
+   "App.azeroth(1,133) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(1,149) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(1,213) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(1,25) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:82": [
+   "App.azeroth(1,23) error Event handler \"onClick\" must be a function - `() => <a ref={(e: HTMLAnchorElement) => e}>label</a>` runs at setup, not on the event. Wrap it: onClick={() => () => <a ref={(e: HTMLAnchorElement) => e}>label</a>}.",
+   "App.azeroth(1,31) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:83": [
+   "App.azeroth(1,29) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:84": [
+   "App.azeroth(1,29) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(1,30) error Element ref"
+  ],
+  "spec:85": [
+   "App.azeroth(1,35) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:86": [
+   "App.azeroth(1,68) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:87": [
+   "App.azeroth(1,48) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:88": [
+   "App.azeroth(1,30) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:89": [
+   "App.azeroth(1,24) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:90": [],
+  "spec:91": [],
+  "spec:92": [
+   "App.azeroth(1,87) error Element ref"
+  ],
+  "spec:93": [
+   "App.azeroth(1,26) error Element ref"
+  ],
+  "spec:94": [
+   "App.azeroth(1,33) error Event handler"
+  ],
+  "spec:95": [],
+  "spec:96": [
+   "App.azeroth(14,20) error TypeScript"
+  ],
+  "spec:97": [],
+  "spec:98": [
+   "App.azeroth(11,76) error TypeScript"
+  ],
+  "spec:99": [],
+  "spec:100": [],
+  "spec:101": [
+   "App.azeroth(1,15) error `state x` is missing its terminating `;`, so everything after the value - including the component's return markup - was absorbed into it and is lost. Add a semicolon after the value."
+  ],
+  "spec:102": [
+   "App.azeroth(1,31) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:109": [],
+  "spec:110": [],
+  "spec:111": [
+   "app.azeroth(3,24) error TypeScript"
+  ],
+  "spec:112": [],
+  "spec:113": [
+   "user-profile.azeroth(12,28) error TypeScript",
+   "user-profile.azeroth(3,27) error TypeScript"
+  ],
+  "spec:114": [
+   "todo-page.azeroth(11,39) error TypeScript"
+  ],
+  "tracked:packages/compiler/examples/AsyncUsernameForm.azeroth": [],
+  "tracked:packages/compiler/examples/FormControls.azeroth": [],
+  "tracked:packages/compiler/examples/Showcase.azeroth": [
+   "Showcase.azeroth(99,35) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Showcase.azeroth(99,51) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Showcase.azeroth(99,69) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "tracked:packages/compiler/examples/SignInForm.azeroth": [],
+  "tracked:packages/compiler/examples/SignUpForm.azeroth": [],
+  "tracked:packages/compiler/examples/TeamMembersForm.azeroth": [
+   "TeamMembersForm.azeroth(39,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "TeamMembersForm.azeroth(42,58) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "TeamMembersForm.azeroth(43,32) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "TeamMembersForm.azeroth(43,87) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "TeamMembersForm.azeroth(45,72) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "TeamMembersForm.azeroth(46,32) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "TeamMembersForm.azeroth(46,88) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "tracked:packages/compiler/tests/browser/Inventory.azeroth": [
+   "Inventory.azeroth(10,36) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(10,90) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(16,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(16,29) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(16,42) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(17,110) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(17,28) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(17,56) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(38,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(39,43) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(47,37) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(47,41) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(5,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(5,52) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "tracked:packages/compiler/tests/browser/Parcel.azeroth": [
+   "Parcel.azeroth(8,23) error TypeScript",
+   "Parcel.azeroth(8,35) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "tracked:packages/compiler/tests/check/fixtures/app/Widget.azeroth": [
+   "Widget.azeroth(1,28) error TypeScript"
+  ],
+  "tracked:packages/compiler/tests/check/fixtures/broken/Broken.azeroth": [
+   "Broken.azeroth(3,11) error TypeScript"
+  ],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/App.azeroth": [
+   "App.azeroth(5,24) error TypeScript"
+  ],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/about.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/forbidden.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/fresh.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/guarded.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/home.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/item.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/missing.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/read.azeroth": [],
+  "tracked:packages/kit/tests/fixtures/dev-app/src/pages/sign.azeroth": [],
+  "planted-tracked:packages/compiler/examples/AsyncUsernameForm.azeroth": [
+   "AsyncUsernameForm.azeroth(56,37) error TypeScript"
+  ],
+  "planted-tracked:packages/compiler/examples/FormControls.azeroth": [
+   "FormControls.azeroth(97,37) error TypeScript"
+  ],
+  "planted-tracked:packages/compiler/examples/Showcase.azeroth": [
+   "Showcase.azeroth(106,37) error TypeScript",
+   "Showcase.azeroth(99,35) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Showcase.azeroth(99,51) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Showcase.azeroth(99,69) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "planted-tracked:packages/compiler/examples/SignInForm.azeroth": [
+   "SignInForm.azeroth(73,37) error TypeScript"
+  ],
+  "planted-tracked:packages/compiler/examples/SignUpForm.azeroth": [
+   "SignUpForm.azeroth(68,37) error TypeScript"
+  ],
+  "planted-tracked:packages/compiler/examples/TeamMembersForm.azeroth": [
+   "TeamMembersForm.azeroth(39,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "TeamMembersForm.azeroth(42,58) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "TeamMembersForm.azeroth(43,32) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "TeamMembersForm.azeroth(43,87) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "TeamMembersForm.azeroth(45,72) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "TeamMembersForm.azeroth(46,32) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "TeamMembersForm.azeroth(46,88) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "TeamMembersForm.azeroth(59,37) error TypeScript"
+  ],
+  "planted-tracked:packages/compiler/tests/browser/Inventory.azeroth": [
+   "Inventory.azeroth(10,36) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(10,90) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(16,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(16,29) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(16,42) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(17,110) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(17,28) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(17,56) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(38,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(39,43) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(47,37) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(47,41) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(5,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(5,52) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "Inventory.azeroth(51,37) error TypeScript"
+  ],
+  "planted-tracked:packages/compiler/tests/browser/Parcel.azeroth": [
+   "Parcel.azeroth(11,37) error TypeScript",
+   "Parcel.azeroth(8,23) error TypeScript",
+   "Parcel.azeroth(8,35) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "planted-tracked:packages/compiler/tests/check/fixtures/app/Widget.azeroth": [
+   "Widget.azeroth(1,28) error TypeScript",
+   "Widget.azeroth(10,37) error TypeScript"
+  ],
+  "planted-tracked:packages/compiler/tests/check/fixtures/broken/Broken.azeroth": [
+   "Broken.azeroth(3,11) error TypeScript",
+   "Broken.azeroth(7,37) error TypeScript"
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/App.azeroth": [
+   "App.azeroth(26,37) error TypeScript",
+   "App.azeroth(5,24) error TypeScript"
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/about.azeroth": [
+   "about.azeroth(6,37) error TypeScript"
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/forbidden.azeroth": [
+   "forbidden.azeroth(6,37) error TypeScript"
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/fresh.azeroth": [
+   "fresh.azeroth(10,37) error TypeScript"
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/guarded.azeroth": [
+   "guarded.azeroth(6,37) error TypeScript"
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/home.azeroth": [
+   "home.azeroth(6,37) error TypeScript"
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/item.azeroth": [
+   "item.azeroth(10,37) error TypeScript"
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/missing.azeroth": [
+   "missing.azeroth(6,37) error TypeScript"
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/read.azeroth": [
+   "read.azeroth(6,37) error TypeScript"
+  ],
+  "planted-tracked:packages/kit/tests/fixtures/dev-app/src/pages/sign.azeroth": [
+   "sign.azeroth(16,37) error TypeScript"
+  ],
+  "probe:missing-1-of-1": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "probe:missing-2-of-2": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "probe:missing-3-of-3": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "probe:missing-4-of-4": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "probe:missing-5-of-5": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "probe:missing-6-of-6": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "probe:missing-8-of-8": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "probe:missing-5-of-6-one-given": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "probe:missing-4-of-6-two-given": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "probe:missing-5-children-given": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "probe:missing-5-interface": [
+   "App.azeroth(6,6) error TypeScript"
+  ],
+  "probe:missing-5-generic": [
+   "App.azeroth(6,6) error TypeScript"
+  ],
+  "probe:missing-5-cross-file": [
+   "app.azeroth(3,6) error TypeScript"
+  ],
+  "probe:missing-5-plus-wrong": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:missing-for-key-each": [
+   "__parity_probe__.azeroth(2,10) error TypeScript",
+   "__parity_probe__.azeroth(2,14) error A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state.",
+   "__parity_probe__.azeroth(2,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__parity_probe__.azeroth(2,15) error TypeScript",
+   "__parity_probe__.azeroth(2,9) error `<For>` needs a `key`: it tracks rows by key across updates, and without one the page renders on the server and then throws as soon as it mounts. Add `key={(item) => item.id}` - any expression that is unique and stable per row."
+  ],
+  "probe:missing-show-when-fallback": [
+   "__parity_probe__.azeroth(2,11) error TypeScript",
+   "__parity_probe__.azeroth(2,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:excess-unrelated": [
+   "App.azeroth(5,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,21) error TypeScript",
+   "App.azeroth(5,27) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:excess-typo": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:excess-typo-optional": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:excess-typo-case": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:excess-on-weak": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,13) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:union-far": [
+   "App.azeroth(5,11) error TypeScript"
+  ],
+  "probe:union-near": [
+   "App.azeroth(5,11) error TypeScript"
+  ],
+  "probe:union-near-expr": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:union-number": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:nested-object": [
+   "App.azeroth(5,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,19) error TypeScript"
+  ],
+  "probe:nested-array": [
+   "App.azeroth(5,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,19) error TypeScript"
+  ],
+  "probe:nested-return": [
+   "App.azeroth(5,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,25) error TypeScript"
+  ],
+  "probe:nested-callback-param": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:nested-deep": [
+   "App.azeroth(5,15) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,27) error TypeScript"
+  ],
+  "probe:mismatch-null": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:mismatch-undefined-optional": [
+   "App.azeroth(5,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:mismatch-promise": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:mismatch-two-props": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,17) error TypeScript"
+  ],
+  "probe:overload-module-fn": [
+   "App.azeroth(5,12) error TypeScript",
+   "App.azeroth(5,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:overload-handler-prop": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:handler-wrong-signature": [
+   "App.azeroth(2,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(2,22) error Event handler"
+  ],
+  "probe:handler-string": [
+   "App.azeroth(2,13) error 'onClick' expects a function handler (or null/undefined/false for none); got string."
+  ],
+  "probe:handler-object": [
+   "App.azeroth(2,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(2,23) error TypeScript"
+  ],
+  "probe:handler-unknown-event": [
+   "App.azeroth(2,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:handler-custom-event-typed": [
+   "App.azeroth(2,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(2,17) error Event handler"
+  ],
+  "probe:ref-wrong-box": [
+   "App.azeroth(3,19) error Element ref"
+  ],
+  "probe:ref-number": [
+   "App.azeroth(2,16) error Element ref"
+  ],
+  "probe:ref-and-handler": [
+   "App.azeroth(2,18) error Element ref",
+   "App.azeroth(2,32) error Event handler"
+  ],
+  "probe:grammar-await-nonasync": [
+   "App.azeroth(2,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(2,30) error TypeScript"
+  ],
+  "probe:grammar-break-outside": [
+   "App.azeroth(2,23) error TypeScript"
+  ],
+  "probe:grammar-octal-literal": [
+   "App.azeroth(2,15) error TypeScript",
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:grammar-octal-escape": [
+   "App.azeroth(2,16) error TypeScript",
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:grammar-delete-identifier": [
+   "App.azeroth(3,28) error TypeScript"
+  ],
+  "probe:grammar-with": [
+   "App.azeroth(3,23) error TypeScript"
+  ],
+  "probe:grammar-return-module": [
+   "App.azeroth(1,1) error TypeScript"
+  ],
+  "probe:grammar-reserved-yield": [
+   "App.azeroth(2,11) error TypeScript"
+  ],
+  "probe:grammar-let-redeclare": [
+   "App.azeroth(2,9) error TypeScript",
+   "App.azeroth(3,9) error TypeScript",
+   "App.azeroth(4,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:grammar-import-assert": [
+   "App.azeroth(1,18) error TypeScript",
+   "App.azeroth(1,32) error TypeScript",
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:grammar-import-with": [
+   "App.azeroth(1,18) error TypeScript",
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:grammar-module-keyword": [
+   "App.azeroth(1,8) error TypeScript",
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:grammar-namespace": [
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:grammar-label-dup": [
+   "App.azeroth(2,26) error TypeScript"
+  ],
+  "probe:grammar-unterminated-template": [],
+  "probe:grammar-unterminated-regex": [
+   "App.azeroth(2,15) error TypeScript"
+  ],
+  "probe:grammar-jsdoc-function-type": [
+   "App.azeroth(2,14) error TypeScript"
+  ],
+  "probe:grammar-jsdoc-nullable": [
+   "App.azeroth(2,14) error TypeScript",
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:grammar-u2028-regex": [
+   "App.azeroth(1,11) error TypeScript",
+   "App.azeroth(2,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(2,22) error Event handler",
+   "App.azeroth(2,28) error TypeScript",
+   "App.azeroth(2,31) error TypeScript",
+   "App.azeroth(2,32) error TypeScript",
+   "App.azeroth(2,33) error TypeScript"
+  ],
+  "probe:grammar-u2028-string": [
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:grammar-accessor-field": [
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:grammar-decorator": [
+   "App.azeroth(4,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:grammar-enum": [
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:pos-persian-handler": [
+   "App.azeroth(3,5) error A component renders exactly one top-level markup region, and only the last one is returned - this region would be silently discarded. Wrap sibling roots in a fragment (<>...</>) or a single host element.",
+   "App.azeroth(4,22) error Event handler"
+  ],
+  "probe:pos-emoji-prop": [
+   "App.azeroth(5,5) error A component renders exactly one top-level markup region, and only the last one is returned - this region would be silently discarded. Wrap sibling roots in a fragment (<>...</>) or a single host element.",
+   "App.azeroth(6,11) error TypeScript",
+   "App.azeroth(6,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:pos-emoji-missing": [
+   "App.azeroth(5,5) error A component renders exactly one top-level markup region, and only the last one is returned - this region would be silently discarded. Wrap sibling roots in a fragment (<>...</>) or a single host element.",
+   "App.azeroth(6,6) error TypeScript"
+  ],
+  "probe:pos-combining": [
+   "App.azeroth(5,5) error A component renders exactly one top-level markup region, and only the last one is returned - this region would be silently discarded. Wrap sibling roots in a fragment (<>...</>) or a single host element.",
+   "App.azeroth(6,11) error TypeScript",
+   "App.azeroth(6,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:pos-crlf": [
+   "App.azeroth(3,5) error A component renders exactly one top-level markup region, and only the last one is returned - this region would be silently discarded. Wrap sibling roots in a fragment (<>...</>) or a single host element.",
+   "App.azeroth(4,22) error Event handler"
+  ],
+  "probe:pos-tabs": [
+   "App.azeroth(3,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,19) error Event handler"
+  ],
+  "probe:pos-persian-attr": [
+   "App.azeroth(5,24) error TypeScript",
+   "App.azeroth(5,30) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:text-bom-mid": [
+   "App.azeroth(4,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,22) error Event handler",
+   "App.azeroth(4,29) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:text-ffff-markup": [
+   "App.azeroth(3,5) error A component renders exactly one top-level markup region, and only the last one is returned - this region would be silently discarded. Wrap sibling roots in a fragment (<>...</>) or a single host element.",
+   "App.azeroth(4,22) error Event handler"
+  ],
+  "probe:lib-dom-event-type": [
+   "App.azeroth(2,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:lib-dom-element-map": [
+   "App.azeroth(2,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:lib-esnext-api": [
+   "App.azeroth(4,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:lib-dom-attr": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:esm-default-cjs": [
+   "__parity_probe__.azeroth(1,18) error TypeScript",
+   "__parity_probe__.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:builtin-for-each-number": [
+   "__parity_probe__.azeroth(2,14) error TypeScript",
+   "__parity_probe__.azeroth(2,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__parity_probe__.azeroth(2,20) error TypeScript",
+   "__parity_probe__.azeroth(2,27) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__parity_probe__.azeroth(2,46) error A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state.",
+   "__parity_probe__.azeroth(2,46) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:builtin-show-ok": [
+   "__parity_probe__.azeroth(3,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:builtin-match-switch": [
+   "__parity_probe__.azeroth(3,25) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:builtin-errorboundary-bad": [
+   "__parity_probe__.azeroth(3,29) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:builtin-suspense": [
+   "__parity_probe__.azeroth(3,24) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__parity_probe__.azeroth(3,6) error TypeScript"
+  ],
+  "probe:builtin-for-key-wrong": [
+   "__parity_probe__.azeroth(3,14) error TypeScript",
+   "__parity_probe__.azeroth(3,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__parity_probe__.azeroth(3,30) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__parity_probe__.azeroth(3,60) error A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state.",
+   "__parity_probe__.azeroth(3,60) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__parity_probe__.azeroth(3,61) error TypeScript"
+  ],
+  "probe:builtin-resource": [
+   "__parity_probe__.azeroth(4,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__parity_probe__.azeroth(4,9) error TypeScript"
+  ],
+  "probe:many-findings": [
+   "App.azeroth(10,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(10,21) error Element ref",
+   "App.azeroth(7,25) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,26) error Event handler",
+   "App.azeroth(8,16) error TypeScript",
+   "App.azeroth(8,22) error TypeScript",
+   "App.azeroth(8,24) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(9,10) error TypeScript"
+  ],
+  "probe:path-relative": [
+   "App.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,22) error Event handler"
+  ],
+  "probe:path-spaces": [
+   "____.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "____.azeroth(3,22) error Event handler"
+  ],
+  "probe:missing-union-props": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "probe:missing-intersection": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "probe:missing-spread-partial": [
+   "App.azeroth(6,6) error TypeScript"
+  ],
+  "probe:missing-6-spread": [
+   "App.azeroth(6,6) error TypeScript"
+  ],
+  "probe:missing-index-signature": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "probe:missing-in-value-1": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,15) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:missing-in-value-5": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,15) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:missing-in-value-6": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,15) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:missing-6-optional-mix": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "probe:missing-6-cross-file": [
+   "app.azeroth(3,6) error TypeScript"
+  ],
+  "probe:missing-6-builtin-like": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "probe:parse-source-import": [
+   "App.azeroth(1,15) error TypeScript",
+   "App.azeroth(1,20) error TypeScript",
+   "App.azeroth(3,16) error TypeScript",
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:parse-double-at": [
+   "App.azeroth(1,16) error TypeScript",
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:parse-dotted-namespace": [
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:parse-decorator-expression": [
+   "App.azeroth(2,18) error TypeScript",
+   "App.azeroth(2,19) error TypeScript",
+   "App.azeroth(2,20) error TypeScript",
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:parse-postfix-bang": [
+   "App.azeroth(2,14) error TypeScript",
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:parse-assert-dynamic": [
+   "App.azeroth(2,22) error TypeScript",
+   "App.azeroth(2,37) error TypeScript",
+   "App.azeroth(2,39) error TypeScript",
+   "App.azeroth(3,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "canary:handler-number": [
+   "__canary__.azeroth(1,46) error Event handler"
+  ],
+  "canary:lib-dom-event": [
+   "__canary__.azeroth(1,33) error Event handler"
+  ],
+  "canary:azerothjs-for-key": [
+   "__canary__.azeroth(2,41) error `<For>` needs a `key`: it tracks rows by key across updates, and without one the page renders on the server and then throws as soon as it mounts. Add `key={(item) => item.id}` - any expression that is unique and stable per row.",
+   "__canary__.azeroth(2,42) error TypeScript"
+  ],
+  "canary:azerothjs-show-when": [
+   "__canary__.azeroth(2,16) error TypeScript"
+  ],
+  "argument:handler-call-six": [
+   "App.azeroth(7,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,33) error TypeScript"
+  ],
+  "argument:handler-call-five": [
+   "App.azeroth(7,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,33) error TypeScript"
+  ],
+  "argument:handler-call-one": [
+   "App.azeroth(7,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,33) error TypeScript"
+  ],
+  "argument:handler-call-six-partial": [
+   "App.azeroth(7,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,33) error TypeScript"
+  ],
+  "argument:handler-call-seven-partial2": [
+   "App.azeroth(8,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(8,33) error TypeScript"
+  ],
+  "argument:handler-item-for-array": [
+   "App.azeroth(8,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(8,37) error TypeScript"
+  ],
+  "argument:handler-object-for-array-literal": [
+   "App.azeroth(7,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,39) error TypeScript"
+  ],
+  "argument:handler-push-six": [
+   "App.azeroth(7,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,38) error TypeScript"
+  ],
+  "argument:handler-new-six": [
+   "App.azeroth(7,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,38) error TypeScript"
+  ],
+  "argument:handler-date": [
+   "App.azeroth(7,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,31) error TypeScript"
+  ],
+  "argument:handler-generic": [
+   "App.azeroth(7,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,38) error TypeScript"
+  ],
+  "argument:handler-var-six": [
+   "App.azeroth(8,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(8,33) error TypeScript"
+  ],
+  "argument:handler-var-five": [
+   "App.azeroth(8,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(8,33) error TypeScript"
+  ],
+  "argument:prop-value-call-six": [
+   "App.azeroth(10,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(10,24) error TypeScript"
+  ],
+  "argument:prop-value-call-one": [
+   "App.azeroth(10,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(10,24) error TypeScript"
+  ],
+  "argument:prop-value-iife-six": [
+   "App.azeroth(9,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(9,36) error TypeScript"
+  ],
+  "argument:intrinsic-attr-call-six": [
+   "App.azeroth(7,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,21) error TypeScript"
+  ],
+  "argument:ref-callback-call-six": [
+   "App.azeroth(7,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,29) error TypeScript"
+  ],
+  "argument:show-when-call-six": [
+   "__behavior_probe__.azeroth(7,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__behavior_probe__.azeroth(7,23) error TypeScript"
+  ],
+  "argument:for-each-call-six": [
+   "__behavior_probe__.azeroth(7,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__behavior_probe__.azeroth(7,25) error TypeScript",
+   "__behavior_probe__.azeroth(7,34) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__behavior_probe__.azeroth(7,45) error A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state.",
+   "__behavior_probe__.azeroth(7,45) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "argument:control-handler-call-wrong-type": [
+   "App.azeroth(7,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,33) error TypeScript"
+  ],
+  "bind:bind-value-six-missing": [
+   "App.azeroth(8,12) error TypeScript",
+   "App.azeroth(8,12) error `bind:` needs a writable reactive value, but `v` is a plain variable. Writing to it cannot update the DOM, so the binding would only work one way. Declare it as `state v` if it must change.",
+   "App.azeroth(8,23) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "bind:bind-value-five-missing": [
+   "App.azeroth(8,12) error TypeScript",
+   "App.azeroth(8,12) error `bind:` needs a writable reactive value, but `v` is a plain variable. Writing to it cannot update the DOM, so the binding would only work one way. Declare it as `state v` if it must change.",
+   "App.azeroth(8,23) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "bind:bind-value-wrong-primitive": [
+   "App.azeroth(8,12) error TypeScript",
+   "App.azeroth(8,12) error `bind:` needs a writable reactive value, but `v` is a plain variable. Writing to it cannot update the DOM, so the binding would only work one way. Declare it as `state v` if it must change.",
+   "App.azeroth(8,23) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(8,24) error TypeScript"
+  ],
+  "bind:bind-value-readonly": [
+   "App.azeroth(8,12) error TypeScript",
+   "App.azeroth(8,12) error `bind:` needs a writable reactive value, but `v` is a plain variable. Writing to it cannot update the DOM, so the binding would only work one way. Declare it as `state v` if it must change.",
+   "App.azeroth(8,23) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "bind-value:bind-state-six-missing": [
+   "App.azeroth(8,12) error TypeScript"
+  ],
+  "bind-value:bind-state-five-missing": [
+   "App.azeroth(8,12) error TypeScript"
+  ],
+  "bind-value:bind-state-valid-control": [],
+  "children:children-callback-vs-six-object": [
+   "App.azeroth(7,11) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,12) error TypeScript"
+  ],
+  "children:children-callback-vs-five-object": [
+   "App.azeroth(7,11) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,12) error TypeScript"
+  ],
+  "children:children-callback-param-six": [
+   "App.azeroth(7,11) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,12) error TypeScript"
+  ],
+  "children:children-callback-return-six": [
+   "App.azeroth(7,11) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "children:for-row-param-six": [
+   "__behavior_probe__.azeroth(5,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__behavior_probe__.azeroth(5,30) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__behavior_probe__.azeroth(5,41) error A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state.",
+   "__behavior_probe__.azeroth(5,41) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__behavior_probe__.azeroth(5,42) error TypeScript"
+  ],
+  "children:for-each-wrong-six": [
+   "__behavior_probe__.azeroth(5,14) error TypeScript",
+   "__behavior_probe__.azeroth(5,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__behavior_probe__.azeroth(5,20) error TypeScript",
+   "__behavior_probe__.azeroth(5,44) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__behavior_probe__.azeroth(5,62) error A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state.",
+   "__behavior_probe__.azeroth(5,62) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "children:show-callback-six": [
+   "__behavior_probe__.azeroth(5,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__behavior_probe__.azeroth(5,20) error A render-callback child does not exist on <Show>: declare the name with `let={ name }` and read it bare inside, like state.",
+   "__behavior_probe__.azeroth(5,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "__behavior_probe__.azeroth(5,21) error TypeScript"
+  ],
+  "children:bind-six": [
+   "App.azeroth(8,12) error `bind:` needs a writable reactive value, but `v` is a plain variable. Writing to it cannot update the DOM, so the binding would only work one way. Declare it as `state v` if it must change.",
+   "App.azeroth(8,23) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "nested:render-prop-nested": [
+   "App.azeroth(8,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(8,26) error TypeScript"
+  ],
+  "nested:children-nested": [
+   "App.azeroth(8,12) error TypeScript"
+  ],
+  "nested:host-children-nested": [
+   "App.azeroth(5,20) error TypeScript"
+  ],
+  "nested:show-child": [
+   "App.azeroth(5,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,24) error TypeScript"
+  ],
+  "nested:for-row": [
+   "App.azeroth(5,10) error TypeScript",
+   "App.azeroth(5,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,28) error A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state.",
+   "App.azeroth(5,28) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,49) error TypeScript",
+   "App.azeroth(5,9) error `<For>` needs a `key`: it tracks rows by key across updates, and without one the page renders on the server and then throws as soon as it mounts. Add `key={(item) => item.id}` - any expression that is unique and stable per row."
+  ],
+  "nested:spread-then-attr": [
+   "App.azeroth(6,6) error TypeScript"
+  ],
+  "nested:attr-then-spread": [
+   "App.azeroth(6,6) error TypeScript"
+  ],
+  "nested:two-spreads": [
+   "App.azeroth(7,6) error TypeScript"
+  ],
+  "nested:cond-spread": [
+   "App.azeroth(6,6) error TypeScript"
+  ],
+  "nested:namespace-component": [
+   "App.azeroth(6,6) error TypeScript"
+  ],
+  "nested:component-as-prop": [
+   "App.azeroth(8,11) error TypeScript",
+   "App.azeroth(8,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "nested:generic-component": [
+   "App.azeroth(8,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(8,6) error TypeScript"
+  ],
+  "nested:intrinsic-spread-six": [],
+  "nested:component-in-attr-object": [
+   "App.azeroth(8,15) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(8,25) error TypeScript"
+  ],
+  "nested:prop-elab-six": [
+   "App.azeroth(8,11) error TypeScript",
+   "App.azeroth(8,15) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "nested:prop-var-six": [
+   "App.azeroth(9,11) error TypeScript",
+   "App.azeroth(9,15) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "nested:prop-array-for-item": [
+   "App.azeroth(9,11) error TypeScript",
+   "App.azeroth(9,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "readonly:handler-readonly-to-mutable": [
+   "App.azeroth(5,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,38) error TypeScript"
+  ],
+  "readonly:handler-as-const-tuple": [
+   "App.azeroth(5,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,34) error TypeScript"
+  ],
+  "readonly:prop-value-call-readonly": [
+   "App.azeroth(8,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(8,22) error TypeScript"
+  ],
+  "readonly:prop-elaborated-readonly": [
+   "App.azeroth(7,11) error TypeScript",
+   "App.azeroth(7,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "readonly:handler-filelist-to-files": [
+   "App.azeroth(5,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,35) error TypeScript"
+  ],
+  "readonly:handler-nodelist-to-array": [
+   "App.azeroth(4,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,38) error TypeScript"
+  ],
+  "readonly:handler-set-to-array": [
+   "App.azeroth(5,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,33) error TypeScript"
+  ],
+  "readonly:handler-response-to-data": [
+   "App.azeroth(6,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(6,33) error TypeScript"
+  ],
+  "attribute:input-event-to-keyboard-helper": [
+   "App.azeroth(3,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,38) error TypeScript"
+  ],
+  "attribute:click-event-to-keyboard-helper": [
+   "App.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,39) error TypeScript"
+  ],
+  "attribute:submit-event-to-formdata": [
+   "App.azeroth(3,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,33) error TypeScript"
+  ],
+  "attribute:textarea-to-input-helper": [
+   "App.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,39) error TypeScript"
+  ],
+  "attribute:user-for-users": [
+   "App.azeroth(5,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,37) error TypeScript"
+  ],
+  "attribute:string-for-strings-control": [
+   "App.azeroth(4,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,36) error TypeScript"
+  ],
+  "attribute:object-for-promise": [
+   "App.azeroth(5,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,33) error TypeScript"
+  ],
+  "attribute:user-satisfies-six": [
+   "App.azeroth(6,15) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(6,19) error TypeScript"
+  ],
+  "attribute:user-satisfies-one": [
+   "App.azeroth(6,15) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(6,19) error TypeScript"
+  ],
+  "attribute:user-satisfies-wrongtype": [
+   "App.azeroth(6,15) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(6,18) error TypeScript"
+  ],
+  "attribute:handler-satisfies-one": [
+   "App.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,32) error TypeScript"
+  ],
+  "attribute:map-for-record": [
+   "App.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,33) error TypeScript"
+  ],
+  "attribute:method-on-store": [
+   "App.azeroth(4,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,38) error TypeScript"
+  ],
+  "attribute:method-on-store-six": [
+   "App.azeroth(4,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,38) error TypeScript"
+  ],
+  "satisfies:ref-empty-object": [
+   "App.azeroth(2,18) error Element ref"
+  ],
+  "satisfies:ref-typo-current": [
+   "App.azeroth(2,20) error TypeScript"
+  ],
+  "satisfies:ref-other-object": [
+   "App.azeroth(2,18) error Element ref"
+  ],
+  "satisfies:ref-document": [
+   "App.azeroth(2,18) error Element ref"
+  ],
+  "satisfies:ref-map": [
+   "App.azeroth(2,18) error Element ref"
+  ],
+  "satisfies:ref-number": [
+   "App.azeroth(2,16) error Element ref"
+  ],
+  "satisfies:ref-box-wrong-element": [
+   "App.azeroth(3,19) error Element ref"
+  ],
+  "satisfies:ref-box-wrong-element-x": [
+   "App.azeroth(3,19) error Element ref"
+  ],
+  "satisfies:ref-element-instead-of-box": [
+   "App.azeroth(2,18) error Element ref"
+  ],
+  "satisfies:handler-empty-object": [
+   "App.azeroth(2,23) error Event handler"
+  ],
+  "satisfies:handler-listener-object": [
+   "App.azeroth(2,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(2,23) error TypeScript"
+  ],
+  "satisfies:handler-document": [
+   "App.azeroth(2,23) error Event handler"
+  ],
+  "satisfies:handler-array": [
+   "App.azeroth(2,23) error Event handler"
+  ],
+  "satisfies:handler-date": [
+   "App.azeroth(2,23) error Event handler"
+  ],
+  "satisfies:handler-string": [
+   "App.azeroth(2,13) error 'onClick' expects a function handler (or null/undefined/false for none); got string."
+  ],
+  "satisfies:handler-wrong-event": [
+   "App.azeroth(2,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(2,22) error Event handler"
+  ],
+  "satisfies:handler-promise": [
+   "App.azeroth(2,23) error Event handler"
+  ],
+  "satisfies:handler-element": [
+   "App.azeroth(2,23) error Event handler"
+  ],
+  "syntax:module-keyword-namespace": [
+   "App.azeroth(1,8) error TypeScript"
+  ],
+  "syntax:namespace-control": [],
+  "syntax:declare-module-string": [
+   "App.azeroth(1,16) error TypeScript"
+  ],
+  "syntax:import-equals-require": [
+   "App.azeroth(1,1) error TypeScript",
+   "App.azeroth(1,21) error TypeScript"
+  ],
+  "syntax:export-equals": [
+   "App.azeroth(2,1) error TypeScript"
+  ],
+  "syntax:const-enum": [],
+  "syntax:enum": [],
+  "syntax:accessor-keyword": [],
+  "syntax:variance-annotations": [],
+  "syntax:asserts-predicate": [],
+  "syntax:static-block": [],
+  "syntax:using-declaration": [],
+  "syntax:await-using": [],
+  "syntax:private-in": [],
+  "syntax:import-defer": [
+   "App.azeroth(1,30) error TypeScript"
+  ],
+  "syntax:arguments-in-arrow": [],
+  "syntax:label-function": [
+   "App.azeroth(1,1) error TypeScript"
+  ],
+  "syntax:decorator-legacy": [
+   "App.azeroth(2,2) error TypeScript"
+  ],
+  "syntax:html-comment": [
+   "App.azeroth(1,13) error TypeScript",
+   "App.azeroth(1,15) error TypeScript",
+   "App.azeroth(1,3) error TypeScript",
+   "App.azeroth(1,6) error TypeScript",
+   "App.azeroth(2,1) error TypeScript"
+  ],
+  "syntax:legacy-octal-escape-template": [
+   "App.azeroth(1,12) error TypeScript"
+  ],
+  "syntax:get-accessor-param": [],
+  "syntax:trailing-comma-rest": [
+   "App.azeroth(1,26) error TypeScript"
+  ],
+  "syntax:optional-chain-template": [
+   "App.azeroth(2,14) error TypeScript"
+  ],
+  "syntax:import-assert-control": [
+   "App.azeroth(1,18) error TypeScript"
+  ],
+  "small:smoke-handler": [
+   "App.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,22) error Event handler"
+  ],
+  "small:smoke-clean": [
+   "App.azeroth(2,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "small:smoke-prop": [
+   "App.azeroth(5,11) error TypeScript",
+   "App.azeroth(5,13) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "virtual:nul-imports-package": [
+   "_virtual_gen.azeroth(2,24) error TypeScript",
+   "_virtual_gen.azeroth(2,31) error TypeScript",
+   "_virtual_gen.azeroth(2,48) error TypeScript",
+   "_virtual_gen.azeroth(2,68) error TypeScript"
+  ],
+  "virtual:nul-imports-relative": [
+   "_virtual_gen.azeroth(1,23) error TypeScript"
+  ],
+  "virtual:scheme-imports-package": [
+   "virtual_gen.azeroth(2,24) error TypeScript",
+   "virtual_gen.azeroth(2,31) error TypeScript",
+   "virtual_gen.azeroth(2,48) error TypeScript",
+   "virtual_gen.azeroth(2,68) error TypeScript"
+  ],
+  "virtual:scheme-imports-relative": [
+   "virtual_gen.azeroth(1,23) error TypeScript"
+  ],
+  "ext:mixed-spellings": [
+   "App.azeroth(4,13) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,29) error TypeScript"
+  ],
+  "ext:default-export": [
+   "App.azeroth(3,12) error TypeScript"
+  ],
+  "ext:default-export-control": [
+   "App.azeroth(3,12) error TypeScript"
+  ],
+  "disk:explicit-import": [
+   "Uses.azeroth(1,22) error TypeScript"
+  ],
+  "disk:extensionless-import": [
+   "Uses.azeroth(1,22) error TypeScript"
+  ],
+  "disk:missing-import": [
+   "Uses.azeroth(1,22) error TypeScript"
+  ],
+  "paths:two-classes": [
+   "App.azeroth(4,12) error TypeScript"
+  ],
+  "spec:115": [
+   "App.azeroth(2,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,12) error TypeScript",
+   "App.azeroth(5,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "spec:116": [
+   "App.azeroth(2,8) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,11) error TypeScript"
+  ],
+  "probe:suggest-bind-key-first": [
+   "App.azeroth(6,12) error TypeScript",
+   "App.azeroth(6,23) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:suggest-quoted-key-first": [
+   "App.azeroth(6,11) error TypeScript"
+  ],
+  "probe:suggest-children-name": [
+   "App.azeroth(5,11) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,12) error TypeScript"
+  ],
+  "satisfies:author-module": [
+   "satisfies-author-module.azeroth(3,26) error TypeScript"
+  ],
+  "satisfies:author-function": [
+   "satisfies-author-function.azeroth(3,38) error TypeScript"
+  ],
+  "satisfies:author-component-body": [
+   "satisfies-author-component-body.azeroth(3,42) error TypeScript"
+  ],
+  "satisfies:author-between-tags": [
+   "satisfies-author-between-tags.azeroth(3,41) error TypeScript"
+  ],
+  "satisfies:author-handler-body": [
+   "satisfies-author-handler-body.azeroth(3,61) error TypeScript"
+  ],
+  "satisfies:author-with-clause": [
+   "satisfies-author-with-clause.azeroth(4,81) error TypeScript"
+  ],
+  "satisfies:handler-in-value": [
+   "satisfies-handler-in-value.azeroth(4,42) error Event handler"
+  ],
+  "satisfies:ref-in-value": [
+   "satisfies-ref-in-value.azeroth(4,38) error Element ref"
+  ],
+  "relation:argument-parens-six": [
+   "App.azeroth(18,34) error TypeScript"
+  ],
+  "relation:argument-parens-readonly": [
+   "App.azeroth(18,36) error TypeScript"
+  ],
+  "relation:argument-satisfies-six": [
+   "App.azeroth(18,33) error TypeScript"
+  ],
+  "relation:argument-as-six": [
+   "App.azeroth(18,33) error TypeScript"
+  ],
+  "relation:argument-comma-six": [
+   "App.azeroth(18,34) error TypeScript"
+  ],
+  "relation:argument-conditional-six": [
+   "App.azeroth(18,33) error TypeScript"
+  ],
+  "relation:argument-nullish-six": [
+   "App.azeroth(18,33) error TypeScript"
+  ],
+  "relation:argument-new-parens-six": [
+   "App.azeroth(18,38) error TypeScript"
+  ],
+  "relation:argument-tagged-parens-six": [
+   "App.azeroth(18,37) error TypeScript"
+  ],
+  "relation:argument-tagged-readonly": [
+   "App.azeroth(18,39) error TypeScript"
+  ],
+  "relation:argument-comment-six": [
+   "App.azeroth(18,51) error TypeScript"
+  ],
+  "relation:argument-ogham-six": [
+   "App.azeroth(18,34) error TypeScript"
+  ],
+  "relation:satisfies-two": [
+   "App.azeroth(18,33) error TypeScript"
+  ],
+  "relation:type-argument-one": [
+   "App.azeroth(18,34) error TypeScript"
+  ],
+  "relation:type-argument-two": [
+   "App.azeroth(18,37) error TypeScript"
+  ],
+  "relation:type-argument-six": [
+   "App.azeroth(18,37) error TypeScript"
+  ],
+  "relation:this-context-one": [
+   "App.azeroth(18,29) error TypeScript"
+  ],
+  "relation:this-context-two": [
+   "App.azeroth(18,29) error TypeScript"
+  ],
+  "relation:this-context-parens": [
+   "App.azeroth(18,30) error TypeScript"
+  ],
+  "relation:argument-parens-six-prop": [
+   "App.azeroth(21,21) error TypeScript"
+  ],
+  "relation:type-argument-prop": [
+   "App.azeroth(21,21) error TypeScript"
+  ],
+  "probe:overload-component-arguments": [
+   "App.azeroth(5,6) error TypeScript"
+  ],
+  "probe:overload-handler-arguments": [
+   "App.azeroth(4,29) error TypeScript"
+  ],
+  "probe:resolve-d-azeroth": [
+   "App.azeroth(1,22) error TypeScript"
+  ],
+  "ext:default-assignment": [
+   "App.azeroth(3,12) error TypeScript"
+  ],
+  "ext:default-in-list": [
+   "App.azeroth(3,12) error TypeScript"
+  ],
+  "ext:default-namespace": [
+   "App.azeroth(4,12) error TypeScript"
+  ],
+  "relation:tagged-class-attribute": [
+   "App.azeroth(3,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,17) error TypeScript"
+  ],
+  "relation:tagged-component-prop": [
+   "App.azeroth(2,61) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,21) error TypeScript"
+  ],
+  "relation:tagged-in-handler": [
+   "App.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,42) error TypeScript"
+  ],
+  "relation:tagged-substitution-control": [
+   "App.azeroth(3,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,22) error TypeScript"
+  ],
+  "relation:default-host-handler": [
+   "App.azeroth(2,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(2,49) error TypeScript"
+  ],
+  "relation:default-component-prop": [
+   "App.azeroth(1,61) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,24) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,52) error TypeScript"
+  ],
+  "relation:default-two-missing": [
+   "App.azeroth(2,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(2,60) error TypeScript"
+  ],
+  "relation:default-in-handler-body": [
+   "App.azeroth(2,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(2,71) error TypeScript"
+  ],
+  "relation:using-host-handler": [
+   "App.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,43) error TypeScript"
+  ],
+  "relation:using-component-prop": [
+   "App.azeroth(1,61) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,24) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,46) error TypeScript"
+  ],
+  "relation:using-parenthesized": [
+   "App.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,43) error TypeScript"
+  ],
+  "relation:using-satisfies-passing": [
+   "App.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,53) error TypeScript"
+  ],
+  "relation:using-satisfies-failing": [
+   "App.azeroth(2,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(2,48) error TypeScript"
+  ],
+  "relation:this-plain": [
+   "App.azeroth(10,29) error TypeScript"
+  ],
+  "relation:control-arg-one": [
+   "App.azeroth(10,45) error TypeScript"
+  ],
+  "relation:this-element-access": [
+   "App.azeroth(10,29) error TypeScript"
+  ],
+  "relation:this-callee-as": [
+   "App.azeroth(10,30) error TypeScript"
+  ],
+  "relation:this-callee-satisfies": [
+   "App.azeroth(10,30) error TypeScript"
+  ],
+  "relation:this-callee-nonnull": [
+   "App.azeroth(10,29) error TypeScript"
+  ],
+  "relation:this-tagged": [
+   "App.azeroth(10,29) error TypeScript"
+  ],
+  "relation:this-call-as-argument": [
+   "App.azeroth(10,34) error TypeScript"
+  ],
+  "relation:this-call-as-argument-parens": [
+   "App.azeroth(10,35) error TypeScript"
+  ],
+  "relation:satisfies-type-argument-two": [
+   "App.azeroth(10,52) error TypeScript"
+  ],
+  "relation:satisfies-control-two": [
+   "App.azeroth(10,34) error TypeScript"
+  ],
+  "relation:satisfies-outer-prop-return-one": [
+   "App.azeroth(4,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,29) error TypeScript"
+  ],
+  "relation:satisfies-outer-prop-return-six": [
+   "App.azeroth(4,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,29) error TypeScript"
+  ],
+  "relation:satisfies-outer-prop-return-readonly": [
+   "App.azeroth(4,18) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,30) error TypeScript"
+  ],
+  "relation:satisfies-own-failure": [
+   "App.azeroth(4,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,20) error TypeScript"
+  ],
+  "relation:satisfies-declared-return": [
+   "App.azeroth(4,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,30) error TypeScript"
+  ],
+  "relation:tagged-six-object": [
+   "App.azeroth(4,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,17) error TypeScript"
+  ],
+  "relation:tagged-one-missing": [
+   "App.azeroth(4,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,17) error TypeScript"
+  ],
+  "relation:satisfies-both-fail": [
+   "App.azeroth(5,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,29) error TypeScript"
+  ],
+  "relation:satisfies-both-fail-same-type": [
+   "App.azeroth(5,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,29) error TypeScript"
+  ],
+  "suggest:persian-extra-letter": [
+   "App.azeroth(3,12) error TypeScript",
+   "App.azeroth(3,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "suggest:cyrillic-extra-letter": [
+   "App.azeroth(3,12) error TypeScript",
+   "App.azeroth(3,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "suggest:emoji-prefix": [
+   "App.azeroth(3,12) error TypeScript",
+   "App.azeroth(3,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "suggest:persian-missing-letter": [
+   "App.azeroth(3,12) error TypeScript",
+   "App.azeroth(3,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "suggest:cyrillic-typo": [
+   "App.azeroth(3,12) error TypeScript",
+   "App.azeroth(3,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "suggest:latin-near-miss": [
+   "App.azeroth(3,12) error TypeScript",
+   "App.azeroth(3,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "suggest:latin-far": [
+   "App.azeroth(3,12) error TypeScript",
+   "App.azeroth(3,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:escape-message": [
+   "App.azeroth(3,12) error TypeScript",
+   "App.azeroth(3,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:escape-pair-control": [
+   "App.azeroth(3,12) error TypeScript",
+   "App.azeroth(3,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:escape-two-differ": [
+   "App.azeroth(4,12) error TypeScript",
+   "App.azeroth(4,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:escape-versus-replacement": [
+   "App.azeroth(4,12) error TypeScript",
+   "App.azeroth(4,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:escape-braced-differ": [
+   "App.azeroth(4,12) error TypeScript",
+   "App.azeroth(4,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:escape-template-differ": [
+   "App.azeroth(4,12) error TypeScript",
+   "App.azeroth(4,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "probe:escape-union": [
+   "App.azeroth(4,12) error TypeScript",
+   "App.azeroth(4,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+  ],
+  "ext:default-string-name": [
+   "App.azeroth(3,12) error TypeScript"
+  ],
+  "probe:grammar-jsdoc-unknown": [
+   "App.azeroth(2,27) error TypeScript"
+  ],
+  "relation:using-statement-end": [
+   "App.azeroth(3,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,43) error TypeScript"
+  ],
+  "relation:this-statement-start": [
+   "App.azeroth(10,30) error TypeScript"
+  ],
+  "relation:satisfies-alias-attribute": [
+   "App.azeroth(8,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(8,40) error TypeScript"
+  ],
+  "relation:satisfies-array-readonly-attribute": [
+   "App.azeroth(8,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(8,28) error TypeScript"
+  ],
+  "relation:computed-const-key": [
+   "App.azeroth(13,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(13,19) error TypeScript"
+  ],
+  "relation:computed-enum-key": [
+   "App.azeroth(13,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(13,19) error TypeScript"
+  ],
+  "relation:computed-symbol-key": [
+   "App.azeroth(13,19) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(13,22) error TypeScript"
+  ],
+  "relation:computed-key-in-handler-call": [
+   "App.azeroth(13,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(13,35) error TypeScript"
+  ],
+  "relation:computed-key-host-attribute": [
+   "App.azeroth(13,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(13,53) error TypeScript"
+  ],
+  "relation:computed-plain-key-control": [
+   "App.azeroth(13,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(13,19) error TypeScript"
+  ],
+  "relation:computed-primitive-key-control": [
+   "App.azeroth(13,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(13,19) error TypeScript"
+  ],
+  "relation:this-callee-instantiation": [
+   "App.azeroth(13,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(13,29) error TypeScript"
+  ],
+  "relation:this-callee-angle-assertion": [
+   "App.azeroth(4,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,51) error TypeScript"
+  ],
+  "relation:argument-arrow-return-six": [
+   "App.azeroth(6,45) error TypeScript"
+  ],
+  "relation:argument-arrow-return-one": [
+   "App.azeroth(6,43) error TypeScript"
+  ],
+  "relation:tagged-type-argument-two": [
+   "App.azeroth(3,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,18) error TypeScript"
+  ],
+  "relation:tagged-type-argument-one": [
+   "App.azeroth(3,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,18) error TypeScript"
+  ],
+  "relation:computed-literal-key": [
+   "App.azeroth(13,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(13,19) error TypeScript"
+  ],
+  "relation:satisfies-typeof-2741-attribute": [
+   "App.azeroth(4,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,61) error TypeScript"
+  ],
+  "relation:satisfies-single-quoted-key-attribute-2739": [
+   "App.azeroth(3,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(3,27) error TypeScript"
+  ],
+  "relation:satisfies-union-undefined-attribute": [
+   "App.azeroth(7,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,20) error TypeScript"
+  ],
+  "relation:computed-numeric-key": [
+   "App.azeroth(7,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,20) error TypeScript"
+  ],
+  "relation:computed-template-key": [
+   "App.azeroth(7,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,19) error TypeScript"
+  ],
+  "relation:computed-getter-key": [
+   "App.azeroth(7,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,23) error TypeScript"
+  ],
+  "relation:numeral-start-missing-prop": [
+   "App.azeroth(6,6) error TypeScript"
+  ],
+  "relation:numeral-start-handler": [
+   "App.azeroth(4,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(4,22) error Event handler"
+  ],
+  "relation:satisfies-escaped-keyword-arrow": [
+   "escaped-keyword-arrow.azeroth(3,41) error TypeScript"
+  ],
+  "relation:satisfies-escaped-keyword-statement": [
+   "escaped-keyword-statement.azeroth(4,3) error TypeScript"
+  ],
+  "relation:satisfies-attribute-arrow-both-fail": [
+   "attribute-arrow-both.azeroth(5,17) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "attribute-arrow-both.azeroth(5,29) error TypeScript"
+  ],
+  "relation:satisfies-attribute-value": [
+   "attribute-value.azeroth(5,12) error TypeScript",
+   "attribute-value.azeroth(5,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "attribute-value.azeroth(5,20) error TypeScript"
+  ],
+  "relation:satisfies-handler-object": [
+   "handler-object.azeroth(4,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "handler-object.azeroth(4,22) error Event handler",
+   "handler-object.azeroth(4,27) error TypeScript"
+  ],
+  "relation:satisfies-ref-object": [
+   "ref-object.azeroth(4,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "ref-object.azeroth(4,15) error Element ref"
+  ],
+  "relation:satisfies-syntax-error-near": [
+   "syntax-error-near.azeroth(3,41) error TypeScript",
+   "syntax-error-near.azeroth(4,19) error TypeScript"
+  ],
+  "relation:satisfies-missing-type": [
+   "missing-type.azeroth(3,51) error TypeScript"
+  ],
+  "relation:satisfies-escaped-keyword-body": [
+   "App.azeroth(3,30) error TypeScript"
+  ],
+  "relation:satisfies-adjacent-merged-attribute": [
+   "App.azeroth(5,27) error TypeScript",
+   "App.azeroth(5,40) error TypeScript"
+  ],
+  "relation:satisfies-adjacent-diff-attribute": [
+   "App.azeroth(5,27) error TypeScript",
+   "App.azeroth(5,40) error TypeScript"
+  ],
+  "relation:satisfies-adjacent-escaped-attribute": [
+   "App.azeroth(5,27) error TypeScript",
+   "App.azeroth(5,40) error TypeScript"
+  ],
+  "relation:satisfies-escaped-arrow-both-attribute": [
+   "App.azeroth(13,27) error TypeScript"
+  ],
+  "relation:satisfies-yield-both-attribute": [
+   "App.azeroth(13,56) error TypeScript"
+  ],
+  "relation:satisfies-case-both-attribute": [
+   "App.azeroth(14,48) error TypeScript"
+  ],
+  "relation:satisfies-using-both-attribute": [
+   "App.azeroth(13,39) error TypeScript"
+  ],
+  "relation:satisfies-arrow-both-same-attribute": [
+   "App.azeroth(13,27) error TypeScript"
+  ],
+  "relation:satisfies-nested-both-attribute": [
+   "App.azeroth(13,27) error TypeScript",
+   "App.azeroth(13,39) error TypeScript"
+  ],
+  "relation:satisfies-syntax-error-next-paren": [
+   "relation-satisfies-syntax-error-next-paren.azeroth(6,14) error TypeScript",
+   "relation-satisfies-syntax-error-next-paren.azeroth(7,1) error TypeScript"
+  ],
+  "relation:satisfies-syntax-error-template-span": [
+   "relation-satisfies-syntax-error-template-span.azeroth(6,1) error TypeScript",
+   "relation-satisfies-syntax-error-template-span.azeroth(6,19) error TypeScript",
+   "relation-satisfies-syntax-error-template-span.azeroth(6,31) error TypeScript",
+   "relation-satisfies-syntax-error-template-span.azeroth(6,35) error TypeScript"
+  ],
+  "relation:satisfies-directive-in-type-outer-attribute": [
+   "dir-in-type-outer_a.azeroth(6,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "dir-in-type-outer_a.azeroth(7,44) error TypeScript"
+  ],
+  "relation:satisfies-directive-in-type-both-attribute": [
+   "dir-in-type-both-same_a.azeroth(6,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "dir-in-type-both-same_a.azeroth(7,44) error TypeScript"
+  ],
+  "relation:satisfies-directive-in-string-type": [
+   "dir-string-type-both_a.azeroth(6,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "dir-string-type-both_a.azeroth(7,64) error TypeScript"
+  ],
+  "relation:satisfies-async-arrow-order-attribute": [
+   "relation-satisfies-async-arrow-order-attribute.azeroth(9,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "relation-satisfies-async-arrow-order-attribute.azeroth(9,69) error TypeScript"
+  ],
+  "relation:satisfies-async-arrow-order-second": [
+   "App.azeroth(13,33) error TypeScript"
+  ],
+  "relation:import-options-missing-six-attribute": [
+   "relation-import-options-missing-six-attribute.azeroth(8,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "relation-import-options-missing-six-attribute.azeroth(8,22) error TypeScript",
+   "relation-import-options-missing-six-attribute.azeroth(8,34) error TypeScript"
+  ],
+  "relation:excess-conditional-attribute": [
+   "sat-ternary_a.azeroth(6,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "sat-ternary_a.azeroth(6,54) error TypeScript"
+  ],
+  "relation:excess-single-literal-attribute": [
+   "sat-single-literal_a.azeroth(6,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "sat-single-literal_a.azeroth(6,49) error TypeScript"
+  ],
+  "relation:excess-nested-literal-attribute": [
+   "sat-nested-elaborated_a.azeroth(6,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "sat-nested-elaborated_a.azeroth(6,54) error TypeScript"
+  ],
+  "relation:excess-case-label-nested-attribute": [
+   "case-nested_a.azeroth(6,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "case-nested_a.azeroth(6,24) error TypeScript",
+   "case-nested_a.azeroth(6,78) error TypeScript"
+  ],
+  "relation:excess-case-label-direct-attribute": [
+   "case-direct_a.azeroth(6,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "case-direct_a.azeroth(6,24) error TypeScript",
+   "case-direct_a.azeroth(6,75) error TypeScript"
+  ],
+  "relation:excess-undefined-nullish-attribute": [
+   "sat-nullish_a.azeroth(6,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "sat-nullish_a.azeroth(6,37) error TypeScript",
+   "sat-nullish_a.azeroth(6,63) error TypeScript"
+  ],
+  "relation:excess-conditional-ref": [
+   "relation-excess-conditional-ref.azeroth(7,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "relation-excess-conditional-ref.azeroth(7,15) error Element ref"
+  ],
+  "relation:excess-conditional-handler": [
+   "relation-excess-conditional-handler.azeroth(7,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "relation-excess-conditional-handler.azeroth(7,22) error Event handler"
+  ],
+  "relation:excess-own-and-outer-attribute": [
+   "relation-excess-own-and-outer-attribute.azeroth(8,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "relation-excess-own-and-outer-attribute.azeroth(8,84) error TypeScript"
+  ],
+  "relation:excess-handler-further": [
+   "App.azeroth(9,23) error Event handler"
+  ],
+  "relation:excess-ref-merged": [
+   "App.azeroth(6,16) error Element ref",
+   "App.azeroth(6,39) error TypeScript"
+  ],
+  "relation:excess-merged-or-assignment-attribute": [
+   "relation-excess-merged-or-assignment-attribute.azeroth(12,32) error TypeScript"
+  ],
+  "relation:excess-merged-call-argument-attribute": [
+   "call-argument-attribute.azeroth(10,35) error TypeScript"
+  ],
+  "relation:excess-head-assertion-attribute": [
+   "relation-excess-head-assertion-attribute.azeroth(5,40) error TypeScript"
+  ],
+  "relation:excess-head-computed-key-attribute": [
+   "relation-excess-head-computed-key-attribute.azeroth(7,39) error TypeScript"
+  ],
+  "relation:excess-head-receiver-attribute": [
+   "relation-excess-head-receiver-attribute.azeroth(6,39) error TypeScript"
+  ],
+  "relation:satisfies-directive-after-holder-attribute": [
+   "relation-satisfies-directive-after-holder-attribute.azeroth(5,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "relation-satisfies-directive-after-holder-attribute.azeroth(5,26) error TypeScript",
+   "relation-satisfies-directive-after-holder-attribute.azeroth(5,5) error A component renders exactly one top-level markup region, and only the last one is returned - this region would be silently discarded. Wrap sibling roots in a fragment (<>...</>) or a single host element."
+  ],
+  "relation:excess-case-label-satisfies-own-attribute": [
+   "relation-excess-case-label-satisfies-own-attribute.azeroth(5,62) error TypeScript"
+  ],
+  "relation:excess-read-back-string-index-attribute": [
+   "readback-string-index-attribute.azeroth(13,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "readback-string-index-attribute.azeroth(13,55) error TypeScript"
+  ],
+  "relation:excess-case-label-choice-attribute": [
+   "relation-excess-listed-case-label-union-attribute.azeroth(7,77) error TypeScript"
+  ],
+  "relation:excess-spread-holding-attribute": [
+   "spread-holding-property-attribute.azeroth(7,36) error TypeScript"
+  ],
+  "argument:later-missing-members": [
+   "App.azeroth(7,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,36) error TypeScript"
+  ],
+  "argument:later-readonly": [
+   "App.azeroth(7,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(7,36) error TypeScript"
+  ],
+  "argument:later-new-missing-members": [
+   "App.azeroth(5,21) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "App.azeroth(5,39) error TypeScript"
+  ],
+  "relation:excess-literal-itself-in-syntax-error-module": [
+   "App.azeroth(2,27) error TypeScript",
+   "App.azeroth(3,26) error TypeScript"
+  ],
+  "relation:excess-discriminated-step-attribute": [
+   "relation-excess-discriminated-step-attribute.azeroth(9,37) error TypeScript"
+  ],
+  "relation:excess-followed-primitive-union-attribute": [
+   "relation-excess-followed-primitive-union-attribute.azeroth(8,14) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+   "relation-excess-followed-primitive-union-attribute.azeroth(8,29) error TypeScript"
+  ],
+  "relation:typing-template-empty-or-prop": [
+   "App.azeroth(5,11) error TypeScript"
+  ],
+  "attribute:excess-plain-object": [
+   "attribute-excess-plain-object.azeroth(6,24) error TypeScript"
+  ],
+  "attribute:excess-plain-nested-object": [
+   "attribute-excess-plain-nested-object.azeroth(6,29) error TypeScript"
+  ],
+  "attribute:excess-plain-array": [
+   "attribute-excess-plain-array.azeroth(6,25) error TypeScript"
+  ],
+  "attribute:excess-plain-misspelled": [
+   "attribute-excess-plain-misspelled.azeroth(6,18) error TypeScript"
+  ],
+  "relation:spread-order-two-discriminants-attribute": [
+   "relation-spread-order-two-discriminants-attribute.azeroth(11,47) error TypeScript"
+  ],
+  "attribute:union-order-prop-dropped-failure": [
+   "attribute-union-order-prop-dropped-failure.azeroth(12,31) error TypeScript"
+  ],
+  "attribute:union-order-handler-argument": [
+   "attribute-union-order-handler-argument.azeroth(10,42) error TypeScript"
+  ],
+  "attribute:union-order-prop-other-failure": [
+   "attribute-union-order-prop-other-failure.azeroth(11,20) error TypeScript"
+  ],
+  "relation:excess-case-label-union-spread": [
+   "relation-excess-case-label-union-spread.azeroth(7,59) error TypeScript"
+  ],
+  "relation:excess-as-const-rows": [
+   "relation-excess-as-const-rows.azeroth(8,37) error TypeScript"
+  ],
+  "relation:argument-arrow-lines-attribute": [
+   "relation-argument-arrow-lines-attribute.azeroth(4,57) error TypeScript"
+  ],
+  "relation:argument-arrow-async-lines-attribute": [
+   "relation-argument-arrow-async-lines-attribute.azeroth(4,57) error TypeScript"
+  ],
+  "relation:argument-function-attribute": [
+   "relation-argument-function-attribute.azeroth(4,57) error TypeScript"
+  ],
+  "relation:argument-function-named-attribute": [
+   "relation-argument-function-named-attribute.azeroth(4,66) error TypeScript"
+  ],
+  "relation:argument-class-attribute": [
+   "relation-argument-class-attribute.azeroth(3,58) error TypeScript"
+  ],
+  "relation:argument-class-named-attribute": [
+   "relation-argument-class-named-attribute.azeroth(3,64) error TypeScript"
+  ],
+  "relation:argument-yield-attribute": [
+   "relation-argument-yield-attribute.azeroth(4,113) error TypeScript"
+  ],
+  "relation:satisfies-class-for-instance-attribute": [
+   "relation-satisfies-class-for-instance-attribute.azeroth(4,35) error TypeScript"
+  ],
+  "relation:satisfies-class-for-instance-parens-attribute": [
+   "relation-satisfies-class-for-instance-parens-attribute.azeroth(4,35) error TypeScript"
+  ],
+  "relation:satisfies-class-for-instance-receiver-attribute": [
+   "relation-satisfies-class-for-instance-receiver-attribute.azeroth(3,51) error TypeScript",
+   "relation-satisfies-class-for-instance-receiver-attribute.azeroth(3,70) error TypeScript"
+  ],
+  "relation:satisfies-function-uncalled-attribute": [
+   "relation-satisfies-function-uncalled-attribute.azeroth(4,35) error TypeScript"
+  ],
+  "relation:satisfies-class-under-another-attribute": [
+   "relation-satisfies-class-under-another-attribute.azeroth(4,39) error TypeScript"
+  ],
+  "relation:ref-class-for-box": [
+   "relation-ref-class-for-box.azeroth(2,33) error Element ref"
+  ],
+  "relation:prop-class-for-instance": [
+   "relation-prop-class-for-instance.azeroth(4,37) error TypeScript"
+  ],
+  "relation:satisfies-own-class-expression-attribute": [
+   "relation-satisfies-own-class-expression-attribute.azeroth(4,52) error TypeScript"
+  ],
+  "relation:satisfies-own-nullable-attribute": [
+   "relation-satisfies-own-nullable-attribute.azeroth(3,38) error TypeScript"
+  ],
+  "relation:satisfies-own-empty-array-attribute": [
+   "relation-satisfies-own-empty-array-attribute.azeroth(3,38) error TypeScript"
+  ],
+  "relation:satisfies-own-postfix-type-attribute": [
+   "relation-satisfies-own-postfix-type-attribute.azeroth(3,38) error TypeScript",
+   "relation-satisfies-own-postfix-type-attribute.azeroth(3,48) error TypeScript"
+  ],
+  "relation:satisfies-own-ignored-attribute": [],
+  "relation:satisfies-outer-class-attribute": [
+   "relation-satisfies-outer-class-attribute.azeroth(4,41) error TypeScript"
+  ],
+  "relation:satisfies-outer-six-attribute": [
+   "relation-satisfies-outer-six-attribute.azeroth(3,31) error TypeScript"
+  ],
+  "relation:spread-first-unknown-attribute": [
+   "relation-spread-first-unknown-attribute.azeroth(6,59) error TypeScript"
+  ],
+  "attribute:branded-primitive-for-array": [
+   "attribute-branded-primitive-for-array.azeroth(4,30) error TypeScript"
+  ],
+  "attribute:object-typed-for-six": [
+   "attribute-object-typed-for-six.azeroth(4,31) error TypeScript"
+  ],
+  "attribute:array-in-array-for-set": [
+   "attribute-array-in-array-for-set.azeroth(2,40) error TypeScript"
+  ],
+  "attribute:generic-call-nested-literal": [],
+  "attribute:generic-call-nullable-union": [
+   "attribute-generic-call-nullable-union.azeroth(5,30) error TypeScript"
+  ],
+  "attribute:like-members-of-a-value": [],
+  "attribute:function-uncalled": [
+   "attribute-function-uncalled.azeroth(2,34) error TypeScript"
+  ],
+  "attribute:conditional-spread-element": [
+   "attribute-conditional-spread-element.azeroth(3,30) error TypeScript"
+  ],
+  "attribute:export-default-in-body": [
+   "attribute-export-default-in-body.azeroth(3,5) error TypeScript"
+  ],
+  "attribute:template-empty-and-prop": [
+   "attribute-template-empty-and-prop.azeroth(2,30) error TypeScript"
+  ],
+  "ext:namespace-without-default": [
+   "App.azeroth(3,31) error TypeScript"
+  ],
+  "relation:satisfies-element-outer-attribute": [
+   "relation-satisfies-element-outer-attribute.azeroth(3,39) error TypeScript"
+  ],
+  "relation:satisfies-element-outer-parens-attribute": [
+   "relation-satisfies-element-outer-parens-attribute.azeroth(3,41) error TypeScript"
+  ],
+  "relation:satisfies-element-outer-chain-attribute": [
+   "relation-satisfies-element-outer-chain-attribute.azeroth(3,40) error TypeScript"
+  ],
+  "relation:satisfies-element-own-attribute": [
+   "relation-satisfies-element-own-attribute.azeroth(3,39) error TypeScript",
+   "relation-satisfies-element-own-attribute.azeroth(3,42) error TypeScript"
+  ],
+  "relation:satisfies-element-enforced-attribute": [
+   "relation-satisfies-element-enforced-attribute.azeroth(3,39) error TypeScript"
+  ],
+  "relation:satisfies-element-class-outer-attribute": [
+   "relation-satisfies-element-class-outer-attribute.azeroth(4,39) error TypeScript"
+  ],
+  "relation:satisfies-element-class-own-attribute": [
+   "relation-satisfies-element-class-own-attribute.azeroth(4,39) error TypeScript"
+  ],
+  "relation:satisfies-arrow-body-outer-attribute": [
+   "relation-satisfies-arrow-body-outer-attribute.azeroth(3,50) error TypeScript"
+  ],
+  "relation:satisfies-return-choice-outer-attribute": [
+   "relation-satisfies-return-choice-outer-attribute.azeroth(4,63) error TypeScript",
+   "relation-satisfies-return-choice-outer-attribute.azeroth(4,85) error TypeScript"
+  ],
+  "relation:satisfies-type-named-asserts-attribute": [
+   "relation-satisfies-type-named-asserts-attribute.azeroth(4,50) error TypeScript"
+  ],
+  "relation:satisfies-outer-in-syntax-error-module": [
+   "relation-satisfies-outer-in-syntax-error-module.azeroth(3,107) error TypeScript",
+   "relation-satisfies-outer-in-syntax-error-module.azeroth(3,53) error TypeScript"
+  ],
+  "relation:satisfies-own-inferred-attribute": [
+   "relation-satisfies-own-inferred-attribute.azeroth(3,56) error TypeScript",
+   "relation-satisfies-own-inferred-attribute.azeroth(3,99) error TypeScript"
+  ],
+  "relation:using-declared-class-attribute": [
+   "relation-using-declared-class-attribute.azeroth(2,74) error TypeScript"
+  ],
+  "relation:using-declared-function-attribute": [
+   "relation-using-declared-function-attribute.azeroth(2,77) error TypeScript"
+  ],
+  "relation:using-declared-other-attribute": [
+   "relation-using-declared-other-attribute.azeroth(1,77) error TypeScript"
+  ],
+  "relation:using-declared-one-missing-attribute": [
+   "relation-using-declared-one-missing-attribute.azeroth(2,56) error TypeScript"
+  ],
+  "attribute:alias-of-nullable-for-six": [
+   "attribute-alias-of-nullable-for-six.azeroth(4,38) error TypeScript"
+  ],
+  "attribute:subclass-without-members-for-six": [
+   "attribute-subclass-without-members-for-six.azeroth(4,38) error TypeScript"
+  ],
+  "attribute:alias-of-union-for-six": [
+   "attribute-alias-of-union-for-six.azeroth(5,38) error TypeScript"
+  ],
+  "relation:case-label-alias-of-nullable-attribute": [
+   "relation-case-label-alias-of-nullable-attribute.azeroth(5,75) error TypeScript"
+  ],
+  "relation:case-label-nullish-attribute": [],
+  "attribute:computed-key-for-record-of-unions": [
+   "attribute-computed-key-for-record-of-unions.azeroth(5,31) error TypeScript"
+  ],
+  "children:for-long-rows-of-two-lists": [
+   "children-for-long-rows-of-two-lists.azeroth(8,29) error TypeScript",
+   "children-for-long-rows-of-two-lists.azeroth(8,36) error TypeScript",
+   "children-for-long-rows-of-two-lists.azeroth(8,98) error A render-callback child does not exist on <For>: declare the name with `let={ name } index={ i }` and read it bare inside, like state."
+  ],
+  "attribute:long-rows-of-two-lists": [
+   "attribute-long-rows-of-two-lists.azeroth(9,31) error TypeScript"
+  ],
+  "attribute:long-type-one-elided-member-apart": [
+   "attribute-long-type-one-elided-member-apart.azeroth(5,44) error TypeScript"
+  ],
+  "attribute:quoted-name-function-uncalled": [
+   "attribute-quoted-name-function-uncalled.azeroth(2,52) error TypeScript"
+  ],
+  "attribute:markup-in-a-wrong-value": [
+   "attribute-markup-in-a-wrong-value.azeroth(2,55) error TypeScript"
+  ],
+  "ext:export-equals": [
+   "App.azeroth(4,15) error TypeScript",
+   "App.azeroth(4,35) error TypeScript",
+   "Panel.azeroth(4,1) error TypeScript"
+  ],
+  "relation:satisfies-line-start-no-semicolon-attribute": [
+   "relation-satisfies-line-start-no-semicolon-attribute.azeroth(8,15) error TypeScript"
+  ],
+  "relation:satisfies-line-end-before-parenthesis-attribute": [
+   "relation-satisfies-line-end-before-parenthesis-attribute.azeroth(10,19) error TypeScript",
+   "relation-satisfies-line-end-before-parenthesis-attribute.azeroth(9,34) error TypeScript"
+  ],
+  "relation:satisfies-field-before-computed-method-attribute": [
+   "relation-satisfies-field-before-computed-method-attribute.azeroth(8,32) error TypeScript"
+  ],
+  "relation:satisfies-around-asked-satisfies-attribute": [
+   "relation-satisfies-around-asked-satisfies-attribute.azeroth(5,35) error TypeScript",
+   "relation-satisfies-around-asked-satisfies-attribute.azeroth(5,44) error TypeScript"
+  ],
+  "relation:using-declared-class-satisfies-attribute": [
+   "relation-using-declared-class-satisfies-attribute.azeroth(5,33) error TypeScript"
+  ],
+  "relation:satisfies-outer-in-body-syntax-error-module": [
+   "relation-satisfies-outer-in-body-syntax-error-module.azeroth(4,39) error TypeScript",
+   "relation-satisfies-outer-in-body-syntax-error-module.azeroth(4,66) error TypeScript"
+  ],
+  "attribute:conditional-spread-element-six-missing": [
+   "attribute-conditional-spread-element-six-missing.azeroth(5,31) error TypeScript"
+  ],
+  "relation:readonly-as-mutable-argument-attribute": [
+   "relation-readonly-as-mutable-argument-attribute.azeroth(4,53) error TypeScript"
+  ],
+  "attribute:object-typed-for-two": [
+   "attribute-object-typed-for-two.azeroth(4,31) error TypeScript"
+  ],
+  "attribute:class-for-typeof-other": [
+   "attribute-class-for-typeof-other.azeroth(4,31) error TypeScript"
+  ],
+  "attribute:interface-without-members-for-six": [
+   "attribute-interface-without-members-for-six.azeroth(5,31) error TypeScript"
+  ]
+ }
+}
