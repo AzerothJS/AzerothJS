@@ -24,7 +24,8 @@
 // `getVirtual` translates to and from the virtual offsets TS understands.
 
 import ts from 'typescript';
-import { AZEROTH_HANDLER_DECL, AZEROTH_REF_DECL, generateVirtualCode, type VirtualCode } from '../project.ts';
+import { CompileError } from '../markup-parser.ts';
+import { asWritten, AZEROTH_HANDLER_DECL, AZEROTH_REF_DECL, generateVirtualCode, type VirtualCode } from '../project.ts';
 import { containedIn } from './containment.ts';
 import { createNativeLsBackend, type NativeLsBackend, type RawTsDiagnostic } from './native-project.ts';
 
@@ -78,10 +79,34 @@ interface OpenDoc
     version: number;
 }
 
+/** The virtual module of a document. */
+export interface DocumentModule extends VirtualCode
+{
+    /** The mistake in nested markup that kept the source from being projected; the module is then the source itself. */
+    mistake: CompileError | null;
+}
+
 /** A cached virtual compilation tied to the source it was built from. */
-interface CachedVirtual extends VirtualCode
+interface CachedVirtual extends DocumentModule
 {
     source: string;
+}
+
+/** Projects a source. Markup nested in an expression is parsed only here, and its mistake must not end the check. */
+function project(source: string): DocumentModule
+{
+    try
+    {
+        return { ...generateVirtualCode(source), mistake: null };
+    }
+    catch (error)
+    {
+        if (!(error instanceof CompileError))
+        {
+            throw error;
+        }
+        return { ...asWritten(source), mistake: error };
+    }
 }
 
 /**
@@ -316,7 +341,7 @@ export class AzerothProject
      * the open document or from disk. Cached against the exact source so the
      * mapping always matches the snapshot TypeScript analyzed.
      */
-    public getVirtual(azerothPath: string): VirtualCode
+    public getVirtual(azerothPath: string): DocumentModule
     {
         // Normalize so the cache key matches the forward-slash key openDocument
         // stores - the read and write sides must agree (see toSlashes).
@@ -327,8 +352,7 @@ export class AzerothProject
         {
             return cached;
         }
-        const built = generateVirtualCode(source);
-        const entry: CachedVirtual = { ...built, source };
+        const entry: CachedVirtual = { ...project(source), source };
         this.#virtualCache.set(key, entry);
         return entry;
     }

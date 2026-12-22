@@ -55,6 +55,7 @@ const ALLOWED = new Map<string, string>([
     ['check/native-project.ts > createNativeLsBackend > virtualRead', 'starts the type-check server; the callbacks it defines run later'],
     ['check/native-project.ts > close > dispose', 'closes the type-check server'],
     ['check/ts-project.ts > #discoverWorkspace > readDirectory', 'reads a directory listing'],
+    ['check/ts-project.ts > project > generateVirtualCode', 'rethrows everything but a CompileError'],
     ['check/tsc.ts > recheck > refreshWorkspace', 'reports every error and keeps watching'],
     ['check/tsc.ts > watchTsc > fsWatch', 'starts a file watcher'],
     ['codegen.ts > projectMarkup > emitMarkupExpr', 'rethrows everything but a CompileError'],

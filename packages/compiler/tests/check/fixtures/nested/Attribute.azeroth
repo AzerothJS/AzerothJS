@@ -1,0 +1,5 @@
+component Card({ view }: { view: () => Node }) { <section>{ view() }</section> }
+export component Attribute()
+{
+    <Card view={ () => (<p>text</b>) } />
+}

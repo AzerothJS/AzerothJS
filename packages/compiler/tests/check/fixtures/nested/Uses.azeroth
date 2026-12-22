@@ -1,0 +1,8 @@
+import { Hole, limit } from './Hole.azeroth';
+export component Uses({ count }: { count: number })
+{
+    const text: string = count;
+    const most: string = limit;
+    void most;
+    <Hole shown={ text === '' } />
+}

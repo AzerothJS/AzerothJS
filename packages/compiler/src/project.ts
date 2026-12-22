@@ -179,6 +179,14 @@ class Builder
     }
 }
 
+/** The source itself as the virtual module, for one that cannot be projected: a position in it stays what it is. */
+export function asWritten(source: string): VirtualCode
+{
+    const builder = new Builder(source);
+    builder.copy(0, source.length, 'script');
+    return { code: builder.out, mapping: new CodeMapping(builder.segments) };
+}
+
 /**
  * Projects a `.azeroth` source string into the virtual TS module every tool operates on, plus the
  * mapping needed to translate positions and results in both directions.
@@ -206,9 +214,7 @@ export function generateVirtualCode(source: string): VirtualCode
         // mapping stays 1:1 so positions still resolve.
         if (error instanceof CompileError)
         {
-            const fallback = new Builder(source);
-            fallback.copy(0, source.length, 'script');
-            return { code: fallback.out, mapping: new CodeMapping(fallback.segments) };
+            return asWritten(source);
         }
         throw error;
     }

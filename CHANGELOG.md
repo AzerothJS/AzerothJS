@@ -644,7 +644,8 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   server pointed at unrelated text near the top of the file. A tag with no closing tag after it is
   reported where it opens, not at the end of the file, and so is one left open inside a hole or an
   attribute, such as a forgotten `</li>` in a list: the element around it, or a comment further down, was
-  blamed.
+  blamed. `azeroth check` ended with a stack trace at such a mistake in a hole or an attribute; it reports
+  it now, and checks the other files.
 
 - A type error in a `batch`, `untrack`, `effect` or `cleanup` block inside an attribute, such as an
   event handler, now fails the build like any other in the attribute. The build's type check skipped

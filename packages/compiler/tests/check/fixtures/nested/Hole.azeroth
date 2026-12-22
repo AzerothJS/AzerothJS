@@ -1,0 +1,5 @@
+export const limit = 3;
+export component Hole({ shown }: { shown: boolean })
+{
+    <div>{ shown ? (<p>text</b>) : null }</div>
+}

@@ -1,0 +1,6 @@
+declare const show: (view: Node) => boolean;
+export component Option({ shown }: { shown: boolean })
+{
+    state open = 1 with { equals: () => show(<div>{ shown ? (<p>text</b>) : null }</div>) };
+    <p>{ open }</p>
+}

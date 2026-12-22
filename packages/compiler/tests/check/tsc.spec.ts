@@ -78,6 +78,18 @@ describe('runTsc', () =>
         expect(out).toMatch(/^Broken\.azeroth\(\d+,\d+\): error TS2322: /m);
         expect(out).toContain('Found 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts).');
     });
+
+    it('reports a mistake in markup nested in a hole, an attribute or an option, and checks the other files', { timeout: 30_000 }, () =>
+    {
+        const { out, fileCount } = check(path.join(fixtures, 'nested'));
+        expect(fileCount).toBe(4);
+        expect(out).toContain('Hole.azeroth(4,31): error: Mismatched closing tag: expected </p> but found </b>');
+        expect(out).toContain('Attribute.azeroth(4,35): error: Mismatched closing tag: expected </p> but found </b>');
+        expect(out).toContain('Option.azeroth(4,72): error: Mismatched closing tag: expected </p> but found </b>');
+        expect(out).toMatch(/^Uses\.azeroth\(4,11\): error TS2322: /m);
+        expect(out).toMatch(/^Uses\.azeroth\(5,11\): error TS2322: /m);
+        expect(out).toContain('Found 6 error(s) across 4 file(s) (4 .azeroth, 0 .ts).');
+    });
 });
 
 describe('watchTsc', () =>

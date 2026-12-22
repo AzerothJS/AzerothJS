@@ -24,9 +24,9 @@ import { createMarkupSearch } from '../scanner.ts';
 import { CompileError, parseMarkup } from '../markup-parser.ts';
 import { lintMarkup } from '../lint.ts';
 import { diagnoseModule } from '../diagnostics.ts';
-import { failedContract, type VirtualCode } from '../project.ts';
+import { failedContract } from '../project.ts';
 import { DiagnosticSeverity, type Diagnostic, type DiagnosticSeverityValue } from './types.ts';
-import type { AzerothProject } from './ts-project.ts';
+import type { AzerothProject, DocumentModule } from './ts-project.ts';
 import type { LineIndex } from './text.ts';
 import { rethrowParseServerError } from '../ts-parser.ts';
 
@@ -39,7 +39,7 @@ export interface DocumentContext
     /** Original source text. */
     source: string;
     /** Compiled virtual module and its offset mapping. */
-    virtual: VirtualCode;
+    virtual: DocumentModule;
     /** Line index over the original source. */
     lineIndex: LineIndex;
 }
@@ -48,6 +48,10 @@ export interface DocumentContext
 export function getDiagnostics(ctx: DocumentContext): Diagnostic[]
 {
     const { errors, warnings } = markupDiagnostics(ctx);
+    if (errors.length === 0 && ctx.virtual.mistake !== null)
+    {
+        errors.push(markupError(ctx, ctx.virtual.mistake));
+    }
     // A hard markup parse error means the virtual module is incomplete; TS
     // diagnostics would be noise, so report only the markup error. Lint
     // warnings are NOT errors and must never suppress type checking.
@@ -74,8 +78,9 @@ function semanticDiagnostics(ctx: DocumentContext): Diagnostic[]
     {
         rethrowParseServerError(error);
         // A mid-edit source that trips the analyzer must not take the whole diagnostics
-        // pass down with it; the parse/type layers still report their own findings.
-        return [];
+        // pass down with it; the parse/type layers still report their own findings. Markup
+        // in the options of a state is read by no other layer.
+        return error instanceof CompileError ? [markupError(ctx, error)] : [];
     }
     return findings.map((finding) => ({
         range: ctx.lineIndex.rangeAt(finding.start, Math.min(finding.end, ctx.source.length)),
@@ -83,6 +88,17 @@ function semanticDiagnostics(ctx: DocumentContext): Diagnostic[]
         message: finding.message,
         code: finding.code
     }));
+}
+
+/** A mistake the markup parser found, at its offset. */
+function markupError(ctx: DocumentContext, mistake: CompileError): Diagnostic
+{
+    const at = Math.min(mistake.offset, ctx.source.length);
+    return {
+        range: ctx.lineIndex.rangeAt(at, Math.min(at + 1, ctx.source.length)),
+        severity: DiagnosticSeverity.Error,
+        message: mistake.message
+    };
 }
 
 /**
@@ -124,12 +140,7 @@ function markupDiagnostics(ctx: DocumentContext): { errors: Diagnostic[]; warnin
             rethrowParseServerError(err);
             if (err instanceof CompileError)
             {
-                const at = Math.min(err.offset, ctx.source.length);
-                errors.push({
-                    range: ctx.lineIndex.rangeAt(at, Math.min(at + 1, ctx.source.length)),
-                    severity: DiagnosticSeverity.Error,
-                    message: err.message
-                });
+                errors.push(markupError(ctx, err));
             }
             break;
         }
