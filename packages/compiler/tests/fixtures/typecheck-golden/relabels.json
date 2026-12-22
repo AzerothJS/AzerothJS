@@ -12,6 +12,25 @@
   ]
  },
  {
+  "id": "spec:22",
+  "kind": "compiler",
+  "reason": "The keys a bind: writes stand for the attribute's name, and what it writes back to for the bound value.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    233,
+    243,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ],
+   [
+    "azeroth/prop-type",
+    245,
+    250,
+    "Component prop type mismatch: Conversion of type 'string' to type 'number' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first."
+   ]
+  ]
+ },
+ {
   "id": "spec:36",
   "kind": "message",
   "row": [
@@ -417,6 +436,25 @@
   ]
  },
  {
+  "id": "probe:builtin-for-key-wrong",
+  "kind": "compiler",
+  "reason": "A render callback is reported as the children prop it is, over the callback.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    57,
+    61,
+    "Component prop type mismatch: Type '{ id: number; }[]' is not assignable to type '{ id: string; }[] | (() => { id: string; }[])'.   Type '{ id: number; }[]' is not assignable to type '{ id: string; }[]'.     Type '{ id: number; }' is not assignable to type '{ id: string; }'.       Types of property 'id' are incompatible.         Type 'number' is not assignable to type 'string'."
+   ],
+   [
+    "azeroth/prop-type",
+    104,
+    126,
+    "Component prop type mismatch: Type '(item: () => { id: number; }, index: () => number) => HTMLElement' is not assignable to type '(item: () => { id: string; }, index: () => number) => HTMLElement'.   Types of parameters 'item' and 'item' are incompatible.     Type '{ id: string; }' is not assignable to type '{ id: number; }'.       Types of property 'id' are incompatible.         Type 'string' is not assignable to type 'number'."
+   ]
+  ]
+ },
+ {
   "id": "probe:many-findings",
   "kind": "message",
   "row": [
@@ -802,6 +840,90 @@
   ]
  },
  {
+  "id": "bind:bind-value-five-missing",
+  "kind": "compiler",
+  "reason": "The keys a bind: writes stand for the attribute's name, and what it writes back to for the bound value.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    289,
+    299,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Five': a, b, c, d, e"
+   ]
+  ]
+ },
+ {
+  "id": "bind:bind-value-wrong-primitive",
+  "kind": "compiler",
+  "reason": "The keys a bind: writes stand for the attribute's name, and what it writes back to for the bound value.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    292,
+    302,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'string'."
+   ],
+   [
+    "azeroth/prop-type",
+    304,
+    305,
+    "Component prop type mismatch: Conversion of type 'string' to type 'number' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first."
+   ]
+  ]
+ },
+ {
+  "id": "bind-value:bind-state-five-missing",
+  "kind": "compiler",
+  "reason": "The keys a bind: writes stand for the attribute's name, and what it writes back to for the bound value.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    291,
+    301,
+    "Component prop type mismatch: Type '{}' is missing the following properties from type 'Five': a, b, c, d, e"
+   ]
+  ]
+ },
+ {
+  "id": "children:children-callback-vs-six-object",
+  "kind": "compiler",
+  "reason": "A render callback is reported as the children prop it is, over the callback.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    245,
+    270,
+    "Component prop type mismatch: Type '(x: number) => any' is not assignable to type 'Six'."
+   ]
+  ]
+ },
+ {
+  "id": "children:children-callback-vs-five-object",
+  "kind": "compiler",
+  "reason": "A render callback is reported as the children prop it is, over the callback.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    246,
+    271,
+    "Component prop type mismatch: Type '(x: number) => any' is not assignable to type 'Five'."
+   ]
+  ]
+ },
+ {
+  "id": "children:children-callback-param-six",
+  "kind": "compiler",
+  "reason": "A render callback is reported as the children prop it is, over the callback.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    263,
+    287,
+    "Component prop type mismatch: Type '(x: Six) => any' is not assignable to type '(item: {}) => unknown'.   Types of parameters 'x' and 'item' are incompatible.     Type '{}' is missing the following properties from type 'Six': a, b, c, d, and 2 more."
+   ]
+  ]
+ },
+ {
   "id": "children:for-each-wrong-six",
   "kind": "reviewed",
   "reason": "TypeScript 7 prints the members of a union of an object and an array type in another order.",
@@ -811,6 +933,19 @@
     212,
     216,
     "Component prop type mismatch: Type 'Six[] | {}' is not assignable to type 'Six[] | (() => Six[])'.   Type '{}' is not assignable to type 'Six[] | (() => Six[])'."
+   ]
+  ]
+ },
+ {
+  "id": "children:show-callback-six",
+  "kind": "compiler",
+  "reason": "A render callback is reported as the children prop it is, over the callback.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    223,
+    247,
+    "Component prop type mismatch: Type '(x: Six) => HTMLElement' is not assignable to type '(value: () => never) => MountNode[] | MountNode'.   Types of parameters 'x' and 'value' are incompatible.     Type '() => never' is not assignable to type 'Six'."
    ]
   ]
  },
@@ -1202,6 +1337,45 @@
   ]
  },
  {
+  "id": "probe:suggest-bind-key-first",
+  "kind": "compiler",
+  "reason": "The keys a bind: writes stand for the attribute's name, and what it writes back to for the bound value.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    143,
+    153,
+    "Component prop type mismatch: Object literal may only specify known properties, but 'value' does not exist in type '{ vaule?: string | undefined; onInput?: ((v: string) => void) | undefined; }'. Did you mean to write 'vaule'?"
+   ]
+  ]
+ },
+ {
+  "id": "probe:suggest-quoted-key-first",
+  "kind": "compiler",
+  "reason": "The quoted key a kebab-case prop becomes stands for the prop's name.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    139,
+    148,
+    "Component prop type mismatch: Type '\"smal\"' is not assignable to type 'Size'. Did you mean '\"small\"'?"
+   ]
+  ]
+ },
+ {
+  "id": "probe:suggest-children-name",
+  "kind": "compiler",
+  "reason": "A render callback is reported as the children prop it is, over the callback.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    109,
+    134,
+    "Component prop type mismatch: Object literal may only specify known properties, but 'children' does not exist in type '{ Children?: ((n: number) => unknown) | undefined; }'. Did you mean to write 'Children'?"
+   ]
+  ]
+ },
+ {
   "id": "satisfies:author-handler-body",
   "kind": "message",
   "row": [
@@ -1582,7 +1756,7 @@
     "azeroth/prop-type",
     90,
     91,
-    "Component prop type mismatch: Type '\"\u0686\u067e\u0647\"' is not assignable to type '\"\u0631\u0627\u0633\u062a\" | \"\u0686\u067e\"'. Did you mean '\"\u0686\u067e\"'?"
+    "Component prop type mismatch: Type '\"چپه\"' is not assignable to type '\"راست\" | \"چپ\"'. Did you mean '\"چپ\"'?"
    ]
   ]
  },
@@ -1594,7 +1768,7 @@
     "azeroth/prop-type",
     89,
     90,
-    "Component prop type mismatch: Type '\"\u0434\u0430\u0436\"' is not assignable to type '\"\u0434\u0430\" | \"\u043d\u0435\u0442\"'. Did you mean '\"\u0434\u0430\"'?"
+    "Component prop type mismatch: Type '\"даж\"' is not assignable to type '\"да\" | \"нет\"'. Did you mean '\"да\"'?"
    ]
   ]
  },
@@ -1606,7 +1780,7 @@
     "azeroth/prop-type",
     94,
     95,
-    "Component prop type mismatch: Type '\"\ud83d\ude00done\"' is not assignable to type '\"\u2705done\" | \"\u274cfail\"'. Did you mean '\"\u2705done\"'?"
+    "Component prop type mismatch: Type '\"😀done\"' is not assignable to type '\"✅done\" | \"❌fail\"'. Did you mean '\"✅done\"'?"
    ]
   ]
  },
@@ -1618,7 +1792,7 @@
     "azeroth/prop-type",
     93,
     94,
-    "Component prop type mismatch: Type '\"\u062a\u0645\u0627\u0646\"' is not assignable to type '\"\u062a\u0648\u0645\u0627\u0646\" | \"\u0631\u06cc\u0627\u0644\"'."
+    "Component prop type mismatch: Type '\"تمان\"' is not assignable to type '\"تومان\" | \"ریال\"'."
    ]
   ]
  },
@@ -1644,7 +1818,7 @@
     "azeroth/prop-type",
     97,
     98,
-    "Component prop type mismatch: Type '\"\\uD800\"' is not assignable to type '\"\ufffd\"'."
+    "Component prop type mismatch: Type '\"\\uD800\"' is not assignable to type '\"�\"'."
    ]
   ]
  },
@@ -2848,9 +3022,16 @@
  },
  {
   "id": "attribute:quoted-name-function-uncalled",
-  "kind": "outcome",
-  "reason": "TypeScript 7 reports an uncalled function expression at the prop's name, which the projection writes itself where the name is quoted.",
-  "row": []
+  "kind": "place",
+  "reason": "TypeScript 7 reports an uncalled function expression at the prop's name, TypeScript 6 at the function.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    111,
+    121,
+    "Component prop type mismatch: Type '() => string' is not assignable to type 'string'."
+   ]
+  ]
  },
  {
   "id": "standin:second-check",

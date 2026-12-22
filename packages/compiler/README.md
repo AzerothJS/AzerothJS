@@ -360,7 +360,10 @@ source:
 - a **non-function event handler** - `onClick={count}` where `count` is a number (exactly the
   type-only mistake the handler rule above defers to the type system);
 - a **wrong-typed component prop** - `<Child count={"x"} />` where `count: number`;
-- an **unknown or misspelled prop** - `<Child cuont={1} />` where `Child` declares `count`;
+- an **unknown or misspelled prop** - `<Child cuont={1} />` where `Child` declares `count`. A kebab-case
+  name such as `data-id` may be undeclared, as in JSX;
+- a **wrong binding** - `<Field bind:value={x} />` where `x` has another type than `value`, or where
+  `Field` declares no callback for it (`onInput`), or one that gives what `x` can never be;
 - a **missing required prop** - `<Child />` when `Child` requires `count`. A component that takes its
   children as markup (`<Card>...</Card>`) satisfies a required `children` prop automatically;
 - a **misused built-in control-flow component** - the built-ins (`For`, `Show`, `Switch`, ...) are

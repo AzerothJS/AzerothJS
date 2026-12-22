@@ -14,17 +14,18 @@
 //   3. TypeScript's syntactic + semantic diagnostics over the virtual module,
 //      mapped back to original ranges. Diagnostics that land purely in
 //      generated scaffolding are dropped (there is no original code to flag),
-//      EXCEPT the two the projection deliberately checks there: a non-function
-//      event handler (1360, on the `satisfies` keyword) and a component-tag
-//      props mismatch (on the synthesized call args) - both anchored back to the
-//      markup.
+//      EXCEPT an error over exactly a piece that stands for the author's text
+//      (CodeMapping.standInAt), and the two the projection deliberately checks
+//      there: a non-function event handler (1360, on the `satisfies` keyword)
+//      and a component-tag props mismatch (on the synthesized call args) - both
+//      anchored back to the markup.
 
 import ts from 'typescript';
 import { createMarkupSearch } from '../scanner.ts';
 import { CompileError, parseMarkup } from '../markup-parser.ts';
 import { lintMarkup } from '../lint.ts';
 import { diagnoseModule } from '../diagnostics.ts';
-import { failedContract } from '../project.ts';
+import { failedContract, isUndeclaredName } from '../project.ts';
 import { DiagnosticSeverity, type Diagnostic, type DiagnosticSeverityValue } from './types.ts';
 import type { AzerothProject, DocumentModule } from './ts-project.ts';
 import type { LineIndex } from './text.ts';
@@ -184,7 +185,13 @@ function typeScriptDiagnostics(ctx: DocumentContext): Diagnostic[]
             }
             continue;
         }
-        let mapped = ctx.virtual.mapping.toOriginalRange(diag.start, diag.start + diag.length);
+        const standIn = ctx.virtual.mapping.standInAt(diag.start, diag.start + diag.length);
+        if (isUndeclaredName(standIn, diag.code, ts.flattenDiagnosticMessageText(diag.messageText, '\n')))
+        {
+            continue;
+        }
+        let mapped = standIn === null ? ctx.virtual.mapping.toOriginalRange(diag.start, diag.start + diag.length)
+            : { start: standIn.sourceStart, end: standIn.sourceEnd };
         const holding = mapped === null ? ctx.virtual.mapping.segmentAt(diag.start) : null;
         if (holding !== null)
         {

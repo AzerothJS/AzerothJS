@@ -42,7 +42,6 @@ const OUTCOMES = [
     'relation:case-label-nullish-attribute',
     'attribute:computed-key-for-record-of-unions',
     'attribute:long-type-one-elided-member-apart',
-    'attribute:quoted-name-function-uncalled',
     'attribute:conditional-spread-element-six-missing',
     'relation:readonly-as-mutable-argument-attribute',
     'attribute:object-typed-for-two',
@@ -86,7 +85,7 @@ describe('the type-check golden', () =>
         {
             const before = golden.rows[id];
             return before === undefined || JSON.stringify(before) === JSON.stringify(row) || !KINDS[kind](before, row)
-                || ((kind === 'reviewed' || kind === 'place' || kind === 'enforced' || (before.length === 0) !== (row.length === 0)) && !reason);
+                || ((['reviewed', 'place', 'enforced', 'compiler'].includes(kind) || (before.length === 0) !== (row.length === 0)) && !reason);
         });
         expect(wrong.map(({ id, kind }) => `${ id } ${ kind }`)).toEqual([]);
         expect(relabels.filter(({ kind }) => kind === 'outcome').map(({ id }) => id)).toEqual(OUTCOMES);
@@ -127,7 +126,8 @@ describe('the type-check golden', () =>
             [[], [['azeroth/handler-type', ...unknown.slice(1)] as Finding]]
         ]],
         ['syntax', [[[syntax], []], [[], [syntax]]], [[[A], []], [[syntax, A], [syntax]], [[syntax], [syntax, A]]]],
-        ['overload', [[[overloaded], [moved(overloaded, 1)]], [[], [overloaded]]], [[[overloaded], []], [[A], [overloaded]]]]
+        ['overload', [[[overloaded], [moved(overloaded, 1)]], [[], [overloaded]]], [[[overloaded], []], [[A], [overloaded]]]],
+        ['compiler', [[[A], [moved(ref, 1)]], [[], [A]], [[A], [A, unknown]]], [[[A], []], [[A, moved(A, 9)], [A]], [[], []]]]
     ])('admits and refuses planted %s pairs', (kind, admitted, refused) =>
     {
         expect(admitted.map(([before, after]) => KINDS[kind](before, after))).toEqual(admitted.map(() => true));

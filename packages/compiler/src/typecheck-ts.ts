@@ -24,9 +24,12 @@
  *   - EVENT HANDLERS on host elements: `onClick={...}` projects to `(...) satisfies AzerothHandler<'onClick'>`,
  *     so a non-function handler is a real `satisfies` failure (TS 1360).
  *
- * SOUNDNESS: only diagnostics that map to an ATTRIBUTE segment (a provided prop / handler value), a
- * failure of the projection's own handler or ref contract (1360), or the missing-argument scaffolding
- * before a component TAG are surfaced; a diagnostic anywhere else (component body, an initializer, a
+ *   - TEXT WRITTEN FOR AN ATTRIBUTE: a name in quotes, both props of a `bind:`, the key of a render callback. The
+ *     projection records what each stands for, and an error over exactly that text is reported there.
+ *
+ * SOUNDNESS: only diagnostics that map to an ATTRIBUTE segment (a provided prop / handler value) or to text
+ * that stands for one, a failure of the projection's own handler or ref contract (1360), or the missing-argument
+ * scaffolding before a component TAG are surfaced; a diagnostic anywhere else (component body, an initializer, a
  * child render), an author's own `satisfies` there included, is dropped: `azeroth check` reports it. Combined with an
  * enforced-code allowlist ({@link ENFORCED_CODES}), the checker is designed never to report a false error. Known
  * false errors remain: a createRef box of a supertype, a Dynamic whose component is of a type parameter or chosen from
@@ -51,11 +54,11 @@
 import { readFileSync } from 'node:fs';
 import { isAbsolute, posix } from 'node:path';
 
-import type { CodeMapping } from './mapping.ts';
+import type { CodeMapping, StandIn } from './mapping.ts';
 import type { AzerothDiagnostic } from './diagnostics.ts';
 
 import { parseModule } from './parser.ts';
-import { failedContract, generateVirtualCode } from './project.ts';
+import { failedContract, generateVirtualCode, isUndeclaredName, UNCHECKED_KEY, UNCHECKED_KEY_DECL } from './project.ts';
 import { createNativeIncrementalBackend, inNodeModules, type NativeCheckResult, type RawDiagnostic } from './native-check.ts';
 import { relate } from './typecheck-relations.ts';
 
@@ -219,17 +222,42 @@ export function typeCheckModuleTS(source: string, options: TypeCheckOptions = {}
 function mapDiagnostics(result: NativeCheckResult, code: string, mapping: CodeMapping, asIf: (text: string) => NativeCheckResult): AzerothDiagnostic[]
 {
     const out: AzerothDiagnostic[] = [];
+    const standInOf = ({ start, length }: RawDiagnostic): StandIn | null => mapping.standInAt(start, start + length);
+    // TypeScript stops at the first name a component does not declare, which would hide a missing or a misspelled prop
+    // behind a name the language allows. The module is checked again without those, once for each a tag has.
+    const undeclared = result.semantic.filter((diagnostic) => isUndeclaredName(standInOf(diagnostic), diagnostic.code, diagnostic.messageText));
+    if (undeclared.length > 0)
+    {
+        const text = undeclared.reduce((all, { start, length }) =>
+        {
+            const key = UNCHECKED_KEY.padEnd(length);
+            return `${ all.slice(0, start) }${ key }${ all.slice(start + key.length) }`;
+        }, code);
+        const checked = text.endsWith(UNCHECKED_KEY_DECL) ? text : text + UNCHECKED_KEY_DECL;
+        return mapDiagnostics(asIf(checked), checked, mapping, asIf);
+    }
     // Only an attribute and generated scaffolding hold anything to report.
     const semantic = result.semantic.filter(({ start }) => (mapping.segmentAt(start)?.kind ?? 'attribute') === 'attribute');
     for (const { diagnostic, code: related } of relate({ ...result, semantic }, code, ENFORCED_CODES, asIf))
     {
         const start = diagnostic.start;
         const end = start + diagnostic.length;
-        if (!ENFORCED_CODES.has(related))
+        const standIn = standInOf(diagnostic);
+        // An assertion (2352) that covers a stand-in is the projection's own, of what a callback gives a `bind:`.
+        if (!ENFORCED_CODES.has(related) && !(standIn !== null && related === 2352))
         {
             continue;
         }
         const detail = diagnostic.messageText;
+        if (standIn !== null)
+        {
+            // A name the projection wrote in its own words, or a value it wrapped. Only those of an attribute are covered.
+            if (standIn.kind === 'attribute' || standIn.kind === 'name')
+            {
+                out.push(make('azeroth/prop-type', detail, standIn.sourceStart, standIn.sourceEnd));
+            }
+            continue;
+        }
         const seg = mapping.segmentAt(start);
 
         // A `satisfies` failure (1360) of one of the projection's two contracts - the event handler or the element ref -

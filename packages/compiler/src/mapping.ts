@@ -21,7 +21,7 @@
  */
 
 /** Why a segment exists - useful for debugging and for the markup layer. */
-export type MappingKind = 'script' | 'expression' | 'attribute' | 'tag' | 'text';
+export type MappingKind = 'script' | 'expression' | 'attribute' | 'name' | 'tag' | 'text';
 
 /**
  * One verbatim span. The two ranges have equal length, so any offset `o` with
@@ -35,6 +35,9 @@ export interface MappingSegment
     generatedEnd: number;
     kind: MappingKind;
 }
+
+/** Generated text that stands for a span of the source without holding it, such as a prop's name in quotes. */
+export type StandIn = MappingSegment;
 
 /**
  * An immutable mapping built by the projection. Lookups are binary searches over the segment list
@@ -57,10 +60,23 @@ export class CodeMapping
     /** Segments sorted by `generatedStart` (for generated -> original). */
     readonly #byGenerated: MappingSegment[];
 
-    constructor(segments: MappingSegment[])
+    /** The stand-ins by their exact range in the virtual module. */
+    readonly #standIns: ReadonlyMap<string, StandIn>;
+
+    constructor(segments: MappingSegment[], standIns: readonly StandIn[] = [])
     {
         this.#bySource = [...segments].sort((a, b) => a.sourceStart - b.sourceStart);
         this.#byGenerated = [...segments].sort((a, b) => a.generatedStart - b.generatedStart);
+        this.#standIns = new Map(standIns.map((each) => [`${ each.generatedStart } ${ each.generatedEnd }`, each]));
+    }
+
+    /**
+     * What a piece of generated text stands for, where `[generatedStart, generatedEnd)` is exactly that piece: an error
+     * TypeScript places on it is the author's. Any other error on generated text is the projection's own.
+     */
+    public standInAt(generatedStart: number, generatedEnd: number): StandIn | null
+    {
+        return this.#standIns.get(`${ generatedStart } ${ generatedEnd }`) ?? null;
     }
 
     /**

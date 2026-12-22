@@ -52,7 +52,7 @@ import { findConstructs, splitTopLevelCommaSpans } from './lower-reactive.ts';
 import { parseDeclarationSlice, firstBindingEnd, factoryPlan, parseComponentParam } from './ts-slice.ts';
 import { componentPropNames } from './prop-aliases.ts';
 import { RUNTIME_FN, RUNTIME_FN_FIELD_ARRAY } from './keyword-spec.ts';
-import { CodeMapping, type MappingSegment, type MappingKind } from './mapping.ts';
+import { CodeMapping, type MappingSegment, type MappingKind, type StandIn } from './mapping.ts';
 import { nodeStart, rethrowParseServerError } from './ts-parser.ts';
 
 /** Module the auto-injected runtime bindings point at (matches the compiler's codegen). */
@@ -117,6 +117,22 @@ export function failedContract(flattenedMessage: string): 'handler' | 'ref' | nu
     return named[1] === REF_TYPE_NAME ? 'ref' : 'handler';
 }
 
+/** A key TypeScript looks for in no component's props. It fits over any name the projection writes in quotes. */
+export const UNCHECKED_KEY = '[__az]';
+
+/** What declares it, at the end of the module that has it. */
+export const UNCHECKED_KEY_DECL = '\ndeclare const __az: symbol;\n';
+
+/**
+ * Whether an error only says that a component does not declare an attribute with a hyphen in its name, such as
+ * `data-id` (TS 2353, and TS 2769 for a component with overloads). Neither checker reports it: the language allows such
+ * an attribute, as JSX does.
+ */
+export function isUndeclaredName(standIn: StandIn | null, code: number, message: string): boolean
+{
+    return standIn?.kind === 'name' && (code === 2353 || (code === 2769 && message.includes('Object literal may only specify known properties, and ')));
+}
+
 /** Offset fields a {@link BodyItem} can carry; shifted in bulk when re-basing a nested-scan result. */
 const OFFSET_FIELDS =
 [
@@ -146,6 +162,8 @@ class Builder
 
     public readonly segments: MappingSegment[] = [];
 
+    public readonly standIns: StandIn[] = [];
+
     readonly #src: string;
 
     constructor(src: string)
@@ -157,6 +175,14 @@ class Builder
     public emit(text: string): void
     {
         this.out += text;
+    }
+
+    /** Appends what `write` emits as standing for `[start, end)` of the source. */
+    public standFor(start: number, end: number, kind: MappingKind, write: () => void): void
+    {
+        const generatedStart = this.out.length;
+        write();
+        this.standIns.push({ sourceStart: start, sourceEnd: end, generatedStart, generatedEnd: this.out.length, kind });
     }
 
     /** Copies `[start, end)` from the source verbatim and records a mapping. */
@@ -228,6 +254,7 @@ export function generateVirtualCode(source: string): VirtualCode
     let usedNarrow = false;
     let usedForNames = false;
     let usedAny = false;
+    let usedField = false;
     /** Parser context for embedded markup and the current host's ref type. */
     let markupNamespace: MarkupContext | undefined;
     /** Expression-hole nesting depth of the markup walk, and the offset of the region it is inside. */
@@ -266,6 +293,17 @@ export function generateVirtualCode(source: string): VirtualCode
             pos = c.end;
         }
         emitMarkup(pos, end, kind, !statements && pos === start);
+    };
+
+    /** Emits user code in parentheses, which stand for it: TypeScript places an error of the whole value on them. */
+    const emitWrapped = (start: number, end: number, kind: MappingKind): void =>
+    {
+        builder.standFor(start, end, kind, () =>
+        {
+            builder.emit('(');
+            emitCode(start, end, kind);
+            builder.emit(')');
+        });
     };
 
     /**
@@ -346,6 +384,30 @@ export function generateVirtualCode(source: string): VirtualCode
         builder.emit(')');
     };
 
+    /**
+     * Emits what a component's callback does for a `bind:`: it stores the value it is given in the bound one. The two types
+     * have to overlap and no more, as for a type assertion: a list may give back text for one of the names it was given.
+     */
+    const emitWriteBack = (bind: MarkupAttribute): void =>
+    {
+        const target = attrExprSpan(source, bind);
+        const name = source.slice(target.start, target.end);
+        builder.emit('($event): any => ((');
+        emitCode(target.start, target.end, 'attribute');
+        builder.emit(') = ');
+        // The only member a `bind:` may name is a form's field.
+        const field = name.includes('.');
+        if (!/^[\p{ID_Continue}$.]+$/u.test(name) || (!field && startsUntyped(source, name)))
+        {
+            // Nothing else can be bound, which has a finding of its own; and an untyped state may hold any value.
+            builder.emit('$event)');
+            return;
+        }
+        usedField ||= field;
+        builder.standFor(target.start, target.end, 'attribute', () => builder.emit(`$event as ${ field ? `__AzField<typeof ${ name }>` : `typeof ${ name }` }`));
+        builder.emit(field ? ` as typeof ${ name })` : ')');
+    };
+
     const emitAttribute = (attr: MarkupAttribute, node: MarkupElement): void =>
     {
         const isHost = !node.isComponent;
@@ -369,11 +431,15 @@ export function generateVirtualCode(source: string): VirtualCode
         {
             const bindSpan = attrExprSpan(source, attr);
             const prop = name.slice(5);
-            builder.emit(`${ objectKey(prop) }: (`);
+            const nameEnd = attr.start + name.length;
+            const { callback } = bindWriteBack(prop);
+            builder.standFor(attr.start, nameEnd, 'attribute', () => builder.emit(objectKey(prop)));
+            builder.emit(': (');
             emitCode(bindSpan.start, bindSpan.end, 'attribute');
-            builder.emit(`), ${ bindWriteBack(prop).callback }: ($event) => ((`);
-            emitCode(bindSpan.start, bindSpan.end, 'attribute');
-            builder.emit(') = $event)');
+            builder.emit('), ');
+            builder.standFor(attr.start, nameEnd, 'attribute', () => builder.emit(callback));
+            builder.emit(': ');
+            emitWriteBack(attr);
             return;
         }
         const key = objectKey(name);
@@ -387,7 +453,8 @@ export function generateVirtualCode(source: string): VirtualCode
         else
         {
             // Hyphenated/colon names (host attrs like `data-x`) can't be a bare key; emit a quoted key.
-            builder.emit(`${ key }: `);
+            builder.standFor(attr.start, attr.start + name.length, name.includes('-') ? 'name' : 'attribute', () => builder.emit(key));
+            builder.emit(`${ ' '.repeat(Math.max(0, UNCHECKED_KEY.length - key.length)) }: `);
         }
 
         if (attr.value.kind === 'none')
@@ -705,9 +772,12 @@ export function generateVirtualCode(source: string): VirtualCode
                 builder.emit('(');
                 emitProps(node.attributes, () =>
                 {
+                    // A callback the component does not take, or one of another type, is reported over it.
+                    const rendered = trimSpan(source, renderChild.start, renderChild.end);
+                    builder.standFor(rendered.start, rendered.end, 'attribute', () => builder.emit('children'));
                     if (isForRow)
                     {
-                        builder.emit('children: __azRow(');
+                        builder.emit(': __azRow(');
                         if (eachAttr !== undefined)
                         {
                             const span = attrExprSpan(source, eachAttr);
@@ -722,7 +792,7 @@ export function generateVirtualCode(source: string): VirtualCode
                         builder.emit(')');
                         return;
                     }
-                    builder.emit('children: ');
+                    builder.emit(': ');
                     emitCode(renderChild.start, renderChild.end);
                 }, node);
                 builder.emit(')');
@@ -915,7 +985,9 @@ export function generateVirtualCode(source: string): VirtualCode
                 usedRuntime.add(RUNTIME_FN.form);
                 builder.emit('const ');
                 builder.copy(c.nameStart, c.nameEnd, kind);
-                builder.emit(` = Object.assign(${ RUNTIME_FN.form }({ initial: (`);
+                builder.emit(` = Object.assign(${ RUNTIME_FN.form }({ `);
+                builder.standFor(initStart ?? c.nameStart, initEnd ?? c.nameEnd, kind, () => builder.emit('initial'));
+                builder.emit(': (');
                 emitInitial();
                 builder.emit(')');
                 if (c.optionsStart !== null && c.optionsEnd !== null)
@@ -954,15 +1026,14 @@ export function generateVirtualCode(source: string): VirtualCode
                 builder.emit(` = ${ plan.fn }(`);
                 if (plan.spans?.source && c.optionsStart !== null)
                 {
-                    builder.emit('() => (');
-                    emitCode(c.optionsStart + plan.spans.source.start, c.optionsStart + plan.spans.source.end, kind);
-                    builder.emit('), ');
+                    builder.emit('() => ');
+                    emitWrapped(c.optionsStart + plan.spans.source.start, c.optionsStart + plan.spans.source.end, kind);
+                    builder.emit(', ');
                 }
                 if (plan.wrapValue)
                 {
-                    builder.emit('() => (');
-                    emitCode(valueStart, valueEnd, kind);
-                    builder.emit(')');
+                    builder.emit('() => ');
+                    emitWrapped(valueStart, valueEnd, kind);
                 }
                 else
                 {
@@ -1167,7 +1238,7 @@ export function generateVirtualCode(source: string): VirtualCode
             usedRuntime.delete('Show');
         }
     }
-    return finalize(builder, source, usedRuntime, usedHandler, usedRef, usedChildren, usedRender, usedRow, usedNarrow, usedForNames, usedAny);
+    return finalize(builder, source, usedRuntime, usedHandler, usedRef, usedChildren, usedRender, usedRow, usedNarrow, usedForNames, usedAny, usedField);
 }
 
 /** Re-bases every offset field of a {@link BodyItem} returned by a sub-region scan onto the full source. */
@@ -1190,7 +1261,7 @@ function shiftConstruct(c: BodyItem, delta: number): BodyItem
  * markup used - so the virtual module type-checks in any `ts.Program`. They are APPENDED (after all user
  * code) and ambient/module-scoped, so user offsets are unchanged and the segments map 1:1 with no shift.
  */
-function finalize(builder: Builder, source: string, usedRuntime: Set<string>, usedHandler: boolean, usedRef: boolean, usedChildren: boolean, usedRender: boolean, usedRow: boolean, usedNarrow: boolean, usedForNames: boolean, usedAny: boolean): VirtualCode
+function finalize(builder: Builder, source: string, usedRuntime: Set<string>, usedHandler: boolean, usedRef: boolean, usedChildren: boolean, usedRender: boolean, usedRow: boolean, usedNarrow: boolean, usedForNames: boolean, usedAny: boolean, usedField: boolean): VirtualCode
 {
     const parts: string[] = [];
     if (usedHandler)
@@ -1269,11 +1340,23 @@ function finalize(builder: Builder, source: string, usedRuntime: Set<string>, us
     {
         parts.push('declare const __azAny: any;');
     }
+    if (usedField)
+    {
+        // What a form's setter may be given for a field: text for a number, which it converts. One that starts as null has
+        // no other type to hold a value to.
+        parts.push('type __AzField<Held> = [Held] extends [null | undefined] ? any : Held | string;');
+    }
     if (parts.length === 0)
     {
-        return { code: builder.out, mapping: new CodeMapping(builder.segments) };
+        return { code: builder.out, mapping: new CodeMapping(builder.segments, builder.standIns) };
     }
-    return { code: `${ builder.out }\n${ parts.join('\n') }\n`, mapping: new CodeMapping(builder.segments) };
+    return { code: `${ builder.out }\n${ parts.join('\n') }\n`, mapping: new CodeMapping(builder.segments, builder.standIns) };
+}
+
+/** Whether a state is declared without a type or a value TypeScript could take one from, as in `state picked = null;`. */
+function startsUntyped(source: string, name: string): boolean
+{
+    return new RegExp(`\\bstate\\s+${ name.replaceAll('$', '\\$') }\\s*(?:=\\s*(?:null|undefined)\\s*)?(?:;|with\\b)`, 'u').test(source);
 }
 
 /** Trimmed inner span of an attribute whose value is `{expr}`. */

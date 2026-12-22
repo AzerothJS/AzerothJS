@@ -5,7 +5,7 @@ import type { Finding } from './findings.ts';
 export interface Relabel
 {
     id: string;
-    kind: 'message' | 'reviewed' | 'once' | 'place' | 'property' | 'enforced' | 'syntax' | 'overload' | 'outcome';
+    kind: 'message' | 'reviewed' | 'once' | 'place' | 'property' | 'enforced' | 'syntax' | 'overload' | 'compiler' | 'outcome';
     reason?: string;
     row: Finding[];
 }
@@ -63,6 +63,8 @@ export const KINDS: Record<Relabel['kind'], (before: Finding[], after: Finding[]
     syntax: (before, after) => [...lacking(before, after), ...lacking(after, before)].every(([code]) => code === 'azeroth/syntax'),
     // A call no overload matches is described by its last overload, at that overload's argument, and still reported.
     overload: (before, after) => after.length >= before.length && [...lacking(before, after), ...lacking(after, before)].every(([, , , message]) => message.includes(OVERLOAD)),
+    // The compiler places an error better than it did, or reports one it dropped, for the reason given; none is lost.
+    compiler: (before, after) => after.length > 0 && after.length >= before.length,
     // The check passes where it failed or fails where it passed, for the reason given; the spec lists these entries.
     outcome: () => true
 };

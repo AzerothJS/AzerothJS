@@ -331,12 +331,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   with the same missing-member message. An `export default` written inside a component body is now
   checked, where TypeScript 6 reported it and checked nothing in it, so a failing prop there is
   reported; the compiled module was already invalid JavaScript. An unnamed `function` expression given
-  where its result is asked for is reported at the prop's name. The check cannot point at a kebab-case
-  name yet: there such a function passes the check, or is called a missing prop where the attribute is
-  the tag's first. A wrong element of an array spread from a choice, as in `...(ok ? [x] : [])`, is
-  reported at the spread; one that lacks six or more members, or is a readonly array where a mutable one
-  is asked for, passes there, as it does without the spread. For a value whose type is a union,
-  TypeScript 7 can report the failure of another member, at another location.
+  where its result is asked for is reported at the prop's name. A wrong element of an array spread from a
+  choice, as in `...(ok ? [x] : [])`, is reported at the spread; one that lacks six or more members, or is
+  a readonly array where a mutable one is asked for, passes there, as it does without the spread. For a
+  value whose type is a union, TypeScript 7 can report the failure of another member, at another location.
 
 - An unknown or misspelled property in an attribute now fails the check where TypeScript 6 reported it
   under a code the check does not enforce: nested in or in a branch of a `case` label, and in a branch
@@ -629,6 +627,17 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   `createResource`, and for `createStream` given a source and a fetcher. A function of your own that passes a
   source on can ask for it with the new type `AsWritten`. A fetcher that compares a constant of its key with
   another one, or overwrites it, is an error now.
+
+- The build's type check and `azeroth check` report type errors that TypeScript places on text the
+  compiler writes around yours; both dropped most of them without a word. Found now, at your own text: a
+  wrong value for a kebab-case prop, as in `<Card count={ 1 } data-size="smal" />`; a `bind:` whose value
+  has another type than the prop, whose prop is misspelled, whose component declares no callback for it, or
+  whose callback gives what the value can never be, such as an event for a text; and a render callback
+  given to a component that takes no `children`, or takes one of other parameters. `azeroth check` also
+  reports a wrong value of a `form` and a wrong `source` of a `resource` or a `stream`. A kebab-case
+  attribute a component does not declare, such as `data-id`, is allowed, as in JSX. The build failed on one
+  that was the tag's first attribute, and one anywhere hid a missing or a misspelled prop beside it. Another
+  undeclared name, such as `on:click`, which a component ignores, is reported wherever it stands.
 
 - `Dynamic` takes a component with typed props. Its `component` was typed for components whose props are a
   `Record<string, unknown>`, so TypeScript refused one that requires a prop. `props` is now typed by the
