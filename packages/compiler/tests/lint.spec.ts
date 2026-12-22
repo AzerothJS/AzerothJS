@@ -107,8 +107,15 @@ describe('lintMarkup - unsafe-narrow-in-show', () =>
         + 'extractor is polynomial on strings shaped like this)', () =>
     {
         const adversarial = '$.'.repeat(50000); // no '()' anywhere - nothing to guard
+        const source = `<Show when={ ${ adversarial } }><p>{ config()!.x }</p></Show>`;
+        // Parsed OUTSIDE the clock. Parsing 100 KB is linear but it is most of the wall time, and
+        // it starts a parser process, so timing it measured how busy the machine was: CI runners
+        // failed a 200ms bound on code this rule never touches. The rule itself is well under
+        // 1ms here, and the regex this guards against takes seconds.
+        const { node } = parseMarkup(source, 0);
+
         const start = performance.now();
-        const warnings = lint(`<Show when={ ${ adversarial } }><p>{ config()!.x }</p></Show>`);
+        const warnings = lintMarkup(node, source, { interpolationSpacing: 'off' });
         const elapsed = performance.now() - start;
 
         expect(elapsed).toBeLessThan(200);
