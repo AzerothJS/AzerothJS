@@ -24,7 +24,7 @@
  */
 
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 /** A vite app in `.azeroth` components: a vite config plus the compiler or umbrella package. */
 export interface FrontendProject
@@ -224,17 +224,34 @@ export function classifyLeaf(dir: string): FrontendProject | BackendProject | Li
     };
 }
 
-function probeChildren(root: string, names: string[]): string[]
+/**
+ * Whether a path really lies in a directory, wherever links lead. A cloned repository can hold a link to anything on the
+ * machine, so no command runs in, or writes to, what lies outside the directory it is given.
+ *
+ * @param native - The native call for a real path, which some drives answer with an error; the plain one works there.
+ */
+export function liesIn(root: string, target: string, native: (path: string) => string = realpathSync.native): boolean
 {
-    const found: string[] = [];
-    for (const name of names)
+    const [from, to] = [root, target].map((path) =>
     {
-        if (existsSync(join(root, name, 'package.json')))
+        try
         {
-            found.push(join(root, name));
+            return native(path);
         }
-    }
-    return found;
+        catch
+        {
+            return realpathSync(path);
+        }
+    });
+    const path = relative(from ?? root, to ?? target);
+    return path !== '..' && !path.startsWith(`..${ sep }`) && !isAbsolute(path);
+}
+
+/** The conventional children there are, those that lead out of the root kept apart. */
+function probeChildren(root: string, names: string[]): { inside: string[]; outside: string[] }
+{
+    const found = names.map((name) => join(root, name)).filter((dir) => existsSync(join(dir, 'package.json')));
+    return { inside: found.filter((dir) => liesIn(root, dir)), outside: found.filter((dir) => !liesIn(root, dir)) };
 }
 
 function scanChildren(root: string): string[]
@@ -361,7 +378,8 @@ export function detectProject(dir: string, overrides: DetectOverrides = { app: n
         return leaf;
     }
 
-    const conventional = fullstackFrom(root, probeChildren(root, [...FRONTEND_DIR_NAMES, ...BACKEND_DIR_NAMES]));
+    const { inside, outside } = probeChildren(root, [...FRONTEND_DIR_NAMES, ...BACKEND_DIR_NAMES]);
+    const conventional = fullstackFrom(root, inside);
     if (conventional !== null)
     {
         return conventional;
@@ -381,6 +399,7 @@ export function detectProject(dir: string, overrides: DetectOverrides = { app: n
         dir: root,
         reason: `not an azeroth project (${ leaf.reason }), and the fullstack probe did not find exactly one frontend + one backend child`
             + (summary === '' ? '' : ` - children: ${ summary }`)
+            + outside.map((dir) => ` - ${ basename(dir) } links out of this directory and does not count`).join('')
             + '. Disambiguate with --app <dir> --server <dir>.'
     };
 }

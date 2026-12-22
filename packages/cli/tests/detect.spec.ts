@@ -5,8 +5,9 @@
 // root probe (conventional names, then a scan), and the ambiguity-fails-loud contract.
 
 import { describe, it, expect, afterEach } from 'vitest';
+import { symlinkSync } from 'node:fs';
 import { join } from 'node:path';
-import { detectProject, classifyLeaf } from '../src/detect.ts';
+import { detectProject, classifyLeaf, liesIn } from '../src/detect.ts';
 import { makeRoot, write, cleanup, packageJson } from './fixtures.ts';
 
 const roots: string[] = [];
@@ -135,6 +136,38 @@ describe('the fullstack root probe', () =>
         }
     });
 
+    it('a conventional child that links out of the root does not count, and the reason names it', () =>
+    {
+        const [dir, elsewhere] = [root(), root()];
+        scaffoldFrontend(elsewhere, 'theirs');
+        scaffoldBackend(dir, 'server');
+        symlinkSync(join(elsewhere, 'theirs'), join(dir, 'app'), 'junction');
+        const project = detectProject(dir);
+        expect(project.kind).toBe('none');
+        expect(project.kind === 'none' ? project.reason : '').toContain('app links out of this directory');
+        // Named on the command line it is the user's own choice.
+        expect(detectProject(dir, { app: 'app', server: 'server' }).kind).toBe('fullstack');
+    });
+
+    it('a conventional child that links to another folder of the root counts', () =>
+    {
+        const dir = root();
+        scaffoldFrontend(dir, 'packages/web');
+        scaffoldBackend(dir, 'server');
+        symlinkSync(join(dir, 'packages/web'), join(dir, 'app'), 'junction');
+        const project = detectProject(dir);
+        expect(project.kind === 'fullstack' ? project.app.dir : project.kind).toBe(join(dir, 'app'));
+    });
+
+    it('a root reached through a link holds its own children', () =>
+    {
+        const [dir, elsewhere] = [root(), root()];
+        scaffoldFrontend(dir, 'application');
+        scaffoldBackend(dir, 'server');
+        symlinkSync(dir, join(elsewhere, 'project'), 'junction');
+        expect(detectProject(join(elsewhere, 'project')).kind).toBe('fullstack');
+    });
+
     it('unconventional child names are found by the scan', () =>
     {
         const dir = root();
@@ -192,6 +225,40 @@ describe('the fullstack root probe', () =>
         const project = detectProject(dir, { app: 'application', server: null });
         expect(project.kind).toBe('none');
         expect(project.kind === 'none' ? project.reason : '').toContain('together');
+    });
+});
+
+describe('what lies in a directory', () =>
+{
+    it('is what is really below it, whatever the names say', () =>
+    {
+        const dir = root();
+        for (const name of ['app/src', 'app-other', '..app'])
+        {
+            write(dir, `${ name }/package.json`, '{}');
+        }
+        symlinkSync(join(dir, 'app-other'), join(dir, 'app/other'), 'junction');
+        const inApp = (name: string): boolean => liesIn(join(dir, 'app'), join(dir, name));
+        expect(['app', 'app/src', 'app/src/package.json'].map(inApp)).toEqual([true, true, true]);
+        expect(['.', 'app-other', 'app/other', 'app/other/package.json', '..app'].map(inApp)).toEqual([false, false, false, false, false]);
+        expect(liesIn(dir, join(dir, '..app'))).toBe(true);
+    });
+
+    it('is told by the plain call where the native one fails', () =>
+    {
+        const [dir, elsewhere] = [root(), root()];
+        write(dir, 'app/package.json', '{}');
+        symlinkSync(elsewhere, join(dir, 'out'), 'junction');
+        const failing = (): never =>
+        {
+            throw new Error('EISDIR: illegal operation on a directory, realpath');
+        };
+        expect([liesIn(dir, join(dir, 'app'), failing), liesIn(dir, join(dir, 'out'), failing)]).toEqual([true, false]);
+    });
+
+    it.runIf(process.platform === 'win32')('is nothing on another drive', () =>
+    {
+        expect(liesIn('C:\\work', 'D:\\work\\app', (path) => path)).toBe(false);
     });
 });
 

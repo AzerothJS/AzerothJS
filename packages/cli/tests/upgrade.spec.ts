@@ -2,10 +2,10 @@
 // survives byte-for-byte outside the touched versions) and workspace manifest
 // collection. The npm/network side stays behind injected effects and is not
 // exercised here.
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { collectManifests, npmCli, rewritePins, runNpm, runUpgrade } from '../src/upgrade.ts';
 import { planTest } from '../src/plan.ts';
@@ -194,6 +194,43 @@ describe('runUpgrade - the target spec is validated before it reaches npm', () =
         finally
         {
             rmSync(root, { recursive: true, force: true });
+        }
+    });
+});
+
+describe('runUpgrade - what it writes', () =>
+{
+    it('is the manifests inside the directory: a member that a link or its name leads out of it is left alone, and named', () =>
+    {
+        const base = mkdtempSync(join(tmpdir(), 'az-members-'));
+        try
+        {
+            const [root, theirs, beside] = [join(base, 'project'), join(base, 'theirs'), join(base, 'beside')];
+            const old = '{ "dependencies": { "azerothjs": "^1.0.0" } }';
+            for (const dir of [join(root, 'own'), theirs, beside])
+            {
+                mkdirSync(dir, { recursive: true });
+                writeFileSync(join(dir, 'package.json'), old);
+            }
+            writeFileSync(join(root, 'package.json'), '{ "workspaces": ["own", "app", "../beside"] }');
+            symlinkSync(theirs, join(root, 'app'), 'junction');
+            const npm = join(base, 'npm.js');
+            writeFileSync(npm, 'process.stdout.write(process.argv[2] === "view" ? "1.1.0" : "");');
+            vi.stubEnv('npm_execpath', npm);
+            const said = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+
+            expect(runUpgrade(root, '1.1.0', { dryRun: false, doctor: () => 0 })).toBe(0);
+
+            const lines = said.mock.calls.map(([text]) => String(text)).join('');
+            const versions = [join(root, 'own'), theirs, beside].map((dir) => readFileSync(join(dir, 'package.json'), 'utf8').match(/\^[\d.]+/)?.[0]);
+            expect(versions).toEqual(['^1.1.0', '^1.0.0', '^1.0.0']);
+            expect(lines.match(/lies outside this directory/g)).toHaveLength(2);
+        }
+        finally
+        {
+            vi.unstubAllEnvs();
+            vi.restoreAllMocks();
+            rmSync(base, { recursive: true, force: true });
         }
     });
 });

@@ -1285,6 +1285,13 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 ### Security
 
+- **A link in a repository could point the `azeroth` commands at another project.** The CLI took any
+  child folder with a usual name, such as `app` or `server`, for one half of a fullstack project, a link
+  that leads out of the directory included, so `azeroth check`, `build` and `dev` ran there. Such a child
+  does not count now, and the message names it. `--app <dir> --server <dir>` still takes any folder.
+  `azeroth upgrade` rewrote the versions of a workspace member outside the directory, one that a link leads
+  to included; it leaves the member alone now, and names it.
+
 - **azeroth-tsc read and printed `.azeroth` files from outside the directory it checks.** The
   native engine compiled any `.azeroth` file an import named, and on both engines a reference
   directive, a `types` entry, `libReplacement`, a tsconfig `files` entry, discovery through a link

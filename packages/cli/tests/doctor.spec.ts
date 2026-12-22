@@ -232,6 +232,7 @@ describe('general behavior', () =>
         const dir = root();
         const results = runDoctor(detectProject(dir));
         expect(results.some((result) => result.status === 'fail')).toBe(false);
+        expect(results.find((result) => result.name === 'project')?.detail).toMatch(/^no azeroth project here: .*no package\.json/);
     });
 });
 

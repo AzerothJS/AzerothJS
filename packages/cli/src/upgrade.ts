@@ -29,6 +29,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import { liesIn } from './detect.ts';
 import { resolveTool } from './plan.ts';
 import { bold, brand, dim, fail, print, verdictGlyph } from './terminal.ts';
 
@@ -301,17 +302,18 @@ export function runUpgrade(cwd: string, spec: string, options: { dryRun: boolean
         return 1;
     }
 
-    const manifests = collectManifests(cwd);
-    if (manifests.length === 0)
+    const found = collectManifests(cwd);
+    if (found.length === 0)
     {
         fail('no package.json here - run inside the project root');
         return 2;
     }
 
+    const outside = found.filter((file) => !liesIn(cwd, file));
     const all: PinChange[] = [];
     const skipped: PinSkip[] = [];
     const writes: Array<{ file: string; text: string }> = [];
-    for (const file of manifests)
+    for (const file of found.filter((manifest) => !outside.includes(manifest)))
     {
         const rewritten = rewritePins(readFileSync(file, 'utf8'), file, target);
         skipped.push(...rewritten.skipped);
@@ -324,6 +326,10 @@ export function runUpgrade(cwd: string, spec: string, options: { dryRun: boolean
 
     const reportSkipped = (): void =>
     {
+        for (const file of outside)
+        {
+            print(`  ${ dim(file) }  ${ dim('lies outside this directory - left as it is') }`);
+        }
         for (const skip of skipped)
         {
             print(`  ${ dim(skip.file) }  ${ skip.name }  ${ dim(`${ skip.spec } in ${ skip.section } is not a plain version - left as it is`) }`);

@@ -102,7 +102,12 @@ There is no config file. The CLI detects your project's shape from what already 
   first (**built**); otherwise Node >= 22 runs the TypeScript source directly (**native**).
 - **fullstack** - a directory whose children are exactly one frontend and one backend
   (`application/` + `server/`, `website/` + `api/`, ...). Ambiguity fails loud, and
-  `--app <dir> --server <dir>` disambiguates.
+  `--app <dir> --server <dir>` disambiguates. A child that is a link out of the directory does not
+  count, so a cloned repository cannot point a command at another project; name it to use it. For the
+  same reason `azeroth upgrade` leaves a workspace member outside the directory as it is, and says so.
+
+The commands run the tools the project has installed (`vite`, `azeroth-tsc`, `tsc`, `vitest`), so run
+them only in a project you trust.
 
 ---
 

@@ -397,7 +397,7 @@ export function runDoctor(project: Project): DoctorResult[]
     }
     if (project.kind === 'library' || project.kind === 'none')
     {
-        results.push({ name: 'project', status: 'skip', detail: project.kind === 'library' ? 'library package - nothing to diagnose beyond the environment' : 'no azeroth project here' });
+        results.push({ name: 'project', status: 'skip', detail: project.kind === 'library' ? 'library package - nothing to diagnose beyond the environment' : `no azeroth project here: ${ project.reason }` });
     }
     return results;
 }
