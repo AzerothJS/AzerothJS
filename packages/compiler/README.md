@@ -83,8 +83,16 @@ Because SSR and hydration share the emitter, their comment markers line up by co
 
 The supported entry point is the Vite plugin; the lower-level pieces are exported for tooling.
 
-- `azeroth(options?)` - the Vite plugin (`options.extension` defaults to `'.azeroth'`;
-  `options.typeCheck` toggles build-time type checking, default `true`).
+- `azeroth(options?)` - the Vite plugin. Options:
+
+  | Option | Default | What it does |
+  | --- | --- | --- |
+  | `ssr` | `true` | Compile components for the server and hydration as well as the browser. Set it to `false` in an app that only ever renders in the browser: a counter app ships 9.3 KB of gzipped JavaScript instead of 16.2 KB. Calling `hydrate` or `renderToString` in such a build throws an error that says so. |
+  | `typeCheck` | `true` | Type-check components during the build, and fail it on a type error. |
+  | `clientLogs` | `'errors'` | Show browser warnings, errors and uncaught exceptions in the dev server's terminal. `'all'` adds `console.log` and `console.info`; `false` turns it off. |
+  | `markupIndent` | `4` | Spaces per nesting level that the build warns about in markup. `0` turns the rule off. |
+  | `extension` | `'.azeroth'` | The file extension to compile. |
+
 - `parseModule(source)` - parse a `.azeroth` module into its AST (components + opaque regions).
 - `diagnoseModule(source)` - semantic diagnostics the type system can't see (inert effects, constant
   deriveds, setup-time event handlers, ...).

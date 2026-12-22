@@ -272,6 +272,42 @@ COMPLETION order, so two concurrent writes that do not commute can disagree unti
 revalidation lands - which is why `invalidates` defaults to what you patched rather than being
 opt-in.
 
+## Context
+
+Context hands a value to everything created below a component without passing it through every
+component in between.
+
+```azeroth
+// theme-context.azeroth
+import { createContext, provideContext, useContext } from 'azerothjs';
+
+const Theme = createContext<'light' | 'dark'>('light', 'Theme');
+
+component Badge()
+{
+    const theme = useContext(Theme);
+
+    <span class={ `badge-${ theme }` }>{ theme }</span>
+}
+
+export default component App()
+{
+    provideContext(Theme, 'dark');
+
+    <Badge />
+}
+```
+
+- `createContext(defaultValue?, name?)` makes the key. Create it once, at module level. The name appears
+  in error messages.
+- `provideContext(key, value)` sets the value for the current component and everything created inside it
+  afterwards. A nearer provider wins. Outside a component or `createRoot` it throws.
+- `useContext(key)` returns the nearest value, or the default. Call it while the component is being set
+  up and keep the result: in a later callback there is usually no owner left to look from.
+
+The value is stored as you give it. To share something that changes, provide a getter
+(`provideContext(User, () => user())`) and call it where you read it.
+
 ## Examples
 
 ```ts

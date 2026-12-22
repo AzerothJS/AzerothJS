@@ -247,6 +247,55 @@ const answer = await app.handle(forwardIdentity(pageRequest, new Request('https:
 
 ---
 
+## Errors
+
+Throw from anywhere: a handler, middleware, or code they call. The app turns whatever was thrown into one
+response shape, `{ error: { code, message, details? } }`.
+
+```ts
+import { App, ConflictError, HttpError, NotFoundError } from '@azerothjs/http';
+
+const app = new App();
+
+app.get('/users/:id', async ({ params }) =>
+{
+    const user = await users.find(params.id);
+    if (user === undefined)
+    {
+        throw new NotFoundError(`No user ${ params.id }.`, { code: 'user-not-found' });
+    }
+    return Response.json(user);
+});
+
+throw new ConflictError('That email is taken.', { details: { field: 'email' } });
+throw new HttpError(402, 'Your trial has ended.', { code: 'trial-ended' });
+```
+
+| Class | Status | Default `code` |
+| --- | --- | --- |
+| `BadRequestError` | 400 | `bad-request` |
+| `UnauthorizedError` | 401 | `unauthorized` |
+| `ForbiddenError` | 403 | `forbidden` |
+| `NotFoundError` | 404 | `not-found` |
+| `MethodNotAllowedError(allowed)` | 405 | `method-not-allowed`, with an `Allow` header |
+| `ConflictError` | 409 | `conflict` |
+| `PayloadTooLargeError` | 413 | `payload-too-large` |
+| `UnsupportedMediaTypeError` | 415 | `unsupported-media-type` |
+| `ValidationError(fields)` | 422 | `validation-failed`, with `details.fields` |
+| `TooManyRequestsError(seconds)` | 429 | `too-many-requests`, with a `Retry-After` header |
+| `HttpError(status, message, options)` | any | from the status |
+
+Clients can rely on `code`; treat `message` as text for people. `HttpError` also takes `details`, `headers`,
+`cause` and `expose`.
+
+**What the client sees.** The message and details of a 4xx error are sent. For a 5xx error, or anything
+thrown that is not an `HttpError`, the client gets "Internal server error" and nothing else, because those
+messages tend to hold connection strings and queries. `expose: true` sends the message anyway, and
+`new App({ dev: true })` sends messages and stacks. Never use `dev` in production.
+
+**Hearing about errors.** `new App({ onError })` is called with the thrown value and the `HttpError` it became.
+`serializeError` replaces the response shape with your own.
+
 ## What is in the box
 
 - **Radix router** - no regex, O(segments), route conflicts FAIL BOOT with a printable

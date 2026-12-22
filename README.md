@@ -88,7 +88,9 @@ render(() => App(), document.getElementById('root')!);
 ```
 
 The Vite plugin compiles `.azeroth` files with build-time lint, semantic diagnostics, and real
-TypeScript type checking. `azerothjs` is the only runtime import an application needs.
+TypeScript type checking. `azerothjs` is the only runtime import an application needs. If the app never
+renders on a server, use `azeroth({ ssr: false })` to ship noticeably less JavaScript; the
+[compiler README](packages/compiler/README.md#public-api) lists every option.
 
 </details>
 
