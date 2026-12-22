@@ -278,7 +278,8 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 - The compiler's code scanner, and the parser it asks whether a `/` or `<` starts a regular expression or markup,
   now come from TypeScript 7.1. The parser runs as a native process: one per thread, started by the first parse
-  that needs it, and ended with the process. It needs Node.js 22.3 or later (the compiler's engines field says so).
+  that needs it, and ended with the process. It is installed with the compiler as the stable TypeScript 7.1.2. It
+  needs Node.js 22.3 or later (the compiler's engines field says so).
   If it cannot start, every compile in that process fails until the process restarts; if it stops answering, the
   compile fails and the next one starts a new process. Either way the message names TypeScript and the cause, and
   the failure is never reported as an error in the component. Environments that cannot start native processes cannot
