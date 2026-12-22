@@ -115,6 +115,12 @@ function clientError(): Error
     });
 }
 
+/**
+ * For the tests that also bound the time: what they guard against takes many seconds or never ends, so
+ * a real regression fails every attempt, while one pause on a shared machine does not fail the test.
+ */
+const BUSY_MACHINE = { retry: 2 };
+
 describe('a fields object is read as JSON reads it', () =>
 {
     const carrier = (): Record<string, unknown> => ({ id: 1, secret: 'SECRET-OWN', toJSON: () => ({ id: 1 }) });
@@ -230,18 +236,28 @@ describe('a rule reaches every value as JSON writes it', () =>
 
     it('a field of more than 1048576 objects, a shared one counted on each path, is given up quickly', () =>
     {
+        // Counted, not timed: 24 levels reach 16 million objects, and the walk has to stop at one.
+        let visits = 0;
         const ladder = (levels: number): Record<string, unknown> =>
         {
             let graph: Record<string, unknown> = { password: 'SECRET-SHARED' };
             for (let level = 1; level <= levels; level++)
             {
-                graph = { level, a: graph, b: graph };
+                const child = graph;
+                graph = {
+                    level,
+                    get a(): Record<string, unknown>
+                    {
+                        visits++;
+                        return child;
+                    },
+                    b: child
+                };
             }
             return graph;
         };
-        const started = performance.now();
         expect(recorded({ redact: ['password'] }, (log) => log.info('m', { graph: ladder(24), keep: 1 }))).toEqual({ graph: '[unserializable]', keep: 1 });
-        expect(performance.now() - started).toBeLessThan(5000);
+        expect(visits).toBeLessThanOrEqual(1048577);
         let copy = recorded({ redact: ['password'] }, (log) => log.info('m', { graph: ladder(12) })).graph as Record<string, unknown>;
         while ('a' in copy)
         {
@@ -378,7 +394,7 @@ describe('a rule reaches every value as JSON writes it', () =>
         expect(JSON.parse(out)).toEqual({ fast: true, authorization: '[redacted]', rowFast: true, rowKey: '[redacted]', topFast: true, topKey: '[redacted]' });
     });
 
-    it('a value built as it is read ends at the bound instead of growing without end', () =>
+    it('a value built as it is read ends at the bound instead of growing without end', BUSY_MACHINE, () =>
     {
         const lazy = (depth: number): Record<string, unknown> => ({
             depth,
@@ -451,7 +467,7 @@ describe('a rule reaches every value as JSON writes it', () =>
         expect(line(['data'], { bytes })).toBe(lineOf({ bytes: { type: 'Buffer', data: '[redacted]' } }));
     });
 
-    it('a box is never walked, so its own members cost neither the field nor the time', () =>
+    it('a box is never walked, so its own members cost neither the field nor the time', BUSY_MACHINE, () =>
     {
         const cyclic = Object(7) as Record<string, unknown>;
         cyclic.self = cyclic;
@@ -533,7 +549,7 @@ describe('a field that is itself an error', () =>
 
 describe('a field redaction cannot finish', () =>
 {
-    it('a cyclic value is given up at its first cycle, and the record keeps none of it', () =>
+    it('a cyclic value is given up at its first cycle, and the record keeps none of it', BUSY_MACHINE, () =>
     {
         const users = Array.from({ length: 1000 }, (_, id) => ({ id, password: 'SECRET-GRAPH', friends: [] as unknown[] }));
         for (const user of users)

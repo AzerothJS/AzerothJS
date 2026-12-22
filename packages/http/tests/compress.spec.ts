@@ -580,11 +580,14 @@ catch
         const nodeUrl = pathToFileURL(path.join(here, '..', 'src', 'node.ts')).href;
         const appUrl = pathToFileURL(path.join(here, '..', 'src', 'app.ts')).href;
         const child = [
+            "import { randomBytes } from 'node:crypto';",
             "import { connect } from 'node:net';",
             `import { App } from ${ JSON.stringify(appUrl) };`,
             `import { compressResponse, serve } from ${ JSON.stringify(nodeUrl) };`,
             '',
-            'const CHUNK = new Uint8Array(65536).fill(120);',
+            // Random, so gzip cannot shrink it: a repeated character compresses 1000:1, and the WHOLE
+            // download then fits in the socket buffers and finishes without ever stalling.
+            'const CHUNK = new Uint8Array(randomBytes(65536));',
             'let produced = 0;',
             'const app = new App({ onError: () => undefined, onStreamError: () => undefined });',
             "app.get('/download', (context) =>",
@@ -619,6 +622,8 @@ catch
             '    previous = produced;',
             '}',
             "if (!parked) { console.log('NO-PARK'); process.exit(0); }",
+            // Finished is not parked, though it stops advancing too.
+            "if (produced >= 20000) { console.log('FINISHED'); process.exit(0); }",
             'socket.destroy();',
             'await new Promise((resolve) => setTimeout(resolve, 500));',
             "console.log('SURVIVED');",
@@ -628,6 +633,7 @@ catch
 
         const run = spawnSync(process.execPath, [script], { encoding: 'utf8' });
         expect(run.stdout).not.toContain('NO-PARK');
+        expect(run.stdout).not.toContain('FINISHED');
         expect(run.stdout.trim().split('\n').pop()).toBe('SURVIVED');
         expect(run.status).toBe(0);
     }, 30_000);
