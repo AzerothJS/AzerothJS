@@ -57,7 +57,23 @@ export interface Translator<K extends string>
 /** A catalogue set: the reference language first, every other language typed against it. */
 export type Catalogs<K extends string> = Readonly<Record<string, Readonly<Record<K, Message>>>>;
 
-const DEV = process.env.NODE_ENV !== 'production';
+/**
+ * Whether a missing translation is worth a warning. The bare token is what a bundler replaces, so a
+ * production bundle stays quiet. Where nothing replaced it and there is no `process` - a browser
+ * loading the modules directly, some edge runtimes - reading it throws, and an unguarded read
+ * here stopped the whole package from loading. That counts as development, as in `dev.ts`.
+ */
+const DEV = ((): boolean =>
+{
+    try
+    {
+        return process.env.NODE_ENV !== 'production';
+    }
+    catch
+    {
+        return true;
+    }
+})();
 
 /** Fills `{name}` placeholders. An unknown name is left as written rather than blanked. */
 function interpolate(template: string, vars: MessageVars | undefined): string

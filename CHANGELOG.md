@@ -637,6 +637,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   before it ran keeps what it showed until a reset), and an svg title's anchors are folded into its
   text.
 
+- **`azerothjs` could not be loaded where there is no `process`.** Importing it failed with
+  `ReferenceError: process is not defined` in a browser that loads the modules without a bundler, and
+  on edge runtimes without that global. It also broke `@azerothjs/kit/client` and
+  `@azerothjs/http/api/shared`, which import it. Projects built with Vite were not affected. Introduced
+  in 2.1.0.
 - **A `<textarea>`'s value was served as an attribute the browser ignores.** `value={ text }`,
   `bind:value={ text }`, `value="hi"` and a `form.register()` spread rendered
   `<textarea value="hi">` on the server, so the field painted empty before hydration and a form
