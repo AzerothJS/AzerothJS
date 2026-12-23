@@ -3,7 +3,7 @@
 // What a value is written as, asked of every writer of the runtime: h(), the server's string, the page hydrated from that
 // string, and an update of either. A row states the answer once. What an element does with its attribute, such as a drag,
 // is seen in a browser only: the browser tests of the compiler look there.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { createSignal, h, hydrate, render, renderToString } from 'azerothjs';
 import { setProp } from 'azerothjs/internal';
 import { attributeText } from 'azerothjs/semantics';
@@ -163,6 +163,39 @@ describe('an element that defines its own properties', () =>
     });
 });
 
+describe('a control the person has changed', () =>
+{
+    it('gets its state from the next update, which its attribute alone would not give it', () =>
+    {
+        const [on, setOn] = createSignal<unknown>(false, { equals: () => false });
+        const box = h('input', { type: 'checkbox', checked: () => on() }) as HTMLInputElement;
+        const list = h('select', { multiple: true }, h('option', { selected: () => on() }, 'a')) as HTMLSelectElement;
+        const option = list.options[0] as HTMLOptionElement;
+        for (const value of [false, 0, true, 1])
+        {
+            box.checked = !value;
+            option.selected = !value;
+            setOn(value);
+            expect([box.checked, option.selected], String(value)).toEqual([Boolean(value), Boolean(value)]);
+        }
+    });
+});
+
+describe('a stylesheet', () =>
+{
+    it('is switched by its property, as the element has no such attribute', () =>
+    {
+        for (const [value, off] of [[true, true], ['x', true], [0, false], ['', false], [undefined, false]])
+        {
+            const sheet = document.createElement('style');
+            const given = vi.fn();
+            Object.defineProperty(sheet, 'disabled', { set: given });
+            setProp(sheet, 'disabled', value);
+            expect([given.mock.calls, sheet.hasAttribute('disabled')]).toEqual([[[off]], false]);
+        }
+    });
+});
+
 describe('an update of src', () =>
 {
     /** The texts written to `name` of an element while `ids` go through it, each in an object of its own. */
@@ -218,6 +251,16 @@ describe('an update of src', () =>
         expect(sets).toBe(0);
         setProp(frame, 'src', '/b');
         expect(sets).toBe(1);
+    });
+});
+
+describe('the value of a <data> and an <output>', () =>
+{
+    it.each(['data', 'output'])('is a text on <%s>, so a boolean is its text', (tag) =>
+    {
+        expect([true, false, null, '', NaN].map((value) => attributeText('value', value, tag))).toEqual(['true', 'false', null, '', 'NaN']);
+        const el = h(tag, { value: false }) as HTMLDataElement;
+        expect(el.value).toBe('false');
     });
 });
 

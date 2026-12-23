@@ -152,6 +152,32 @@ describe('lowerComponent - element bindings', () =>
     });
 });
 
+describe('lowerComponent - attributes without braces', () =>
+{
+    const attrsOf = (tag: string, given: string): unknown => (lower(`component C { <${ tag } ${ given } /> }`).template as TemplateElement).attrs;
+
+    it('says true in the word of the attribute, and leaves a text as it is', () =>
+    {
+        expect(attrsOf('p', 'translate hidden contenteditable aria-busy')).toEqual([
+            { name: 'translate', value: 'yes' }, { name: 'hidden', value: true }, { name: 'contenteditable', value: true }, { name: 'aria-busy', value: 'true' }
+        ]);
+        expect(attrsOf('p', 'translate="" title=""')).toEqual([{ name: 'translate', value: '' }, { name: 'title', value: '' }]);
+        expect(attrsOf('svg', 'translate')).toEqual([{ name: 'translate', value: true }]);
+    });
+
+    it('takes a quoted empty text for on where a value of that text would be off, and a bare value for an empty one', () =>
+    {
+        expect(attrsOf('input', 'disabled="" checked="" value')).toEqual([{ name: 'disabled', value: true }, { name: 'checked', value: true }, { name: 'value', value: '' }]);
+    });
+
+    it('lowers a bare value on a textarea as an empty default text', () =>
+    {
+        const [bare, quoted] = ['value', 'value=""'].map(given => lower(`component C { <textarea ${ given } /> }`));
+        expect(bare).toEqual(quoted);
+        expect(bare?.bindings).toEqual([]);
+    });
+});
+
 describe('lowerComponent - components and control-flow use slots', () =>
 {
     it('a user component fills a slot (not a hole) with a component binding', () =>

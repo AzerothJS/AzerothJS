@@ -73,9 +73,11 @@ describe('muted on a video or an audio element', () =>
 
     it('is the attribute alone on an element without that property', () =>
     {
-        expect(said(h('div', { muted: true }))).toEqual(['', []]);
-        expect(said(h('x-player', { muted: true }))).toEqual(['', []]);
-        expect(said(h('svg', { muted: true }))).toEqual(['', []]);
+        for (const tag of ['div', 'x-player', 'svg'])
+        {
+            const el = h(tag, { muted: true });
+            expect([el.getAttribute('muted'), 'muted' in el]).toEqual(['', false]);
+        }
     });
 
     it('leaves the sound as it is at hydration where the server wrote the right attribute', () =>

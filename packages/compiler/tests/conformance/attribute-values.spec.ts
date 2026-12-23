@@ -53,7 +53,7 @@ const CASES: Case[] = [
 
     // A custom or a foreign element defines its own attributes, ARIA's apart.
     ['x-card', 'draggable={ false }', 'draggable', null], ['x-card', 'draggable', 'draggable', ''], ['x-card', 'aria-busy', 'aria-busy', 'true'],
-    ['svg', 'translate={ false }', 'translate', null], ['svg', 'aria-hidden', 'aria-hidden', 'true']
+    ['svg', 'translate={ false }', 'translate', null], ['svg', 'draggable', 'draggable', ''], ['svg', 'aria-hidden', 'aria-hidden', 'true']
 ];
 
 function element([tag, given]: Case): string

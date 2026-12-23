@@ -32,7 +32,7 @@ describe('a condition that picks the word for off', () =>
     it.each([
         "translate={ props.code && 'no' }", 'translate={ props.maybe && "no" }', "spellcheck={ on && 'false' }", "autocorrect={ plain && 'off' }",
         "draggable={ !props.name && 'false' }", "contentEditable={ props.kind === 'x' && `false` }", "writingsuggestions={ (size > 3) && ('false') }",
-        "translate={ props.code && props.name && 'no' }", "translate={ (props.name || plain) && 'no' }", "translate={ (props.code ?? props.name) && 'no' }",
+        "translate={ props.code && props.name && 'no' }", "translate={ props.name && plain && 'no' }", "translate={ (props.name || plain) && 'no' }", "translate={ (props.code ?? props.name) && 'no' }",
         "translate={ Boolean(props.name) && 'NO' }", "translate={ props.name ? 'no' : false }", "translate={ props.name ? false : 'no' }",
         "translate={ (props.name as boolean) && 'no' }"
     ])('<p %s> is reported', (given) =>
@@ -43,9 +43,10 @@ describe('a condition that picks the word for off', () =>
     it.each([
         // A condition that is no boolean, or may be none.
         "translate={ props.name && 'no' }", "translate={ label && 'no' }", "translate={ size && 'no' }", "translate={ props.term && 'no' }", "translate={ props.term.code && 'no' }",
-        "translate={ (plain || props.name) && 'no' }", "translate={ other() && 'no' }",
+        "translate={ (plain || props.name) && 'no' }", "translate={ other() && 'no' }", "translate={ -size && 'no' }", "translate={ (props.name as string) && 'no' }",
         // Another word, or no word at all when the condition does not hold.
-        "translate={ props.code && 'yes' }", "translate={ props.code ? 'no' : undefined }", "translate={ props.code && 'no' || undefined }", 'translate={ false }',
+        "translate={ props.code && 'yes' }", "translate={ props.code ? 'no' : undefined }", "translate={ props.code ? 'no' : 'no' }", 'translate={ props.code ? false : false }',
+        "translate={ props.code && 'no' || undefined }", 'translate={ false }',
         'translate={ props.code }', 'translate', 'translate="no"',
         // An attribute for which false is no word, and ARIA, for which it always was one.
         "autocomplete={ props.code && 'off' }", "hidden={ props.code && 'false' }", "title={ props.code && 'no' }", "aria-hidden={ props.code && 'false' }"
@@ -74,6 +75,7 @@ describe('a condition that picks the word for off', () =>
         expect(term('{ code = false }')).toEqual([given]);
         expect(term('{ name: code }: TermProps')).toEqual([]);
         expect(term('{ code }: Imported')).toEqual([]);
+        expect(term("{ code }: { code?: 'a' | 'b' }")).toEqual([]);
         expect(term('{ code }')).toEqual([]);
         expect(found(`component Term(p: { code: boolean }) { <p translate={ p.code && 'no' }>x</p> }`)).toHaveLength(1);
         expect(found(`component Term(props) { <p translate={ props.code && 'no' }>x</p> }`)).toEqual([]);
@@ -91,6 +93,8 @@ describe('a condition that picks the word for off', () =>
         const row = "translate={ on && 'no' }";
         expect(found(inTerm(`<For each={ props.names } key={ (n) => n } let={ on }><p ${ row }>x</p></For>`))).toEqual([]);
         expect(found(inTerm(`{ props.names.map((on) => <p ${ row }>x</p>) }`))).toEqual([]);
+        expect(found(inTerm(`{ on ? props.names.map((on) => <p ${ row }>x</p>) : null }`))).toEqual([]);
+        expect(found(inTerm("{ props.code ? <p translate={ label.code && 'no' }>x</p> : null }"))).toEqual([]);
         expect(found(`const term = (open: boolean) => <p translate={ !open && 'no' }>x</p>;`)).toEqual(["translate={ !open && 'no' }"]);
     });
 

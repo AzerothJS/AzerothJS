@@ -15,7 +15,7 @@ const [bundle] = await build({
     build: { write: false, lib: { entry: fileURLToPath(new URL('./Gallery.azeroth', import.meta.url)), name: 'gallery', formats: ['iife'] } }
 });
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
-const PROPS = { Words: { off: false, on: true }, Switches: { zero: 0, empty: '' }, Fields: { none: undefined, off: false, nan: NaN }, Sounds: { quiet: true, box: { current: null } }, Loads: {}, Refreshed: {} };
+const PROPS = { Words: { off: false, on: true }, Switches: { zero: 0, empty: '' }, Fields: { none: undefined, off: false, nan: NaN }, Sounds: { quiet: true, box: { current: null } }, Loads: {}, Refreshed: {}, Choice: {} };
 
 /** A second of silence. */
 function silence()
@@ -155,6 +155,22 @@ test('attributes do what their values say in Chromium', async t =>
             assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('progress')].map(bar => bar.position)), [-1, -1, 0]);
             assert.equal(await page.evaluate(() => document.querySelector('li').hasAttribute('value')), false);
             assert.deepEqual(errors, []);
+        });
+    }
+
+    for (const how of ['rendered', 'hydrated'])
+    {
+        await t.test(`a select follows an option whose value changes in place, ${ how }`, async scenario =>
+        {
+            const page = await browser.newPage();
+            scenario.after(() => page.close());
+            await open(page, site, 'Choice', how);
+            // Read before the select's own observer has run.
+            assert.equal(await page.evaluate(() =>
+            {
+                document.getElementById('arrive').click();
+                return document.getElementById('choice').value;
+            }), 'z');
         });
     }
 

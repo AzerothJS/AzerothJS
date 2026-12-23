@@ -65,6 +65,16 @@ export component Fields(props: { none: undefined; off: boolean; nan: number })
     </form>
 }
 
+/** A choice whose option has the wanted value only later. */
+export component Choice(props: Record<string, never>)
+{
+    state later = 'c';
+    <main>
+        <select id="choice" value="z"><option>a</option><optgroup label="more"><option value={ later }>later</option></optgroup></select>
+        <button id="arrive" onClick={ () => { later = 'z'; } }>arrive</button>
+    </main>
+}
+
 /** Sounds muted in each place where an element is built another way. */
 export component Sounds(props: { quiet: boolean; box: { current: HTMLVideoElement | null } })
 {
