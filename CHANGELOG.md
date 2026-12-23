@@ -1041,6 +1041,9 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   `<Suspense>` or an `<ErrorBoundary>`. On every component that has one they now report an object, a promise
   or `true`, and a function by name that needs more than it is called with, as `(error, reset) => ...` on a `<Show>`.
 
+- **Text beside a hole is hydrated in place inside another hole.** `{ on ? <>Welcome { name }</> : null }` made the
+  page render again, with a warning.
+
 - **A read in a branch that the same write closes threw from the write.**
   `<Show when={ user }><i>Hi</i>{ user.name + x }</Show>` with `batch { x = 1; user = null; }`
   read `user.name` on the null before the branch closed, and the batch threw TypeError. The same

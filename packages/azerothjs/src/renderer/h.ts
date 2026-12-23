@@ -1228,47 +1228,21 @@ export function bindSlot(marker: ChildNode, result: unknown): void
 }
 
 /**
- * Whether a reactive value carries hydration descriptors: a {@link HydrationNode}, or an
- * array containing one (holes may return `[<a/>, 'text', count()]`), or an array of inner-hole
- * getters, arrays of them and empty members (fragment components made only of holes). During a
- * hydration first run these must be ADOPTED against the server content, not coerced by buildNode -
- * which would stringify the descriptor to `[object Object]`.
+ * Whether hydration takes over what a hole answered, a {@link HydrationNode} or a list of children, as it
+ * is: built anew in hydrate mode, markup in it would read `[object Object]`. A list of values alone is built
+ * anew, which corrects their text, and so is one that holds a getter beside some other object.
  *
  * @internal
  */
 function containsHydrationNode(value: unknown): boolean
 {
-    // Holes adopt at any depth, but a primitive among them rebuilds the array in the hole: the
-    // server has no text node for '' and merges adjacent primitives into one.
-    return hasDescriptor(value) || (Array.isArray(value) && onlyHoles(value));
-}
-
-/**
- * Whether `value` holds a hole and otherwise only holes, arrays of them and empty members.
- *
- * @internal
- */
-function onlyHoles(value: readonly unknown[]): boolean
-{
-    let found = false;
-    for (const item of value)
+    if (!Array.isArray(value))
     {
-        if (typeof item === 'function' || (Array.isArray(item) && onlyHoles(item)))
-        {
-            found = true;
-        }
-        else if (item !== null && item !== undefined && item !== false)
-        {
-            return false;
-        }
+        return isHydrationNode(value);
     }
-    return found;
-}
-
-/** Whether `value` is a {@link HydrationNode} or an array holding one at any depth. @internal */
-function hasDescriptor(value: unknown): boolean
-{
-    return isHydrationNode(value) || (Array.isArray(value) && value.some(hasDescriptor));
+    const items: unknown[] = value.flat(Infinity);
+    return items.some(isHydrationNode) || (items.some((item) => typeof item === 'function')
+        && !items.some((item) => typeof item === 'object' && item !== null));
 }
 
 /**
