@@ -28,7 +28,7 @@ import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
 import { onRootDispose, isStringMode, isHydrating, runInMode } from '../reactivity/index.ts';
 import { refuseSlotHandle } from '../reactivity/slot-handle.ts';
-import { serializeChild, wrapContentsAnchored, hydrationNode, assertAdopting } from '../reactivity/internal.ts';
+import { serializeChild, wrapContentsAnchored, hydrationNode, placed, assertAdopting } from '../reactivity/internal.ts';
 import { attempt, releaseNode, reportTeardownErrors } from '../component/destroy-component.ts';
 
 /** Symbol-keyed so user code cannot stomp on the cleanup hook. */
@@ -208,7 +208,7 @@ export function Portal(props: PortalProps): HTMLElement
             }
             parent.removeChild(start);
             parent.removeChild(end);
-        }) as unknown as HTMLElement;
+        }, () => Portal(props)) as unknown as HTMLElement;
     }
 
     const children = props.children;
@@ -226,7 +226,7 @@ export function Portal(props: PortalProps): HTMLElement
     createBranchRoot((d) =>
     {
         contentDispose = d;
-        content = soleNode(children()) as HTMLElement;
+        content = placed(soleNode(children())) as HTMLElement;
     });
 
     // The dom-path (and hydration-rebuild) half of the three-mode refusal. Production

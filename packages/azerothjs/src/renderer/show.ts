@@ -128,7 +128,7 @@ function renderConditional<W>(props: ShowProps<W>, compiled: boolean): MountNode
         {
             const { target, contentCursor } = adoptCoRange(cursor);
             connect(target, true, contentCursor);
-        }) as unknown as MountNode;
+        }, () => renderConditional(props, compiled)) as unknown as MountNode;
     }
 
     // Fresh client render: NO wrapper element - comment markers bracket the active branch

@@ -30,7 +30,7 @@ import { createBranchRoot } from '../reactivity/create-root.ts';
 import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
 import { createSignal, getOwner, onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
-import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
+import { serializeChild, wrapContentsAnchored, hydrationNode, placed } from '../reactivity/internal.ts';
 import { type CoTarget, type MountNode, createCoMarkers, adoptCoRange } from '../component/index.ts';
 import { attempt, releaseNode, reportTeardownErrors } from '../component/destroy-component.ts';
 import { hydrateChild, resolveReactive } from './h.ts';
@@ -133,7 +133,7 @@ export function TransitionGroup<T>(props: TransitionGroupProps<T>): MountNode
         {
             const { target, contentCursor } = adoptCoRange(cursor);
             driveGroup(props, target, true, contentCursor);
-        }) as unknown as MountNode;
+        }, () => TransitionGroup(props)) as unknown as MountNode;
     }
 
     const { fragment, target } = createCoMarkers('tgroup');
@@ -316,7 +316,7 @@ function driveGroup<T>(props: TransitionGroupProps<T>, target: CoTarget, hydrate
             createBranchRoot((d) =>
             {
                 dispose = d;
-                el = props.children(item, index.get);
+                el = placed(props.children(item, index.get)) as HTMLElement;
             });
             newOrder[i] = el;
             newMap.set(key, { el, dispose, setIndex: index.set });

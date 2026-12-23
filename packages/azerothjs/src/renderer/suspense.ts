@@ -175,7 +175,7 @@ export function Suspense(props: SuspenseProps): MountNode
                     setInitial(undefined);
                 }));
             }
-        }) as unknown as MountNode;
+        }, () => Suspense(props)) as unknown as MountNode;
     }
 
     const ready = createMemo(resourcesReady);

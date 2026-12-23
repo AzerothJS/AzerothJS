@@ -209,7 +209,7 @@ export function Switch(props: SwitchProps): MountNode
         {
             const { target, contentCursor } = adoptCoRange(cursor);
             ownBranchWork(() => driveSwitch(props, cases, target, true, contentCursor));
-        }) as unknown as MountNode;
+        }, () => Switch(props)) as unknown as MountNode;
     }
 
     // Fresh client render: NO wrapper element - comment markers bracket the matching case

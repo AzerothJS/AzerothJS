@@ -1196,6 +1196,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   markup was unhandled there, where a page the browser rendered gave it to the handler. A handler that throws lets its
   error out of `hydrate()`, as out of `render()`.
 
+- **A hydrated page no longer shows markup as `[object Object]`.** It did so for a hole, a branch or a list that changed
+  while the page was being hydrated, as in a header `{ user ? <b>{ user }</b> : <i>guest</i> }` when a component further
+  down signs the user in as it is set up, and for markup kept in a constant that is first shown later, as in
+  `const menu = <Menu />; <main>{ open ? menu : null }</main>`. A page the browser rendered was right.
+
 - **A ref box may be made for a wider element.** `createRef()` and `createRef<HTMLElement>()` on a `<button>` were refused by
   the build and `azeroth check`, though the button fits in them. A box for a narrower element still is.
 

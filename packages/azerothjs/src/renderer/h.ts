@@ -25,7 +25,7 @@ import type { Props, Child } from './types.ts';
 import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationNode, HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
 import { createEffect, getOwner, isStringMode, isHydrating, onCleanup, onRootDispose, untrack } from '../reactivity/index.ts';
-import { hydrationNode, isHydrationNode, HydrationCursor, HydrationMismatchError, assertAdopting, transferCarriedSymbols, resolveThunks, isImpliedTbody } from '../reactivity/internal.ts';
+import { hydrationNode, isHydrationNode, placed, HydrationCursor, HydrationMismatchError, assertAdopting, transferCarriedSymbols, resolveThunks, isImpliedTbody } from '../reactivity/internal.ts';
 import { destroyComponent } from '../component/index.ts';
 import { attempt, drainDestroyHooks, endNode, reportTeardownErrors, snapshotDestroyTargets } from '../component/destroy-component.ts';
 import { isSlotHandle, slotDriverOf, refuseSlotHandle } from '../reactivity/slot-handle.ts';
@@ -655,6 +655,12 @@ export function appendChild(parent: HTMLElement | DocumentFragment, child: Child
         return;
     }
 
+    if (isHydrationNode(child))
+    {
+        parent.appendChild(child.node());
+        return;
+    }
+
     // Last-resort child coercion: primitives stringify correctly; a plain object is caller error surfaced visibly rather than thrown mid-render.
     parent.appendChild(document.createTextNode(String(child)));
 }
@@ -820,7 +826,7 @@ function driveReactiveChild(initialNode: ChildNode, child: () => unknown): void
             const value = createBranchRoot((d) =>
             {
                 localDispose = d;
-                return resolveReactive(child);
+                return placed(resolveReactive(child));
             });
             const place = currentNode.parentNode;
             if (place === null && isRetired(getOwner()))
@@ -1061,6 +1067,10 @@ export function materializeChild(value: unknown): Node | null
     {
         return null;
     }
+    if (isHydrationNode(value))
+    {
+        return value.node();
+    }
 
     // A route slot handle passes THROUGH: this function has no position data (one value
     // in, one node out), so the caller's appendToCo performs the actual placement - the
@@ -1139,13 +1149,14 @@ export function bindHole(openAnchor: ChildNode, child: Child): void
     // Static (non-function) child, placed once. A MULTI-node value (array or fragment) must go in as
     // DIRECT children before the close anchor - the same treatment the reactive path gives - because
     // buildNode coerces a SINGLE node only; passing it an array would stringify it (`[object ...]`).
-    if (Array.isArray(child) || isFragment(child))
+    const value = placed(child);
+    if (Array.isArray(value) || isFragment(value))
     {
-        spliceMultiNode(parent, child, closeAnchor);
+        spliceMultiNode(parent, value, closeAnchor);
     }
     else
     {
-        parent.insertBefore(buildNode(child), closeAnchor);
+        parent.insertBefore(buildNode(value), closeAnchor);
     }
     parent.removeChild(openAnchor);
     parent.removeChild(closeAnchor);
@@ -1173,7 +1184,7 @@ export function bindContent(el: HTMLElement | DocumentFragment, child: Child): v
         return;
     }
 
-    placeStatic(el, child);
+    placeStatic(el, placed(child));
 }
 
 /**
@@ -1285,13 +1296,14 @@ export function bindEvent(el: HTMLElement, type: string, handler: unknown): void
  * Arrays and fragments place their children directly inside the parent.
  *
  * @param marker - The slot's placeholder comment inside a template clone
- * @param result - The component invocation's return value
+ * @param made - The component invocation's return value
  *
  * @internal Compiler-emitted runtime; not part of the application API.
  */
-export function bindSlot(marker: ChildNode, result: unknown): void
+export function bindSlot(marker: ChildNode, made: unknown): void
 {
     const parent = marker.parentNode as Node;
+    const result = placed(made);
     // A compiled <Outlet/> returns the route slot handle; it places its own markers and
     // effect at the slot position.
     if (isSlotHandle(result))
@@ -1429,8 +1441,9 @@ function driveHoleRange(parent: Node, openAnchor: ChildNode | null, closeAnchor:
                         hydrateChild(resolved as Child, cursor);
                         cursor.assertExhausted('reactive hole');
                     }
+                    return resolved;
                 }
-                return resolved;
+                return placed(resolved);
             });
 
             if (placedSlot !== null && placedSlot.handle !== value)
@@ -1649,7 +1662,7 @@ function stripEventAttributes(el: HTMLElement): void
  */
 function createHydrationNode(tag: string, props: Props, children: Child[], namespace: HostNamespace | undefined, owner: ContentOwner | null): HydrationNode
 {
-    const node = hydrationNode((cursor: HydrationCursorType): void =>
+    const node = hydrationNode((cursor: HydrationCursorType): HTMLElement =>
     {
         const el = cursor.takeElement(tag);
         if (namespace !== undefined && (el.namespaceURI !== NAMESPACE_URIS[namespace]
@@ -1674,7 +1687,7 @@ function createHydrationNode(tag: string, props: Props, children: Child[], names
         // unclaimed and trip the whole-page fallback. Skip the child walk.
         if (owner !== null)
         {
-            return;
+            return el;
         }
 
         const model = contentModel(tag, namespace ?? hostNamespaceForTag(tag));
@@ -1683,7 +1696,7 @@ function createHydrationNode(tag: string, props: Props, children: Child[], names
             // A textarea's value was served as its text, and applyProps wrote it on a difference.
             if (Object.hasOwn(props, 'value') && isTextValueProperty('value', tag))
             {
-                return;
+                return el;
             }
             // Text, and the comments an svg title served by an earlier build holds, which the
             // first write folds into one text node.
@@ -1695,13 +1708,13 @@ function createHydrationNode(tag: string, props: Props, children: Child[], names
                 }
             }
             driveText(el, children, true);
-            return;
+            return el;
         }
 
         // Read as raw text by the parser, so there is no tree to adopt.
         if (model === 'server-only' || model === 'raw-text-parsed')
         {
-            return;
+            return el;
         }
 
         const childCursor = new HydrationCursor(childrenHost(el));
@@ -1720,6 +1733,12 @@ function createHydrationNode(tag: string, props: Props, children: Child[], names
         // same targeted call h() makes after appending children, because adoption performs no
         // childList mutation for the observer to see.
         settleSelectValue(el);
+        return el;
+    }, () =>
+    {
+        const el = buildHost(namespace, tag, props, children);
+        transferCarriedSymbols(node, el);
+        return el;
     });
 
     return node;

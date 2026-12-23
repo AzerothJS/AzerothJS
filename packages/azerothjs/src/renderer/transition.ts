@@ -38,7 +38,7 @@ import { getOwner, onRootDispose, isStringMode, isHydrating, untrack } from '../
 import { createBranchRoot } from '../reactivity/create-root.ts';
 import { soleNode } from './sole-node.ts';
 import { refuseSlotHandle } from '../reactivity/slot-handle.ts';
-import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
+import { serializeChild, wrapContentsAnchored, hydrationNode, placed } from '../reactivity/internal.ts';
 import { type CoTarget, type MountNode, createCoMarkers, appendToCo, adoptCoRange } from '../component/index.ts';
 import { attempt, endNode, reportTeardownErrors } from '../component/destroy-component.ts';
 import { adoptStyleSheet } from './adopt-style.ts';
@@ -156,7 +156,7 @@ export function Transition(props: TransitionProps): MountNode
         {
             const { target, contentCursor } = adoptCoRange(cursor);
             driveTransition(props, target, true, contentCursor);
-        }) as unknown as MountNode;
+        }, () => Transition(props)) as unknown as MountNode;
     }
 
     // No wrapper element: comment markers bracket the (single) animated child so
@@ -232,7 +232,7 @@ function driveTransition(props: TransitionProps, target: CoTarget, hydrateFirstR
                 el = undefined as unknown as HTMLElement;
                 return;
             }
-            el = built;
+            el = placed(built) as HTMLElement;
             appendToCo(target, el);
         });
         currentEl = el;

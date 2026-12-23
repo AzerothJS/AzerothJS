@@ -219,7 +219,7 @@ export function Routes(props: RoutesProps): MountNode
         {
             const { target, contentCursor } = adoptCoRange(cursor);
             driveRoutes(props, router, target, true, contentCursor);
-        }) as unknown as MountNode;
+        }, () => Routes(props)) as unknown as MountNode;
     }
 
     // Fresh client render: comment markers bracket the active tree.

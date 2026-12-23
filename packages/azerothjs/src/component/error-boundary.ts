@@ -181,7 +181,7 @@ export function ErrorBoundary(props: ErrorBoundaryProps): MountNode
             }
             parent.removeChild(start);
             parent.removeChild(end);
-        }) as unknown as MountNode;
+        }, () => ErrorBoundary(props)) as unknown as MountNode;
     }
 
     // No wrapper element: comment markers bracket the active branch so the

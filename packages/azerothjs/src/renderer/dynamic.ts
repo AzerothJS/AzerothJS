@@ -225,7 +225,7 @@ export function Dynamic(dynamicProps: DynamicProps): MountNode
         {
             const { target, contentCursor } = adoptCoRange(cursor);
             driveDynamic(dynamicProps, target, true, contentCursor);
-        }) as unknown as MountNode;
+        }, () => Dynamic(dynamicProps)) as unknown as MountNode;
     }
 
     // Fresh client render: NO wrapper element - comment markers bracket the active

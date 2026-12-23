@@ -24,25 +24,42 @@
 
 import { currentErrorHandler, setCurrentErrorHandler } from './catch-error.ts';
 import { getOwner, runWithOwner } from './create-root.ts';
-import { adoptionEnded } from './render-mode.ts';
+import { adoptionEnded, runInMode } from './render-mode.ts';
 
 /**
  * A hydration descriptor returned by h()/control-flow components while 'hydrate' mode is
  * active (cast to HTMLElement so it composes like a real element). Its hydrate() method
- * adopts the matching server node(s) from a cursor. Only {@link hydrationNode} makes one.
+ * adopts the matching server node(s) from a cursor. Markup kept in a constant is placed again,
+ * or for the first time, on a page that has been taken over: its node() is then the real one.
+ * Only {@link hydrationNode} makes one.
  */
 export class HydrationNode
 {
     // The brand: data cannot hold a private field, and transferCarriedSymbols never copies one.
     readonly #brand = true;
 
-    /** Adopts this node's DOM from `cursor`, advancing it past the consumed nodes. */
-    public readonly hydrate: (cursor: HydrationCursor) => void;
+    readonly #adopt: (cursor: HydrationCursor) => Node | void;
+    readonly #build: () => Node;
+    #node: Node | null = null;
 
     /** Use {@link hydrationNode}. */
-    constructor(hydrate: (cursor: HydrationCursor) => void)
+    constructor(adopt: (cursor: HydrationCursor) => Node | void, build: () => Node)
     {
-        this.hydrate = hydrate;
+        this.#adopt = adopt;
+        this.#build = build;
+    }
+
+    /** Adopts this node's DOM from `cursor`, advancing it past the consumed nodes. */
+    public hydrate(cursor: HydrationCursor): void
+    {
+        // A range that is on the page is what its fragment is after it was appended: empty.
+        this.#node = this.#adopt(cursor) ?? document.createDocumentFragment();
+    }
+
+    /** The one node this stands for: what it adopted, or what it builds now. */
+    public node(): Node
+    {
+        return this.#node ??= this.#build();
     }
 
     /** Whether `x` was built by this class. */
@@ -58,6 +75,12 @@ export function isHydrationNode(x: unknown): x is HydrationNode
     return HydrationNode.is(x);
 }
 
+/** `value` for a page that has been taken over: what was made to adopt gives its node. */
+export function placed(value: unknown): unknown
+{
+    return HydrationNode.is(value) ? value.node() : value;
+}
+
 /**
  * Wraps an adoption routine as a {@link HydrationNode}.
  *
@@ -69,24 +92,29 @@ export function isHydrationNode(x: unknown): x is HydrationNode
  * construction is synchronous inside the provider. Capture the creation owner and error
  * handler and adopt under them, so hydrate-mode ownership, context and catchError match dom mode's.
  *
- * @param hydrate - Claims nodes from a cursor.
+ * Markup kept outside its component can be shown first when that has ended. The place that shows it
+ * owns it then.
+ *
+ * @param adopt - Claims nodes from a cursor. It answers its element, or nothing for a range.
+ * @param build - Makes the same in dom mode, for a place that shows it later.
  */
-export function hydrationNode(hydrate: (cursor: HydrationCursor) => void): HydrationNode
+export function hydrationNode(adopt: (cursor: HydrationCursor) => Node | void, build: () => unknown): HydrationNode
 {
     const owner = getOwner();
     const handler = currentErrorHandler;
-    return new HydrationNode((cursor: HydrationCursor): void => runWithOwner(owner, () =>
+    const asMade = <T>(work: () => T): T => runWithOwner(owner?.disposed ? getOwner() : owner, () =>
     {
         const previous = setCurrentErrorHandler(handler);
         try
         {
-            hydrate(cursor);
+            return work();
         }
         finally
         {
             setCurrentErrorHandler(previous);
         }
-    }));
+    });
+    return new HydrationNode((cursor) => asMade(() => adopt(cursor)), () => asMade(() => runInMode('dom', build) as Node));
 }
 
 /**

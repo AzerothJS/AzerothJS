@@ -24,6 +24,7 @@ export { serializeChild, wrapContentsAnchored } from './ssr.ts';
 // The hydration adoption protocol (descriptor nodes, the cursor, the mismatch error).
 export {
     isHydrationNode,
+    placed,
     hydrationNode,
     transferCarriedSymbols,
     HydrationCursor,

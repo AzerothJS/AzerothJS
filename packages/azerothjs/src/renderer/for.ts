@@ -31,7 +31,7 @@ import type { HydrationCursor as HydrationCursorType } from '../reactivity/inter
 import { createSignal, getOwner, onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
 import { DEV } from '../reactivity/dev.ts';
 import { describeArg } from '../reactivity/validate.ts';
-import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
+import { serializeChild, wrapContentsAnchored, hydrationNode, placed } from '../reactivity/internal.ts';
 import { type CoTarget, type MountNode, createCoMarkers, adoptCoRange } from '../component/index.ts';
 import { attempt, releaseNode, reportTeardownErrors } from '../component/destroy-component.ts';
 import { hydrateChild, resolveReactive, isEmptyText } from './h.ts';
@@ -245,7 +245,7 @@ export function For<T>(props: ForProps<T>): MountNode
         {
             const { target, contentCursor } = adoptCoRange(cursor);
             driveFor(props, renderItem, target, true, contentCursor);
-        }) as unknown as MountNode;
+        }, () => For(props)) as unknown as MountNode;
     }
 
     // Fresh client render: NO wrapper element. Two comment markers bracket the
@@ -388,7 +388,7 @@ function driveFor<T>(props: ForProps<T>, renderItem: ForProps<T>['children'], ta
                 createBranchRoot((d) =>
                 {
                     dispose = d;
-                    el = renderItem(cell.get, index.get);
+                    el = placed(renderItem(cell.get, index.get)) as HTMLElement;
                 });
                 newOrder[i] = el;
 

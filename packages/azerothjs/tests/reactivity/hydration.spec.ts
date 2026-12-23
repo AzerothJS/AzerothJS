@@ -5,7 +5,10 @@
 // The comment-anchor walk methods are exercised end-to-end by the server package's
 // SSR -> hydrate tests; here we cover the element/text claiming and exhaustion checks.
 import { describe, it, expect } from 'vitest';
+import { h } from 'azerothjs';
 import { HydrationCursor, HydrationMismatchError, isHydrationNode, hydrationNode, transferCarriedSymbols } from 'azerothjs/internal';
+import { placed } from '../../src/reactivity/hydration.ts';
+import { runInMode } from '../../src/reactivity/render-mode.ts';
 
 function container(html: string): HTMLElement
 {
@@ -29,7 +32,7 @@ describe('hydrationNode / isHydrationNode', () =>
 {
     it('brands a descriptor recognized by isHydrationNode', () =>
     {
-        const node = hydrationNode(() => undefined);
+        const node = hydrationNode(() => undefined, () => document.createElement('div'));
         expect(isHydrationNode(node)).toBe(true);
     });
 
@@ -42,7 +45,7 @@ describe('hydrationNode / isHydrationNode', () =>
 
     it('trusts only the descriptor hydrationNode() made: data, copies and wrappers are not one', () =>
     {
-        const node = hydrationNode(() => undefined);
+        const node = hydrationNode(() => undefined, () => document.createElement('div'));
         const lookalikes: unknown[] = [
             JSON.parse('{"__hydrate":true}'),
             { ...node },
@@ -55,13 +58,27 @@ describe('hydrationNode / isHydrationNode', () =>
 
     it('moves carried hooks onto the adopted element without making it a descriptor', () =>
     {
-        const node = hydrationNode(() => undefined);
+        const node = hydrationNode(() => undefined, () => document.createElement('div'));
         const hook = Symbol('destroy');
         (node as unknown as Record<symbol, unknown>)[hook] = 'ran';
         const el = document.createElement('div');
         transferCarriedSymbols(node, el);
         expect((el as unknown as Record<symbol, unknown>)[hook]).toBe('ran');
         expect(isHydrationNode(el)).toBe(false);
+    });
+
+    it('moves them onto an element that is built later too', () =>
+    {
+        const node = runInMode('hydrate', () => h('b', {}, 'x'));
+        const hook = Symbol('destroy');
+        (node as unknown as Record<symbol, unknown>)[hook] = 'ran';
+        const el = placed(node);
+        expect((el as HTMLElement).outerHTML).toBe('<b>x</b>');
+        expect((el as Record<symbol, unknown>)[hook]).toBe('ran');
+        expect(placed(node)).toBe(el);
+        expect(placed('text')).toBe('text');
+        const other = { node: () => el };
+        expect(placed(other)).toBe(other);
     });
 });
 
