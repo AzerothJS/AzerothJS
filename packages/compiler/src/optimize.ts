@@ -164,14 +164,36 @@ function foldTemplate(node: TemplateNode, foldedText: Map<number, string>, folde
         return {
             ...node,
             attrs: extra ? [...node.attrs, ...extra] : node.attrs,
-            children: node.children.map(child => foldTemplate(child, foldedText, foldedAttrs))
+            children: joinText(node.children.map(child => foldTemplate(child, foldedText, foldedAttrs)))
         };
     }
     if (node.kind === 'fragment')
     {
-        return { ...node, children: node.children.map(child => foldTemplate(child, foldedText, foldedAttrs)) };
+        return { ...node, children: joinText(node.children.map(child => foldTemplate(child, foldedText, foldedAttrs))) };
     }
     return node;
+}
+
+/**
+ * Makes a folded hole part of the text beside it, and nothing of an empty one. The browser reads the
+ * template that way, and what is bound after it is found by counting nodes.
+ */
+function joinText(children: TemplateNode[]): TemplateNode[]
+{
+    const joined: TemplateNode[] = [];
+    for (const child of children)
+    {
+        const last = joined.at(-1);
+        if (child.kind === 'text' && last?.kind === 'text')
+        {
+            joined[joined.length - 1] = { ...last, value: last.value + child.value };
+        }
+        else if (child.kind !== 'text' || child.value !== '')
+        {
+            joined.push(child);
+        }
+    }
+    return joined;
 }
 
 /**

@@ -1201,6 +1201,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   down signs the user in as it is set up, and for markup kept in a constant that is first shown later, as in
   `const menu = <Menu />; <main>{ open ? menu : null }</main>`. A page the browser rendered was right.
 
+- **A hole that holds a literal no longer breaks what follows it.** `<p>x{ 1 }y{ name }</p>` threw "Cannot read properties
+  of null" as the browser rendered it, `<p>x { 1 } y { name } z</p>` put the name behind the z, and in
+  `<p>x{ 1 }<i>{ name }</i>y</p>` the `<i>` stayed empty. A served page was right.
+
 - **Text the server wrote otherwise is put right at hydration.** Text between tags that is no hole was taken over
   without a look at it, so where only the browser knows who is signed in, `<p>Please sign in</p>` stayed in place of
   `<p>Welcome back</p>` for good and without a word. It now gets the text of this page in its own node, as a hole and

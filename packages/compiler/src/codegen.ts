@@ -1697,8 +1697,8 @@ function serialize(node: TemplateNode, displaced: TemplateNode[]): string
         for (const child of node.children)
         {
             // A folded string can move before its table during parsing. Keep its position with a
-            // comment, including for an empty or adjacent text node. Fostered elements parse inside
-            // an inert template and keep native descendants and form reset defaults when unwrapped.
+            // comment. Fostered elements parse inside an inert template and keep native descendants
+            // and form reset defaults when unwrapped.
             if (mixedTable && child.kind === 'text')
             {
                 displaced.push(child);
