@@ -34,7 +34,8 @@ describe('a condition that picks the word for off', () =>
         "draggable={ !props.name && 'false' }", "contentEditable={ props.kind === 'x' && `false` }", "writingsuggestions={ (size > 3) && ('false') }",
         "translate={ props.code && props.name && 'no' }", "translate={ props.name && plain && 'no' }", "translate={ (props.name || plain) && 'no' }", "translate={ (props.code ?? props.name) && 'no' }",
         "translate={ Boolean(props.name) && 'NO' }", "translate={ props.name ? 'no' : false }", "translate={ props.name ? false : 'no' }",
-        "translate={ (props.name as boolean) && 'no' }"
+        "translate={ (props.name as boolean) && 'no' }", "translate={ props.code && ('no' as const) }", "translate={ (props.code && 'no') as 'no' }",
+        "translate={ (props.code && 'no')! }", "translate={ props.code && ('no' satisfies string) }"
     ])('<p %s> is reported', (given) =>
     {
         expect(found(inTerm(`<p ${ given }>x</p>`))).toEqual([given]);
