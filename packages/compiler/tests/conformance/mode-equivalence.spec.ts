@@ -277,6 +277,37 @@ describe('property vs attribute semantics agree across modes', () =>
     });
 });
 
+describe('an attribute and a spread merge in source order, later wins, in every mode', () =>
+{
+    const CASES: [string, string, Record<string, unknown>, string | null][] = [
+        ['{...props.s} title={ "late" }', 'title', { title: 'spread' }, 'late'],
+        ['{...props.s} title="late"', 'title', { title: 'spread' }, 'late'],
+        ['{...props.s} title={ props.late }', 'title', { title: 'spread' }, 'late'],
+        ['title={ "early" } {...props.s}', 'title', { title: 'spread' }, 'spread'],
+        ['{...props.s} title={ "late" } {...props.t}', 'title', { title: 'spread' }, 'last'],
+        ['{...props.s} hidden={ false }', 'hidden', { hidden: true }, null],
+        ['{...props.s} tabindex={ 0 }', 'tabindex', { tabindex: 5 }, '0']
+    ];
+
+    it.each(CASES)('<p %s> gives %s', (given, name, spread, text) =>
+    {
+        const component = compileComponent(`component Merged(props) { <p ${ given }>x</p> }`, 'Merged');
+        const app = (): unknown => component({ s: spread, t: { title: 'last' }, late: 'late' });
+        const read = (mount: (app: () => unknown, container: HTMLElement) => void): string | null =>
+        {
+            const { container, dispose } = host(false);
+            mount(app, container);
+            const seen = container.querySelector('p')!.getAttribute(name);
+            dispose();
+            return seen;
+        };
+        const served = document.createElement('div');
+        served.innerHTML = renderToString(app as () => HTMLElement);
+        expect({ client: read(mountCsr), served: served.querySelector('p')!.getAttribute(name), hydrated: read(mountHydrated) })
+            .toEqual({ client: text, served: text, hydrated: text });
+    });
+});
+
 describe('children placement is identical across modes and root shapes', () =>
 {
     it('static + dynamic children interleave the same everywhere', () =>

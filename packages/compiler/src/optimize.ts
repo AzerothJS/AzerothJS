@@ -69,6 +69,7 @@ export function foldConstants(source: string, plan: RenderPlan): RenderPlan
     const dropped = new Set<Binding>();
     // Bindings carry a node id, not a tag, and the child-resolved rule is keyed on both.
     const tagOf = collectTags(plan.template, new Map<number, string>());
+    const spread = new Set<number>();
 
     for (const binding of plan.bindings)
     {
@@ -81,8 +82,18 @@ export function foldConstants(source: string, plan: RenderPlan): RenderPlan
                 dropped.add(binding);
             }
         }
+        else if (binding.kind === 'spread')
+        {
+            spread.add(binding.target);
+        }
         else if (binding.kind === 'attribute')
         {
+            // The template stands before every spread, so a constant written after one stays a
+            // binding: the later of the two wins.
+            if (spread.has(binding.target))
+            {
+                continue;
+            }
             // A content property (`innerHTML={'<b>x</b>'}`) folds to a template ATTRIBUTE, which is
             // inert in the clone while the h() path writes content - the fold would re-open the very
             // divergence the lowerer routes static content properties around. Leave it a binding.

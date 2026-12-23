@@ -79,6 +79,16 @@ describe('foldConstants - attributes', () =>
         expect(root.attrs.some(a => a.name === 'disabled')).toBe(false);
         expect(folded.bindings).toHaveLength(0);
     });
+
+    it('leaves a constant after a spread a binding, and folds one before it', () =>
+    {
+        const { src, plan } = lower('component C(props) { <p title={"a"} {...props.s} lang={"en"} hidden={false}><b title={"in"}>x</b></p> }');
+        const folded = optimize(src, plan);
+        const root = folded.template as TemplateElement;
+        expect(root.attrs).toEqual([{ name: 'title', value: 'a' }]);
+        expect(folded.bindings.map(b => (b.kind === 'attribute' ? b.name : b.kind))).toEqual(['spread', 'lang', 'hidden']);
+        expect((root.children[0] as TemplateElement).attrs).toEqual([{ name: 'title', value: 'in' }]);
+    });
 });
 
 describe('evalConstant / tryEvalConstant', () =>

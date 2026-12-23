@@ -688,6 +688,9 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 ### Fixed
 
+- A literal in braces after a spread wins over it, as a variable does. `<button {...rest} disabled={ false }>`
+  was disabled when `rest` said so.
+
 - **A component can render itself in `azeroth check`.** A tree or a comment thread that renders itself, and
   a page that reads `useLoader(route)` from the route that loads it, were TS7022, TS7023 or TS7024,
   "implicitly has type any": a component's type was inferred from everything it renders and passes on. It
