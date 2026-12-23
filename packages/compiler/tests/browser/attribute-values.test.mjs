@@ -15,7 +15,7 @@ const [bundle] = await build({
     build: { write: false, lib: { entry: fileURLToPath(new URL('./Gallery.azeroth', import.meta.url)), name: 'gallery', formats: ['iife'] } }
 });
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
-const PROPS = { Words: { off: false, on: true }, Switches: { zero: 0, empty: '' } };
+const PROPS = { Words: { off: false, on: true }, Switches: { zero: 0, empty: '' }, Fields: { none: undefined, off: false, nan: NaN } };
 
 /** One origin for the pages, the script and what they load. */
 async function serve(t)
@@ -35,16 +35,20 @@ async function serve(t)
     return { origin: `http://127.0.0.1:${ server.address().port }`, pages };
 }
 
-/** Opens a page with the component on it: rendered in the browser, or served and hydrated once everything has loaded. */
+/** Opens a page with the component on it: rendered in the browser, only served, or hydrated once everything has loaded. */
 async function open(page, site, name, how)
 {
-    if (how === 'hydrated')
+    if (how !== 'rendered')
     {
         await page.goto(`${ site.origin }/blank`);
         site.pages.set(`/${ name }`, await page.evaluate(([component, props]) =>
             window.gallery.renderToString(() => window.gallery[component](props)), [name, PROPS[name]]));
     }
-    await page.goto(`${ site.origin }/${ how === 'hydrated' ? name : 'blank' }`, { waitUntil: 'load' });
+    await page.goto(`${ site.origin }/${ how === 'rendered' ? 'blank' : name }`, { waitUntil: 'load' });
+    if (how === 'served')
+    {
+        return;
+    }
     await page.evaluate(([mount, component, props]) =>
     {
         window.gallery[mount](() => window.gallery[component](props), document.getElementById('app'));
@@ -111,6 +115,23 @@ test('attributes do what their values say in Chromium', async t =>
                 seen.push(await styled());
             }
             assert.deepEqual(seen, [true, false, true]);
+        });
+    }
+    for (const how of ['rendered', 'served', 'hydrated'])
+    {
+        await t.test(`a form posts its values, ${ how }`, async scenario =>
+        {
+            const page = await browser.newPage();
+            scenario.after(() => page.close());
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            await open(page, site, 'Fields', how);
+            assert.deepEqual(await page.evaluate(() => Object.fromEntries(new FormData(document.querySelector('form')))),
+                { text: '', flag: 'false', literal: 'true', box: 'on', area: '', pick: 'Any', wanted: 'false' });
+            // A bar without a number has no position, and an item without one counts on.
+            assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('progress')].map(bar => bar.position)), [-1, -1, 0]);
+            assert.equal(await page.evaluate(() => document.querySelector('li').hasAttribute('value')), false);
+            assert.deepEqual(errors, []);
         });
     }
 });

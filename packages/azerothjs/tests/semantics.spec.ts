@@ -14,9 +14,9 @@ import {
     reservedHostAttributeMessage,
     attributeText,
     markupValue,
+    ATTRIBUTES,
     bindWriteBack,
     CONTENT_PROPERTIES,
-    DOM_PROPERTIES,
     VOID_ELEMENTS,
     contentModel,
     hostChildContext,
@@ -129,9 +129,10 @@ describe('what a value is written as', () =>
             }
         };
         const all: [string, unknown][] = [
-            ['title', 'x'], ['draggable', 'false'], ['draggable', null], ['tabindex', 0], ['hidden', true], ['hidden', false], ['disabled', true], ['disabled', 1], ['aria-busy', true]
+            ['title', 'x'], ['draggable', 'false'], ['draggable', null], ['tabindex', 0], ['hidden', true], ['hidden', false], ['disabled', true], ['disabled', 1],
+            ['aria-busy', true], ['value', 'x'], ['value', 1]
         ];
-        expect(all.map(([name, value]) => attributeText(name, value, 'div', place))).toEqual(['x', 'false', null, '0', '', null, '', '1', 'true']);
+        expect(all.map(([name, value]) => attributeText(name, value, 'div', place))).toEqual(['x', 'false', null, '0', '', null, '', '1', 'true', 'x', '1']);
         expect(asked).toBe(0);
         expect(attributeText('draggable', false, 'x-card', place)).toBeNull();
         expect(asked).toBe(0);
@@ -156,6 +157,8 @@ describe('what a value is written as', () =>
         // In quotes the empty text is HTML's own, where a value of '' is off.
         expect(['disabled', 'checked', 'selected', 'hidden'].map(name => markupValue(name, '', 'input'))).toEqual([true, true, true, '']);
         expect([markupValue('disabled', 'disabled', 'input'), markupValue('disabled', '', 'x-field')]).toEqual(['disabled', '']);
+        // A bare value is empty, as in HTML, where it is a text.
+        expect(['input', 'oPtion', 'textarea', 'li', 'div', 'x-field'].map(tag => markupValue('value', true, tag))).toEqual(['', '', '', true, true, true]);
     });
 });
 
@@ -167,12 +170,9 @@ describe('write-back, content, and property facts', () =>
         expect(bindWriteBack('value')).toEqual({ event: 'input', callback: 'onInput' });
     });
 
-    it('content properties are among the properties the client assigns', () =>
+    it('the table knows the content properties', () =>
     {
-        for (const prop of CONTENT_PROPERTIES)
-        {
-            expect(DOM_PROPERTIES.has(prop)).toBe(true);
-        }
+        expect([...ATTRIBUTES].filter(([, row]) => row.value === 'content').map(([name]) => name)).toEqual([...CONTENT_PROPERTIES]);
     });
 
     it('the void set carries the HTML table', () =>
@@ -218,9 +218,9 @@ describe('write-back, content, and property facts', () =>
         }
     });
 
-    it('textValue is the value property\'s own coercion', () =>
+    it('textValue is no text for no value, and the text of any other', () =>
     {
-        expect([null, undefined, false, 0, 'x', ['a', 'b']].map(textValue)).toEqual(['', 'undefined', 'false', '0', 'x', 'a,b']);
+        expect([null, undefined, false, 0, 'x', ['a', 'b']].map(textValue)).toEqual(['', '', 'false', '0', 'x', 'a,b']);
     });
 
     it('leadingNewlinePad answers content that starts with LF, CR or a reference, after <textarea> only', () =>

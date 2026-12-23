@@ -359,9 +359,9 @@ function createLowerer(source: string, scopeByStart: Map<number, ReactiveScope> 
                 // As a binding it becomes a setProp the runtime applies once the options exist.
                 // A textarea's `value` has no attribute either, so it is a binding too unless it is
                 // the default text, its CR and CRLF read as LF.
-                if (attr.value.kind === 'static' && isTextValueProperty(name, node.tag) && !seenSpread)
+                if (typeof value === 'string' && isTextValueProperty(name, node.tag) && !seenSpread)
                 {
-                    valueText = normalizeLineBreaks(attr.value.value);
+                    valueText = normalizeLineBreaks(value);
                 }
                 else if (CONTENT_PROPERTIES.has(name) || isChildResolvedProperty(name, node.tag) || isTextValueProperty(name, node.tag) || seenSpread)
                 {

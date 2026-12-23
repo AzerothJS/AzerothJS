@@ -131,10 +131,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   text of `disabled=""` to the runtime as if it were a value. Rebuild precompiled components with the matching
   compiler and runtime.
 
-- **`azerothjs/semantics` no longer exports `isAriaStateAttribute`.** Ask `attributeText(name, value, tag)`
-  what a value is written as; it is null for no attribute. `ATTRIBUTES` holds what HTML and ARIA make of each
-  name. An earlier 2.x `@azerothjs/compiler` imports the removed name and fails to load beside this
-  `azerothjs`: install both from one version.
+- **`azerothjs/semantics` no longer exports `DOM_PROPERTIES` and `isAriaStateAttribute`.** Ask
+  `attributeText(name, value, tag)` what a value is written as; it is null for no attribute. `ATTRIBUTES`
+  holds what HTML and ARIA make of each name, and on which elements a property holds the state. An earlier 2.x
+  `@azerothjs/compiler` imports a removed name and fails to load beside this `azerothjs`: install both from
+  one version.
 
 - **The runtime contract moves to v6.** Compiled Show tags use the new internal `renderShow`
   helper. Rebuild precompiled components with the matching compiler and runtime.
@@ -731,6 +732,16 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   0 for `done`, and `required={ 0 }` was required, in every render. That holds for every boolean attribute of
   HTML. `''` is on, as in HTML, except on `disabled`, `checked` and `selected`.
 
+- **`value` is the same on the server and in the browser.** `undefined` showed the text "undefined" in an input
+  or a textarea, and was the value "undefined" of an option, a button or a hidden field. No value is no
+  attribute and an empty field now; an option without one is its text, and a checkbox posts "on". `true` and
+  `false` are the texts "true" and "false" in a served page and as a literal too, and a bare `value` is empty,
+  as in HTML. On a `<progress>` or a `<meter>`, `undefined` and `NaN` threw in every client render, and `null`
+  turned a bar without a number into 0%: all three leave the attribute out, as they do on an `<li>`. On an
+  element without a value of its own, such as a `<div>`, `value` is an attribute in the browser too and no
+  longer a property: read it with `getAttribute('value')`. `innerHTML={ undefined }` shows nothing in the
+  browser either.
+
 - `<select multiple="multiple">` is served with every option of its array value selected, as it is in the
   browser. Only `multiple` and `multiple=""` were.
 
@@ -1091,12 +1102,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   a client navigation showed an empty field. The value is now the textarea's text on the server and
   its value on the client in every render. A static `value="hi"` with no spread before it is the
   textarea's default text, as children are, so text typed before hydration is kept; an expression,
-  `bind:value` or a static value after a spread is the value and overwrites it. The value follows
-  the property's own coercion, so `value={ null }` serves an empty field and `value={ undefined }`
-  serves `undefined`, as the client already showed. A CR in the value is the same character in every
-  render, as in children, except in a static `value="..."` with no spread before it, which reads
-  each CR and CRLF in it, `&#13;` included, as a line feed. A page an earlier build served with the
-  attribute is repaired on hydration.
+  `bind:value` or a static value after a spread is the value and overwrites it. A CR in the value is
+  the same character in every render, as in children, except in a static `value="..."` with no spread
+  before it, which reads each CR and CRLF in it, `&#13;` included, as a line feed. A page an earlier
+  build served with the attribute is repaired on hydration.
 
 - **`textContent` or `innerHTML` beside a child that is only whitespace compiled clean, failed
   every server render and every `h()` position such as a `<Show>` branch, while the clone rendered

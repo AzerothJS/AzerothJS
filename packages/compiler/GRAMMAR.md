@@ -352,7 +352,8 @@ Spread          := `{` `...` Expression `}`
   lowers in one.
 - **Directive attribute names** are contextual, resolved by the markup layer (they
   are NOT keywords): `class:name={cond}`, `style:prop={value}`, `bind:value={ref}`,
-  and `on*` event handlers. A bare attribute (`disabled`) is boolean-true.
+  and `on*` event handlers. A bare attribute (`disabled`) is boolean-true, and a bare
+  `value` is empty, as in HTML.
 
 ### 6.5 Commitment
 
@@ -440,12 +441,19 @@ A boolean attribute of HTML, such as `hidden`, `required` or `open`, is on while
 there. `0` and `NaN` leave it off, and `''` is on. `disabled`, `checked` and `selected`
 count a value by its truth, as their properties do, so `''` leaves them off too.
 
-A bare attribute is `true`. A text in quotes is HTML's own and is written as it stands,
-so `disabled=""` is on. On a component it is a value like any other: `<Field disabled="">`
-hands on `''`. A custom element and an SVG or MathML element define their own attributes:
-there only the words of ARIA hold, and the last rule of the list for any other boolean.
-The client gives them `checked`, `selected`, `disabled` and `value` as properties, as they
-are.
+`value` is data on an `<input>`, `<textarea>`, `<select>`, `<option>`, `<button>`,
+`<data>` and `<output>`: a boolean is its text there. No value is an empty field, a
+checkbox that posts `on`, and an option that is its text. On an `<li>`, a `<progress>` and
+a `<meter>` it is a number, and `NaN` is no attribute either, so a bar without a number
+shows no progress yet. `null` and `undefined` in `innerHTML` and `textContent` are no
+content.
+
+A bare attribute is `true`, except that a bare `value` is empty where it is data. A
+text in quotes is HTML's own and is written as it stands, so `disabled=""` is on. On a
+component it is a value like any other: `<Field disabled="">` hands on `''`. A custom
+element and an SVG or MathML element define their own attributes: there only the words
+of ARIA hold, and the last rule of the list for any other boolean. The client gives
+them `checked`, `selected`, `disabled` and `value` as properties, as they are.
 
 **Content ownership.** `innerHTML` and `textContent` OWN an element's content:
 combining either with children is a rejected program

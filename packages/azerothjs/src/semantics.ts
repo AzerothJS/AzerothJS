@@ -159,41 +159,59 @@ export interface AttributeRow
      *
      *  - words: a boolean is the word for it;
      *  - `presence`: a boolean attribute, on while it is there. `0` and `NaN` are off, `''` is on;
-     *  - `truth`: a boolean attribute the browser has as a property, for which `''` is off too.
+     *  - `truth`: a boolean attribute the browser has as a property, for which `''` is off too;
+     *  - `text`: data, so a boolean is its text;
+     *  - `number`: `NaN` and `Infinity` are none;
+     *  - `content`: what the element holds, which is no attribute.
      */
-    readonly value: 'presence' | 'truth' | Words;
+    readonly value: 'presence' | 'truth' | 'text' | 'number' | 'content' | Words;
 
     /** The HTML elements on which the property of this name holds the state, so the client assigns it. */
     readonly property?: ReadonlySet<string>;
+
+    /** Where a `text` is a `number`. On an element of neither set it is an attribute like any other. */
+    readonly number?: ReadonlySet<string>;
 }
 
-/** The same row for each name of a list. */
-function rows(names: string, row: AttributeRow): [string, AttributeRow][]
+/** The same row for each of the names. */
+function rows(names: Iterable<string>, row: AttributeRow): [string, AttributeRow][]
 {
-    return names.split(' ').map(name => [name, row]);
+    return Array.from(names, name => [name, row]);
 }
 
 /**
- * What the HTML standard and WAI-ARIA 1.2 make of a value, by the attribute's lower-case name. On an
- * attribute without a row `true` is the empty text and `false` is no attribute.
+ * What the HTML standard and WAI-ARIA 1.2 make of a value, by the attribute's lower-case name, and the
+ * content properties by theirs. On an attribute without a row `true` is the empty text and `false` is
+ * no attribute.
  */
 export const ATTRIBUTES: ReadonlyMap<string, AttributeRow> = new Map<string, AttributeRow>([
     // The words of HTML. The empty text says true too, except on draggable, but Firefox reads an empty
     // spellcheck or translate as none: only the first two keep it.
-    ...rows('contenteditable writingsuggestions', { value: ['', 'false'] }),
-    ...rows('draggable spellcheck', { value: TRUE_FALSE }),
+    ...rows(['contenteditable', 'writingsuggestions'], { value: ['', 'false'] }),
+    ...rows(['draggable', 'spellcheck'], { value: TRUE_FALSE }),
     ['translate', { value: ['yes', 'no'] }],
     ['autocorrect', { value: ['on', 'off'] }],
     // The other attributes of ARIA are texts, numbers and ids, which no boolean is.
-    ...rows('aria-atomic aria-busy aria-checked aria-current aria-disabled aria-expanded aria-grabbed aria-haspopup aria-hidden '
-        + 'aria-invalid aria-modal aria-multiline aria-multiselectable aria-pressed aria-readonly aria-required aria-selected', { value: TRUE_FALSE }),
+    ...rows([
+        'aria-atomic', 'aria-busy', 'aria-checked', 'aria-current', 'aria-disabled', 'aria-expanded', 'aria-grabbed', 'aria-haspopup', 'aria-hidden',
+        'aria-invalid', 'aria-modal', 'aria-multiline', 'aria-multiselectable', 'aria-pressed', 'aria-readonly', 'aria-required', 'aria-selected'
+    ], { value: TRUE_FALSE }),
     // The boolean attributes of HTML, and hidden, whose property takes 0 and NaN for off as well.
     ['checked', { value: 'truth', property: new Set(['input']) }],
     ['selected', { value: 'truth', property: new Set(['option']) }],
     ['disabled', { value: 'truth', property: new Set(['button', 'fieldset', 'input', 'link', 'optgroup', 'option', 'select', 'style', 'textarea']) }],
-    ...rows('allowfullscreen alpha async autofocus autoplay controls customelementregistry default defer formnovalidate headingreset hidden '
-        + 'inert ismap itemscope loop multiple muted nomodule novalidate open playsinline readonly required reversed shadowrootclonable '
-        + 'shadowrootcustomelementregistry shadowrootdelegatesfocus shadowrootserializable switch', { value: 'presence' })
+    ...rows([
+        'allowfullscreen', 'alpha', 'async', 'autofocus', 'autoplay', 'controls', 'customelementregistry', 'default', 'defer', 'formnovalidate',
+        'headingreset', 'hidden', 'inert', 'ismap', 'itemscope', 'loop', 'multiple', 'muted', 'nomodule', 'novalidate', 'open', 'playsinline', 'readonly',
+        'required', 'reversed', 'shadowrootclonable', 'shadowrootcustomelementregistry', 'shadowrootdelegatesfocus', 'shadowrootserializable', 'switch'
+    ], { value: 'presence' }),
+    // A select and a textarea take a value, too, but have no such attribute (see isChildResolvedProperty and isTextValueProperty).
+    ['value', {
+        value: 'text',
+        property: new Set(['button', 'data', 'input', 'option', 'output', 'select', 'textarea']),
+        number: new Set(['li', 'meter', 'progress'])
+    }],
+    ...rows(CONTENT_PROPERTIES, { value: 'content' })
 ]);
 
 /** How a value is read on this element. A custom or a foreign element defines its own attributes, ARIA's apart. */
@@ -201,13 +219,22 @@ function meaningOf(name: string, value: unknown, tag: string, place: HostPlace):
 {
     const key = name.toLowerCase();
     const row = ATTRIBUTES.get(key);
-    // A boolean is the same text on a boolean attribute as on one without a row, so the element is not asked.
-    if (row === undefined || key.startsWith('aria-') || (typeof value === 'boolean' && typeof row.value === 'string'))
+    if (row === undefined || key.startsWith('aria-'))
     {
         return row?.value;
     }
-    const own = tag.includes('-') || (typeof place === 'string' ? place !== 'html' : place.namespaceURI !== HTML_NAMESPACE);
-    return own ? undefined : row.value;
+    // A boolean is the same text on a boolean attribute as on one without a row, so the element is not asked.
+    const alike = typeof value === 'boolean' && (row.value === 'presence' || row.value === 'truth');
+    if (alike || tag.includes('-') || (typeof place === 'string' ? place !== 'html' : place.namespaceURI !== HTML_NAMESPACE))
+    {
+        return undefined;
+    }
+    if (row.value !== 'text')
+    {
+        return row.value;
+    }
+    const element = tag.toLowerCase();
+    return row.property?.has(element) ? 'text' : row.number?.has(element) ? 'number' : undefined;
 }
 
 /** The text of a value that is read this way, or null for none. */
@@ -217,11 +244,13 @@ export function valueText(value: unknown, meaning: AttributeRow['value'] | undef
     {
         return null;
     }
-    if (typeof value === 'boolean')
+    if (typeof value === 'boolean' && meaning !== 'text')
     {
         return typeof meaning === 'object' ? meaning[value ? 0 : 1] : value ? '' : null;
     }
-    const off = !value && (meaning === 'truth' || (meaning === 'presence' && value !== ''));
+    const off = meaning === 'truth' ? !value
+        : meaning === 'presence' ? !value && value !== ''
+            : meaning === 'number' && typeof value === 'number' && !Number.isFinite(value);
     // An object counts by its truth as well, and not every one has a text.
     return off ? null : meaning === 'truth' && typeof value === 'object' ? '' : String(value);
 }
@@ -240,6 +269,7 @@ export function valueText(value: unknown, meaning: AttributeRow['value'] | undef
  * attributeText('draggable', false, 'img');   // 'false'
  * attributeText('translate', false, 'p');     // 'no'
  * attributeText('disabled', 0, 'button');     // null
+ * attributeText('value', false, 'option');    // 'false'
  * ```
  */
 export function attributeText(name: string, value: unknown, tag: string, place: HostPlace = hostNamespaceForTag(tag)): string | null
@@ -252,8 +282,9 @@ export function attributeText(name: string, value: unknown, tag: string, place: 
 }
 
 /**
- * The value an attribute written without braces hands on. A bare one is `true`, or the word for it.
- * A text is HTML's own, so `disabled=""` is on, where a value of `''` is off.
+ * The value an attribute written without braces hands on. A bare one is `true`, or the word for it,
+ * but a bare `value` is empty. A text is HTML's own, so `disabled=""` is on, where a value of `''`
+ * is off.
  */
 export function markupValue(name: string, written: string | true, tag: string, namespace: HostNamespace = 'html'): string | true
 {
@@ -261,19 +292,12 @@ export function markupValue(name: string, written: string | true, tag: string, n
     {
         return meaningOf(name, written, tag, namespace) === 'truth' ? true : written;
     }
-    return written === true ? attributeText(name, true, tag, namespace) || true : written;
+    if (written !== true)
+    {
+        return written;
+    }
+    return meaningOf(name, true, tag, namespace) === 'text' ? '' : attributeText(name, true, tag, namespace) || true;
 }
-
-/**
- * Attribute names written as live DOM properties on the client. For most of them the server
- * representation is the matching attribute (`value="x"`), which the browser parses back into
- * the property, so the two writers agree; `innerHTML`/`textContent` additionally own the
- * element's content (see {@link CONTENT_PROPERTIES}).
- *
- * Two exceptions have no attribute form: `value` on `<select>` (see
- * {@link isChildResolvedProperty}) and `value` on `<textarea>` (see {@link isTextValueProperty}).
- */
-export const DOM_PROPERTIES: ReadonlySet<string> = new Set(['value', 'innerHTML', 'textContent']);
 
 /**
  * Whether a property's value is resolved by the element's CHILDREN rather than by the element
@@ -310,13 +334,10 @@ export function isTextValueProperty(prop: string, tag: string): boolean
     return prop === 'value' && tag.toLowerCase() === 'textarea';
 }
 
-/**
- * The one coercion of a textarea value, the value property's own: `null` gives `''`, anything
- * else `String(value)`, so `undefined` gives `'undefined'`.
- */
+/** The text a textarea shows for a value: none for no value, as in an `<input>`. */
 export function textValue(value: unknown): string
 {
-    return value === null ? '' : String(value);
+    return valueText(value, 'text') ?? '';
 }
 
 /** The one rule text for a textarea `value` beside another owner of its text. */

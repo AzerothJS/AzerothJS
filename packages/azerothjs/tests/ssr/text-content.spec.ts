@@ -205,12 +205,12 @@ describe('a textarea value is its text', () =>
         expect(quiet(() => h('textarea', { name: 't', value: () => v() }))).toBe('<textarea name="t">a&lt;b &amp; "c"</textarea>');
     });
 
-    it('coerces the value as the value property does', () =>
+    it('serves no value as no text, and any other as its text', () =>
     {
         const text = (value: unknown): string => quiet(() => h('textarea', { value }));
 
         expect(text(null)).toBe('<textarea></textarea>');
-        expect(text(undefined)).toBe('<textarea>undefined</textarea>');
+        expect(text(undefined)).toBe('<textarea></textarea>');
         expect(text(false)).toBe('<textarea>false</textarea>');
         expect(text(0)).toBe('<textarea>0</textarea>');
         expect(text(['a', 'b'])).toBe('<textarea>a,b</textarea>');

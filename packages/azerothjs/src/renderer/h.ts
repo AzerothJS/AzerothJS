@@ -16,7 +16,7 @@
  *
  * Attributes seed initial state; DOM properties carry live state. An `<input>`'s
  * `el.value` and its `value` attribute are different things, so some props must be assigned
- * as properties rather than set as attributes. See DOM_PROPERTIES.
+ * as properties rather than set as attributes. See ATTRIBUTES.
  */
 
 import { createContentEffect } from '../reactivity/create-effect.ts';
@@ -56,7 +56,6 @@ import {
     voidChildrenMessage,
     ATTRIBUTES,
     CONTENT_PROPERTIES,
-    DOM_PROPERTIES,
     VOID_ELEMENTS
 } from '../semantics.ts';
 import type { AttributeRow, HostNamespace } from '../semantics.ts';
@@ -356,9 +355,9 @@ function applyRef(el: HTMLElement, ref: unknown): void
 }
 
 /**
- * Sets a single property or attribute on a DOM element, routing by name: a DOM property is
- * assigned (`el.value = x`), and any other name is the attribute {@link attributeText} says, as on
- * the server.
+ * Sets a single property or attribute on a DOM element. What a value is written as is
+ * {@link attributeText}'s answer, as on the server. Where a property holds the state it is assigned,
+ * with what the parser would make of that text.
  *
  * Every attribute write is gated by the same {@link assertSafeAttribute} policy the SSR
  * serializer enforces: an invalid NAME throws the framework's error instead of letting
@@ -376,52 +375,9 @@ function applyRef(el: HTMLElement, ref: unknown): void
  */
 function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAttr): void
 {
-    if (DOM_PROPERTIES.has(key))
-    {
-        // `<select>.value` cannot simply be assigned: with no matching <option> yet the write is a
-        // silent no-op, so it is parked and re-tried when children arrive. See select-value.ts.
-        if (isChildResolvedProperty(key, el.localName))
-        {
-            writeSelectValue(el as HTMLSelectElement, value);
-            return;
-        }
-        if (isTextValueProperty(key, el.localName))
-        {
-            writeTextValue(el as HTMLTextAreaElement, value);
-            return;
-        }
-        if (key === 'textContent' && el.namespaceURI === NAMESPACE_URIS.html && contentModel(el.localName) === 'raw-text-parsed')
-        {
-            // textContent coerces non-null values as DOM strings.
-            el.textContent = neutralizeRawText(el.localName, String(value ?? ''));
-            return;
-        }
-        const target = (key === 'textContent' ? childrenHost(el) : el) as unknown as Record<string, unknown>;
-        target[key] = value;
-        // An <option>'s value is what RESOLVES its select's value, and `value` is a DOM PROPERTY
-        // here - a property assignment produces no mutation record, so no MutationObserver of any
-        // kind can see it. Changing an existing option's value in place therefore left the select
-        // showing a stale selection while SSR, which reads the values directly, disagreed. This is
-        // the seam: the framework knows it just changed the resolving input, so it settles the
-        // owning select. `closest` returns null while the option is still detached, and the
-        // select's own childList observer covers that case when it attaches.
-        if (key === 'value' && el.localName === 'option')
-        {
-            // Walked explicitly rather than with `closest('select')`: an option's only valid
-            // parents are <select>, <optgroup>, and <datalist>, so this is exact - and `closest`
-            // is not reliable across the DOM implementations the suite runs on.
-            const parent = el.parentElement;
-            const owner = parent === null ? null
-                : parent.localName === 'select' ? parent
-                    : parent.localName === 'optgroup' ? parent.parentElement : null;
-            settleSelectValue(owner);
-        }
-        return;
-    }
-
     const tag = el.localName;
     const row = ATTRIBUTES.get(key);
-    if (row?.property !== undefined && assignState(el, key, value, tag, row.property, row.value))
+    if (row !== undefined && assignProperty(el, key, value, tag, row))
     {
         return;
     }
@@ -438,17 +394,28 @@ function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAtt
 }
 
 /**
- * Assigns the property that holds a state, and says whether that is all there is to write.
- *
- * @param states - The HTML elements on which it does.
- * @param meaning - How a value is read there.
+ * Assigns a value to the property that takes it, and says whether that is all there is to write.
  *
  * @internal
  */
-function assignState(el: HTMLElement, key: string, value: unknown, tag: string, states: ReadonlySet<string>, meaning: AttributeRow['value']): boolean
+function assignProperty(el: HTMLElement, key: string, value: unknown, tag: string, row: AttributeRow): boolean
 {
     const target = el as unknown as Record<string, unknown>;
-    if (!states.has(tag))
+    if (row.value === 'content')
+    {
+        const content = value ?? '';
+        const holder = (key === 'textContent' ? childrenHost(el) : el) as unknown as Record<string, unknown>;
+        // textContent coerces non-null values as DOM strings.
+        holder[key] = key === 'textContent' && el.namespaceURI === NAMESPACE_URIS.html && contentModel(tag) === 'raw-text-parsed'
+            ? neutralizeRawText(tag, String(content))
+            : content;
+        return true;
+    }
+    if (row.property === undefined)
+    {
+        return false;
+    }
+    if (!row.property.has(tag))
     {
         // A custom or a foreign element defines what its property takes. On any other this is an attribute.
         const own = tag.includes('-') || el.namespaceURI !== NAMESPACE_URIS.html;
@@ -458,14 +425,50 @@ function assignState(el: HTMLElement, key: string, value: unknown, tag: string, 
         }
         return own;
     }
-    const text = valueText(value, meaning);
-    // `disabled` is its attribute, so a text such as `disabled="disabled"` is written there, as it is served.
-    // Of a <style> it is the property alone.
-    if (text && key === 'disabled' && tag !== 'style')
+    // `<select>.value` cannot simply be assigned: with no matching <option> yet the write is a
+    // silent no-op, so it is parked and re-tried when children arrive. See select-value.ts.
+    if (isChildResolvedProperty(key, tag))
     {
-        return false;
+        writeSelectValue(el as HTMLSelectElement, value);
+        return true;
     }
-    target[key] = text !== null;
+    if (isTextValueProperty(key, tag))
+    {
+        writeTextValue(el as HTMLTextAreaElement, value);
+        return true;
+    }
+    const text = valueText(value, row.value);
+    if (row.value === 'truth')
+    {
+        // `disabled` is its attribute, so a text such as `disabled="disabled"` is written there, as it is
+        // served. Of a <style> it is the property alone.
+        if (text && key === 'disabled' && tag !== 'style')
+        {
+            return false;
+        }
+        target[key] = text !== null;
+        return true;
+    }
+    target[key] = text ?? '';
+    if (text === null)
+    {
+        // Most of these keep the value in the attribute. Without it a checkbox posts "on" and an option is its text.
+        el.removeAttribute(key);
+    }
+    if (tag === 'option')
+    {
+        // An <option>'s value is what RESOLVES its select's value, and a property assignment produces no
+        // mutation record, so no MutationObserver can see it: the owning select is settled here. While the
+        // option is detached, the select's own childList observer covers it when it attaches.
+        // Walked explicitly rather than with `closest('select')`: an option's only valid
+        // parents are <select>, <optgroup>, and <datalist>, so this is exact - and `closest`
+        // is not reliable across the DOM implementations the suite runs on.
+        const parent = el.parentElement;
+        const owner = parent === null ? null
+            : parent.localName === 'select' ? parent
+                : parent.localName === 'optgroup' ? parent.parentElement : null;
+        settleSelectValue(owner);
+    }
     return true;
 }
 

@@ -60,16 +60,21 @@ server. `attributeText(name, value, tag)` from `azerothjs/semantics` gives that 
 
 | Value | Attribute | Written |
 | --- | --- | --- |
-| `null`, `undefined` | any | no attribute |
+| `null`, `undefined` | any | no attribute; an empty field for `value` |
 | `true`, `false` | `draggable`, `spellcheck` | `"true"`, `"false"` |
 | `true`, `false` | `contenteditable`, `writingsuggestions` | `""` (which means true), `"false"` |
 | `true`, `false` | `translate` | `"yes"`, `"no"` |
 | `true`, `false` | `autocorrect` | `"on"`, `"off"` |
 | `true`, `false` | the ARIA attributes with those values, such as `aria-pressed` | `"true"`, `"false"` |
+| `true`, `false` | `value` of a field, an option, a button or `<data>` | `"true"`, `"false"` |
 | `true`, `false` | any other | `""`, no attribute |
 | `0`, `NaN` | the boolean attributes of HTML, such as `hidden` and `required` | no attribute |
 | `0`, `NaN`, `''` | `disabled`, `checked`, `selected` | no attribute |
+| `NaN` | `value` of an `<li>`, a `<progress>` or a `<meter>` | no attribute |
 | anything else | any | its text |
+
+The state of a control, `value`, `checked` and `selected`, is a property in the browser, and
+that is what gets assigned there.
 
 In markup a text in quotes is HTML's own, so `disabled=""` is disabled. A custom element
 and an SVG or MathML element define their own attributes, so of these rows only the ones

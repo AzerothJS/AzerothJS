@@ -43,6 +43,14 @@ const CASES: Case[] = [
     ['option', 'selected=""', 'selected', 'on'], ['option', 'selected={ 0 }', 'selected', null],
     ['a', 'disabled={ props.v }', 'disabled', '', true], ['a', 'disabled={ 0 }', 'disabled', null],
 
+    // A value is data where HTML has it for a text: a boolean is its text, and a bare one is empty.
+    ['option', 'value', 'value', ''], ['option', 'value=""', 'value', ''], ['option', 'value={ false }', 'value', 'false'], ['option', 'value={ true }', 'value', 'true'],
+    ['option', 'value={ props.v }', 'value', 'false', false], ['option', 'value={ null }', 'value', null], ['oPtion', 'value={ false }', 'value', 'false'],
+    ['input', 'value', 'value', ''], ['input', 'value={ true }', 'value', 'true'], ['input', 'value={ false }', 'value', 'false'],
+    ['input', 'value={ props.v }', 'value', 'true', true], ['input', 'value={ props.v }', 'value', '', undefined],
+    ['textarea', 'value', 'value', ''], ['textarea', 'value={ props.v }', 'value', '', undefined], ['textarea', 'value={ true }', 'value', 'true'],
+    ['li', 'value={ 3 }', 'value', '3'], ['li', 'value={ false }', 'value', null], ['progress', 'value={ props.v }', 'value', null, NaN], ['p', 'value={ 5 }', 'value', '5'],
+
     // A custom or a foreign element defines its own attributes, ARIA's apart.
     ['x-card', 'draggable={ false }', 'draggable', null], ['x-card', 'draggable', 'draggable', ''], ['x-card', 'aria-busy', 'aria-busy', 'true'],
     ['svg', 'translate={ false }', 'translate', null], ['svg', 'aria-hidden', 'aria-hidden', 'true']
@@ -50,21 +58,23 @@ const CASES: Case[] = [
 
 function element([tag, given]: Case): string
 {
-    return `<${ tag } id="it" ${ given }${ tag === 'img' || tag === 'input' ? ' />' : `>x</${ tag }>` }`;
+    return `<${ tag } id="it" ${ given }${ ['img', 'input', 'textarea'].includes(tag) ? ' />' : `>x</${ tag }>` }`;
 }
 
 /** What the element says: the attribute, or the state of a control, which a client render gives no attribute. */
 function said(root: ParentNode, name: string): string | null
 {
     const el = root.querySelector('#it') as Element;
-    if (name !== 'checked' && name !== 'selected')
+    const state = (el as unknown as Record<string, unknown>)[name];
+    if (name === 'value' && ['input', 'textarea'].includes(el.localName))
     {
-        return el.getAttribute(name);
+        return state as string;
     }
-    return (el as unknown as Record<string, unknown>)[name] === true ? 'on' : null;
+    return name === 'checked' || name === 'selected' ? (state === true ? 'on' : null) : el.getAttribute(name);
 }
 
-const label = (row: Case): string => `<${ row[0] } ${ row[1] }>${ row.length > 4 ? ` with ${ JSON.stringify(row[4]) }` : '' }`;
+const shown = (value: unknown): string => (typeof value === 'object' || typeof value === 'string' ? JSON.stringify(value) : String(value));
+const label = (row: Case): string => `<${ row[0] } ${ row[1] }>${ row.length > 4 ? ` with ${ shown(row[4]) }` : '' }`;
 
 /** What a client render, the server and hydration make of `app`, each read by `read`. */
 function everyMode<T>(app: () => HTMLElement, read: (root: ParentNode) => T): { client: T; served: T; hydrated: T }

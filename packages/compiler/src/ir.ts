@@ -169,7 +169,7 @@ export interface TextBinding
 
 /**
  * A reactive attribute on an element. The attribute-vs-DOM-property routing is the
- * runtime's decision (semantics DOM_PROPERTIES, applied inside setProp), so the IR
+ * runtime's decision (the semantics table ATTRIBUTES, applied inside setProp), so the IR
  * carries only the name - a compiler-side copy of that classification would be a second
  * owner that could drift.
  */

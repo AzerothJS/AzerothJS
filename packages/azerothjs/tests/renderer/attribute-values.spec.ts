@@ -68,6 +68,19 @@ const ROWS: Row[] = [
     ['input', 'disabled', ['a', 'b'], ''], ['input', 'checked', { a: 1 }, ''], ['a', 'disabled', ['a', 'b'], ''],
     ['input', 'disabled', 'disabled', 'disabled'], ['input', 'disabled', 1, '1'], ['a', 'disabled', 'false', 'false'], ['input', 'checked', 'false', 'false'],
 
+    // A value is data where HTML has it for a text, so a boolean is its text.
+    ...['input', 'option', 'button'].flatMap((tag): Row[] => [
+        [tag, 'value', null, null], [tag, 'value', undefined, null], [tag, 'value', false, 'false'], [tag, 'value', true, 'true'],
+        [tag, 'value', 0, '0'], [tag, 'value', NaN, 'NaN'], [tag, 'value', '', ''], [tag, 'value', 'x', 'x']
+    ]),
+    // On a list item and a bar it is a number, which NaN, Infinity and a boolean are not. Without one a bar shows no progress yet.
+    ...['li', 'progress', 'meter'].flatMap((tag): Row[] => [
+        [tag, 'value', null, null], [tag, 'value', undefined, null], [tag, 'value', false, null], [tag, 'value', true, ''], [tag, 'value', NaN, null],
+        [tag, 'value', Infinity, null], [tag, 'value', -Infinity, null],
+        [tag, 'value', 0, '0'], [tag, 'value', 3, '3']
+    ]),
+    ['div', 'value', 5, '5'], ['div', 'value', false, null], ['div', 'value', NaN, 'NaN'], ['input', 'VALUE', false, 'false'],
+
     // Every other attribute is there or not. "false" would open a popover, or stand for no autofill.
     ['div', 'popover', false, null], ['input', 'autocomplete', false, null], ['div', 'tabindex', 0, '0'],
     ['img', 'crossorigin', false, null], ['div', 'data-x', false, null], ['div', 'data-x', true, ''], ['div', 'data-x', NaN, 'NaN'],
@@ -83,14 +96,14 @@ const label = ([tag, name, value, text]: Row): string =>
 /** Whether the element holds the state in a property, which a client render assigns without the attribute. */
 const live = (tag: string, name: string): boolean => (tag === 'input' && name === 'checked') || (tag === 'option' && name === 'selected');
 
-/** What the element says: the attribute, or the state its property holds. */
+/** What the element says: the attribute, or the state its property holds. A text field shows no value as an empty one. */
 function said(el: Element, name: string): string | null
 {
     if (live(el.localName, name))
     {
         return (el as unknown as Record<string, unknown>)[name] === true ? 'on' : null;
     }
-    return el.getAttribute(name);
+    return el.localName === 'input' && name === 'value' ? (el as HTMLInputElement).value : el.getAttribute(name);
 }
 
 describe('a value is written as the same text by every writer', () =>
@@ -99,7 +112,7 @@ describe('a value is written as the same text by every writer', () =>
     {
         expect(attributeText(name, value, tag)).toBe(text);
 
-        const state = live(tag, name) && text !== null ? 'on' : text;
+        const state = live(tag, name) && text !== null ? 'on' : tag === 'input' && name === 'value' ? text ?? '' : text;
         expect(said(h(tag, { [name]: value }), name), 'h()').toBe(state);
 
         const html = renderToString(() => h(tag, { [name]: value }));
@@ -137,7 +150,7 @@ describe('an object that has no text', () =>
 
 describe('an element that defines its own properties', () =>
 {
-    it.each(['checked', 'selected', 'disabled'])('gets %s as it was given, and no attribute', (name) =>
+    it.each(['value', 'checked', 'selected', 'disabled'])('gets %s as it was given, and no attribute', (name) =>
     {
         for (const tag of ['x-field', 'svg'])
         {
@@ -145,6 +158,44 @@ describe('an element that defines its own properties', () =>
             const el = h(tag, { [name]: given });
             expect((el as unknown as Record<string, unknown>)[name]).toBe(given);
             expect(el.hasAttribute(name)).toBe(false);
+        }
+    });
+});
+
+describe('no value', () =>
+{
+    it('leaves a checkbox what it posts without one, and an option its text', () =>
+    {
+        for (const value of [null, undefined])
+        {
+            const box = h('input', { type: 'checkbox', value }) as HTMLInputElement;
+            const option = h('option', { value }, 'Any') as HTMLOptionElement;
+            expect([box.hasAttribute('value'), box.value, option.hasAttribute('value'), option.value]).toEqual([false, 'on', false, 'Any']);
+        }
+    });
+
+    it('takes a value away again', () =>
+    {
+        const [get, set] = createSignal<string | undefined>('a');
+        const option = h('option', { value: () => get() }, 'Any') as HTMLOptionElement;
+        const box = h('input', { type: 'checkbox', value: () => get() }) as HTMLInputElement;
+        const field = h('input', { value: () => get() }) as HTMLInputElement;
+        const seen = (): string[] => [option.value, box.value, field.value];
+        expect(seen()).toEqual(['a', 'a', 'a']);
+        set(undefined);
+        expect(seen()).toEqual(['Any', 'on', '']);
+        set('b');
+        expect(seen()).toEqual(['b', 'b', 'b']);
+    });
+
+    it('is no text in a textarea, and no content', () =>
+    {
+        for (const value of [null, undefined])
+        {
+            expect((h('textarea', { value }) as HTMLTextAreaElement).value).toBe('');
+            expect(renderToString(() => h('textarea', { value }))).toBe('<textarea></textarea>');
+            expect(h('p', { innerHTML: value }).innerHTML).toBe('');
+            expect(h('p', { textContent: value }).textContent).toBe('');
         }
     });
 });

@@ -35,3 +35,21 @@ export component Switches(props: { zero: number; empty: string })
         <button id="switch" onClick={ () => { plain = !plain; } }>switch</button>
     </main>
 }
+
+/** Fields and bars without a value, and with a boolean for one. */
+export component Fields(props: { none: undefined; off: boolean; nan: number })
+{
+    <form>
+        <input name="text" value={ props.none } />
+        <input name="flag" value={ props.off } />
+        <input name="literal" value={ true } />
+        <input name="box" type="checkbox" checked value={ props.none } />
+        <textarea name="area" value={ props.none }></textarea>
+        <select name="pick"><option value={ props.none }>Any</option><option value={ props.off }>No</option></select>
+        <select name="wanted" value={ props.off }><option value={ true }>Yes</option><option value={ false }>No</option></select>
+        <progress value={ props.none }></progress>
+        <progress value={ props.nan }></progress>
+        <progress value={ 0 }></progress>
+        <ol start="5"><li value={ props.none }>five</li></ol>
+    </form>
+}

@@ -559,10 +559,9 @@ function resolveValue(value: unknown): unknown
  *   - reactive values (functions) -> resolved once via {@link resolveValue}
  *   - everything else -> its {@link attributeText}, escaped, or no attribute
  *
- * `value`, `checked`, `selected` and `disabled` are DOM properties on the client, and their
- * initial representation on the server is the matching attribute, which these rules already
- * produce - except `value` on `<select>` and `<textarea>`, which have no such attribute and are
- * written by serializeElement.
+ * A state the client assigns to a property (`checked`) is the matching attribute here - except
+ * `value` on `<select>` and `<textarea>`, which have no such attribute and are written by
+ * serializeElement.
  *
  * @param props - The props passed to h()
  * @returns The serialized attribute string (may be empty)

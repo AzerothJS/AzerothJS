@@ -183,7 +183,7 @@ describe('azerothjs/semantics', () =>
     {
         expect(Object.keys(await import('azerothjs/semantics')).sort()).toEqual([
             'ATTRIBUTES', 'BINDING_ATTRS', 'BUILTIN_COMPONENTS', 'BUILTIN_SET', 'CONTENT_PROPERTIES', 'DELEGATED_EVENTS',
-            'DOM_PROPERTIES', 'FACTORY_ATTRS', 'FACTORY_COMPONENTS', 'HTML_NAMESPACE', 'ONE_ELEMENT_COMPONENTS', 'REFUSED_TAGS',
+            'FACTORY_ATTRS', 'FACTORY_COMPONENTS', 'HTML_NAMESPACE', 'ONE_ELEMENT_COMPONENTS', 'REFUSED_TAGS',
             'URL_ATTRIBUTES', 'VOID_ELEMENTS', 'attributeText', 'bindWriteBack', 'canonicalForeignTag', 'canonicalHandlerName',
             'contentChildrenMessage', 'contentModel', 'elementNamespace', 'escapeCarriageReturns',
             'executableScriptMessage', 'executableUrlMessage', 'externalRedirectMessage', 'fetcherReadMessage',
