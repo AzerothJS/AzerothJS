@@ -19,7 +19,7 @@ import path from 'node:path';
 import {
     DiagnosticCategory, flattenDiagnosticMessage, sortAndDeduplicateDiagnostics, type API, type ConfiguredProjectId, type Diagnostic as TypeScriptDiagnostic, type Program,
     type Project, type Snapshot
-} from 'typescript7/sync';
+} from 'typescript/sync';
 
 import { ask, componentOf, DECLARATION_LIKE, inNodeModules, isDeclarationLike, keyOf, localName, normalizeSlashes, programOf, realPath, release, serve, unserve } from '../native-check.ts';
 import { withoutUndeclaredNames } from '../project.ts';

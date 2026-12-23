@@ -25,9 +25,9 @@
 
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 
-import { API, ModuleKind, ModuleResolutionKind, ScriptTarget, flattenDiagnosticMessage, type Diagnostic, type Program, type ProjectId, type RawCompilerOptions, type Snapshot, type SyntheticProjectId } from 'typescript7/sync';
-import { serverFS, type FileSystemEntries } from 'typescript7/fs';
-import { ScriptKind, SyntaxKind, isExportAssignment, isExportDeclaration, isImportDeclaration, isImportEqualsDeclaration, isNamedExports, isNamespaceExport, type ModuleExportName, type Statement } from 'typescript7/ast';
+import { API, ModuleKind, ModuleResolutionKind, ScriptTarget, flattenDiagnosticMessage, type Diagnostic, type Program, type ProjectId, type RawCompilerOptions, type Snapshot, type SyntheticProjectId } from 'typescript/sync';
+import { serverFS, type FileSystemEntries } from 'typescript/fs';
+import { ScriptKind, SyntaxKind, isExportAssignment, isExportDeclaration, isImportDeclaration, isImportEqualsDeclaration, isNamedExports, isNamespaceExport, type ModuleExportName, type Statement } from 'typescript/ast';
 
 import { CompileError } from './markup-parser.ts';
 import { generateVirtualCode } from './project.ts';

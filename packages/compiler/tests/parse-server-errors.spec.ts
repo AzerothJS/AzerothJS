@@ -41,7 +41,7 @@ import {
     ScriptKind,
     type Node,
     type SourceFile
-} from 'typescript7/ast';
+} from 'typescript/ast';
 
 import { parseSource } from '../src/ts-parser.ts';
 

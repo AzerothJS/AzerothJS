@@ -37,11 +37,11 @@ function installed(fromDir: string, packageName: string): string | null
     }
 }
 
-/** The version of the TypeScript the compiler depends on, looked up from where the compiler lies, as node looks it up. */
-function checksComponents(dir: string): string | null
+/** The version of the TypeScript the compiler finds, looked up from where the compiler lies, as node looks it up. */
+export function checksComponents(dir: string): string | null
 {
     const compiler = resolveTool(dir, '@azerothjs/compiler/package.json');
-    return compiler === null ? null : installed(dirname(realpathSync(compiler)), 'typescript7');
+    return compiler === null ? null : installed(dirname(realpathSync(compiler)), 'typescript');
 }
 
 function toolLines(dir: string): string[]

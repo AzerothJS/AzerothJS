@@ -4,7 +4,7 @@
 // parsing with the slice->source position mapper, the equal-length keyword
 // substitution that preserves offsets, and error tolerance (never throws).
 import { describe, it, expect } from 'vitest';
-import * as ts from 'typescript7/ast';
+import * as ts from 'typescript/ast';
 import {
     parseExpressionSlice,
     parseStatementsSlice,

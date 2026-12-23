@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import * as ts from 'typescript7/ast';
+import * as ts from 'typescript/ast';
 
 /**
  * Whether a resolved parameter alias is itself the target of a write. Follow the

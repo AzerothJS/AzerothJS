@@ -14,8 +14,8 @@
     "scripts": {
         "build": "npm run build -w @azerothjs/schema && npm run build -w azerothjs && npm run build -w @azerothjs/testing && npm run build -w @azerothjs/logger && npm run build -w @azerothjs/cron && npm run build -w @azerothjs/http && npm run build -w @azerothjs/ws && npm run build -w @azerothjs/kit && npm run build -w @azerothjs/compiler && npm run build -w @azerothjs/devtools && npm run build -w @azerothjs/cli",
         "clean": "npm run clean --workspaces --if-present",
-        "dev": "node scripts/tsc7.mjs --watch",
-        "typecheck": "node scripts/tsc7.mjs -p tsconfig.json",
+        "dev": "node scripts/tsc.mjs --watch",
+        "typecheck": "node scripts/tsc.mjs -p tsconfig.json",
         "test": "vitest run",
         "test:browser:tables": "node --test packages/compiler/tests/browser/table-rows.test.mjs",
         "test:watch": "vitest",
@@ -54,8 +54,7 @@
         "husky": "^9.1.7",
         "playwright-core": "1.62.1",
         "publint": "^0.3.21",
-        "tsc7": "npm:typescript@7.0.2",
-        "typescript": "^6.0.3",
+        "typescript": "7.1.2",
         "vite": "^8.1.5",
         "vitest": "^4.1.9"
     }

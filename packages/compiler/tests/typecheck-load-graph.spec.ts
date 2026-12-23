@@ -1,15 +1,18 @@
 // @vitest-environment node
 //
-// The compiler's main entry, its Vite plugin and azeroth-tsc type-check on TypeScript 7.1 alone: neither TypeScript 6 nor the
-// TypeScript 7.0 alias loads at import, in a one-shot or incremental check, a dev transform or a build, the relations a
+// The compiler's main entry, its Vite plugin and azeroth-tsc load the one TypeScript the compiler depends on and no other
+// copy: at import, in a one-shot or incremental check, a dev transform or a build, the relations a
 // failure is classified under and the second checks that tell satisfies failures apart, lone surrogates and the
 // characters standing in for them, malformed, UTF-16 and extensionless dependencies, nor when the checker refuses a check
 // from inside a reader or a module name or the server fails a release, a request or a second check, nor in a run or a
 // watch pass of azeroth-tsc, and no step adds an exit listener beyond the one the TypeScript client registers to end its server processes with the process.
 import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+// The one version the compiler asks for.
+const version = (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { dependencies: { typescript: string } }).dependencies.typescript;
 const sweep = fileURLToPath(new URL('./fixtures/load-graph/sweep.mjs', import.meta.url));
 
 interface Step
@@ -36,7 +39,7 @@ describe('what a type check loads', () =>
         ]);
         for (const step of steps)
         {
-            expect(step.loaded, step.name).toEqual(['typescript7']);
+            expect(step.loaded, step.name).toEqual([version]);
         }
         const [imported, started, ...later] = steps;
         expect(imported?.exitListeners).toBe(baseline);

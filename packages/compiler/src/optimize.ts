@@ -19,7 +19,7 @@
  * @internal Compiler optimization stage; not part of the package's public API.
  */
 
-import * as ts from 'typescript7/ast';
+import * as ts from 'typescript/ast';
 
 import type { RenderPlan, TemplateNode, StaticAttr, Binding } from './ir.ts';
 

@@ -29,7 +29,7 @@
  * package index.
  */
 
-import * as ts from 'typescript7/ast';
+import * as ts from 'typescript/ast';
 import { isBindingAttr, type MarkupContext } from 'azerothjs/semantics';
 import { blankMarkupRegions } from './markup-parser.ts';
 import { attributeParsingContext, isWhitespace } from './scanner.ts';

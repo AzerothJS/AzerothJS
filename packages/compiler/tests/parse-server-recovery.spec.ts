@@ -9,16 +9,16 @@ import { describe, it, expect, vi, onTestFinished } from 'vitest';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { ScriptKind } from 'typescript7/ast';
+import { ScriptKind } from 'typescript/ast';
 
 const state = vi.hoisted(() => ({
     armed: false, refuseCheck: '', refuseSkip: 0, refuseStart: false, staysDead: false, checkServers: 0, releases: 0, requests: [] as string[],
     servers: [] as { close(): void }[]
 }));
 
-vi.mock('typescript7/sync', async (importOriginal) =>
+vi.mock('typescript/sync', async (importOriginal) =>
 {
-    const real = await importOriginal<typeof import('typescript7/sync')>();
+    const real = await importOriginal<typeof import('typescript/sync')>();
     return {
         ...real,
         // Every member of the real API, but a type-check server can refuse to start or refuse one request.

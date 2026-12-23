@@ -45,7 +45,7 @@ import {
     type Node,
     type SatisfiesExpression,
     type SourceFile
-} from 'typescript7/ast';
+} from 'typescript/ast';
 
 import type { NativeCheckResult, RawDiagnostic } from './native-check.ts';
 

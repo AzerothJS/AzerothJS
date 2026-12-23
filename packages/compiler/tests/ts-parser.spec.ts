@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { isJsxSelfClosingElement, isNumericLiteral, isVariableStatement, NodeFlags, ScriptKind, type Node, type NumericLiteral, type SourceFile, type StringLiteral } from 'typescript7/ast';
+import { isJsxSelfClosingElement, isNumericLiteral, isVariableStatement, NodeFlags, ScriptKind, type Node, type NumericLiteral, type SourceFile, type StringLiteral } from 'typescript/ast';
 
 import {
     hasParseError,

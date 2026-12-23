@@ -10,13 +10,13 @@ import { describe, it, expect, vi, onTestFinished } from 'vitest';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { ScriptKind } from 'typescript7/ast';
+import { ScriptKind } from 'typescript/ast';
 
 const state = vi.hoisted(() => ({ counting: false, requests: 0, checks: 0, failAt: 0, transpiles: 0, servers: [] as { close(): void }[] }));
 
-vi.mock('typescript7/sync', async (importOriginal) =>
+vi.mock('typescript/sync', async (importOriginal) =>
 {
-    const real = await importOriginal<typeof import('typescript7/sync')>();
+    const real = await importOriginal<typeof import('typescript/sync')>();
     return {
         ...real,
         // Every member of the real API, but parses and type-check requests are counted and can fail.

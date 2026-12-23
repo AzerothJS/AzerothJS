@@ -6,7 +6,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import * as ts from 'typescript';
+import { syntaxError, transpile } from './transpile.ts';
 import { generateModule } from '../src/codegen.ts';
 import { diagnoseModule } from '../src/diagnostics.ts';
 import { generateVirtualCode } from '../src/project.ts';
@@ -80,7 +80,7 @@ function emit(src: string, ssr: boolean): string
 /** Runs the emitted module, types stripped, with only the names its import line declares. */
 function load(emitted: string): () => HTMLElement
 {
-    const code = ts.transpileModule(emitted, { compilerOptions: { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext } }).outputText;
+    const code = transpile(emitted);
     const imported = (/^import \{([^}]*)\} from 'azerothjs\/internal';/m.exec(code)?.[1] ?? '')
         .split(',').map((s) => s.trim()).filter(Boolean);
     const body = code
@@ -189,10 +189,8 @@ function hydrateLane(arm: Arm): string
 
 function parses(code: string): string
 {
-    const file = ts.createSourceFile('out.ts', code, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
-    const first = (file as unknown as { parseDiagnostics: ts.Diagnostic[] }).parseDiagnostics[0];
-    return first === undefined ? 'parses'
-        : `syntax error: ${ ts.flattenDiagnosticMessageText(first.messageText, ' ') } near "${ code.slice(first.start ?? 0, (first.start ?? 0) + 12) }"`;
+    const error = syntaxError(code);
+    return error === undefined ? 'parses' : `syntax error: ${ error }`;
 }
 
 /**

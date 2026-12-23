@@ -25,7 +25,7 @@
  * @internal Compiler analysis stage; not part of the package's public API.
  */
 
-import * as ts from 'typescript7/ast';
+import * as ts from 'typescript/ast';
 
 import type { MarkupContext, Span, MarkupElement, MarkupFragment, MarkupChild } from './types.ts';
 import type { ComponentDecl } from './ast.ts';

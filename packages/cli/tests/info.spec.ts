@@ -42,19 +42,23 @@ describe('azeroth info', () =>
     it('names the TypeScript that checks components beside the project\'s own', () =>
     {
         write(root, 'node_modules/@azerothjs/compiler/package.json', manifest('@azerothjs/compiler', '3.0.1'));
-        write(root, 'node_modules/typescript7/package.json', manifest('typescript', '7.1.2'));
         write(root, 'node_modules/typescript/package.json', manifest('typescript', '7.2.0'));
+        write(root, 'node_modules/@azerothjs/compiler/node_modules/typescript/package.json', manifest('typescript', '7.1.2'));
         expect(versions({ '@azerothjs/compiler': '^3.0.0', typescript: '^7.0.0' })).toEqual(['@azerothjs/compiler = 3.0.1', 'typescript for .azeroth files = 7.1.2', 'typescript = 7.2.0']);
-        // The compiler's own copy, where two versions are installed.
-        write(root, 'node_modules/@azerothjs/compiler/node_modules/typescript7/package.json', manifest('typescript', '7.1.3'));
-        expect(versions({ '@azerothjs/compiler': '^3.0.0' })).toEqual(['@azerothjs/compiler = 3.0.1', 'typescript for .azeroth files = 7.1.3']);
+    });
+
+    it('names one TypeScript for both where the compiler shares the project\'s', () =>
+    {
+        write(root, 'node_modules/@azerothjs/compiler/package.json', manifest('@azerothjs/compiler', '3.0.1'));
+        write(root, 'node_modules/typescript/package.json', manifest('typescript', '7.1.2'));
+        expect(versions({ '@azerothjs/compiler': '^3.0.0', typescript: '^7.0.0' })).toEqual(['@azerothjs/compiler = 3.0.1', 'typescript for .azeroth files = 7.1.2', 'typescript = 7.1.2']);
     });
 
     it('finds it from where a linked compiler lies', () =>
     {
         // As pnpm installs: the compiler's dependencies are beside its real folder, not beside the link.
         write(root, 'store/compiler/node_modules/@azerothjs/compiler/package.json', manifest('@azerothjs/compiler', '3.0.1'));
-        write(root, 'store/compiler/node_modules/typescript7/package.json', manifest('typescript', '7.1.2'));
+        write(root, 'store/compiler/node_modules/typescript/package.json', manifest('typescript', '7.1.2'));
         mkdirSync(join(root, 'node_modules', '@azerothjs'), { recursive: true });
         symlinkSync(join(root, 'store', 'compiler', 'node_modules', '@azerothjs', 'compiler'), join(root, 'node_modules', '@azerothjs', 'compiler'), 'junction');
         expect(versions({ '@azerothjs/compiler': '^3.0.0' })).toEqual(['@azerothjs/compiler = 3.0.1', 'typescript for .azeroth files = 7.1.2']);

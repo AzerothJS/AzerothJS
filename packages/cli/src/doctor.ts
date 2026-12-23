@@ -21,6 +21,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 
 import { allDeps, readPackage, type BackendProject, type FrontendProject, type Project } from './detect.ts';
+import { checksComponents } from './info.ts';
 import { resolveTool } from './plan.ts';
 
 /** A check's verdict: only `fail` makes the doctor's exit code non-zero. */
@@ -191,6 +192,41 @@ function checkViteRange(app: FrontendProject): DoctorResult
         name: 'vite version',
         status: 'warn',
         detail: `v${ version } is outside the supported range (majors ${ SUPPORTED_VITE_MAJORS.join(', ') }) - probably fine, not verified`
+    };
+}
+
+/** The range a package.json names a dependency with; undefined where it names none or cannot be read. */
+function dependencyAt(manifestPath: string, name: string): string | undefined
+{
+    try
+    {
+        return (JSON.parse(readFileSync(manifestPath, 'utf8')) as { dependencies?: Record<string, string> }).dependencies?.[name];
+    }
+    catch
+    {
+        return undefined;
+    }
+}
+
+/** An override of `typescript` replaces the compiler's too, which cannot start then. */
+function checkCompilerTypeScript(app: FrontendProject): DoctorResult
+{
+    const compiler = resolveTool(app.dir, '@azerothjs/compiler/package.json');
+    const needed = compiler === null ? undefined : dependencyAt(compiler, 'typescript');
+    if (needed === undefined)
+    {
+        // Compilers before 3.0 ask the project for one.
+        return { name: 'compiler typescript', status: 'skip', detail: compiler === null ? '@azerothjs/compiler is not installed' : 'the installed @azerothjs/compiler brings no typescript of its own' };
+    }
+    const found = checksComponents(app.dir);
+    if (found === needed)
+    {
+        return { name: 'compiler typescript', status: 'ok', detail: `v${ found }` };
+    }
+    return {
+        name: 'compiler typescript',
+        status: 'fail',
+        detail: `the compiler needs typescript ${ needed } and finds ${ found ?? 'none' } - an override or a resolution of typescript replaces the compiler's as well; limit it to the packages it is for`
     };
 }
 
@@ -384,6 +420,7 @@ export function runDoctor(project: Project): DoctorResult[]
     for (const app of apps)
     {
         results.push(checkViteRange(app));
+        results.push(checkCompilerTypeScript(app));
     }
     if (project.kind === 'fullstack')
     {

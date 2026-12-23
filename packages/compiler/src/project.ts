@@ -29,7 +29,7 @@
  * virtual module type-checks in any `ts.Program` without external setup.
  */
 
-import * as ts from 'typescript7/ast';
+import * as ts from 'typescript/ast';
 
 import type { ComponentDecl, BodyItem } from './ast.ts';
 import type { MarkupElement, MarkupFragment, MarkupChild, MarkupAttribute, Span } from './types.ts';

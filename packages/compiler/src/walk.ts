@@ -25,7 +25,7 @@
  * @internal Compiler analysis primitive; not part of the package's public API.
  */
 
-import * as ts from 'typescript7/ast';
+import * as ts from 'typescript/ast';
 
 import type { ReactiveSources } from './dep.ts';
 

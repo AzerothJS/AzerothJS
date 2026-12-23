@@ -14,7 +14,7 @@ import { observed } from './observed.ts';
 import { at, BAD, CARD, config, errors, link, OPTIONS, project, run } from './projects.ts';
 
 vi.mock('node:fs', async (original) => (await import('./observed.ts')).observedFs(await original()));
-vi.mock('typescript7/sync', async (original) => (await import('./observed.ts')).observedApi(await original()));
+vi.mock('typescript/sync', async (original) => (await import('./observed.ts')).observedApi(await original()));
 
 describe('the checked directory', () =>
 {
@@ -244,9 +244,28 @@ describe('a project that names a program to run', () =>
         expect(run(app)).toMatch(/^error TS18068: Content mappers require /);
         expect(existsSync(marker)).toBe(false);
         // TypeScript's own command starts it when it is told to: the marker would have been seen.
-        const tsc = path.join(path.dirname(createRequire(import.meta.url).resolve('typescript7/package.json')), 'bin', 'tsc');
+        const tsc = path.join(path.dirname(createRequire(import.meta.url).resolve('typescript/package.json')), 'bin', 'tsc');
         spawnSync(process.execPath, [tsc, '-p', app, '--runExternalCode'], { cwd: app });
         expect(existsSync(marker)).toBe(true);
+    });
+});
+
+describe('another typescript in the project itself', () =>
+{
+    it('is not loaded', () =>
+    {
+        // It is another version than the compiler was written for, and code of the project besides.
+        const mark = at('own-typescript-loaded');
+        const app = project('own-typescript', {
+            'tsconfig.json': config(), 'src/Card.azeroth': CARD,
+            'node_modules/typescript/package.json': { name: 'typescript', version: '6.0.0', exports: { '.': './loaded.cjs', './*': './loaded.cjs' } },
+            'node_modules/typescript/loaded.cjs': `require('node:fs').writeFileSync(${ JSON.stringify(mark) }, '');\n`
+        });
+        expect(run(app)).toBe('Checked 1 file(s) (1 .azeroth, 0 .ts); no type errors.\n');
+        expect(existsSync(mark)).toBe(false);
+        // It would have been seen.
+        createRequire(path.join(app, 'any.js'))('typescript/sync');
+        expect(existsSync(mark)).toBe(true);
     });
 });
 

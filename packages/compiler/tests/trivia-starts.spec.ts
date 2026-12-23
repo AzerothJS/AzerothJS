@@ -4,7 +4,7 @@
 // many contexts. trivia-starts.json holds TypeScript 6's starts; nodeStart over TypeScript 7 trees must find them all.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { ScriptKind, SyntaxKind, type Node, type SourceFile } from 'typescript7/ast';
+import { ScriptKind, SyntaxKind, type Node, type SourceFile } from 'typescript/ast';
 import { nodeStart, parseSource } from '../src/ts-parser.ts';
 import { triviaTexts } from './fixtures/ts-parse/trivia-matrix.ts';
 import { kindNamer } from './fixtures/ts-parse/serialize.ts';

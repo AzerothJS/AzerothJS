@@ -61,7 +61,7 @@
  * @see {@link diagnoseModule} - diagnose a whole module
  */
 
-import * as ts from 'typescript7/ast';
+import * as ts from 'typescript/ast';
 
 import type { MarkupAttribute, MarkupElement, MarkupFragment } from './types.ts';
 import type { BodyItem, ComponentDecl, ModuleItem } from './ast.ts';

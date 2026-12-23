@@ -3,18 +3,17 @@
  * The compiler's TypeScript 7 parser, scanner, region facts and code walker against what the compiler did with
  * TypeScript 6.
  *
- * parse-corpus.json and scan-corpus.json hold expected values from TypeScript 6; fixtures/ts-parse/record.mjs
- * re-records them and checks them against another TypeScript 7 install with --check. walker-golden.json and
- * facts-golden.json were recorded once from the TypeScript 6 compiler before the switch. An expectation with a
- * divergence id holds the TypeScript 7 result; each fixture's `divergences` says what changed. A parse entry ends with
- * its parse-error starts, which parseErrorPositions must give.
+ * The fixtures hold what TypeScript 6 gave, recorded before the switch. fixtures/ts-parse/check.mjs checks two of them,
+ * parse-corpus.json and scan-corpus.json, against another TypeScript 7 install. An expectation with a divergence id
+ * holds the TypeScript 7 result; each fixture's `divergences` says what changed. A parse entry ends with its
+ * parse-error starts, which parseErrorPositions must give.
  */
 import { afterAll, describe, it, expect } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { NodeFlags, ScriptKind, SyntaxKind } from 'typescript7/ast';
-import { API, DiagnosticCategory } from 'typescript7/sync';
+import { NodeFlags, ScriptKind, SyntaxKind } from 'typescript/ast';
+import { API, DiagnosticCategory } from 'typescript/sync';
 
 import { regionFacts, scanToken } from '../src/code-walker.ts';
 import { hasParseError, parseErrorPositions, parseSource } from '../src/ts-parser.ts';

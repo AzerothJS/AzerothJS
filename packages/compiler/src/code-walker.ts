@@ -17,7 +17,7 @@ import {
     ScriptKind,
     SyntaxKind,
     type Node
-} from 'typescript7/ast';
+} from 'typescript/ast';
 
 import { parseSource } from './ts-parser.ts';
 

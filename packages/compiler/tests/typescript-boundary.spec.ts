@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import * as ts from 'typescript7/ast';
+import * as ts from 'typescript/ast';
 import { nodeStart, parseSource } from '../src/ts-parser.ts';
 
 const SRC = fileURLToPath(new URL('../src/', import.meta.url));
@@ -44,8 +44,6 @@ const BIT_OPERATORS: ReadonlySet<ts.SyntaxKind> = new Set([
     ts.SyntaxKind.BarEqualsToken, ts.SyntaxKind.CaretEqualsToken
 ]);
 
-const isTypeScriptModule = (specifier: string): boolean => specifier === 'typescript' || specifier.startsWith('typescript/');
-
 const walk = (text: string, visit: (node: ts.Node, file: ts.SourceFile) => void): void =>
 {
     const file = parseSource(text, ts.ScriptKind.TS);
@@ -78,20 +76,6 @@ const fieldOf = (node: ts.Node): string | undefined =>
 {
     const inner = unwrap(node);
     return ts.isPropertyAccessExpression(inner) && ts.isIdentifier(inner.name) ? inner.name.text : undefined;
-};
-
-/** S1: string literals naming TypeScript 6 (import and export specifiers, import(), require(), a list of specifiers). */
-const typescriptModules = (text: string): string[] =>
-{
-    const found: string[] = [];
-    walk(text, (node) =>
-    {
-        if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && isTypeScriptModule(node.text))
-        {
-            found.push(node.text);
-        }
-    });
-    return found;
 };
 
 /** S3: a kind, operator or token compared with a number, or flags tested against one. */
@@ -256,9 +240,6 @@ function dynamicLoads(text: string): { literal: string[]; computed: number }
     return found;
 }
 
-// S7: names of the TypeScript 7.0 package and of what chose it.
-const SEVEN_ZERO = /\btsc7\b|AZEROTH_NATIVE_TS|native-ts\b/;
-
 /**
  * S9: the members of the check server's filesystem callbacks that neither are a sentinel nor answer through the module's
  * own `function guard`. An `fs:` that holds no object literal, or names one that is not a const or is assigned again,
@@ -345,7 +326,7 @@ const nativeTrivia = (text: string): string[] =>
     const namespaces = new Set<string>();
     walk(text, (node) =>
     {
-        if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier) && /^typescript7?(\/|$)/.test(node.moduleSpecifier.text))
+        if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier) && /^typescript(\/|$)/.test(node.moduleSpecifier.text))
         {
             const bindings = node.importClause?.namedBindings;
             if (bindings !== undefined && ts.isNamespaceImport(bindings))
@@ -392,13 +373,6 @@ describe('the TypeScript 7 boundary in packages/compiler/src', () =>
         }
     });
 
-    it('S1: names the typescript package of a project nowhere', () =>
-    {
-        expect(sources.filter(({ text }) => typescriptModules(text).length > 0).map(({ file }) => file)).toEqual([]);
-        expect(typescriptModules("import a from 'typescript'; const b = require('typescript/lib/x'); const c = ['typescript7', 'typescriptx'];"))
-            .toEqual(['typescript', 'typescript/lib/x']);
-    });
-
     it('S6: loads nothing of the project checker from the main entry', () =>
     {
         const texts = new Map(sources.map(({ file, text }) => [file, text]));
@@ -418,12 +392,6 @@ describe('the TypeScript 7 boundary in packages/compiler/src', () =>
         expect(ofChecker(loadedFrom('index.ts', (file) => planted.get(file)))).toEqual(['check/containment.ts']);
         const late = new Map([['index.ts', "export function later() { return import('./check/tsc.ts'); }"], ['check/tsc.ts', '']]);
         expect(ofChecker(loadedFrom('index.ts', (file) => late.get(file)))).toEqual(['check/tsc.ts']);
-    });
-
-    it('S7: names the TypeScript 7.0 package nowhere', () =>
-    {
-        expect(sources.filter(({ text }) => SEVEN_ZERO.test(text)).map(({ file }) => file)).toEqual([]);
-        expect(['tsc7/sync', 'process.env.AZEROTH_NATIVE_TS', "import './native-ts.ts'", 'native-check'].map((text) => SEVEN_ZERO.test(text))).toEqual([true, true, true, false]);
     });
 
     it('S8: loads no module by a computed name', () =>
@@ -493,10 +461,10 @@ describe('the TypeScript 7 boundary in packages/compiler/src', () =>
         const native = sources.filter(({ file }) => SLICE_READERS.has(file))
             .flatMap(({ file, text }) => nativeTrivia(text).map((found) => `${ file }: ${ found }`));
         expect(native).toEqual([]);
-        expect(nativeTrivia("import * as ts from 'typescript7/ast'; import { skipTrivia as skip } from 'typescript7/ast'; import { skipTrivia } from './parser.ts'; "
+        expect(nativeTrivia("import * as ts from 'typescript/ast'; import { skipTrivia as skip } from 'typescript/ast'; import { skipTrivia } from './parser.ts'; "
             + 'n.getStart(f); n.getText(); n.getFirstToken(f); ts.isWhiteSpaceLike(c); skipTrivia(t, 0);'))
             .toEqual(['import skipTrivia', '.getStart(', '.getText(', 'ts.isWhiteSpaceLike']);
-        expect(nativeTrivia("import * as ts from 'typescript7/ast'; n.getChildren(); ts.getTrailingCommentRanges(t, 0); ts.createScanner(99, false);"))
+        expect(nativeTrivia("import * as ts from 'typescript/ast'; n.getChildren(); ts.getTrailingCommentRanges(t, 0); ts.createScanner(99, false);"))
             .toEqual(['.getChildren(', 'ts.getTrailingCommentRanges', 'ts.createScanner']);
     });
 

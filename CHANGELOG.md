@@ -436,8 +436,9 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 - `azeroth-tsc`, `runTsc`, `watchTsc` and `azeroth check` type-check components with the TypeScript
   7.1 the compiler depends on, as the Vite plugin does. `typescript` is no longer a peer of
-  `@azerothjs/compiler`: keep it only where a project runs `tsc` itself, as a backend does. The first
-  check of a process starts a TypeScript server, which ends with the process. A pass builds one program
+  `@azerothjs/compiler`: keep it only where a project runs `tsc` itself, as a backend does. npm installs
+  the compiler's own beside a project's where the two versions differ; an override of `typescript` replaces
+  both, which `azeroth doctor` reports. The first check of a process starts a TypeScript server, which ends with the process. A pass builds one program
   for the whole project, where it built one for each component: a check of 150 components took 11 s and
   takes under 1 s. An error TypeScript reports once per program, such as TS2589 on a deep recursive type
   that several components use, is printed once, not once for each component.

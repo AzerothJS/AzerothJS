@@ -16,8 +16,8 @@
 import { readdirSync, statSync, type Dirent, type Stats } from 'node:fs';
 import path from 'node:path';
 
-import { serverFS, type FileSystemEntries } from 'typescript7/fs';
-import { ModuleKind, ModuleResolutionKind, type API, type CompilerOptions, type Diagnostic as TypeScriptDiagnostic, type ParsedCommandLine } from 'typescript7/sync';
+import { serverFS, type FileSystemEntries } from 'typescript/fs';
+import { ModuleKind, ModuleResolutionKind, type API, type CompilerOptions, type Diagnostic as TypeScriptDiagnostic, type ParsedCommandLine } from 'typescript/sync';
 
 import { isComponentName, isDeclarationLike, keyOf, newSession, readDisk, realPath, type Session } from '../native-check.ts';
 import { containedIn } from './containment.ts';

@@ -18,7 +18,7 @@
  * @internal Compiler analysis stage; not part of the package's public API.
  */
 
-import type * as ts from 'typescript7/ast';
+import type * as ts from 'typescript/ast';
 
 import type { Dep, ReactiveSources } from './dep.ts';
 

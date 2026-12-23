@@ -3,11 +3,11 @@
 // A spec mocks both modules with the wrappers below:
 //
 //     vi.mock('node:fs', async (original) => (await import('./observed.ts')).observedFs(await original()));
-//     vi.mock('typescript7/sync', async (original) => (await import('./observed.ts')).observedApi(await original()));
-import { serverFS } from 'typescript7/fs';
+//     vi.mock('typescript/sync', async (original) => (await import('./observed.ts')).observedApi(await original()));
+import { serverFS } from 'typescript/fs';
 
 type Fs = typeof import('node:fs');
-type Sync = typeof import('typescript7/sync');
+type Sync = typeof import('typescript/sync');
 type Request = (method: string, params: unknown) => unknown;
 
 export const observed = {

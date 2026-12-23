@@ -5,7 +5,7 @@
 // on a part of it, or refuse a component that builds.
 import { describe, it, expect, afterAll, vi } from 'vitest';
 import { azeroth, createIncrementalChecker, diagnoseModule, generateVirtualCode } from '@azerothjs/compiler';
-import { ScriptKind } from 'typescript7/ast';
+import { ScriptKind } from 'typescript/ast';
 import { generateModule } from '../src/codegen.ts';
 import { hasParseError, parseSource } from '../src/ts-parser.ts';
 import { OnDisk, WORKSPACE } from './check/on-disk.ts';

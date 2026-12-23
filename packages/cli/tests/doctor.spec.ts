@@ -5,6 +5,7 @@
 // warns, fullstack version skew warns, and clean setups pass.
 
 import { describe, it, expect, afterEach } from 'vitest';
+import { rmSync } from 'node:fs';
 import { join, toNamespacedPath } from 'node:path';
 import { detectProject } from '../src/detect.ts';
 import { runDoctor } from '../src/doctor.ts';
@@ -225,6 +226,29 @@ describe('general behavior', () =>
         write(dir, 'package.json', packageJson({ '@azerothjs/http': '^0.9.0' }));
         write(dir, 'src/main.ts', '');
         expect(resultFor(runDoctor(detectProject(dir)), 'node version')?.status).toBe('ok');
+    });
+
+    it('the compiler finds the typescript it asks for, or an override has replaced it', () =>
+    {
+        const dir = root();
+        const ask = (): unknown => resultFor(runDoctor(detectProject(dir)), 'compiler typescript');
+        write(dir, 'package.json', packageJson({ azerothjs: '^3.0.0' }));
+        write(dir, 'vite.config.ts', 'export default {}');
+        expect(ask()).toMatchObject({ status: 'skip' });
+        // An install that was interrupted leaves half a file; the compiler before 3.0 has typescript as a peer.
+        for (const manifest of ['{ "name": "@azerothjs/comp', '', JSON.stringify({ name: '@azerothjs/compiler', version: '2.1.0', peerDependencies: { typescript: '>=5' } })])
+        {
+            write(dir, 'node_modules/@azerothjs/compiler/package.json', manifest);
+            write(dir, 'node_modules/typescript/package.json', JSON.stringify({ name: 'typescript', version: '5.9.3' }));
+            expect(ask()).toMatchObject({ status: 'skip' });
+        }
+        rmSync(join(dir, 'node_modules', 'typescript'), { recursive: true });
+        write(dir, 'node_modules/@azerothjs/compiler/package.json', JSON.stringify({ name: '@azerothjs/compiler', version: '3.0.0', dependencies: { typescript: '7.1.2' } }));
+        expect(ask()).toMatchObject({ status: 'fail', detail: expect.stringContaining('needs typescript 7.1.2 and finds none') as string });
+        write(dir, 'node_modules/typescript/package.json', JSON.stringify({ name: 'typescript', version: '6.0.3' }));
+        expect(ask()).toMatchObject({ status: 'fail', detail: expect.stringContaining('needs typescript 7.1.2 and finds 6.0.3') as string });
+        write(dir, 'node_modules/@azerothjs/compiler/node_modules/typescript/package.json', JSON.stringify({ name: 'typescript', version: '7.1.2' }));
+        expect(ask()).toEqual({ name: 'compiler typescript', status: 'ok', detail: 'v7.1.2' });
     });
 
     it('diagnosing a non-project reports it and never throws', () =>

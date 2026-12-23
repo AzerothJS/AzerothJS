@@ -12,7 +12,7 @@ import { runTsc, watchTsc, type TscResult } from '../../src/check/tsc.ts';
 import { observed } from './observed.ts';
 
 vi.mock('node:fs', async (original) => (await import('./observed.ts')).observedFs(await original()));
-vi.mock('typescript7/sync', async (original) => (await import('./observed.ts')).observedApi(await original()));
+vi.mock('typescript/sync', async (original) => (await import('./observed.ts')).observedApi(await original()));
 
 // Row sorts after Card and imports it, as App does, so a change to Card reaches a file diagnosed
 // before it and one diagnosed after it.

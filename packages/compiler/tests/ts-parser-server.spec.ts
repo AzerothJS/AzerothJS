@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { NodeFlags, ScriptKind, type SourceFile } from 'typescript7/ast';
+import { NodeFlags, ScriptKind, type SourceFile } from 'typescript/ast';
 
 // Each server's first request is the facade's own start-up request; the callers' texts follow it.
 const state = vi.hoisted(() => ({
@@ -15,7 +15,7 @@ const state = vi.hoisted(() => ({
     walkFails: false
 }));
 
-vi.mock('typescript7/sync', () => ({
+vi.mock('typescript/sync', () => ({
     DiagnosticCategory: { Warning: 0, Error: 1, Suggestion: 2, Message: 3 },
     API: class
     {

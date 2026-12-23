@@ -24,11 +24,11 @@ registerHooks({
     },
     load(url, context, next)
     {
-        // The TypeScript 6 package, the TypeScript 7.0 alias and the TypeScript 7.1 alias, by their installed folders.
-        const name = /\/node_modules\/(typescript7|tsc7|typescript)\//.exec(url)?.[1];
-        if (name !== undefined)
+        // Every copy of typescript, by its version.
+        const folder = /^.*\/node_modules\/typescript\//.exec(url)?.[0];
+        if (folder !== undefined)
         {
-            loaded.add(name);
+            loaded.add(JSON.parse(readFileSync(new URL('package.json', folder), 'utf8')).version);
         }
         return next(url, context);
     }
@@ -39,7 +39,7 @@ const armed = new Set();
 const exitListeners = () => process.listeners('exit').length;
 const step = (name, answer) => steps.push({ name, answer, armed: [...armed], loaded: [...loaded].sort(), exitListeners: exitListeners() });
 
-const { API, Snapshot } = await import('typescript7/sync');
+const { API, Snapshot } = await import('typescript/sync');
 // An armed member throws once. Instances read these members through getters, so they are wrapped before any server starts.
 const failOnce = (proto, key) =>
 {

@@ -29,7 +29,7 @@
  * @internal Compiler codegen-support stage; not part of the package's public API.
  */
 
-import * as ts from 'typescript7/ast';
+import * as ts from 'typescript/ast';
 import { hasParseError, isTriviaSpace, nodeStart, nodeText, rethrowParseServerError } from './ts-parser.ts';
 import type { ReactiveSources } from './dep.ts';
 import type { BodyItem, StateDecl, DerivedDecl, DeferredDecl, EffectBlock, WatchBlock, WrapperBlock } from './ast.ts';

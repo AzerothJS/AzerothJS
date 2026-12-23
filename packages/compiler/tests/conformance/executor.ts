@@ -2,7 +2,7 @@
 // function, with the emitted 'azerothjs/internal' import satisfied by the aliased runtime.
 // No mocks: the conformance suite must exercise the exact code a build would ship.
 import { generateModule, type GenerateOptions } from '../../src/codegen.ts';
-import { transpileModule, ModuleKind, ScriptTarget } from 'typescript';
+import { transpile } from '../transpile.ts';
 import * as internal from 'azerothjs/internal';
 
 const INTERNAL_IMPORT = /import \{([^}]+)\} from 'azerothjs\/internal';/;
@@ -13,7 +13,7 @@ export function compileComponent(source: string, name: string, options?: Generat
 {
     const { code } = generateModule(source, undefined, options);
     // The public compiler emits TypeScript for the bundler. Typed fixtures also run its JS transform.
-    const executable = typed ? transpileModule(code, { compilerOptions: { module: ModuleKind.ESNext, target: ScriptTarget.ESNext } }).outputText : code;
+    const executable = typed ? transpile(code) : code;
     const body = executable.replace(INTERNAL_IMPORT, (_line, imports: string) => `const {${ imports.replace(/\s+as\s+/g, ': ') }} = __internal;`);
     if (body === executable)
     {

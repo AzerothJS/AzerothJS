@@ -9,7 +9,8 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { ModuleKind, ScriptTarget, transpileModule } from 'typescript';
+import { ModuleKind } from 'typescript/sync';
+import { transpile } from './transpile.ts';
 import { generateModule, EMITTED_CONTRACT_VERSION } from '../src/codegen.ts';
 import * as contract from 'azerothjs/internal';
 
@@ -83,7 +84,7 @@ describe('the compiled-output runtime contract', () =>
             : 'const draw = (factory, renderShow) => [<Show/>, <Show title="label"/>, renderShow()];';
         const source = `${ declaration }\n${ calls }\nexport const run = () => draw(${ factory }, () => 'local');`;
         const { code } = generateModule(source);
-        const { outputText } = transpileModule(code, { compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ESNext } });
+        const outputText = transpile(code, ModuleKind.CommonJS);
         const exported = {} as { run: () => unknown[] };
         const custom = (...args: unknown[]) => args.length;
         const load = new Function('require', 'exports', outputText) as (resolve: (name: string) => unknown, exports: object) => void;
@@ -105,7 +106,7 @@ describe('the compiled-output runtime contract', () =>
         const source = String.raw`const render\u0053how = () => 'outer';
 export const run = (render\u{0053}how$1) => [<Show when={true}><i>branch</i></Show>, render\u0053how(), render\u{0053}how$1()];`;
         const { code } = generateModule(source);
-        const { outputText } = transpileModule(code, { compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ESNext } });
+        const outputText = transpile(code, ModuleKind.CommonJS);
         const exported = {} as { run: (next: () => string) => [DocumentFragment, string, string] };
         const load = new Function('require', 'exports', outputText) as (resolve: () => typeof contract, exports: object) => void;
         load(() => contract, exported);

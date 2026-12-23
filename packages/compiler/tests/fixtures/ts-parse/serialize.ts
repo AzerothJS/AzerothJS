@@ -6,20 +6,20 @@
  */
 
 /**
- * What the TypeScript 7 equivalence harness compares of a parsed tree, shared by ts-parse-equivalence.spec.ts and
- * record.mjs (which also passes TypeScript 6 trees): per node in forEachChild order its kind, pos, end and start
- * plus the fields the compiler reads that are not child nodes, then the first token of each statement.
+ * What ts-parse-equivalence.spec.ts and check.mjs compare of a parsed tree: per node in forEachChild order its kind,
+ * pos, end and start plus the fields the compiler reads that are not child nodes, then the first token of each
+ * statement.
  */
 import { createHash } from 'node:crypto';
 
-import type { Node, NodeFlags, SourceFile } from 'typescript7/ast';
+import type { Node, NodeFlags, SourceFile } from 'typescript/ast';
 
 const TEXT_KINDS = new Set(['Identifier', 'PrivateIdentifier', 'StringLiteral', 'NumericLiteral', 'BigIntLiteral', 'NoSubstitutionTemplateLiteral',
     'RegularExpressionLiteral', 'TemplateHead', 'TemplateMiddle', 'TemplateTail', 'JsxText']);
 const TYPE_ONLY_KINDS = new Set(['ExportDeclaration', 'ExportSpecifier', 'ImportSpecifier', 'ImportEqualsDeclaration']);
 const FLAGS = ['Let', 'Const', 'Using', 'AwaitUsing'] as const;
 
-/** A kind's own name in TypeScript 7 vocabulary, not a First or Last range alias. */
+/** A kind's own name, not a First or Last range alias. */
 export function kindNamer(kinds: object): (kind: number) => string
 {
     const names = new Map<number, string>();
@@ -30,11 +30,7 @@ export function kindNamer(kinds: object): (kind: number) => string
             names.set(value, name);
         }
     }
-    return (kind) =>
-    {
-        const name = names.get(kind) ?? String(kind);
-        return name === 'EndOfFileToken' ? 'EndOfFile' : name;
-    };
+    return (kind) => names.get(kind) ?? String(kind);
 }
 
 /** The serialization of a parsed file. */

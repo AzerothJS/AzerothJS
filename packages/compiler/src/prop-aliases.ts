@@ -4,7 +4,7 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import * as ts from 'typescript7/ast';
+import * as ts from 'typescript/ast';
 import { nodeStart, nodeText } from './ts-parser.ts';
 import { rewritePropDefault } from './rewrite.ts';
 import { parsePropsPattern } from './ts-slice.ts';

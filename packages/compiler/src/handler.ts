@@ -26,7 +26,7 @@
  * handlers are rejected. See @azerothjs/compiler's README ("Event handlers") for the spec.
  */
 
-import * as ts from 'typescript7/ast';
+import * as ts from 'typescript/ast';
 import { parseExpressionSlice } from './ts-slice.ts';
 
 /**

@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import * as ts from 'typescript7/ast';
+import * as ts from 'typescript/ast';
 import type { AzerothDiagnostic } from './diagnostics.ts';
 import { DECLARATION_KEYWORDS, SOURCE_KINDS } from './keyword-spec.ts';
 import { visitStatementListExpressions } from './lower-reactive.ts';

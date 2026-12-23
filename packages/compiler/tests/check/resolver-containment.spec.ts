@@ -15,7 +15,7 @@ import { runTsc, watchTsc } from '../../src/check/tsc.ts';
 import { observed } from './observed.ts';
 
 vi.mock('node:fs', async (original) => (await import('./observed.ts')).observedFs(await original()));
-vi.mock('typescript7/sync', async (original) => (await import('./observed.ts')).observedApi(await original()));
+vi.mock('typescript/sync', async (original) => (await import('./observed.ts')).observedApi(await original()));
 
 const OUTSIDE = 'INERT_OUTSIDE_ROOT_MARKER';
 const INSIDE = 'INERT_INSIDE_ROOT_MARKER';

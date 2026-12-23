@@ -93,10 +93,12 @@ try
 
     console.log('Installing tarballs into a clean consumer project...');
     run(`npm install ${ tarballs.join(' ') } --no-save --no-fund --no-audit --ignore-scripts --loglevel=error`, consumer);
-    // Everything below runs without a typescript of the project's own: the compiler and azeroth-tsc bring theirs.
-    if (existsSync(path.join(consumer, 'node_modules', 'typescript')))
+    // Everything below runs without a typescript of the project's own: the compiler and azeroth-tsc bring theirs, once.
+    const { version: brought } = JSON.parse(readFileSync(path.join(consumer, 'node_modules', 'typescript', 'package.json'), 'utf8'));
+    const { typescript: asked } = JSON.parse(readFileSync(path.join(consumer, 'node_modules', '@azerothjs', 'compiler', 'package.json'), 'utf8')).dependencies;
+    if (brought !== asked)
     {
-        throw new Error('the install holds typescript, which no published package may ask for');
+        throw new Error(`the install holds typescript ${ brought }, not the ${ asked } the compiler asks for`);
     }
 
     // Importing the entry package forces every inter-package pin to resolve and
@@ -277,7 +279,7 @@ console.log('type check OK: canaries, a dependency on disk, dispose');
     // No installed file may reference a sourcemap: the tarballs exclude
     // `dist/**/*.map`, so ANY surviving `sourceMappingURL` comment is a dangling
     // reference that consumer tooling (vitest stack mapping, editors) chases into
-    // ENOENT errors on every run. The publish-time strip lives in tsc7.mjs; this
+    // ENOENT errors on every run. The publish-time strip lives in tsc.mjs; this
     // is the gate that keeps it honest against the real packed artifact.
     let scannedFiles = 0;
     const dangling = [];

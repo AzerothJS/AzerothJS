@@ -9,7 +9,7 @@ import { observed } from './observed.ts';
 import { at, BAD, CARD, config, errors, project, run } from './projects.ts';
 
 vi.mock('node:fs', async (original) => (await import('./observed.ts')).observedFs(await original()));
-vi.mock('typescript7/sync', async (original) => (await import('./observed.ts')).observedApi(await original()));
+vi.mock('typescript/sync', async (original) => (await import('./observed.ts')).observedApi(await original()));
 
 const LIBRARY = { composite: true, declaration: true };
 /** A class type with a private member, which a declaration file cannot write. */

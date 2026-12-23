@@ -16,8 +16,8 @@
  * @internal Compiler support; not part of the package's public API.
  */
 
-import { version } from 'typescript7';
-import { API, DiagnosticCategory, type APIOptions, type RetainedSourceFile } from 'typescript7/sync';
+import { version } from 'typescript';
+import { API, DiagnosticCategory, type APIOptions, type RetainedSourceFile } from 'typescript/sync';
 import {
     isJSDocNodeKind,
     isNoSubstitutionTemplateLiteral,
@@ -31,7 +31,7 @@ import {
     type NumericLiteral,
     type SourceFile,
     type StringLiteral
-} from 'typescript7/ast';
+} from 'typescript/ast';
 
 /** The cache's size: every kept tree costs its text length plus {@link PARSE_CACHE_ENTRY_COST}. */
 export const PARSE_CACHE_BUDGET: number = 1 << 19;
