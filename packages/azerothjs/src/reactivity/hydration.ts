@@ -195,6 +195,8 @@ export class HydrationCursor
 
     #index: number = 0;
     #staticTextEnd = -1;
+    #textNode: Text | null = null;
+    #text = '';
 
     /**
      * @param parent - The node whose children are adopted, and the target for live DOM
@@ -276,6 +278,7 @@ export class HydrationCursor
      */
     public takeText(): Text
     {
+        this.#settleText();
         const node = this.#nodes[this.#index];
 
         if (!node || node.nodeType !== 3)
@@ -291,16 +294,31 @@ export class HydrationCursor
      * Adopts escaped static children as the HTML parser served them. Adjacent values can
      * share one Text node, and an empty string can produce none. Prefer an available
      * Text node so a DOM with explicitly split text retains the same nodes.
+     *
+     * A node with another text gets the one of this page once the values that share it are through.
      */
     public takeStaticText(value: string | number): void
     {
         if (this.peek()?.nodeType !== 3 && (value === '' || this.#index === this.#staticTextEnd))
         {
+            this.#text += value;
             return;
         }
 
-        this.takeText();
+        const node = this.takeText();
+        this.#textNode = node;
+        this.#text = String(value);
         this.#staticTextEnd = this.#index;
+    }
+
+    /** Ends the static text claimed last. */
+    #settleText(): void
+    {
+        if (this.#textNode !== null && this.#textNode.data !== this.#text)
+        {
+            this.#textNode.data = this.#text;
+        }
+        this.#textNode = null;
     }
 
     /**
@@ -444,11 +462,14 @@ export class HydrationCursor
      * rendered MORE than the client expects, which the take* methods cannot catch on their
      * own: they detect a missing or wrong node, never an extra one.
      *
+     * It also ends the last static text, so call it wherever a walk ends.
+     *
      * @param context - Short label for the mismatch message, such as `<div>`.
      * @throws {@link HydrationMismatchError} If any node remains unclaimed.
      */
     public assertExhausted(context: string): void
     {
+        this.#settleText();
         if (this.#index < this.#nodes.length)
         {
             const extra = this.#nodes.length - this.#index;

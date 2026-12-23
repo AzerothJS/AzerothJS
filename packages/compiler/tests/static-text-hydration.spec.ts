@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSignal, h, hydrate, render, renderToStream, renderToString, Show } from 'azerothjs';
+import type { Child } from 'azerothjs';
 import { compileComponent } from './conformance/executor.ts';
 
 const container = document.createElement('div');
@@ -86,7 +87,7 @@ describe.each(['buffered', 'streamed'] as const)('%s SSR static text adoption', 
     });
 });
 
-it('adopts the parsed text without rewriting a differing client snapshot or splitting it by length', () =>
+it('gives the parsed text the one of this page, in its node and without splitting it by length', () =>
 {
     const Page = compileComponent(`component Page(props) {
         const caption = props.caption;
@@ -103,7 +104,7 @@ it('adopts the parsed text without rewriting a differing client snapshot or spli
     expect(container.firstChild).toBe(label);
     expect(label.firstChild).toBe(text);
     expect(label.childNodes).toHaveLength(1);
-    expect(text.data).toBe('line\nline\n');
+    expect(text.data).toBe('new client snapshotnew client snapshot');
 });
 
 it('can claim two explicitly separate Text nodes and keep both references', () =>
@@ -134,7 +135,7 @@ it.each(['before', 'after'] as const)('keeps an explicit empty Text %s a nonempt
     expect(p.childNodes[2]).toBe(b);
 });
 
-it('keeps existing text when an isolated client snapshot becomes empty', () =>
+it('empties existing text when the client has none there', () =>
 {
     container.innerHTML = renderToString(() => h('p', {}, 'served'));
     const p = container.querySelector('p')!;
@@ -142,7 +143,48 @@ it('keeps existing text when an isolated client snapshot becomes empty', () =>
     hydrate(() => h('p', {}, ''), container);
     expect(container.firstChild).toBe(p);
     expect(p.firstChild).toBe(text);
-    expect(p.textContent).toBe('served');
+    expect(p.textContent).toBe('');
+});
+
+it('puts text right in each of two explicitly separate Text nodes', () =>
+{
+    const app = (a: string, b: string) => (): HTMLElement => h('div', {}, a, b);
+    container.innerHTML = renderToString(app('A', 'BC'));
+    const el = container.firstChild!;
+    const second = (el.firstChild as Text).splitText(1);
+    hydrate(app('one ', 'two'), container);
+    expect([el.firstChild!.textContent, el.lastChild === second, second.data]).toEqual(['one ', true, 'two']);
+});
+
+it.each<[string, (who: string) => Child[], string]>([
+    ['alone', (who) => [who], 'Sara'],
+    ['at the start of a run', (who) => [who, ' is here'], 'Sara is here'],
+    ['at its end', (who) => ['Hello ', who], 'Hello Sara'],
+    ['in the middle of nested ones', (who) => ['Hello ', [who, null, '!'], 2], 'Hello Sara!2'],
+    ['before an element', (who) => [who, h('b', {}, 'x')], 'Sarax'],
+    ['after one', (who) => [h('b', {}, 'x'), who], 'xSara'],
+    ['before a hole', (who) => [who, () => 'hole'], 'Sarahole'],
+    ['before a branch', (who) => [who, Show({ when: true, children: () => h('b', {}, who) }) as HTMLElement], 'SaraSara']
+])('puts text right that the server wrote otherwise, %s, and leaves the rest of the page', (_where, children, text) =>
+{
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const app = (who: string) => (): HTMLElement => h('main', {}, h('input', {}), h('p', {}, ...children(who)));
+    container.innerHTML = renderToString(app('guest'));
+    const nodes = Array.from(container.querySelectorAll('*'));
+    const writes = vi.spyOn(CharacterData.prototype, 'data', 'set');
+    hydrate(app('guest'), container);
+    expect(writes).not.toHaveBeenCalled();
+    writes.mockRestore();
+    render(() => h('i', {}), container);
+
+    container.innerHTML = renderToString(app('guest'));
+    const input = container.querySelector('input')!;
+    input.value = 'typed';
+    hydrate(app('Sara'), container);
+    expect(container.querySelector('p')!.textContent).toBe(text);
+    expect([container.querySelector('input') === input, input.value, nodes.length > 0]).toEqual([true, 'typed', true]);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
 });
 
 it('cannot share a static text claim with an absent opaque node', () =>

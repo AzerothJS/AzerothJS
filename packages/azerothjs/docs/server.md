@@ -117,7 +117,8 @@ unless the server wrote another value than the client has.
 
 When the browser parses server HTML, adjacent static strings can become one text
 node, and empty strings can leave no node. Hydration adopts those shapes in place,
-preserving a draft typed before startup.
+preserving a draft typed before startup. Text and attributes that differ from the
+server's are put right where they are.
 
 If the trees differ structurally, `hydrate()` reports the mismatched parent and
 the node where adoption stopped, then renders the container again on the client.

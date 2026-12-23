@@ -1201,6 +1201,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   down signs the user in as it is set up, and for markup kept in a constant that is first shown later, as in
   `const menu = <Menu />; <main>{ open ? menu : null }</main>`. A page the browser rendered was right.
 
+- **Text the server wrote otherwise is put right at hydration.** Text between tags that is no hole was taken over
+  without a look at it, so where only the browser knows who is signed in, `<p>Please sign in</p>` stayed in place of
+  `<p>Welcome back</p>` for good and without a word. It now gets the text of this page in its own node, as a hole and
+  an attribute do.
+
 - **An `<ErrorBoundary>` keeps what the server wrote.** At hydration it threw its content away and built it again, so
   what a visitor had typed before the script ran, in a field that no state drives, was lost, and the focus with it.
 
