@@ -286,6 +286,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - `@azerothjs/compiler` and the dev session of `@azerothjs/kit` ask for Vite 8.0.5 or newer. Their range let
   in 8.0.0 to 8.0.4, whose dev server has published security advisories. `azeroth doctor` warns about those,
   and about Vite 7, which it called supported and the compiler does not accept.
+- The dev session of `@azerothjs/kit` has Node load your Vite config. The loader it used goes away in
+  Vite 9, and Vite 8.4 said so at every start. Write a config Node can read: the ending in a relative
+  import (`./plugins.ts`), `import type` for a type, `with { type: 'json' }` for JSON, and no `enum` or
+  `namespace`. With any other the server stops at its start with Node's message.
 
 ### Changed (compiler) - TypeScript 7 reads component code
 

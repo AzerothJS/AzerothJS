@@ -351,13 +351,13 @@ export async function devPages(options: DevPagesOptions): Promise<DevSession>
         }
     };
 
-    // `configLoader: 'runner'` loads the config through vite's module runner. The default
-    // bundles it into a temp file, imports that through node and deletes it, which `node --watch`
-    // counts as a change: the process restarts, loads the config again, and never settles.
+    // Node itself loads the config. Vite's default bundles it into a temp file, imports that
+    // and deletes it, which `node --watch` counts as a change: the process restarts, loads the
+    // config again, and never settles.
     const server = await loaded.createServer({
         root,
         appType: 'custom',
-        configLoader: 'runner',
+        configLoader: 'native',
         server: { middlewareMode: true, ws: { server: relay }, hmr: { overlay: true } },
         plugins: [recorder]
     });

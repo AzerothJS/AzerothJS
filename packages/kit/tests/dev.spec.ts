@@ -51,6 +51,7 @@ interface ViteProbe
 {
     config: {
         root: string;
+        define?: Record<string, unknown>;
         plugins: Array<{ name: string; watchChange?: unknown }>;
         logger: { warn: (message: string) => void; error: (message: string) => void };
         server: { ws: { server: { listenerCount: (event: string) => number } } };
@@ -742,6 +743,28 @@ describe('the shell and the rebuild', () =>
 
         expect(await (await get(session, '/')).text()).toContain('BACKSLASH PAGE');
         await closeSession(session);
+    });
+
+    it('runs the config and what it imports where they lie, without a warning', async () =>
+    {
+        const root = copyFixture();
+        const config = join(root, 'vite.config.ts');
+        writeFileSync(join(root, 'ran.ts'), 'export const ran: string = new Error().stack ?? "";\n');
+        writeFileSync(config, `import { ran } from './ran.ts';\n${ readFileSync(config, 'utf8') }`
+            .replace('export default defineConfig({', 'export default defineConfig({\n    define: { __RAN__: JSON.stringify(ran) },'));
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        try
+        {
+            const { session, vite } = await openWithVite({ root });
+            // A copy Vite writes, runs and deletes would restart a server under `node --watch` for ever.
+            expect(String(vite.config.define?.['__RAN__'])).toMatch(/\/ran\.ts\b/);
+            expect(warn.mock.calls.flat().filter((said) => String(said).includes('config'))).toEqual([]);
+            await closeSession(session);
+        }
+        finally
+        {
+            warn.mockRestore();
+        }
     });
 
     it('a config-file edit restarts vite, and the source edit after it is still seen', async () =>
