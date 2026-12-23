@@ -12,10 +12,13 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 
 const ROOT = join(import.meta.dirname, '..', '..', '..');
 const RELEASE = join(ROOT, 'scripts', 'release.mjs');
+
+// Each row starts Node and git several times.
+vi.setConfig({ testTimeout: 60_000 });
 
 /** Runs the release script and returns its exit code plus everything it printed. */
 function release(args: readonly string[]): { status: number; output: string }
