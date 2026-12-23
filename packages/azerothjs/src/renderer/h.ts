@@ -40,6 +40,7 @@ import {
     neutralizeRawText,
     hostNamespaceForTag,
     attributeText,
+    isDelegatedEvent,
     isChildResolvedProperty,
     isTextValueProperty,
     contentModel,
@@ -212,6 +213,7 @@ function buildHost(namespace: HostNamespace | undefined, tag: string, props: Pro
  */
 function applyProps(el: HTMLElement, props: Props, owner: ContentOwner | null = contentOwner(props), adopting = false): void
 {
+    const keep = adopting && mayKeepServed(el.localName, props);
     const body = owner === null ? undefined : readContent(props, owner);
     let bodyApplied = false;
     // Untracked: reading a sibling to JUDGE a write must not subscribe the writing effect to
@@ -250,7 +252,7 @@ function applyProps(el: HTMLElement, props: Props, owner: ContentOwner | null = 
         {
             if (key === owner?.key)
             {
-                bindProperty(el, key, body, peer, adopting);
+                bindProperty(el, key, body, peer, adopting, keep);
                 bodyApplied = true;
             }
             continue;
@@ -276,16 +278,52 @@ function applyProps(el: HTMLElement, props: Props, owner: ContentOwner | null = 
             throw new TypeError(reservedHostAttributeMessage(key));
         }
 
-        bindProperty(el, key, value, peer, adopting);
+        bindProperty(el, key, value, peer, adopting, keep);
     }
     // A non-enumerable owner, or one removed by an earlier getter, still owns the captured value.
     if (owner !== null && !bodyApplied)
     {
-        bindProperty(el, owner.key, body, peer, adopting);
+        bindProperty(el, owner.key, body, peer, adopting, keep);
     }
 }
 
-function bindProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAttr, adopting: boolean): void
+/**
+ * Whether hydration may leave a served element's attributes alone where they are right. Not where a
+ * component has a ref to it or a handler for an event of its own: the element may have loaded before
+ * hydration, and writing `src` again makes it tell once more. Not a custom element, which keeps its
+ * state where it likes. Nor a frame on a page the person came back to: the browser shows the document
+ * it had then, whatever `src` says now.
+ *
+ * @internal
+ */
+function mayKeepServed(tag: string, props: Props): boolean
+{
+    if (tag.includes('-') || (/^(?:iframe|object|embed)$/.test(tag) && cameBack()))
+    {
+        return false;
+    }
+    return !Object.keys(props).some(key =>
+    {
+        const type = hostEventType(key);
+        if (type === null ? key !== 'ref' : isDelegatedEvent(type))
+        {
+            return false;
+        }
+        // Behind a getter it counts as given: reading it here would run the getter twice.
+        const own = Object.getOwnPropertyDescriptor(props, key);
+        return own?.get !== undefined || Boolean(own?.value);
+    });
+}
+
+/** Whether the person reached this page by going back or forward. @internal */
+function cameBack(): boolean
+{
+    // Optional, because a DOM without a browser may not have the entries.
+    const visit = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
+    return visit?.type === 'back_forward';
+}
+
+function bindProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAttr, adopting: boolean, keep: boolean): void
 {
     if (typeof value === 'function')
     {
@@ -297,14 +335,14 @@ function bindProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAt
                 // The getter can have mounted something else over the page.
                 assertAdopting(el, el);
             }
-            setProperty(el, key, resolved, peer, adopting);
+            setProperty(el, key, resolved, peer, adopting, keep);
             // An update writes as on an element that was built here.
             adopting = false;
         });
     }
     else
     {
-        setProperty(el, key, value, peer, adopting);
+        setProperty(el, key, value, peer, adopting, keep);
     }
 }
 
@@ -373,10 +411,11 @@ function applyRef(el: HTMLElement, ref: unknown): void
  * @param key - The property/attribute name
  * @param value - The value to set
  * @param adopting - Whether this is hydration's write over what the server wrote
+ * @param keep - Whether it may leave an attribute alone that is right (see {@link mayKeepServed})
  *
  * @internal
  */
-function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAttr, adopting = false): void
+function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAttr, adopting = false, keep = false): void
 {
     const tag = el.localName;
     const row = ATTRIBUTES.get(key);
@@ -387,6 +426,10 @@ function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAtt
     const text = attributeText(key, value, tag, el);
     assertSafeAttribute(key, value, text, tag, peer);
     const right = adopting && el.getAttribute(key) === text;
+    if (right && keep)
+    {
+        return;
+    }
     if (text === null)
     {
         el.removeAttribute(key);
@@ -1597,7 +1640,7 @@ function stripEventAttributes(el: HTMLElement): void
  * Builds the hydration descriptor for an element. When walked by hydrate(),
  * it claims the matching server element, attaches its props (event listeners,
  * reactive-attribute effects, refs - via the same {@link applyProps} the DOM
- * path uses, which is idempotent against already-rendered attributes),
+ * path uses, which leaves an attribute that is right already alone),
  * transfers any carried component destroy hooks onto the live element, and
  * recurses into its children.
  *

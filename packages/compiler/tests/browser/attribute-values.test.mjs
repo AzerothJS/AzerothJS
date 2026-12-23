@@ -15,24 +15,44 @@ const [bundle] = await build({
     build: { write: false, lib: { entry: fileURLToPath(new URL('./Gallery.azeroth', import.meta.url)), name: 'gallery', formats: ['iife'] } }
 });
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
-const PROPS = { Words: { off: false, on: true }, Switches: { zero: 0, empty: '' }, Fields: { none: undefined, off: false, nan: NaN }, Sounds: { quiet: true, box: { current: null } } };
+const PROPS = { Words: { off: false, on: true }, Switches: { zero: 0, empty: '' }, Fields: { none: undefined, off: false, nan: NaN }, Sounds: { quiet: true, box: { current: null } }, Loads: {} };
 
-/** One origin for the pages, the script and what they load. */
+/** A second of silence. */
+function silence()
+{
+    const wav = Buffer.alloc(8044, 128);
+    wav.write('RIFF', 0);
+    wav.writeUInt32LE(8036, 4);
+    wav.write('WAVEfmt ', 8);
+    [16, 65537, 8000, 8000, 524289].forEach((word, i) => wav.writeUInt32LE(word, 16 + i * 4));
+    wav.write('data', 36);
+    wav.writeUInt32LE(8000, 40);
+    return wav;
+}
+
+/** One origin for the pages, the script and what they load. `asked` lists what an element asked for. */
 async function serve(t)
 {
     const pages = new Map();
+    const asked = [];
     const server = createServer((request, response) =>
     {
-        const [path] = request.url.split('?');
+        const [path, query] = request.url.split('?');
+        if (query !== undefined)
+        {
+            asked.push(request.url);
+        }
         const [type, body] = path === '/gallery.js' ? ['text/javascript', bundle.output[0].code]
             : path === '/pixel' ? ['image/png', PIXEL]
-                : ['text/html; charset=utf-8', `<!doctype html><title>t</title><div id="app">${ pages.get(path) ?? '' }</div><script src="/gallery.js"></script>`];
-        response.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' });
+                : path === '/sound' ? ['audio/wav', silence()]
+                    : path === '/frame' ? ['text/html; charset=utf-8', '<!doctype html><title>f</title>']
+                        : ['text/html; charset=utf-8', `<!doctype html><title>t</title><div id="app">${ pages.get(path) ?? '' }</div><script src="/gallery.js"></script>`];
+        response.writeHead(path === '/none' ? 404 : 200, { 'content-type': type, 'cache-control': 'no-store' });
         response.end(body);
     });
     await new Promise(done => server.listen(0, '127.0.0.1', done));
     t.after(() => server.close());
-    return { origin: `http://127.0.0.1:${ server.address().port }`, pages };
+    return { origin: `http://127.0.0.1:${ server.address().port }`, pages, asked };
 }
 
 /** Opens a page with the component on it: rendered in the browser, only served, or hydrated once everything has loaded and `before` has run. */
@@ -43,6 +63,7 @@ async function open(page, site, name, how, before = () => undefined)
         await page.goto(`${ site.origin }/blank`);
         site.pages.set(`/${ name }`, await page.evaluate(([component, props]) =>
             window.gallery.renderToString(() => window.gallery[component](props)), [name, PROPS[name]]));
+        site.asked.length = 0;
     }
     await page.goto(`${ site.origin }/${ how === 'rendered' ? 'blank' : name }`, { waitUntil: 'load' });
     if (how === 'served')
@@ -52,7 +73,8 @@ async function open(page, site, name, how, before = () => undefined)
     await page.evaluate(before);
     await page.evaluate(([mount, component, props]) =>
     {
-        window.gallery[mount](() => window.gallery[component](props), document.getElementById('app'));
+        window.heard = [];
+        window.gallery[mount](() => window.gallery[component]({ ...props, heard: what => window.heard.push(what) }), document.getElementById('app'));
     }, [how === 'hydrated' ? 'hydrate' : 'render', name, PROPS[name]]);
 }
 
@@ -164,5 +186,15 @@ test('attributes do what their values say in Chromium', async t =>
             }
         });
         assert.deepEqual(await muted(page), { literal: false, bound: false, branch: false, child: false, kept: false, loud: true });
+    });
+    await t.test('hydration loads nothing again, except for a component that waits to hear of it', async scenario =>
+    {
+        const page = await browser.newPage();
+        scenario.after(() => page.close());
+        await open(page, site, 'Loads', 'hydrated');
+        // Everything had loaded before hydration, so only another load can be heard.
+        await page.waitForFunction(() => window.heard.length >= 4);
+        assert.deepEqual((await page.evaluate(() => window.heard)).sort(), ['audio', 'error', 'iframe', 'img']);
+        assert.deepEqual(site.asked.filter(url => !url.endsWith('heard')).sort(), ['/frame?clicked', '/frame?passed', '/frame?quiet', '/sound?quiet']);
     });
 });

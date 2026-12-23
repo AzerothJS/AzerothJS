@@ -457,6 +457,13 @@ element and an SVG or MathML element define their own attributes: there only the
 of ARIA hold, and the last rule of the list for any other boolean. The client gives
 them `checked`, `selected`, `disabled` and `value` as properties, as they are.
 
+Hydration leaves an attribute alone that holds its text already. It writes them all on
+an element the component has a `ref` to or gave a handler of its own, which is one for
+an event outside `DELEGATED_EVENTS` such as `onLoad`: the element may have loaded before
+hydration, and writing `src` again makes it tell once more. It does so too on a custom
+element, whose attribute need not be its state, and on an `<iframe>` of a page reached by
+going back or forward, where the browser shows the document it had then.
+
 **Content ownership.** `innerHTML` and `textContent` OWN an element's content:
 combining either with children is a rejected program
 (`azeroth/content-property-children`), at compile time for markup and by the same

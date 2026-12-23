@@ -749,6 +749,15 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   fires a `volumechange`. Hydration leaves the sound alone where the server wrote the right attribute, so it
   stays as the person has switched it by then.
 
+- **Hydration no longer loads a frame, a video or an audio element twice.** It wrote every attribute again over
+  the served element, so a frame was requested again and lost its state, and a playing video went back to its
+  start. An attribute that holds its text already is left alone now. These are still written, and load again as
+  before: an element with a `ref` or a handler of its own, such as `onLoad` or `onMouseEnter`, because it may
+  have loaded before hydration and the write makes it tell once more; a custom element, whose attribute need
+  not be its state; and a frame on a page the person came back to, where the browser shows the document it had
+  then. A listener for `load` that is added from elsewhere, on a parent or by a selector, hears no second load.
+  Nor does hydration start a muted `<audio autoplay>` that Chromium leaves paused on a served page.
+
 - `<select multiple="multiple">` is served with every option of its array value selected, as it is in the
   browser. Only `multiple` and `multiple=""` were.
 

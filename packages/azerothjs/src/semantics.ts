@@ -753,8 +753,8 @@ export function isBranchPosition(tag: string, name: string): boolean
  * compute the SAME class names for the same rules.
  *
  * Nothing but the rule text may enter the input. A filename, module id or counter would make
- * the two sides disagree, and the failure is silent: hydration overwrites `class` without
- * comparing it, so the page would simply render unstyled.
+ * the two sides disagree, and the failure is silent: hydration writes the client's `class` over
+ * the server's without a warning, so the page would simply render unstyled.
  *
  * @param input - The raw CSS text.
  * @returns A short base36 scope suffix.

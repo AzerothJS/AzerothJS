@@ -98,6 +98,20 @@ markup with the text `[object Object]` without a warning, as it does in a hole.
 Keep it to output that is never hydrated, such as an email or a static page, and
 use `innerHTML` in a hydrated tree.
 
+### What hydration writes
+
+Hydration keeps the served elements. It assigns the state of a control (`value`,
+`checked`, `selected`, `disabled`), so what the person typed or picked before is
+replaced by it, and it writes an attribute only where the served one is not right. A
+frame, a video or a sound therefore goes on as it is.
+
+An element with a `ref` or a handler of its own, such as `onLoad` or `onPlay`, is
+written in any case and loads again. It may have loaded before hydration, and that is
+how its handler still hears of it. A custom element is written too, and so is an
+`<iframe>` on a page the person came back to, because the browser shows the document it
+had then. Whether a video or a sound is muted is left as the person has switched it,
+unless the server wrote another value than the client has.
+
 ### Hydration mismatch
 
 When the browser parses server HTML, adjacent static strings can become one text

@@ -5,6 +5,12 @@ component Frame(props: { children?: unknown })
     <section>{ props.children }</section>
 }
 
+/** Passes a handler on that nobody may have given. */
+component Embed(props: { src: string; onLoad?: () => void })
+{
+    <iframe src={ props.src } onLoad={ props.onLoad }></iframe>
+}
+
 /** Elements whose attributes have words for true and false, and one of each kind that says nothing. */
 export component Words(props: { off: boolean; on: boolean })
 {
@@ -71,5 +77,20 @@ export component Sounds(props: { quiet: boolean; box: { current: HTMLVideoElemen
         <video id="kept" muted ref={ props.box }></video>
         <audio id="loud" muted={ false }></audio>
         <button id="switch" onClick={ () => { quiet = !quiet; } }>switch</button>
+    </main>
+}
+
+/** Elements that load something: quiet ones, and ones a component listens to. */
+export component Loads(props: { heard: (what: string) => void })
+{
+    <main>
+        <iframe src="/frame?quiet"></iframe>
+        <iframe src="/frame?clicked" onClick={ () => props.heard('click') }></iframe>
+        <Embed src="/frame?passed" />
+        <audio src="/sound?quiet" preload="auto"></audio>
+        <iframe src="/frame?heard" onLoad={ () => props.heard('iframe') }></iframe>
+        <img src="/pixel?heard" alt="" onLoad={ () => props.heard('img') } />
+        <img src="/none?heard" alt="" onError={ () => props.heard('error') } />
+        <audio src="/sound?heard" preload="auto" onLoadedMetadata={ () => props.heard('audio') }></audio>
     </main>
 }
