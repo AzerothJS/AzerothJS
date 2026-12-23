@@ -758,6 +758,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   then. A listener for `load` that is added from elsewhere, on a parent or by a selector, hears no second load.
   Nor does hydration start a muted `<audio autoplay>` that Chromium leaves paused on a served page.
 
+- **An update that gives `src` the text it has loads nothing again.** With `<iframe src={ '/frame?' + user.id }>`,
+  a new `user` object with the same id made the frame start over, and so did a sound, a video or an image. To
+  load the same address again, change its text, or tell the element: `load()` on a sound or a video,
+  `contentWindow.location.reload()` on a frame. A custom element is still given every text.
+
 - `<select multiple="multiple">` is served with every option of its array value selected, as it is in the
   browser. Only `multiple` and `multiple=""` were.
 

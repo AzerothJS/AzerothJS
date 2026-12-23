@@ -464,6 +464,9 @@ hydration, and writing `src` again makes it tell once more. It does so too on a 
 element, whose attribute need not be its state, and on an `<iframe>` of a page reached by
 going back or forward, where the browser shows the document it had then.
 
+An update writes its text whether it changed or not. Only `src` is left alone where it
+has the text already, except on a custom element, so that nothing loads again.
+
 **Content ownership.** `innerHTML` and `textContent` OWN an element's content:
 combining either with children is a rejected program
 (`azeroth/content-property-children`), at compile time for markup and by the same

@@ -425,8 +425,12 @@ function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAtt
     }
     const text = attributeText(key, value, tag, el);
     assertSafeAttribute(key, value, text, tag, peer);
-    const right = adopting && el.getAttribute(key) === text;
-    if (right && keep)
+    // Writing `src` again loads a frame, a sound or an image again, also with the text it has, and a sound
+    // stays as the person has switched it until `muted` changes. Any other attribute is compared at
+    // hydration only, as reading each before its write costs more than it saves.
+    const sound = row?.value === 'presence' && row.property?.has(tag) === true;
+    const right = (adopting || sound || key === 'src') && el.getAttribute(key) === text;
+    if (right && (keep || (!adopting && !tag.includes('-'))))
     {
         return;
     }
@@ -441,7 +445,7 @@ function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAtt
 
     // The `muted` attribute mutes an element only until its property is set, and in Chromium only as the
     // element is created. A served element is as its attribute says, or as the person left it since.
-    if (!right && row?.value === 'presence' && row.property?.has(tag))
+    if (sound && !right)
     {
         (el as unknown as Record<string, unknown>)[key] = text !== null;
     }

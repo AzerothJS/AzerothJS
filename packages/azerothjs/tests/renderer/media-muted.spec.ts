@@ -39,7 +39,8 @@ describe('muted on a video or an audio element', () =>
     {
         expect(said(h('video', { muted: true }))).toEqual(['', [true]]);
         expect(said(h('audio', { muted: '' }))).toEqual(['', [true]]);
-        expect(said(h('audio', { muted: 0 }))).toEqual([null, [false]]);
+        // A new one has its sound on.
+        expect(said(h('audio', { muted: 0 }))).toEqual([null, []]);
         expect(renderToString(() => h('video', { muted: true }))).toBe('<video muted=""></video>');
     });
 
@@ -52,6 +53,22 @@ describe('muted on a video or an audio element', () =>
         expect(said(video)).toEqual([null, [false]]);
         setQuiet(true);
         expect(said(video)).toEqual(['', [true]]);
+    });
+
+    it('leaves the sound as the person has switched it while the value is the same', () =>
+    {
+        for (const [make, how] of [[(app: () => HTMLElement): Element => app(), 'built'], [adopt, 'hydrated']] as const)
+        {
+            const [user, setUser] = createSignal({ muted: true, seen: 0 });
+            const video = make(() => h('video', { muted: () => user().muted }));
+            given.length = 0;
+            setUser({ muted: true, seen: 1 });
+            expect(said(video), how).toEqual(['', []]);
+            setUser({ muted: false, seen: 1 });
+            expect(said(video), how).toEqual([null, [false]]);
+            setUser({ muted: false, seen: 2 });
+            expect(said(video), how).toEqual([null, []]);
+        }
     });
 
     it('is the attribute alone on an element without that property', () =>

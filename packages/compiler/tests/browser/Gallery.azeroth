@@ -80,6 +80,19 @@ export component Sounds(props: { quiet: boolean; box: { current: HTMLVideoElemen
     </main>
 }
 
+/** Elements whose address is made of an object that is handed out anew. */
+export component Refreshed(props: Record<string, never>)
+{
+    state user = { id: 1 };
+    <main>
+        <iframe src={ `/frame?user${ user.id }` }></iframe>
+        <audio src={ `/sound?user${ user.id }` } preload="auto"></audio>
+        <img src={ `/pixel?user${ user.id }` } alt="" />
+        <button id="same" onClick={ () => { user = { id: 1 }; } }>same</button>
+        <button id="next" onClick={ () => { user = { id: 2 }; } }>next</button>
+    </main>
+}
+
 /** Elements that load something: quiet ones, and ones a component listens to. */
 export component Loads(props: { heard: (what: string) => void })
 {

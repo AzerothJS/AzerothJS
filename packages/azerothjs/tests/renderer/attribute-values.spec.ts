@@ -5,6 +5,7 @@
 // is seen in a browser only: the browser tests of the compiler look there.
 import { describe, it, expect } from 'vitest';
 import { createSignal, h, hydrate, render, renderToString } from 'azerothjs';
+import { setProp } from 'azerothjs/internal';
 import { attributeText } from 'azerothjs/semantics';
 
 type Row = readonly [tag: string, name: string, value: unknown, text: string | null];
@@ -159,6 +160,64 @@ describe('an element that defines its own properties', () =>
             expect((el as unknown as Record<string, unknown>)[name]).toBe(given);
             expect(el.hasAttribute(name)).toBe(false);
         }
+    });
+});
+
+describe('an update of src', () =>
+{
+    /** The texts written to `name` of an element while `ids` go through it, each in an object of its own. */
+    function written(tag: string, name: string, ids: readonly (number | null)[], props: Record<string, unknown> = {}, served = false): string[]
+    {
+        const [item, setItem] = createSignal<{ id: number | null }>({ id: 1 });
+        const app = (): HTMLElement => h(tag, { ...props, [name]: () => (item().id === null ? null : `/x?${ item().id }`) });
+        const host = document.createElement('div');
+        host.innerHTML = served ? renderToString(app) : '';
+        (served ? hydrate : render)(app, host);
+        const el = host.firstElementChild as Element;
+        const seen: string[] = [];
+        const set = el.setAttribute.bind(el);
+        el.setAttribute = (key: string, value: string): void =>
+        {
+            seen.push(value);
+            set(key, value);
+        };
+        ids.forEach(id => setItem({ id }));
+        return seen;
+    }
+
+    it('writes nothing where the text is the same, so nothing loads again', () =>
+    {
+        for (const served of [false, true])
+        {
+            for (const tag of ['iframe', 'audio', 'img'])
+            {
+                expect(written(tag, 'src', [1, 1, 2, 2, 1], {}, served), tag).toEqual(['/x?2', '/x?1']);
+                expect(written(tag, 'src', [1, 2], { onLoad: () => undefined, onLoadedData: () => undefined }, served), tag).toEqual(['/x?2']);
+            }
+            expect(written('iframe', 'src', [null, null, 1], {}, served)).toEqual(['/x?1']);
+        }
+    });
+
+    it('writes any other attribute, and the src of a custom element, each time', () =>
+    {
+        expect(written('p', 'title', [1, 2])).toEqual(['/x?1', '/x?2']);
+        expect(written('x-player', 'src', [1, 2])).toEqual(['/x?1', '/x?2']);
+    });
+
+    it('is the same for a compiled binding', () =>
+    {
+        const frame = document.createElement('iframe');
+        setProp(frame, 'src', '/a');
+        let sets = 0;
+        frame.setAttribute = (): void =>
+        {
+            sets += 1;
+        };
+        setProp(frame, 'src', '/a');
+        setProp(frame, 'src', () => '/a');
+        expect(sets).toBe(0);
+        setProp(frame, 'src', '/b');
+        expect(sets).toBe(1);
     });
 });
 

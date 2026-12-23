@@ -15,7 +15,7 @@ const [bundle] = await build({
     build: { write: false, lib: { entry: fileURLToPath(new URL('./Gallery.azeroth', import.meta.url)), name: 'gallery', formats: ['iife'] } }
 });
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
-const PROPS = { Words: { off: false, on: true }, Switches: { zero: 0, empty: '' }, Fields: { none: undefined, off: false, nan: NaN }, Sounds: { quiet: true, box: { current: null } }, Loads: {} };
+const PROPS = { Words: { off: false, on: true }, Switches: { zero: 0, empty: '' }, Fields: { none: undefined, off: false, nan: NaN }, Sounds: { quiet: true, box: { current: null } }, Loads: {}, Refreshed: {} };
 
 /** A second of silence. */
 function silence()
@@ -197,4 +197,24 @@ test('attributes do what their values say in Chromium', async t =>
         assert.deepEqual((await page.evaluate(() => window.heard)).sort(), ['audio', 'error', 'iframe', 'img']);
         assert.deepEqual(site.asked.filter(url => !url.endsWith('heard')).sort(), ['/frame?clicked', '/frame?passed', '/frame?quiet', '/sound?quiet']);
     });
+    for (const how of ['rendered', 'hydrated'])
+    {
+        await t.test(`an update with the same address loads nothing again, ${ how }`, async scenario =>
+        {
+            const page = await browser.newPage();
+            scenario.after(() => page.close());
+            site.asked.length = 0;
+            await open(page, site, 'Refreshed', how);
+            const loaded = id => page.waitForFunction(end => ['audio', 'img', 'iframe'].every(tag => performance.getEntriesByType('resource')
+                .some(entry => entry.initiatorType === tag && entry.name.endsWith(end))), `user${ id }`);
+            await loaded(1);
+            for (let i = 0; i < 3; i++)
+            {
+                await page.locator('#same').click();
+            }
+            await page.locator('#next').click();
+            await loaded(2);
+            assert.deepEqual([...site.asked].sort(), ['/frame?user1', '/frame?user2', '/pixel?user1', '/pixel?user2', '/sound?user1', '/sound?user2']);
+        });
+    }
 });
