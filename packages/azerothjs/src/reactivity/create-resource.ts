@@ -404,9 +404,10 @@ export function buildResource<T, S>(
         seededFailureHeld = false;
         batch(() =>
         {
+            // First, as in startFetch: what waits for this resource leaves the page before its data does.
+            setLoading(fetching && !entry.hasValue);
             setData(() => projectedValue(entry) as T | undefined);
             setError(() => (entry.hasError ? entry.error : null));
-            setLoading(fetching && !entry.hasValue);
             setRefreshing(fetching && entry.hasValue);
         });
     }
@@ -420,14 +421,15 @@ export function buildResource<T, S>(
     // Returns the settle chain: the streaming driver awaits it, the effect path ignores it.
     function startFetch(controller: AbortController, sourceValue: S | undefined, request: number): Promise<void>
     {
-        // Batched so subscribers never see loading=true with the previous error still set.
+        // Batched so subscribers never see loading=true with the previous error still set. Loading is
+        // written first: a Suspense closes before what it holds reads the emptied data.
         batch(() =>
         {
+            setLoading(!hasValue);
             if (!hasValue)
             {
                 setData(() => undefined);
             }
-            setLoading(!hasValue);
             setRefreshing(hasValue);
             setError(null);
         });
