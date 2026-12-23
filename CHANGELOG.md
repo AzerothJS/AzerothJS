@@ -1022,6 +1022,16 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   or an arrow gains one `<!--[-->` and `<!--]-->` pair, so re-prerender cached pages: a page
   rendered by 2.1.0 still hydrates, through a client render with a development warning.
 
+- **A `fallback` given by name gets what it is called with.** `<ErrorBoundary fallback={ failed }>` called
+  `failed` without the error and `reset`: it showed `undefined`, and its button to retry did not. The same for
+  `props.fallback`, `pick('x')`, a choice between two and a list. A component given by name takes the error
+  for its props, so write `fallback={ <Oops /> }` for one that has props.
+
+- **A `fallback` is typed by what it may show:** whatever a hole shows, so text, a number, a list and `null`
+  too. The build and `azeroth check` refused `<Show fallback={ 'Loading' }>`, and let anything pass on a
+  `<Suspense>` or an `<ErrorBoundary>`. On every component that has one they now report an object, a promise
+  or `true`, and a function by name that needs more than it is called with, as `(error, reset) => ...` on a `<Show>`.
+
 - **A read in a branch that the same write closes threw from the write.**
   `<Show when={ user }><i>Hi</i>{ user.name + x }</Show>` with `batch { x = 1; user = null; }`
   read `user.name` on the null before the branch closed, and the batch threw TypeError. The same

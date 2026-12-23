@@ -19,7 +19,7 @@
  * have meant a value that renders correctly in one mode and as source text in another.
  */
 
-const MAX_THUNK_DEPTH = 16;
+export const MAX_THUNK_DEPTH = 16;
 
 /**
  * Calls `value` while it is a function, returning the first non-function result, or the

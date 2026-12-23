@@ -3144,5 +3144,24 @@
     "Component prop type mismatch: Type '{}' is not assignable to type 'Rows'.   Type '{}' is missing the following properties from type 'Item[]': length, pop, push, concat, and 35 more."
    ]
   ]
+ },
+ {
+  "id": "spec:55",
+  "kind": "outcome",
+  "reason": "A number renders as text in a fallback, as it does between tags.",
+  "row": []
+ },
+ {
+  "id": "probe:missing-show-when-fallback",
+  "kind": "compiler",
+  "reason": "A number renders as text in a fallback, as it does between tags. What is left is the missing condition.",
+  "row": [
+   [
+    "azeroth/prop-missing",
+    18,
+    23,
+    "Component is missing a required prop: Property 'when' is missing in type '{ fallback: (() => Child) | undefined; children: any; }' but required in type 'ShowProps<unknown>'."
+   ]
+  ]
  }
 ]

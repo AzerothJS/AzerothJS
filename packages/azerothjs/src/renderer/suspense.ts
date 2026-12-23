@@ -32,6 +32,7 @@ import {
 import type { HydrationCursor } from '../reactivity/internal.ts';
 import { adoptCoRange, clearCo } from '../component/co-range.ts';
 import type { MountNode } from '../component/index.ts';
+import type { Child } from './types.ts';
 import { claimStreamBoundary, discardStreamRange } from './stream-swap.ts';
 import { driveShow, Show } from './show.ts';
 
@@ -39,7 +40,7 @@ import { driveShow, Show } from './show.ts';
 export interface SuspenseProps
 {
     /** Rendered while any watched resource is loading. */
-    fallback: () => MountNode;
+    fallback: () => Child;
 
     /**
      * The resources to watch: the fallback shows while ANY of them reports loading. The list

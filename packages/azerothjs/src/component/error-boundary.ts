@@ -24,11 +24,13 @@
  */
 
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
+import type { Child } from '../renderer/types.ts';
 import type { MountNode } from './types.ts';
 import { createSignal, catchError, isStringMode, isHydrating, runInMode, untrack } from '../reactivity/index.ts';
 import { createContentEffect } from '../reactivity/create-effect.ts';
 import { createBranchRoot } from '../reactivity/create-root.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode, assertAdopting, resolveThunks } from '../reactivity/internal.ts';
+import { MAX_THUNK_DEPTH } from '../reactivity/resolve-thunks.ts';
 import { materializeChild } from '../renderer/h.ts';
 import { createCoMarkers, appendToCo, endCo } from './co-range.ts';
 import { reportTeardownErrors } from './destroy-component.ts';
@@ -44,7 +46,7 @@ export interface ErrorBoundaryProps
      * error and re-renders children. Use `reset` to wire up
      * "Try again" buttons.
      */
-    fallback: (error: unknown, reset: () => void) => MountNode;
+    fallback: (error: unknown, reset: () => void) => Child;
 
     /**
      * The protected subtree. Re-evaluated every time the boundary
@@ -52,6 +54,39 @@ export interface ErrorBoundaryProps
      * effect/memo created here on a later run, is caught.
      */
     children: () => MountNode;
+}
+
+/**
+ * What the fallback shows. Compiled markup answers a fallback given by name with a list that holds it, as
+ * a hole when it is chosen. So a function that is all there is takes the error and `reset`, and one
+ * beside other content is left to whoever shows it.
+ */
+function renderFallback(props: ErrorBoundaryProps, error: unknown, reset: () => void): unknown
+{
+    const resolve = (made: unknown): unknown =>
+    {
+        let value = made;
+        for (let depth = 0; typeof value === 'function' && depth < MAX_THUNK_DEPTH; depth++)
+        {
+            const call = value as ErrorBoundaryProps['fallback'];
+            // What takes the error is the fallback and is built once. In a hole, any other is a getter to follow.
+            value = call.length > 0 ? untrack(() => call(error, reset)) : call(error, reset);
+        }
+        const sole = soleFunction(value);
+        return sole === undefined ? value : [(): unknown => resolve(sole)];
+    };
+    return resolve(props.fallback);
+}
+
+/** The function that is all a list shows, if there is one. */
+function soleFunction(made: unknown): unknown
+{
+    if (!Array.isArray(made))
+    {
+        return undefined;
+    }
+    const shown = made.filter((item: unknown) => item !== null && item !== undefined && item !== false && item !== '');
+    return shown.length !== 1 ? undefined : typeof shown[0] === 'function' ? shown[0] : soleFunction(shown[0]);
 }
 
 /**
@@ -115,7 +150,7 @@ export function ErrorBoundary(props: ErrorBoundaryProps): MountNode
         }
         catch (err)
         {
-            inner = serializeChild(props.fallback(err, () => undefined));
+            inner = serializeChild(renderFallback(props, err, () => undefined));
         }
         return wrapContentsAnchored('errorboundary', inner) as unknown as MountNode;
     }
@@ -189,7 +224,7 @@ export function ErrorBoundary(props: ErrorBoundaryProps): MountNode
                 }
                 else
                 {
-                    appendToCo(target, materializeChild(resolveThunks(props.fallback(captured.value, reset))));
+                    appendToCo(target, materializeChild(renderFallback(props, captured.value, reset)));
                 }
             }
             catch (error)

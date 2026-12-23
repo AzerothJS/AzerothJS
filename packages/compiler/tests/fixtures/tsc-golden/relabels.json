@@ -1458,6 +1458,23 @@
    "row": [
     "attribute-conditional-spread-element-six-missing.azeroth(5,39) error TypeScript"
    ]
+  },
+  {
+   "id": "spec:55",
+   "kind": "outcome",
+   "reason": "A number renders as text in a fallback, as it does between tags.",
+   "row": [
+    "__typecheck_probe__.azeroth(3,16) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+    "__typecheck_probe__.azeroth(3,30) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`."
+   ]
+  },
+  {
+   "id": "probe:missing-show-when-fallback",
+   "kind": "place",
+   "row": [
+    "__parity_probe__.azeroth(2,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
+    "__parity_probe__.azeroth(2,6) error TypeScript"
+   ]
   }
  ]
 }

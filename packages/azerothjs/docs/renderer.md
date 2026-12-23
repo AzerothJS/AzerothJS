@@ -58,7 +58,9 @@ A component used inside markup can return text, a number, a DOM node, an array,
 or a fragment. Arrays and fragments insert their children in order at the component's
 position. `null`, `undefined`, and `false` render nothing. Returning a getter keeps
 that position reactive until its owning scope is disposed. `ErrorBoundary` can
-display multiple siblings in both its protected content and its fallback.
+display multiple siblings in both its protected content and its fallback. A
+`fallback` of any component, and the `blocked` of `Routes`, may return the same; a
+getter they return is read once.
 
 In the browser, each `For` row, `Transition` child, and `Portal` child must
 produce one `HTMLElement`. Static server rendering can serialize text and

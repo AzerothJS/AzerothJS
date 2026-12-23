@@ -46,7 +46,8 @@ const OUTCOMES = [
     'relation:readonly-as-mutable-argument-attribute',
     'attribute:object-typed-for-two',
     'attribute:class-for-typeof-other',
-    'attribute:interface-without-members-for-six'
+    'attribute:interface-without-members-for-six',
+    'spec:55'
 ];
 
 describe('the type-check golden', () =>

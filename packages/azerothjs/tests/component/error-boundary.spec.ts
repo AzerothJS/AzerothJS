@@ -15,7 +15,7 @@ import {
     createEffect,
     createRoot
 } from 'azerothjs';
-import { ErrorBoundary, h } from 'azerothjs';
+import { ErrorBoundary, h, renderToString } from 'azerothjs';
 
 /**
  * Mounts an ErrorBoundary inside a real reactive root and a live container.
@@ -340,6 +340,56 @@ describe('ErrorBoundary', () =>
 
         expect(container.querySelector('.ok')).not.toBeNull();
         expect(container.querySelector('.retry')).toBeNull();
+
+        dispose();
+        container.remove();
+    });
+
+    // Compiled markup answers `fallback={ failed }` with the function, and a list with the function in it,
+    // which the type of a fallback written by hand does not allow.
+    const failed = (error: unknown, reset: () => void): HTMLElement => h('button', { onClick: reset }, String(error));
+
+    it.each<[string, unknown]>([
+        ['itself', failed],
+        ['answered by another', () => failed],
+        ['answered by one that is answered', () => () => failed],
+        ['in a list', () => [failed]],
+        ['in a list of a list', () => ['', [null, failed]]]
+    ])('calls the fallback with the error and reset: %s', (_where, given) =>
+    {
+        const fallback = given as Parameters<typeof ErrorBoundary>[0]['fallback'];
+        let broken = true;
+        const children = (): HTMLElement =>
+        {
+            if (broken)
+            {
+                throw new Error('boom');
+            }
+            return h('p', {}, 'ok');
+        };
+        expect(renderToString(() => ErrorBoundary({ fallback, children })).replace(/<!--.*?-->/g, '')).toBe('<button>Error: boom</button>');
+
+        const { container, dispose } = mountBoundary({ fallback, children });
+        expect(container.textContent).toBe('Error: boom');
+        broken = false;
+        container.querySelector('button')?.click();
+        expect(container.textContent).toBe('ok');
+
+        dispose();
+        container.remove();
+    });
+
+    it('ends with a fallback that answers itself', () =>
+    {
+        const again = (): unknown => again;
+        const { container, dispose } = mountBoundary({
+            fallback: again as Parameters<typeof ErrorBoundary>[0]['fallback'],
+            children: () =>
+            {
+                throw new Error('boom');
+            }
+        });
+        expect(container.textContent).toContain('again');
 
         dispose();
         container.remove();

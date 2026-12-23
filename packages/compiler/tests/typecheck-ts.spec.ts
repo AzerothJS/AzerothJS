@@ -786,7 +786,7 @@ describe('typeCheckModuleTS - built-in control-flow components (real types via a
     {
         const source = `component C {
     state on = true;
-    <Show when={on} fallback={42}><span>hi</span></Show>
+    <Show when={on} fallback={new Date(0)}><span>hi</span></Show>
 }`;
         const diagnostics = typeCheckModuleTS(source, { fileName: REPO_FILE });
         expect(diagnostics).toHaveLength(1);

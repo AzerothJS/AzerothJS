@@ -146,7 +146,7 @@ export interface SwitchProps
     children: MatchCase | MatchCase[] | (() => MatchCase[] | MatchCase);
 
     /** Rendered when no case matches. Nothing renders if omitted or if the thunk returns nullish. */
-    fallback?: () => MountNode | null | undefined;
+    fallback?: () => Child;
 }
 
 /**

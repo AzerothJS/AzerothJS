@@ -46,7 +46,7 @@ export interface ShowProps<W = boolean>
      * Rendered while `when` is falsy. Nothing renders if it is omitted or if the thunk returns
      * a nullish value, so a conditionally-present fallback is valid.
      */
-    fallback?: () => MountNode | null | undefined;
+    fallback?: () => Child;
 
     /**
      * Content shown while `when` is truthy, built lazily and only while visible. Either a

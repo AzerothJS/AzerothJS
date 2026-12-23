@@ -42,6 +42,7 @@ import { playTransitionClasses } from '../renderer/transition-classes.ts';
 import { adoptStyleSheet } from '../renderer/adopt-style.ts';
 import { hydrateChild } from '../renderer/h.ts';
 import { withHydrationRoots } from '../renderer/adopt-roots.ts';
+import type { Child } from '../renderer/types.ts';
 import type { Params, RouteMatch } from './types.ts';
 import type { NavigationKind, Router } from './router.ts';
 import { componentOf } from './router.ts';
@@ -80,7 +81,7 @@ export interface RoutesProps
      * Optional fallback component, rendered when no route matches. Use it for
      * 404 / catch-all UI. If absent, nothing is rendered for unmatched URLs.
      */
-    fallback?: (() => MountNode) | undefined;
+    fallback?: (() => Child) | undefined;
 
     /**
      * Rendered when a guard DENIED this URL, with the status it denied at: 401 from
@@ -92,7 +93,7 @@ export interface RoutesProps
      * Omit it and a denial keeps rendering `fallback`, exactly as it did before the two
      * states were told apart.
      */
-    blocked?: ((state: { status: 401 | 403 }) => MountNode) | undefined;
+    blocked?: ((state: { status: 401 | 403 }) => Child) | undefined;
 
     /**
      * Animate route swaps with `<Transition>`'s 6-class family, at the OUTERMOST segment
@@ -117,14 +118,14 @@ export interface RoutesProps
  * A denial with no `blocked` prop keeps rendering `fallback`: additive, so an app written
  * before the two states were told apart behaves exactly as it did.
  */
-function fallbackFor(props: RoutesProps, router: Router): (() => MountNode) | null
+function fallbackFor(props: RoutesProps, router: Router): (() => Child) | null
 {
     const state = untrack(() => router.state());
     const blocked = props.blocked;
     if (state.kind === 'blocked' && blocked !== undefined)
     {
         const status = state.status;
-        return (): MountNode => blocked({ status });
+        return (): Child => blocked({ status });
     }
     return props.fallback ?? null;
 }

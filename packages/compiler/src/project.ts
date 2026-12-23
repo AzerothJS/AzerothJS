@@ -278,6 +278,7 @@ export function generateVirtualCode(source: string): VirtualCode
     let usedGiven = false;
     let usedField = false;
     let usedReturned = false;
+    let usedShown = false;
     let scope: ReturnType<typeof moduleBindScope> | undefined;
     const moduleScope = (): ReturnType<typeof moduleBindScope> => (scope ??= moduleBindScope(source, module.items));
     /** Parser context for embedded markup and the current host's ref type. */
@@ -551,14 +552,12 @@ export function generateVirtualCode(source: string): VirtualCode
             // ErrorBoundary's `fallback={ (error, reset) => ... }` - inside a `() => (...)`
             // wrap the arrow sits in return position and its params fall to implicit any).
             // The runtime tolerates either shape (resolveReactive unwraps thunks two deep).
-            if (isFunctionLiteral(source.slice(span.start, span.end)))
-            {
-                builder.emit('(');
-                emitCode(span.start, span.end, 'attribute');
-                builder.emit(')');
-                return;
-            }
-            builder.emit('() => (');
+            const written = source.slice(span.start, span.end);
+            const literal = isFunctionLiteral(written);
+            // Any other fallback but markup may be the function itself, by name, or what it would answer.
+            const shown = name === 'fallback' && !literal && !written.startsWith('<');
+            usedShown ||= shown;
+            builder.emit(literal ? '(' : shown ? '__azShown(' : '() => (');
             emitCode(span.start, span.end, 'attribute');
             builder.emit(')');
             return;
@@ -1349,7 +1348,7 @@ export function generateVirtualCode(source: string): VirtualCode
             usedRuntime.delete('Show');
         }
     }
-    return finalize(builder, source, usedRuntime, usedHandler, usedRef, usedChildren, usedRender, usedRow, usedNarrow, usedForNames, usedAny, usedGiven, usedField, usedReturned);
+    return finalize(builder, source, usedRuntime, usedHandler, usedRef, usedChildren, usedRender, usedRow, usedNarrow, usedForNames, usedAny, usedGiven, usedField, usedReturned, usedShown);
 }
 
 /** Re-bases every offset field of a {@link BodyItem} returned by a sub-region scan onto the full source. */
@@ -1372,7 +1371,7 @@ function shiftConstruct(c: BodyItem, delta: number): BodyItem
  * markup used - so the virtual module type-checks in any `ts.Program`. They are APPENDED (after all user
  * code) and ambient/module-scoped, so user offsets are unchanged and the segments map 1:1 with no shift.
  */
-function finalize(builder: Builder, source: string, usedRuntime: Set<string>, usedHandler: boolean, usedRef: boolean, usedChildren: boolean, usedRender: boolean, usedRow: boolean, usedNarrow: boolean, usedForNames: boolean, usedAny: boolean, usedGiven: boolean, usedField: boolean, usedReturned: boolean): VirtualCode
+function finalize(builder: Builder, source: string, usedRuntime: Set<string>, usedHandler: boolean, usedRef: boolean, usedChildren: boolean, usedRender: boolean, usedRow: boolean, usedNarrow: boolean, usedForNames: boolean, usedAny: boolean, usedGiven: boolean, usedField: boolean, usedReturned: boolean, usedShown: boolean): VirtualCode
 {
     const parts: string[] = [];
     if (usedHandler)
@@ -1466,6 +1465,14 @@ function finalize(builder: Builder, source: string, usedRuntime: Set<string>, us
     {
         // ReturnType, by a name no module has.
         parts.push('type __AzReturned<F> = F extends (...args: any) => infer R ? R : any;');
+    }
+    if (usedShown)
+    {
+        // What a fallback prop F takes in markup: the function, or what it would answer.
+        parts.push(
+            'type __AzShown<F> = unknown extends F ? unknown : F extends (...given: any) => infer R ? F | R : never;\n'
+            + 'declare function __azShown<F>(value: NoInfer<__AzShown<F>>): F;'
+        );
     }
     if (parts.length === 0)
     {
