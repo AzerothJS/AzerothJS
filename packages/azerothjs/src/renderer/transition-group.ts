@@ -28,9 +28,10 @@ import { withHydrationRoots } from './adopt-roots.ts';
 import { createHydrationEffect } from '../reactivity/create-effect.ts';
 import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
-import { createRoot, createSignal, onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
+import { createRoot, createSignal, getOwner, onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
-import { destroyComponent, type CoTarget, type MountNode, createCoMarkers, adoptCoRange } from '../component/index.ts';
+import { type CoTarget, type MountNode, createCoMarkers, adoptCoRange } from '../component/index.ts';
+import { attempt, releaseNode, reportTeardownErrors } from '../component/destroy-component.ts';
 import { hydrateChild, resolveReactive } from './h.ts';
 import { LEAVING_ATTR, ensureLeavingStyle } from './transition.ts';
 
@@ -144,6 +145,7 @@ function driveGroup<T>(props: TransitionGroupProps<T>, target: CoTarget, hydrate
 {
     let firstRun = true;
     let keyMap = new Map<string | number, GroupEntry>();
+    const owner = getOwner();
 
     // Items playing their exit: still in the DOM, no longer in keyMap. The
     // ordering pass steps over them; teardown (incl. their root's dispose)
@@ -220,15 +222,20 @@ function driveGroup<T>(props: TransitionGroupProps<T>, target: CoTarget, hydrate
         });
     }
 
-    function playLeave(entry: GroupEntry): void
+    /** Takes a row out, then ends it: its cleanups see an element that is gone from the page. */
+    function removeRow(entry: GroupEntry, errors: unknown[]): void
+    {
+        entry.el.parentNode?.removeChild(entry.el);
+        releaseNode(entry.el, entry.dispose, errors);
+    }
+
+    function playLeave(entry: GroupEntry, errors: unknown[]): void
     {
         const el = entry.el;
         const cls = family('leave');
         if (cls === null)
         {
-            el.parentNode?.removeChild(el);
-            entry.dispose();
-            destroyComponent(el);
+            removeRow(entry, errors);
             return;
         }
         leaving.set(el, entry);
@@ -245,10 +252,10 @@ function driveGroup<T>(props: TransitionGroupProps<T>, target: CoTarget, hydrate
             el.classList.add(cls.to);
             waitForEnd(el, () =>
             {
+                const late: unknown[] = [];
                 leaving.delete(el);
-                el.parentNode?.removeChild(el);
-                entry.dispose();
-                destroyComponent(el);
+                removeRow(entry, late);
+                reportTeardownErrors(late);
             });
         });
     }
@@ -315,16 +322,33 @@ function driveGroup<T>(props: TransitionGroupProps<T>, target: CoTarget, hydrate
             entered.push(el);
         }
 
-        // Departed keys play their exit where they stand.
+        // Departed keys play their exit where they stand. Without a name that ends them here, and
+        // a cleanup that throws has to wait until the new rows are placed.
+        const errors: unknown[] = [];
         for (const entry of keyMap.values())
         {
-            playLeave(entry);
+            playLeave(entry, errors);
         }
         keyMap = newMap;
+        if (owner?.disposed)
+        {
+            // A row disposed the group while it was being updated. Nothing else ends its rows.
+            endAll(errors);
+        }
+        else
+        {
+            attempt(() => placeRows(newOrder, animateJoins ? entered : []), errors);
+        }
+        reportTeardownErrors(errors);
+    }
 
-        // Sequential ordering pass: march a cursor through the range, stepping
-        // over leaving elements (they hold their place until their exit ends),
-        // and insert each live element where the cursor stands.
+    /**
+     * Sequential ordering pass: march a cursor through the range, stepping
+     * over leaving elements (they hold their place until their exit ends),
+     * and insert each live element where the cursor stands. Then the joins play.
+     */
+    function placeRows(newOrder: HTMLElement[], joins: HTMLElement[]): void
+    {
         const parent = target.parent();
         const { start, end } = target;
         let cursor: ChildNode | null = start.nextSibling;
@@ -342,40 +366,52 @@ function driveGroup<T>(props: TransitionGroupProps<T>, target: CoTarget, hydrate
             parent.insertBefore(el, cursor ?? end);
         }
 
-        if (animateJoins)
+        for (const el of joins)
         {
-            for (const el of entered)
-            {
-                playEnter(el);
-            }
+            playEnter(el);
         }
     }
 
-    createHydrationEffect(hydrateFirstRun, () =>
+    // Once the list is going away, a row's cleanup that writes it builds no row again.
+    let closing = false;
+    const stop = createHydrationEffect(hydrateFirstRun, () =>
     {
+        if (closing)
+        {
+            return;
+        }
         const items = resolveReactive(props.each) as T[];
         untrack(() => reconcile(items));
     });
 
-    onRootDispose(() =>
+    function endAll(errors: unknown[]): void
     {
         for (const cancel of [...leaveWaits.values()])
         {
             cancel();
         }
-        for (const [el, entry] of [...leaving])
-        {
-            el.parentNode?.removeChild(el);
-            entry.dispose();
-            destroyComponent(el);
-        }
+        const gone = [...leaving.values()];
+        const rows = [...keyMap.values()];
         leaving.clear();
-        for (const entry of keyMap.values())
-        {
-            entry.dispose();
-            entry.el.parentNode?.removeChild(entry.el);
-            destroyComponent(entry.el);
-        }
         keyMap.clear();
+        for (const entry of gone)
+        {
+            removeRow(entry, errors);
+        }
+        for (const entry of rows)
+        {
+            releaseNode(entry.el, entry.dispose, errors);
+            // A row that rendered no element failed when it was placed. The rows after it still end.
+            entry.el?.parentNode?.removeChild(entry.el);
+        }
+    }
+
+    onRootDispose(() =>
+    {
+        const errors: unknown[] = [];
+        closing = true;
+        endAll(errors);
+        attempt(stop, errors);
+        reportTeardownErrors(errors);
     });
 }

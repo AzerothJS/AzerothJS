@@ -37,7 +37,8 @@ import type { HydrationCursor as HydrationCursorType } from '../reactivity/inter
 import { createRoot, onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
 import { refuseSlotHandle } from '../reactivity/slot-handle.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
-import { destroyComponent, type CoTarget, type MountNode, createCoMarkers, appendToCo, adoptCoRange } from '../component/index.ts';
+import { type CoTarget, type MountNode, createCoMarkers, appendToCo, adoptCoRange } from '../component/index.ts';
+import { attempt, endNode, reportTeardownErrors } from '../component/destroy-component.ts';
 import { adoptStyleSheet } from './adopt-style.ts';
 import { hydrateChild, resolveReactive } from './h.ts';
 
@@ -283,15 +284,22 @@ function driveTransition(props: TransitionProps, target: CoTarget, hydrateFirstR
         // transitionend listener don't linger past unmount.
         cancelPendingWait?.();
 
-        const el = currentEl;
-        const dispose = currentDispose;
+        removeEl(currentEl, currentDispose);
+    }
+
+    /**
+     * Takes the element out and ends its scope. The machine is idle before the
+     * application's cleanups run: one that throws must not block the next show.
+     */
+    function removeEl(el: HTMLElement, dispose: DisposeFn | null): void
+    {
         currentEl = null;
         currentDispose = null;
+        phase = 'idle';
         // el is the single child between the markers; remove it from whatever
         // parent the markers currently live in.
         el.parentNode?.removeChild(el);
-        dispose?.();
-        destroyComponent(el);
+        endNode(el, dispose ?? ((): void => undefined));
     }
 
     /**
@@ -424,7 +432,6 @@ function driveTransition(props: TransitionProps, target: CoTarget, hydrateFirstR
         if (!cls)
         {
             unmountElImmediate();
-            phase = 'idle';
             return;
         }
 
@@ -460,12 +467,7 @@ function driveTransition(props: TransitionProps, target: CoTarget, hydrateFirstR
                 {
                     return;
                 }
-                el.parentNode?.removeChild(el);
-                dispose?.();
-                destroyComponent(el);
-                currentEl = null;
-                currentDispose = null;
-                phase = 'idle';
+                removeEl(el, dispose);
             });
         });
     }
@@ -500,8 +502,14 @@ function driveTransition(props: TransitionProps, target: CoTarget, hydrateFirstR
     // Vue's `appear: false` default. Subsequent runs: animate the
     // transition (or queue if one is in flight).
     let isFirstRun = true;
-    createHydrationEffect(hydrateFirstRun, () =>
+    // Once this is going away, a cleanup that writes the condition does not build the element again.
+    let closing = false;
+    const stop = createHydrationEffect(hydrateFirstRun, () =>
     {
+        if (closing)
+        {
+            return;
+        }
         const shouldShow = resolveReactive(props.when) as boolean;
 
         if (isFirstRun)
@@ -556,6 +564,10 @@ function driveTransition(props: TransitionProps, target: CoTarget, hydrateFirstR
     // to animate against.
     onRootDispose(() =>
     {
-        unmountElImmediate();
+        const errors: unknown[] = [];
+        closing = true;
+        attempt(unmountElImmediate, errors);
+        attempt(stop, errors);
+        reportTeardownErrors(errors);
     });
 }

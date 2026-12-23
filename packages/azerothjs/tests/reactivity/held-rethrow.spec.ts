@@ -1117,7 +1117,7 @@ describe('a read the drop does not reach still throws', () =>
         expect(r + ' | ' + String(calls)).toBe(' THREW Cannot read properties of null (reading \'name\') | 1');
     });
 
-    it('a read in a branch whose closing swap throws from a cleanup as it tears the branch down', () =>
+    it('a cleanup of a branch that a swap closes, with the other side on the page', () =>
     {
         const [user, setUser] = createSignal<{ name: string } | null>({ name: 'ann' });
         const [shown, setShown] = createSignal(true);
@@ -1140,7 +1140,7 @@ describe('a read the drop does not reach still throws', () =>
         {
             setShown(user() !== null);
         }));
-        expect(attempt(() => setUser(null)) + ' | ' + host.textContent).toBe(' THREW Cannot read properties of null (reading \'name\') | ');
+        expect(attempt(() => setUser(null)) + ' | ' + host.textContent).toBe(' THREW cleanup bug | out');
     });
 
     it('a route page the navigation keeps open while a lazy page loads or an async guard runs', async () =>

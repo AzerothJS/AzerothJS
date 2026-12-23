@@ -17,7 +17,7 @@
 
 import { createBranchMount, createSelectionMemo, FailedSelection, ownBranchWork } from './branch-selection.ts';
 import { renderBranchValue } from './branch-value.ts';
-import { createHydrationEffect } from '../reactivity/create-effect.ts';
+import { createContentEffect } from '../reactivity/create-effect.ts';
 import { createSetupMemo } from '../reactivity/create-memo.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
 import { createMemo, onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
@@ -205,7 +205,7 @@ export function driveShow<W>(props: ShowProps<W>, target: CoTarget, hydrateFirst
         readTruthy = compiled ? createSelectionMemo(truthy, branch.mounted) : truthy;
     }
 
-    createHydrationEffect(hydrateFirstRun, () => branch.mount(() =>
+    createContentEffect(hydrateFirstRun, () => branch.mount(() =>
     {
         const isTruthy = readTruthy();
 

@@ -660,6 +660,22 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 ### Fixed
 
+- A cleanup that throws no longer leaves the wrong content on the page. The removed row of a `<For>` or a
+  `<TransitionGroup>`, the content of a closed `<Portal>`, the last value of a `{ expr }` and the page
+  `<Routes>` was leaving stayed visible, what should replace them did not show, and the cleanups after the
+  failed one never ran. `<Show>`, `<Match>`, `<Dynamic>` and `<Suspense>` took their old side down and
+  showed nothing until their next change. The old content now goes, the new content shows and every cleanup
+  runs once. The first error goes where it went before, once the page is up to date: the write or the
+  navigation throws it, or for a list, a `<Transition>` or a page of `<Routes>` the handler around it or
+  `onUncaughtError` takes it. The errors of other rows and pages go to those handlers or are uncaught. Of
+  several in one component, row or effect only the first is heard, as before.
+
+- An `<ErrorBoundary>` shows its fallback although a cleanup of the failed child throws; inside another
+  boundary that error then reaches the outer one. A `<Transition>` opens again after a leave that failed.
+  A `transition` function of `<Routes>` that throws swaps the page at once, where the old page stayed.
+  An effect that its own cleanup stops no longer runs once more, and a list, a `<Transition>` or a page
+  that goes away builds nothing again when one of its cleanups changes what it shows.
+
 - The build's type check now reports a misspelled prop name or literal value that TypeScript offers
   a correction for, such as `<Card cuont={1} />` for `count` or `size="smal"` for `"small"`.
   TypeScript words these with a "Did you mean" correction, under codes the check ignored, so the typo
@@ -1000,12 +1016,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   answered `{ ok: false }` and set `error()` though the server had committed. These still throw: a
   read outside the branch; a `<For>` row the write keeps that reads `list[i]` by its old index after
   the write changed another value the row reads and then removed an item before it; a cleanup that
-  reads the value when the branch is disposed; a read in a branch whose closing effect throws from a
-  cleanup as it re-runs; a route page that the navigation keeps open while a lazy page loads or an
-  async guard runs; a route page hydration adopted from the server markup, when the batch logs out
-  before it navigates to a page that renders at once; and the leave of a named `<Transition>` or
-  `<TransitionGroup>`. Read the value through `let={ u }` inside the branch, as the control flow
-  section of the `azerothjs` README shows.
+  reads the value when the branch is disposed; a route page that the navigation keeps open while a lazy
+  page loads or an async guard runs; a route page hydration adopted from the server markup, when the batch
+  logs out before it navigates to a page that renders at once; and the leave of a named `<Transition>` or
+  `<TransitionGroup>`. Read the value through `let={ u }` inside the branch, as the control flow section of
+  the `azerothjs` README shows.
 
 - **A function child beside `let=` or `index=` compiled clean and threw on first render.** A
   `<Show>`, `<Match>` or `<For>` that declared `let=` or `index=` beside a lone function child

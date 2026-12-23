@@ -100,6 +100,65 @@ export function onUncaughtError(
 }
 
 /**
+ * Routes an error that escaped through an async seam - a rejected effect-body promise, a
+ * throwing subscriber during a resource or stream settle - down the same ladder a
+ * synchronous effect error takes: the handler captured at construction, then the global
+ * uncaught handler, then a rethrow.
+ *
+ * The rethrow is deferred to a microtask so it surfaces as a genuine uncaught error the
+ * host reports at top level, rather than an unhandled rejection nothing downstream can
+ * observe - which on Node terminates the process from inside a promise reaction the
+ * application never sees.
+ *
+ * @internal
+ */
+export function routeAsyncError(
+    error: unknown,
+    handler: ((error: unknown) => void) | null,
+    name: string | undefined,
+    source: UncaughtErrorContext['source'] = 'effect'
+): void
+{
+    if (handler)
+    {
+        handler(error);
+        return;
+    }
+    if (uncaughtErrorHandler)
+    {
+        uncaughtErrorHandler(error, { source, name });
+        return;
+    }
+    queueMicrotask(() =>
+    {
+        throw error;
+    });
+}
+
+/**
+ * Undoes a run nobody waits for: one that failed, whose creator gets that error, or one whose
+ * computation ended while it ran. A cleanup that throws here is reported on its own.
+ *
+ * @internal
+ */
+export function undoApart(
+    undo: () => void,
+    handler: ((error: unknown) => void) | null,
+    name: string | undefined,
+    source: UncaughtErrorContext['source']
+): void
+{
+    try
+    {
+        undo();
+    }
+    catch (error)
+    {
+        queueMicrotask(() => routeAsyncError(error, handler, name, source));
+    }
+}
+
+/**
  * Runs `fn` with `handler` installed as the active reactive error handler. A synchronous
  * throw in `fn`, and any throw from an effect or memo created inside it - on the first run
  * or on a re-run long after `fn` returned - routes to `handler` instead of propagating.

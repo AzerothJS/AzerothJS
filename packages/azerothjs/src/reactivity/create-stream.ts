@@ -31,10 +31,10 @@
 import type { AsWritten, Getter } from './types.ts';
 import { createSignal } from './create-signal.ts';
 import { createSourceKey } from './source-key.ts';
-import { createEffect, routeAsyncError } from './create-effect.ts';
+import { createEffect } from './create-effect.ts';
 import { onCleanup } from './on-cleanup.ts';
 import { batch } from './batch.ts';
-import { currentErrorHandler } from './catch-error.ts';
+import { currentErrorHandler, routeAsyncError } from './catch-error.ts';
 import { dtEnterPrimitive, dtExitPrimitive } from './devtools.ts';
 
 /** Built-in parse modes. Pass a function instead for full control over each chunk. */

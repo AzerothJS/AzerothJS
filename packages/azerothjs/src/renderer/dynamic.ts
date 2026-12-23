@@ -53,7 +53,7 @@
  */
 
 import { withHydrationRoots } from './adopt-roots.ts';
-import { createHydrationEffect } from '../reactivity/create-effect.ts';
+import { createContentEffect } from '../reactivity/create-effect.ts';
 import type { AsWritten, DisposeFn } from '../reactivity/index.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
 import { createMemo, createRoot, untrack, isStringMode, isHydrating } from '../reactivity/index.ts';
@@ -260,7 +260,7 @@ function driveDynamic(dynamicProps: DynamicProps, target: CoTarget, hydrateFirst
 
     // Track ONLY the selection; a prop change must not rebuild the tree. Components
     // subscribe to their own props internally for fine-grained updates.
-    createHydrationEffect(hydrateFirstRun, () =>
+    createContentEffect(hydrateFirstRun, () =>
     {
         // Reading selected() subscribes this effect, so a swap re-runs it; props do not.
         const Component = resolveComponent(selected());

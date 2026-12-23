@@ -16,7 +16,7 @@
 
 import { createBranchMount, createSelectionMemo, FailedSelection, ownBranchWork } from './branch-selection.ts';
 import { renderBranchValue } from './branch-value.ts';
-import { createHydrationEffect } from '../reactivity/create-effect.ts';
+import { createContentEffect } from '../reactivity/create-effect.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
 import { createMemo, isStringMode, isHydrating, onRootDispose, untrack } from '../reactivity/index.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
@@ -251,7 +251,7 @@ function driveSwitch(props: SwitchProps, cases: MatchCase[], target: CoTarget, h
             && !(a instanceof FailedSelection) && !(b instanceof FailedSelection) && sameCase(a, b)))
     });
 
-    createHydrationEffect(hydrateFirstRun, () => branch.mount(() =>
+    createContentEffect(hydrateFirstRun, () => branch.mount(() =>
     {
         // The key is the only dependency of replacement. Individual bindings pull
         // the winning record directly, including inside a batch before the next swap.

@@ -16,11 +16,11 @@
 import type { AsWritten, EqualsFn, Getter } from './types.ts';
 import type { CacheEntry, DataCache } from './data-cache.ts';
 import { createSignal } from './create-signal.ts';
-import { createEffect, routeAsyncError } from './create-effect.ts';
+import { createEffect } from './create-effect.ts';
 import { onCleanup } from './on-cleanup.ts';
 import { batch } from './batch.ts';
 import { assertFunction, describeArg } from './validate.ts';
-import { currentErrorHandler } from './catch-error.ts';
+import { currentErrorHandler, routeAsyncError } from './catch-error.ts';
 import { dtEnterPrimitive, dtExitPrimitive } from './devtools.ts';
 import { currentStreamSession, isHydrating, isStringMode } from './render-mode.ts';
 import { hasSeedWindow, holdStreamSeed, type StreamSeed } from './stream-seeds.ts';

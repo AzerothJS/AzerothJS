@@ -15,9 +15,9 @@
  * root belongs to that root and not the outer one.
  */
 
-import type { DisposeFn } from './types.ts';
+import type { CleanupFn, DisposeFn } from './types.ts';
 import { assertFunction } from './validate.ts';
-import { currentCleanups, setCurrentCleanups } from './graph.ts';
+import { currentCleanups, currentTrackingFrame, setCurrentCleanups, setTrackingFrame } from './graph.ts';
 import { withTrackingFrame } from './untrack.ts';
 import { currentErrorHandler, setCurrentErrorHandler } from './catch-error.ts';
 import { dtRegister, dtDispose, dtEnterOwner, dtExitOwner, dtEnabled } from './devtools.ts';
@@ -127,6 +127,75 @@ export function drainOwner(owner: Owner): void
     if (failed)
     {
         throw firstError;
+    }
+}
+
+type Failure = { error: unknown } | null;
+
+/** Runs one step of an undo, and answers the first failure up to it. */
+function isolate(step: () => void, first: Failure): Failure
+{
+    try
+    {
+        step();
+        return first;
+    }
+    catch (error)
+    {
+        return first ?? { error };
+    }
+}
+
+/**
+ * Undoes one run of a computation: the cleanups it registered, in their order, then the work it
+ * owned, last first. All of it runs whatever one of them throws; the first error is thrown after.
+ *
+ * Nothing is tracked meanwhile, and no cleanup list is open: a cleanup that reads a signal must
+ * not subscribe whichever computation happens to be running. The active owner stays, so what a
+ * cleanup registers belongs to the scope that caused the teardown.
+ *
+ * @internal
+ */
+export function endRun(owner: Owner, cleanups: CleanupFn[]): void
+{
+    if (cleanups.length === 0 && owner.disposers.length === 0)
+    {
+        return;
+    }
+
+    const previousFrame = currentTrackingFrame;
+    const previousCleanups = currentCleanups;
+    setTrackingFrame(null);
+    setCurrentCleanups(null);
+    let failure: Failure = null;
+    try
+    {
+        // Off the list first: a cleanup can dispose this computation or run it again, and what that
+        // run registers is not this one's to undo. A run usually has one, which needs no copy.
+        if (cleanups.length === 1)
+        {
+            failure = isolate(cleanups.pop() as CleanupFn, failure);
+        }
+        else
+        {
+            for (const cleanup of cleanups.splice(0))
+            {
+                failure = isolate(cleanup, failure);
+            }
+        }
+        if (owner.disposers.length > 0)
+        {
+            failure = isolate(() => drainOwner(owner), failure);
+        }
+    }
+    finally
+    {
+        setTrackingFrame(previousFrame);
+        setCurrentCleanups(previousCleanups);
+    }
+    if (failure !== null)
+    {
+        throw failure.error;
     }
 }
 

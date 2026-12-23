@@ -12,7 +12,8 @@
  *
  * CONTRACT: children() runs inside catchError; anything that throws (directly or from a
  * descendant effect/memo on a re-run) swaps the displayed content to fallback(error, reset).
- * reset() clears the captured error and re-attempts children. The fallback is NOT wrapped in
+ * reset() clears the captured error and re-attempts children. The other side always shows: a
+ * cleanup that throws as a branch goes is reported after the swap. The fallback is NOT wrapped in
  * catchError - if it throws, the error propagates OUTSIDE the boundary (to a parent boundary or
  * the page), avoiding loops where a broken fallback keeps re-triggering the boundary.
  *
@@ -24,10 +25,12 @@
 
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
 import type { MountNode } from './types.ts';
-import { createSignal, createEffect, createRoot, catchError, isStringMode, isHydrating, runInMode, untrack } from '../reactivity/index.ts';
+import { createSignal, createRoot, catchError, isStringMode, isHydrating, runInMode, untrack } from '../reactivity/index.ts';
+import { createContentEffect } from '../reactivity/create-effect.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode, resolveThunks } from '../reactivity/internal.ts';
 import { materializeChild } from '../renderer/h.ts';
-import { createCoMarkers, appendToCo, clearCo } from './co-range.ts';
+import { createCoMarkers, appendToCo, endCo } from './co-range.ts';
+import { reportTeardownErrors } from './destroy-component.ts';
 
 /**
  * Props for the `<ErrorBoundary>` component.
@@ -76,6 +79,9 @@ interface ErrorState
  *
  * A thrown `null` or `undefined` is still caught, because the captured error is stored
  * wrapped rather than as a bare value. `reset()` with nothing captured is a no-op.
+ *
+ * An error that arrives while the fallback shows, such as the second of two cleanups that fail
+ * in one update, builds the fallback again. The last one stays on the page.
  *
  * Nest boundaries freely: the innermost catches first, the outer ones are the safety net.
  *
@@ -159,7 +165,7 @@ export function ErrorBoundary(props: ErrorBoundaryProps): MountNode
         setError(null);
     }
 
-    createEffect(() =>
+    createContentEffect(false, () =>
     {
         const captured = error();
         // Only the captured error selects a branch. Its setup, including any returned
@@ -168,14 +174,9 @@ export function ErrorBoundary(props: ErrorBoundaryProps): MountNode
         {
             function teardownBranch(): void
             {
-                try
-                {
-                    dispose();
-                }
-                finally
-                {
-                    clearCo(target);
-                }
+                const errors: unknown[] = [];
+                endCo(target, dispose, errors);
+                reportTeardownErrors(errors);
             }
 
             try

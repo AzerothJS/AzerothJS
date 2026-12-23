@@ -19,14 +19,16 @@
  * as properties rather than set as attributes. See DOM_PROPERTIES.
  */
 
-import { createHydrationEffect } from '../reactivity/create-effect.ts';
+import { createContentEffect } from '../reactivity/create-effect.ts';
 import type { Props, Child } from './types.ts';
 import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationNode, HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
-import { createEffect, createRoot, isStringMode, isHydrating, onRootDispose, untrack } from '../reactivity/index.ts';
+import { createEffect, createRoot, isStringMode, isHydrating, onCleanup, onRootDispose, untrack } from '../reactivity/index.ts';
 import { hydrationNode, isHydrationNode, HydrationCursor, HydrationMismatchError, transferCarriedSymbols, resolveThunks, isImpliedTbody } from '../reactivity/internal.ts';
 import { destroyComponent } from '../component/index.ts';
+import { attempt, drainDestroyHooks, endNode, reportTeardownErrors, snapshotDestroyTargets } from '../component/destroy-component.ts';
 import { isSlotHandle, slotDriverOf, refuseSlotHandle } from '../reactivity/slot-handle.ts';
+import type { SlotHandle } from '../reactivity/slot-handle.ts';
 import { serializeElement, contentOwner, readContent, assertSafeAttribute, assertSafeTag, isAriaBoolean, joinText, holdsGetter } from './ssr.ts';
 import type { ContentOwner, PeerAttr } from './ssr.ts';
 import { writeSelectValue, settleSelectValue, watchFormResets } from './select-value.ts';
@@ -631,22 +633,42 @@ function clearRange(parent: Node, open: ChildNode, close: ChildNode): void
 }
 
 /**
- * Runs component destroy hooks on each element between the bounds, read live like
- * {@link clearRange}.
+ * Ends the scope of a multi-node value, then the destroy hooks of each node between the bounds,
+ * read live like {@link clearRange}.
  *
  * @internal
  */
-function destroyRange(open: ChildNode, close: ChildNode): void
+function endRange(open: ChildNode, close: ChildNode, dispose: DisposeFn): void
 {
-    let node = open.nextSibling;
-    while (node !== null && node !== close)
+    const errors: unknown[] = [];
+    attempt(dispose, errors);
+    for (let node = open.nextSibling; node !== null && node !== close; node = node.nextSibling)
     {
-        if (node instanceof HTMLElement)
-        {
-            destroyComponent(node);
-        }
-        node = node.nextSibling;
+        drainDestroyHooks(snapshotDestroyTargets(node), errors);
     }
+    reportTeardownErrors(errors);
+}
+
+/** A route slot that a hole shows, and what takes it out again. @internal */
+interface PlacedSlot
+{
+    handle: SlotHandle;
+    dispose: DisposeFn;
+}
+
+/**
+ * Places a route slot in front of `before`, in a root of its own: it stays while later runs of
+ * the hole resolve to the same handle.
+ *
+ * @internal
+ */
+function placeSlot(handle: SlotHandle, parent: Node, before: ChildNode): PlacedSlot
+{
+    return createRoot((dispose) =>
+    {
+        slotDriverOf(handle).place(parent, before);
+        return { handle, dispose };
+    });
 }
 
 /**
@@ -669,147 +691,146 @@ function driveReactiveChild(initialNode: ChildNode, child: () => unknown): void
     // a same-handle re-resolution must be a no-op (the live-placement rule), and only a
     // genuine handle <-> non-handle transition disposes or places. The empty text node
     // stays as the binding's anchor; the slot's markers live in front of it.
-    let placedSlot: { handle: object; dispose: DisposeFn } | null = null;
+    let placedSlot: PlacedSlot | null = null;
     onRootDispose(() =>
     {
         placedSlot?.dispose();
         placedSlot = null;
     });
 
-    /** One update of this reactive child; returns this run's cleanup, if it registered one. */
-    function update(): (() => void) | undefined
+    /** One update of this reactive child. */
+    function update(): void
     {
         const parent = currentNode.parentNode as Node;
-
-        // Evaluate the child inside a per-run root. This is critical:
-        // building an element here (e.g. `h('span', {}, () => count())`)
-        // creates nested effects, and they must be owned by THIS root so
-        // they die when we swap. Evaluating outside the root leaks them -
-        // exactly what the leak-regression suite guards against.
         let localDispose!: DisposeFn;
-        const value = createRoot((d) =>
+        // Set once something fails. Taking a route slot away can, and the new value shows anyway.
+        let errors: unknown[] | null = null;
+        try
         {
-            localDispose = d;
-            return resolveReactive(child);
-        });
-        const multi = Array.isArray(value) || isFragment(value);
-        if (end !== null && !multi)
-        {
-            clearRange(parent, currentNode, end);
-            parent.removeChild(end);
-            end = null;
-        }
-
-        // Route slot handle resolved by a hand-written reactive child - the appendChild
-        // analog of driveHoleRange's branded branch (EVERY writer carries
-        // the dispatch; without this the coercion below renders '[object Object]').
-        if (isSlotHandle(value))
-        {
-            if (placedSlot !== null && placedSlot.handle === value)
+            // Evaluate the child inside a per-run root. This is critical:
+            // building an element here (e.g. `h('span', {}, () => count())`)
+            // creates nested effects, and they must be owned by THIS root so
+            // they die when we swap. Evaluating outside the root leaks them -
+            // exactly what the leak-regression suite guards against.
+            const value = createRoot((d) =>
             {
+                localDispose = d;
+                return resolveReactive(child);
+            });
+            if (placedSlot !== null && placedSlot.handle !== value)
+            {
+                // Out of the hole, which re-arms the handle. The page in it can throw as it goes.
+                errors = [];
+                attempt(placedSlot.dispose, errors);
+                placedSlot = null;
+            }
+            const multi = Array.isArray(value) || isFragment(value);
+            if (end !== null && !multi)
+            {
+                clearRange(parent, currentNode, end);
+                parent.removeChild(end);
+                end = null;
+            }
+
+            // Route slot handle resolved by a hand-written reactive child - the appendChild
+            // analog of driveHoleRange's branded branch (EVERY writer carries
+            // the dispatch; without this the coercion below renders '[object Object]').
+            if (isSlotHandle(value))
+            {
+                if (placedSlot !== null)
+                {
+                    localDispose();
+                    return;
+                }
+                // Reset the binding's anchor to an empty text node; the slot places its
+                // marker pair (and content) immediately in front of it.
+                if (currentNode.nodeType !== 3 || (currentNode as Text).data !== '')
+                {
+                    const placeholder = document.createTextNode('');
+                    parent.replaceChild(placeholder, currentNode);
+                    if (currentNode instanceof HTMLElement)
+                    {
+                        destroyComponent(currentNode);
+                    }
+                    currentNode = placeholder;
+                }
+                placedSlot = placeSlot(value, parent, currentNode);
+                localDispose();
+                // NO per-run cleanup: it would run before every re-run and tear the
+                // placement down under a same-handle re-resolution. Final teardown is the
+                // onRootDispose above; a handle -> non-handle transition disposes in-body.
+                return;
+            }
+
+            // Fast path: primitive into the existing text node. The common
+            // reactive child is a string or number (`() => `Count: ${ count() }``).
+            // Update the live text node in place rather than building a
+            // replacement and swapping it - no DOM node churn per tick, matching
+            // fine-grained renderers like Solid. A primitive owns nothing, so
+            // dispose this run's (empty) root now and register no cleanup.
+            //
+            // Only taken when the current node is already a text node, so
+            // element/text transitions still take the full rebuild path below
+            // (which tears down the old subtree).
+            if (currentNode.nodeType === 3 /* Node.TEXT_NODE */ && isPrimitiveValue(value))
+            {
+                (currentNode as Text).data = primitiveToText(value);
                 localDispose();
                 return;
             }
-            placedSlot?.dispose();
-            placedSlot = null;
-            // Reset the binding's anchor to an empty text node; the slot places its
-            // marker pair (and content) immediately in front of it.
-            if (currentNode.nodeType !== 3 || (currentNode as Text).data !== '')
+
+            // An array or fragment puts its nodes between the bounds as direct siblings, so a reactive
+            // list or `<For>` stays valid inside `<select>`, `<table>`, `<ul>` and `<svg>`.
+            if (multi)
             {
-                const placeholder = document.createTextNode('');
-                parent.replaceChild(placeholder, currentNode);
-                if (currentNode instanceof HTMLElement)
+                if (end === null)
                 {
-                    destroyComponent(currentNode);
+                    const start = document.createTextNode('');
+                    end = document.createTextNode('');
+                    parent.insertBefore(start, currentNode);
+                    parent.replaceChild(end, currentNode);
+                    currentNode = start;
                 }
-                currentNode = placeholder;
+                else
+                {
+                    clearRange(parent, currentNode, end);
+                }
+                spliceMultiNode(parent, value, end);
+                const open = currentNode;
+                const close = end;
+                onCleanup(() => endRange(open, close, localDispose));
+                return;
             }
-            let slotDispose: DisposeFn = () => undefined;
-            createRoot((dispose) =>
-            {
-                slotDispose = dispose;
-                slotDriverOf(value).place(parent, currentNode);
-            });
-            placedSlot = { handle: value, dispose: slotDispose };
-            localDispose();
-            // NO per-run cleanup: it would run before every re-run and tear the
-            // placement down under a same-handle re-resolution. Final teardown is the
-            // onRootDispose above; a handle -> non-handle transition disposes in-body.
-            return;
-        }
-        if (placedSlot !== null)
-        {
-            // handle -> non-handle: dispose the placement (re-arms the handle), then
-            // fall through to render the new value normally.
-            placedSlot.dispose();
-            placedSlot = null;
-        }
 
-        // Fast path: primitive into the existing text node. The common
-        // reactive child is a string or number (`() => `Count: ${ count() }``).
-        // Update the live text node in place rather than building a
-        // replacement and swapping it - no DOM node churn per tick, matching
-        // fine-grained renderers like Solid. A primitive owns nothing, so
-        // dispose this run's (empty) root now and register no cleanup.
-        //
-        // Only taken when the current node is already a text node, so
-        // element/text transitions still take the full rebuild path below
-        // (which tears down the old subtree).
-        if (currentNode.nodeType === 3 /* Node.TEXT_NODE */ && isPrimitiveValue(value))
-        {
-            localDispose();
-            (currentNode as Text).data = primitiveToText(value);
-            return;
-        }
-
-        // An array or fragment puts its nodes between the bounds as direct siblings, so a reactive
-        // list or `<For>` stays valid inside `<select>`, `<table>`, `<ul>` and `<svg>`.
-        if (multi)
-        {
-            if (end === null)
+            // Full path: materialise the value and swap it in. The root stays
+            // alive - it owns the new subtree's effects until the next run or
+            // dispose, when the cleanup below tears it (and the node's
+            // components) down.
+            const nextNode = buildNode(value);
+            if (nextNode !== currentNode)
             {
-                const start = document.createTextNode('');
-                end = document.createTextNode('');
-                parent.insertBefore(start, currentNode);
-                parent.replaceChild(end, currentNode);
-                currentNode = start;
+                parent.replaceChild(nextNode, currentNode);
+                currentNode = nextNode;
             }
-            else
-            {
-                clearRange(parent, currentNode, end);
-            }
-            spliceMultiNode(parent, value, end);
-            const open = currentNode;
-            const close = end;
-            return () =>
-            {
-                localDispose();
-                destroyRange(open, close);
-            };
-        }
 
-        // Full path: materialise the value and swap it in. The root stays
-        // alive - it owns the new subtree's effects until the next run or
-        // dispose, when the returned cleanup tears it (and the node's
-        // components) down.
-        const nextNode = buildNode(value);
-        if (nextNode !== currentNode)
-        {
-            parent.replaceChild(nextNode, currentNode);
-            currentNode = nextNode;
+            onCleanup(() => endNode(currentNode, localDispose));
         }
-
-        return () =>
+        catch (error)
         {
-            localDispose();
-            if (nextNode instanceof HTMLElement)
+            // Half a value: its effects go with the run that failed.
+            (errors ??= []).push(error);
+            attempt(localDispose, errors);
+        }
+        finally
+        {
+            if (errors !== null)
             {
-                destroyComponent(nextNode);
+                reportTeardownErrors(errors);
             }
-        };
+        }
     }
 
-    createEffect(update);
+    createContentEffect(false, update);
 }
 
 /**
@@ -1268,7 +1289,7 @@ function driveHoleRange(parent: Node, openAnchor: ChildNode | null, closeAnchor:
     // transition disposes or places. `adoptedSlot` seeds this for a hydrated slot-hole
     // whose range the adoption walk already claimed (the consumed first run below then
     // only re-reads to establish subscriptions and record the value).
-    let placedSlot: { handle: object; dispose: DisposeFn } | null = null;
+    let placedSlot: PlacedSlot | null = null;
     let consumeFirstRun = false;
     if (adoptedSlot !== null && isSlotHandle(adoptedSlot))
     {
@@ -1289,9 +1310,11 @@ function driveHoleRange(parent: Node, openAnchor: ChildNode | null, closeAnchor:
         placedSlot = null;
     });
 
-    createHydrationEffect(firstRun, () =>
+    createContentEffect(firstRun, () =>
     {
-        let localDispose: DisposeFn | undefined;
+        let localDispose!: DisposeFn;
+        // Set once something fails. Taking a route slot away can, and the new value shows anyway.
+        let errors: unknown[] | null = null;
         try
         {
             const value = createRoot((d) =>
@@ -1311,6 +1334,14 @@ function driveHoleRange(parent: Node, openAnchor: ChildNode | null, closeAnchor:
                 return resolved;
             });
 
+            if (placedSlot !== null && placedSlot.handle !== value)
+            {
+                // Out of the hole, which re-arms the handle. The page in it can throw as it goes.
+                errors = [];
+                attempt(placedSlot.dispose, errors);
+                placedSlot = null;
+            }
+
             if (openAnchor === null || closeAnchor === null)
             {
                 // An only-child hole shows a primitive in at most one text node, with no bounds.
@@ -1320,13 +1351,14 @@ function driveHoleRange(parent: Node, openAnchor: ChildNode | null, closeAnchor:
                     if (textNode === null && value !== null && value !== undefined && value !== false)
                     {
                         textNode = parent.appendChild(document.createTextNode(text));
-                        return () => localDispose?.();
+                        onCleanup(localDispose);
+                        return;
                     }
                     if (textNode !== null && textNode.data !== text)
                     {
                         textNode.data = text;
                     }
-                    localDispose?.();
+                    localDispose();
                     return;
                 }
                 // Any other value gives it real bounds, around its text node if it has one, so the
@@ -1343,9 +1375,7 @@ function driveHoleRange(parent: Node, openAnchor: ChildNode | null, closeAnchor:
             // Route slot handle resolved by the hole (a conditional outlet,
             // `{ cond() ? props.children : fallback }`). Same handle as the live
             // placement: nothing to do. Otherwise: clear whatever the hole holds, place
-            // the handle's markers + segment in the hole's range, and record it; the
-            // handle -> non-handle direction below disposes the placement (which re-arms
-            // the handle) before the new value renders.
+            // the handle's markers + segment in the hole's range, and record it.
             if (isSlotHandle(value))
             {
                 if (firstRun)
@@ -1359,41 +1389,26 @@ function driveHoleRange(parent: Node, openAnchor: ChildNode | null, closeAnchor:
                         'reactive hole: the client resolved a route slot where the server serialized an ordinary hole (condition flipped across the render boundary)',
                         host, openAnchor);
                 }
-                if (placedSlot !== null && placedSlot.handle === value)
+                if (placedSlot !== null)
                 {
                     if (consumeFirstRun)
                     {
                         consumeFirstRun = false;
                     }
-                    localDispose?.();
+                    localDispose();
                     return;
                 }
-                placedSlot?.dispose();
-                placedSlot = null;
                 clearRange(host, openAnchor, closeAnchor);
                 textNode = null;
                 // The page may hold a table section, or navigate to one later.
                 host = leaveTbody(host, openAnchor, closeAnchor);
-                let slotDispose: DisposeFn = () => undefined;
-                createRoot((dispose) =>
-                {
-                    slotDispose = dispose;
-                    slotDriverOf(value).place(host, closeAnchor);
-                });
-                placedSlot = { handle: value, dispose: slotDispose };
-                localDispose?.();
-                // Deliberately NO per-run cleanup here: a returned cleanup runs before
+                placedSlot = placeSlot(value, host, closeAnchor);
+                localDispose();
+                // Deliberately NO per-run cleanup here: it would run before
                 // EVERY re-run, and a same-handle re-resolution must keep the placement
                 // (the live-placement rule). Final teardown is the onRootDispose
                 // registered at hole creation below; transitions dispose in-body.
                 return;
-            }
-            if (placedSlot !== null)
-            {
-                // handle -> non-handle: dispose the placement first (re-arms the
-                // handle), then fall through to render the new value normally.
-                placedSlot.dispose();
-                placedSlot = null;
             }
             if (consumeFirstRun)
             {
@@ -1409,11 +1424,8 @@ function driveHoleRange(parent: Node, openAnchor: ChildNode | null, closeAnchor:
                     textNode = null;
                     const open = openAnchor;
                     const close = closeAnchor;
-                    return () =>
-                    {
-                        localDispose?.();
-                        destroyRange(open, close);
-                    };
+                    onCleanup(() => endRange(open, close, localDispose));
+                    return;
                 }
             }
 
@@ -1427,7 +1439,7 @@ function driveHoleRange(parent: Node, openAnchor: ChildNode | null, closeAnchor:
                 {
                     textNode.data = text;
                 }
-                localDispose?.();
+                localDispose();
                 return;
             }
 
@@ -1452,11 +1464,8 @@ function driveHoleRange(parent: Node, openAnchor: ChildNode | null, closeAnchor:
                 const open = openAnchor;
                 const close = closeAnchor;
                 dropEmptyBounds();
-                return () =>
-                {
-                    localDispose?.();
-                    destroyRange(open, close);
-                };
+                onCleanup(() => endRange(open, close, localDispose));
+                return;
             }
 
             // A nullish value renders nothing, so the range matches its server form and an
@@ -1464,7 +1473,7 @@ function driveHoleRange(parent: Node, openAnchor: ChildNode | null, closeAnchor:
             if (value === null || value === undefined || value === false)
             {
                 dropEmptyBounds();
-                localDispose?.();
+                localDispose();
                 return;
             }
 
@@ -1478,21 +1487,21 @@ function driveHoleRange(parent: Node, openAnchor: ChildNode | null, closeAnchor:
                 textNode = nextNode as Text;
             }
 
-            return () =>
-            {
-                localDispose?.();
-                if (nextNode instanceof HTMLElement)
-                {
-                    destroyComponent(nextNode);
-                }
-            };
+            onCleanup(() => endNode(nextNode, localDispose));
         }
         catch (error)
         {
             // resolveReactive()/buildNode() threw: dispose THIS run's root so its
             // effects don't orphan, then let the error reach the boundary.
-            localDispose?.();
-            throw error;
+            (errors ??= []).push(error);
+            attempt(localDispose, errors);
+        }
+        finally
+        {
+            if (errors !== null)
+            {
+                reportTeardownErrors(errors);
+            }
         }
     });
 }

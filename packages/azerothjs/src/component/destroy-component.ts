@@ -15,8 +15,8 @@
  */
 
 import { getDestroyHooks, setDestroyHooks, hasAnyDestroyHooks } from './destroy-hooks.ts';
-import { currentErrorHandler } from '../reactivity/catch-error.ts';
-import { routeAsyncError } from '../reactivity/create-effect.ts';
+import { currentErrorHandler, routeAsyncError } from '../reactivity/catch-error.ts';
+import type { DisposeFn } from '../reactivity/types.ts';
 
 /**
  * Runs and drains every teardown hook attached to `element` and its descendants.
@@ -100,6 +100,34 @@ export function drainDestroyHooks(targets: readonly HTMLElement[], errors: unkno
             }
         }
     }
+}
+
+/** Runs one step of a teardown and keeps its failure, so the steps after it still run. @internal */
+export function attempt(step: () => void, errors: unknown[]): void
+{
+    try
+    {
+        step();
+    }
+    catch (error)
+    {
+        errors.push(error);
+    }
+}
+
+/** Ends the scope that built `node`, then its destroy hooks. Taking the node out is the caller's. @internal */
+export function releaseNode(node: ChildNode, dispose: DisposeFn, errors: unknown[]): void
+{
+    attempt(dispose, errors);
+    drainDestroyHooks(snapshotDestroyTargets(node), errors);
+}
+
+/** {@link releaseNode} as a whole teardown of its own. @internal */
+export function endNode(node: ChildNode, dispose: DisposeFn): void
+{
+    const errors: unknown[] = [];
+    releaseNode(node, dispose, errors);
+    reportTeardownErrors(errors);
 }
 
 /** Propagate the first failure to the caller and report independent failures asynchronously. @internal */

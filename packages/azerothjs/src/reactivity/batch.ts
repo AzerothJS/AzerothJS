@@ -239,6 +239,12 @@ export function isBatching(): boolean
     return batching;
 }
 
+/** Whether an effect above `scope` is still due in this flush, and can end it. @internal */
+export function ancestorDue(scope: Owner): boolean
+{
+    return ancestorWaits(scope, Infinity) !== NONE;
+}
+
 /** Queues an effect to run when the current batch flushes. @internal */
 export function queueEffect(subscriber: Subscriber): void
 {

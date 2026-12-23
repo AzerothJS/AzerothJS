@@ -6,8 +6,7 @@
  */
 
 import { createRoot } from '../reactivity/create-root.ts';
-import { currentErrorHandler } from '../reactivity/catch-error.ts';
-import { routeAsyncError } from '../reactivity/create-effect.ts';
+import { currentErrorHandler, routeAsyncError } from '../reactivity/catch-error.ts';
 import type { DisposeFn } from '../reactivity/types.ts';
 
 /**

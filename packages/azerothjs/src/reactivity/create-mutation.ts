@@ -38,8 +38,7 @@
 import type { Getter } from './types.ts';
 import { createSignal } from './create-signal.ts';
 import { batch } from './batch.ts';
-import { currentErrorHandler } from './catch-error.ts';
-import { routeAsyncError } from './create-effect.ts';
+import { currentErrorHandler, routeAsyncError } from './catch-error.ts';
 import { untrack } from './untrack.ts';
 import { assertFunction } from './validate.ts';
 import { DEV } from './dev.ts';

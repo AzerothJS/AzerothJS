@@ -25,7 +25,7 @@
  */
 
 import { HydrationCursor, HydrationMismatchError, resolveThunks } from '../reactivity/internal.ts';
-import { drainDestroyHooks, reportTeardownErrors, snapshotDestroyTargets } from './destroy-component.ts';
+import { attempt, drainDestroyHooks, reportTeardownErrors, snapshotDestroyTargets } from './destroy-component.ts';
 import type { DisposeFn } from '../reactivity/types.ts';
 import { isSlotHandle, slotDriverOf } from '../reactivity/slot-handle.ts';
 
@@ -187,13 +187,9 @@ export function clearCo(target: CoTarget, dispose?: DisposeFn | null): void
     }
 
     const errors: unknown[] = [];
-    try
+    if (dispose)
     {
-        dispose?.();
-    }
-    catch (error)
-    {
-        errors.push(error);
+        attempt(dispose, errors);
     }
     for (const { node, hooks } of outgoing)
     {
@@ -204,4 +200,21 @@ export function clearCo(target: CoTarget, dispose?: DisposeFn | null): void
         drainDestroyHooks(hooks, errors);
     }
     reportTeardownErrors(errors);
+}
+
+/**
+ * Ends the scope of a branch, then empties its range, so what a cleanup adds to the range on the way
+ * out goes too. Both run whatever throws; failures join `errors`.
+ *
+ * @param target - The co-range to empty (markers preserved).
+ * @param dispose - The outgoing branch scope, or null when nothing is shown.
+ * @param errors - Collects what the cleanups throw.
+ */
+export function endCo(target: CoTarget, dispose: DisposeFn | null, errors: unknown[]): void
+{
+    if (dispose !== null)
+    {
+        attempt(dispose, errors);
+    }
+    attempt(() => clearCo(target), errors);
 }

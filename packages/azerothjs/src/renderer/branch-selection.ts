@@ -6,8 +6,7 @@
  */
 
 import { createMemo, getOwner, onRootDispose, type DisposeFn } from '../reactivity/index.ts';
-import { currentErrorHandler } from '../reactivity/catch-error.ts';
-import { routeAsyncError } from '../reactivity/create-effect.ts';
+import { currentErrorHandler, routeAsyncError } from '../reactivity/catch-error.ts';
 import type { HydrationCursor } from '../reactivity/internal.ts';
 import { appendToCo, clearCo, type CoTarget } from '../component/index.ts';
 import { reportTeardownErrors } from '../component/destroy-component.ts';

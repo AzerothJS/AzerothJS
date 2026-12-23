@@ -27,7 +27,7 @@ import type { HydrationCursor as HydrationCursorType } from '../reactivity/inter
 import { createRoot, onRootDispose, isStringMode, isHydrating, runInMode } from '../reactivity/index.ts';
 import { refuseSlotHandle } from '../reactivity/slot-handle.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
-import { destroyComponent } from '../component/index.ts';
+import { attempt, releaseNode, reportTeardownErrors } from '../component/destroy-component.ts';
 
 /** Symbol-keyed so user code cannot stomp on the cleanup hook. */
 const PORTAL_CLEANUP = Symbol('azeroth_portal_cleanup');
@@ -79,6 +79,8 @@ function unwatchPlaceholder(placeholder: HTMLElement): void
 
 function onPortalMutations(mutations: MutationRecord[]): void
 {
+    // These records never name a placeholder again, so one portal's failure must not end the pass.
+    const errors: unknown[] = [];
     // Snapshot: a cleanup may unregister entries, including other portals, as it runs user
     // teardown.
     for (const [placeholder, cleanup] of Array.from(portalRegistry))
@@ -91,9 +93,10 @@ function onPortalMutations(mutations: MutationRecord[]): void
 
         if (mutationsRemovedNode(mutations, placeholder))
         {
-            cleanup();
+            attempt(cleanup, errors);
         }
     }
+    reportTeardownErrors(errors);
 }
 
 /**
@@ -255,13 +258,13 @@ export function Portal(props: PortalProps): HTMLElement
         cleaned = true;
 
         unwatchPlaceholder(placeholder);
-        contentDispose();
-
+        const errors: unknown[] = [];
+        releaseNode(content, contentDispose, errors);
         if (target.contains(content))
         {
-            destroyComponent(content);
-            target.removeChild(content);
+            content.remove();
         }
+        reportTeardownErrors(errors);
     }
 
     // Registered before the placeholder is returned, so a synchronous removal in the same tick

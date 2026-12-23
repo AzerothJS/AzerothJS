@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
-import { createSignal, h, hydrate, render, renderToStream, renderToString } from 'azerothjs';
+import { batch, createSignal, h, hydrate, onCleanup, render, renderToStream, renderToString } from 'azerothjs';
 import { compileComponent } from './conformance/executor.ts';
 
 const alpha = { id: 'alpha' };
@@ -17,6 +17,45 @@ function appWithBranch(tag: string, body: string, hydrate: boolean)
 
 describe.each(['render', 'hydrate'])('compiled %s', mode =>
 {
+    it('shows the login page when one batch switches a tab and signs out, though each tab leaves its room by the user it lost', () =>
+    {
+        const tab = (name: string): string => `component ${ name }(props) { props.gone(() => props.leave(props.user().id)); <p>${ name } of { props.user().name }</p> }`;
+        const App = compileComponent(`${ tab('Posts') } ${ tab('Photos') }
+            component App(props) {
+                <main><Show when={ props.user() } fallback={ <form>login</form> }>
+                    { props.tab() === 'posts' ? <Posts user={ props.user } leave={ props.leave } gone={ props.gone } /> : <Photos user={ props.user } leave={ props.leave } gone={ props.gone } /> }
+                </Show></main>
+            }`, 'App', { ssr: mode === 'hydrate' });
+        const [user, setUser] = createSignal<{ id: number; name: string } | null>({ id: 1, name: 'ann' });
+        const [at, setAt] = createSignal('posts');
+        const app = (): HTMLElement => App({ user, tab: at, gone: onCleanup, leave: () => undefined }) as HTMLElement;
+        const root = document.body.appendChild(document.createElement('div'));
+        try
+        {
+            if (mode === 'hydrate')
+            {
+                root.innerHTML = renderToString(app);
+                hydrate(app, root);
+            }
+            else
+            {
+                render(app, root);
+            }
+            expect(root.textContent?.trim()).toBe('Posts of ann');
+            batch(() =>
+            {
+                setAt('photos');
+                setUser(null);
+            });
+            expect(root.textContent?.trim()).toBe('login');
+        }
+        finally
+        {
+            render(() => h('i', {}), root);
+            root.remove();
+        }
+    });
+
     it.each(['Show', 'Match'])('%s let handler acts on the selected record after closing', tag =>
     {
         const [selected, select] = createSignal<typeof alpha | null>(alpha);

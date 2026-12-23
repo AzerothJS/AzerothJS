@@ -37,10 +37,9 @@ import {
     setCurrentCleanups
 } from './graph.ts';
 import { attachSubscriberProbe } from './create-signal.ts';
-import { routeAsyncError } from './create-effect.ts';
-import { currentOwner, registerDisposer, setCurrentOwner, drainOwner } from './create-root.ts';
+import { currentOwner, registerDisposer, setCurrentOwner, endRun } from './create-root.ts';
 import type { Owner } from './create-root.ts';
-import { currentErrorHandler, setCurrentErrorHandler, uncaughtErrorHandler } from './catch-error.ts';
+import { currentErrorHandler, setCurrentErrorHandler, uncaughtErrorHandler, undoApart } from './catch-error.ts';
 import { assertFunction } from './validate.ts';
 import { dtRegister, dtRun, dtDispose, dtEnabled } from './devtools.ts';
 
@@ -115,7 +114,8 @@ function buildMemo<T>(compute: () => T, options: SignalOptions<T> | undefined, t
     let value: T;
     let hasValue = false;
     let state = DIRTY; // never computed yet
-    let cleanups: CleanupFn[] = [];
+    // One list for the memo's life; ending a compute empties it.
+    const cleanups: CleanupFn[] = [];
 
     // A read of this memo from inside its own compute is a self-dependency. Detect it rather
     // than corrupt the tracking cursor with a re-entrant beginTrack and return a half-built
@@ -201,34 +201,7 @@ function buildMemo<T>(compute: () => T, options: SignalOptions<T> | undefined, t
             );
         }
 
-        // Teardown of the previous compute runs with no subscriber and no cleanup array, so a
-        // read inside a cleanup cannot link this memo - or whoever is ambient - to a producer it
-        // never legitimately read. The work the last compute owned is then drained, not disposed:
-        // this node has to survive for the next compute.
-        {
-            const teardownFrame = currentTrackingFrame;
-            const teardownCleanups = currentCleanups;
-            setTrackingFrame(null);
-            setCurrentCleanups(null);
-            try
-            {
-                if (cleanups.length > 0)
-                {
-                    const pending = cleanups;
-                    cleanups = [];
-                    for (const c of pending)
-                    {
-                        c();
-                    }
-                }
-                drainOwner(owner);
-            }
-            finally
-            {
-                setTrackingFrame(teardownFrame);
-                setCurrentCleanups(teardownCleanups);
-            }
-        }
+        endRun(owner, cleanups);
 
         const previousFrame = currentTrackingFrame;
         setTrackingFrame(node);
@@ -314,29 +287,7 @@ function buildMemo<T>(compute: () => T, options: SignalOptions<T> | undefined, t
     }
     catch (err)
     {
-        if (!throwOnFirstError)
-        {
-            dispose();
-            throw err;
-        }
-        // Setup never returned its getter. Give the whole failed run to its owner:
-        // drainOwner isolates throwing callbacks and drains the remaining work.
-        // Reverse the cleanup list for the owner's stack to retain registration order.
-        for (let i = cleanups.length - 1; i >= 0; i--)
-        {
-            owner.disposers.push(cleanups[i] as CleanupFn);
-        }
-        cleanups = [];
-        try
-        {
-            dispose();
-        }
-        catch (cleanupError)
-        {
-            // Construction failed first. Deliver that error to the caller and the
-            // independent cleanup failure to the handler that owned this computation.
-            queueMicrotask(() => routeAsyncError(cleanupError, node.errorHandler, options?.name, 'memo'));
-        }
+        undoApart(dispose, node.errorHandler, options?.name, 'memo');
         throw err;
     }
 
@@ -350,27 +301,14 @@ function buildMemo<T>(compute: () => T, options: SignalOptions<T> | undefined, t
             return;
         }
         node.isDisposed = true;
-
-        const teardownFrame = currentTrackingFrame;
-        const teardownCleanups = currentCleanups;
-        setTrackingFrame(null);
-        setCurrentCleanups(null);
+        owner.disposed = true;
         try
         {
-            const pending = cleanups;
-            cleanups = [];
-            for (const c of pending)
-            {
-                c();
-            }
-            owner.disposed = true;
-            drainOwner(owner);
+            endRun(owner, cleanups);
         }
         finally
         {
             owner.context = null;
-            setTrackingFrame(teardownFrame);
-            setCurrentCleanups(teardownCleanups);
             unlinkAll(node);
             dtDispose(devtoolsId);
         }

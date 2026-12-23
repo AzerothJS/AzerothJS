@@ -21,8 +21,8 @@
  */
 
 import type { Getter } from './types.ts';
+import { routeAsyncError } from './catch-error.ts';
 import { createSignal } from './create-signal.ts';
-import { routeAsyncError } from './create-effect.ts';
 import { createStore } from './create-store.ts';
 import { getStoreScope, isDefaultScope } from './store-scope.ts';
 import { getRenderMode, isStringMode } from './render-mode.ts';

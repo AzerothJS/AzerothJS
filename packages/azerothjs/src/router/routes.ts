@@ -34,7 +34,9 @@ import type { HydrationCursor as HydrationCursorType } from '../reactivity/inter
 import { createEffect, createMemo, createRoot, createSignal, getOwner, isStringMode, isHydrating, onRootDispose, runInMode, untrack } from '../reactivity/index.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode, deferHydration, runInPass, HydrationMismatchError } from '../reactivity/internal.ts';
 import { createSlotHandle, claimSlotPlacement, releaseSlotPlacement, type SlotHandle } from '../reactivity/slot-handle.ts';
-import { type CoTarget, type MountNode, createCoMarkers, appendToCo, clearCo, adoptCoRange, resolveMountNode, destroyComponent } from '../component/index.ts';
+import { type CoTarget, type MountNode, createCoMarkers, appendToCo, clearCo, adoptCoRange, resolveMountNode } from '../component/index.ts';
+import { endCo } from '../component/co-range.ts';
+import { attempt, endNode, releaseNode, reportTeardownErrors } from '../component/destroy-component.ts';
 import { playTransitionClasses } from '../renderer/transition-classes.ts';
 import { adoptStyleSheet } from '../renderer/adopt-style.ts';
 import { hydrateChild } from '../renderer/h.ts';
@@ -323,25 +325,19 @@ function driveRoutes(props: RoutesProps, router: Router, target: CoTarget, hydra
     let firstRun = hydrateFirstRun;
     let initialWindow = hydrateFirstRun;
 
-    // The chain (level 0) placement currently driven by this instance.
-    let chainDispose: DisposeFn | null = null;
-    let fallbackDispose: DisposeFn | null = null;
+    // Ends what this instance shows: the chain's level 0 placement, or the not-found or blocked UI.
+    let shownDispose: DisposeFn | null = null;
     let lastKind: DriverKind | typeof NEVER = NEVER;
 
-    const teardown = (): void =>
+    const teardown = (errors: unknown[]): void =>
     {
         // A <Routes> disposed during the lazy hydration hold must not leave the pass's
         // pending count elevated; release is idempotent.
         deferred?.release();
         deferred = null;
-        chainDispose?.();
-        chainDispose = null;
-        if (fallbackDispose !== null)
-        {
-            fallbackDispose();
-            fallbackDispose = null;
-        }
-        clearCo(target);
+        const outgoing = shownDispose;
+        shownDispose = null;
+        endCo(target, outgoing, errors);
     };
 
     /** Mounts the chain from level 0 into the routes range. */
@@ -349,7 +345,7 @@ function driveRoutes(props: RoutesProps, router: Router, target: CoTarget, hydra
     {
         createRoot((dispose) =>
         {
-            chainDispose = dispose;
+            shownDispose = dispose;
             mountSegmentSlot(shared, 0, target, null, present);
         });
     };
@@ -364,7 +360,7 @@ function driveRoutes(props: RoutesProps, router: Router, target: CoTarget, hydra
         }
         createRoot((dispose) =>
         {
-            fallbackDispose = dispose;
+            shownDispose = dispose;
             const scope = placementFor(router, untrack(presented), -1, shared);
             const built = withRouteFrame(scope.frame, () => resolveMountNode(untrack(settled))) ?? null;
             appendToCo(target, built);
@@ -377,7 +373,12 @@ function driveRoutes(props: RoutesProps, router: Router, target: CoTarget, hydra
         });
     };
 
-    onRootDispose(teardown);
+    onRootDispose(() =>
+    {
+        const errors: unknown[] = [];
+        teardown(errors);
+        reportTeardownErrors(errors);
+    });
     createEffect(() =>
     {
         const k = kind();
@@ -418,7 +419,7 @@ function driveRoutes(props: RoutesProps, router: Router, target: CoTarget, hydra
                         {
                             createRoot((dispose) =>
                             {
-                                chainDispose = dispose;
+                                shownDispose = dispose;
                                 adoptSegmentSlot(shared, selection, 0, target, null, cursor);
                             });
                         }
@@ -436,7 +437,7 @@ function driveRoutes(props: RoutesProps, router: Router, target: CoTarget, hydra
                             {
                                 openRoot((dispose) =>
                                 {
-                                    fallbackDispose = dispose;
+                                    shownDispose = dispose;
                                     const scope = placementFor(router, untrack(presented), -1, shared);
                                     withRouteFrame(scope.frame, () => hydrateChild(untrack(settled), cursor));
                                 });
@@ -496,20 +497,30 @@ function driveRoutes(props: RoutesProps, router: Router, target: CoTarget, hydra
         lastKind = k;
         runInMode('dom', () =>
         {
-            teardown();
+            // The kind already counts as shown, so nothing comes back to finish this swap: a
+            // cleanup that throws has to wait until the arriving UI is there.
+            const errors: unknown[] = [];
+            teardown(errors);
+            if (owner?.disposed)
+            {
+                // That cleanup closed the page these routes are on.
+                reportTeardownErrors(errors);
+                return;
+            }
             // Driver-level (fallback <-> chain) swaps present as real navigations: segment
             // 0 / the fallback content receives focus. The PENDING ->
             // first-commit fill does NOT, hence the fromKind gates. These swaps
             // are INSTANT by design - the transition prop animates chain-internal swaps.
             if (k === 'chain')
             {
-                mountChain(shared.mounted && rendersSettledUi(fromKind));
+                attempt(() => mountChain(shared.mounted && rendersSettledUi(fromKind)), errors);
             }
             else if (rendersSettledUi(k))
             {
-                mountFallback(shared.mounted && fromKind === 'chain');
+                attempt(() => mountFallback(shared.mounted && fromKind === 'chain'), errors);
             }
             // 'pending' renders nothing - the cold-start hold (never the fallback).
+            reportTeardownErrors(errors);
         });
         shared.mounted = true;
     });
@@ -668,6 +679,7 @@ function mountSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
 function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget, handle: SlotHandle | null, adoptedMatch: RouteMatch | null, adoptedDispose: DisposeFn | null, parent?: SegmentPlacement, branch?: SegmentPlacement, presentFirstBuild = false): void
 {
     const { router, props } = shared;
+    const owner = getOwner();
 
     // --- identity ---------------------------------------------------------------------
     // Frozen to the adopted identity while this instance is adopting; otherwise derived
@@ -765,19 +777,19 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
         }
     }
 
-    const flushLeaving = (): void =>
+    const flushLeaving = (errors: unknown[]): void =>
     {
         for (const [el, entry] of [...leaving])
         {
             entry.cancel();
             leaving.delete(el);
-            el.parentNode?.removeChild(el);
-            destroyComponent(el);
-            entry.dispose();
+            el.remove();
+            releaseNode(el, entry.dispose, errors);
         }
     };
 
-    const transitionName = (): string | null =>
+    /** The name this swap plays, or null for an instant one, which a transition function that throws gets too. */
+    const transitionName = (errors: unknown[]): string | null =>
     {
         const transition = props.transition;
         if (transition === undefined)
@@ -789,31 +801,36 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
             return transition;
         }
         const l = router.location();
-        return transition({ from: shared.previousMatch, to: shared.currentMatch, navigation: l.navigationKind, delta: l.delta, key: l.key });
+        try
+        {
+            return transition({ from: shared.previousMatch, to: shared.currentMatch, navigation: l.navigationKind, delta: l.delta, key: l.key });
+        }
+        catch (error)
+        {
+            errors.push(error);
+            return null;
+        }
     };
 
-    const teardownBranch = (): void =>
+    const teardownBranch = (errors: unknown[]): void =>
     {
         // The armed ENTER play dies with the branch (on demotion OR
         // teardown) - a detached element must not keep a live transitionend wait or
         // fallback timer mutating its classes after destroyComponent.
         enterCancel?.();
         enterCancel = null;
-        if (branchDispose)
+        const outgoing = branchDispose;
+        const el = currentEl;
+        branchDispose = null;
+        currentEl = null;
+        if (el === null || outgoing === null)
         {
-            branchDispose();
-            branchDispose = null;
-        }
-        if (currentEl !== null)
-        {
-            currentEl.parentNode?.removeChild(currentEl);
-            // Destroy hooks run for single-element rebuilt branches too (release-noted;
-            // the old fast path skipped destroyComponent).
-            destroyComponent(currentEl);
-            currentEl = null;
+            endCo(target, outgoing, errors);
             return;
         }
-        clearCo(target);
+        // A single element goes from wherever the page has put it.
+        releaseNode(el, outgoing, errors);
+        el.remove();
     };
 
     const buildInto = (animatedName: string | null, moveFocus: boolean): void =>
@@ -848,7 +865,7 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
     };
 
     // --- the slot effect ---------------------------------------------------------------
-    createEffect(() =>
+    const stop = createEffect(() =>
     {
         const id = identity();
 
@@ -862,13 +879,16 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
 
         runInMode('dom', () =>
         {
+            // The slot already counts the new page as rendered, so nothing comes back to
+            // finish this swap: a cleanup that throws has to wait until the page is there.
+            const errors: unknown[] = [];
             // A navigation arriving mid-animation finishes this slot's exits NOW.
-            flushLeaving();
+            flushLeaving(errors);
 
             // This RE-RUN is by construction the outermost rebuilt segment for the
             // navigation (ancestors did not re-run; deeper slots are recreated fresh
             // inside this build), so presentation happens here.
-            const name = !isFirstBuild && shared.mounted ? untrack(transitionName) : null;
+            const name = !isFirstBuild && shared.mounted ? untrack(() => transitionName(errors)) : null;
             const animated = name !== null && currentEl !== null;
             // presentFirstBuild: the Routes-level chain mount of a fallback -> chain
             // swap - a real navigation whose FIRST slot build is the arriving screen.
@@ -894,19 +914,25 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
                 entry.cancel = playTransitionClasses(el, name, 'leave', props.transitionDuration, () =>
                 {
                     leaving.delete(el);
-                    el.parentNode?.removeChild(el);
-                    destroyComponent(el);
-                    entry.dispose();
+                    el.remove();
+                    endNode(el, entry.dispose);
                 });
             }
             else
             {
-                teardownBranch();
+                teardownBranch(errors);
+            }
+
+            if (owner?.disposed)
+            {
+                // The outgoing page's cleanup closed the page these routes are on.
+                reportTeardownErrors(errors);
+                return;
             }
 
             if (id !== null)
             {
-                buildInto(animated ? name : null, moveFocus);
+                attempt(() => buildInto(animated ? name : null, moveFocus), errors);
             }
             else if (parent !== undefined)
             {
@@ -916,6 +942,7 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
                     parent.record(selection);
                 }
             }
+            reportTeardownErrors(errors);
         });
     });
 
@@ -924,9 +951,12 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
     // its range, removes its markers when it owns them, and re-arms the handle.
     onRootDispose(() =>
     {
+        const errors: unknown[] = [];
+        // The effect goes first: a page's cleanup can navigate, which would build the next page here.
+        attempt(stop, errors);
         branch?.retire();
-        flushLeaving();
-        teardownBranch();
+        flushLeaving(errors);
+        teardownBranch(errors);
         if (handle !== null)
         {
             const start = target.start;
@@ -935,6 +965,7 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
             end.parentNode?.removeChild(end);
             releaseSlotPlacement(handle);
         }
+        reportTeardownErrors(errors);
     });
 }
 

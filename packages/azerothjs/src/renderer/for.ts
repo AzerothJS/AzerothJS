@@ -27,11 +27,12 @@ import { withHydrationRoots } from './adopt-roots.ts';
 import { createHydrationEffect } from '../reactivity/create-effect.ts';
 import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
-import { createRoot, createSignal, onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
+import { createRoot, createSignal, getOwner, onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
 import { DEV } from '../reactivity/dev.ts';
 import { describeArg } from '../reactivity/validate.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
-import { destroyComponent, type CoTarget, type MountNode, createCoMarkers, adoptCoRange } from '../component/index.ts';
+import { type CoTarget, type MountNode, createCoMarkers, adoptCoRange } from '../component/index.ts';
+import { attempt, releaseNode, reportTeardownErrors } from '../component/destroy-component.ts';
 import { hydrateChild, resolveReactive, isEmptyText } from './h.ts';
 
 /**
@@ -285,8 +286,16 @@ function driveFor<T>(props: ForProps<T>, renderItem: ForProps<T>['children'], ta
     // per-occurrence logging would flood the console.
     let warnedDuplicateKey = false;
 
-    createHydrationEffect(hydrateFirstRun, () =>
+    const owner = getOwner();
+
+    // Once the list is going away, a row's cleanup that writes it builds no row again.
+    let closing = false;
+    const stop = createHydrationEffect(hydrateFirstRun, () =>
     {
+        if (closing)
+        {
+            return;
+        }
         const items = asItemArray<T>(resolveReactive(props.each));
 
         // Only `each` drives the reconcile - everything below (key fns,
@@ -336,15 +345,8 @@ function driveFor<T>(props: ForProps<T>, renderItem: ForProps<T>['children'], ta
             keyMap = adoptedMap;
             return;
         }
-        // Dispose roots orphaned by duplicate keys in the PREVIOUS run.
-        // Their elements are not in this run's newOrder, so the reconcile
-        // passes below sweep them out of the DOM.
-        for (const orphan of orphans)
-        {
-            orphan.dispose();
-            destroyComponent(orphan.el);
-        }
-        orphans = [];
+        // Rows orphaned by duplicate keys in the PREVIOUS run leave in this one.
+        const orphaned = orphans.length;
 
         const newMap = new Map<string | number, KeyEntry<T>>();
         const newOrder: HTMLElement[] = new Array<HTMLElement>(items.length);
@@ -408,24 +410,52 @@ function driveFor<T>(props: ForProps<T>, renderItem: ForProps<T>['children'], ta
             }
         }
 
-        // Pass 2: dispose entries for keys that left the list and
-        // run any component destroy hooks on their elements.
-        for (const entry of keyMap.values())
+        // Pass 2: end the rows that left, while their elements are still in
+        // the DOM. Application cleanups run here and can throw, which has to
+        // wait: half an update would leave the page and the map disagreeing.
+        const errors: unknown[] = [];
+        if (orphaned > 0)
         {
-            entry.dispose();
-            destroyComponent(entry.el);
-            // Element is still in the DOM; pass 3 will remove it.
+            endRows(orphans.splice(0, orphaned), errors);
         }
-
-        // Pass 3: reconcile children to match newOrder with the minimum
-        // number of moves. Nodes on the longest increasing subsequence of
-        // surviving positions stay put; everything else is inserted before
-        // its right neighbor. A swap of two distant rows is 2 DOM moves,
-        // not O(n) - and nothing here indexes the live childNodes NodeList,
-        // which is O(n) per access in some DOM implementations.
-        reconcileChildren(target, newOrder);
-
+        endRows(keyMap.values(), errors);
         keyMap = newMap;
+
+        if (owner?.disposed)
+        {
+            // A row disposed the list while it was being updated. Nothing
+            // else ends the rows this update kept or built.
+            endAll(errors);
+        }
+        else
+        {
+            // Pass 3: reconcile children to match newOrder with the minimum
+            // number of moves. Nodes on the longest increasing subsequence of
+            // surviving positions stay put; everything else is inserted before
+            // its right neighbor. A swap of two distant rows is 2 DOM moves,
+            // not O(n) - and nothing here indexes the live childNodes NodeList,
+            // which is O(n) per access in some DOM implementations.
+            attempt(() => reconcileChildren(target, newOrder), errors);
+        }
+        reportTeardownErrors(errors);
+    }
+
+    function endRows(rows: Iterable<KeyEntry<T>>, errors: unknown[]): void
+    {
+        for (const row of rows)
+        {
+            releaseNode(row.el, row.dispose, errors);
+        }
+    }
+
+    function endAll(errors: unknown[]): void
+    {
+        const rows = keyMap;
+        const displaced = orphans;
+        keyMap = new Map();
+        orphans = [];
+        endRows(rows.values(), errors);
+        endRows(displaced, errors);
     }
 
     // When the surrounding root unmounts, tear down every per-item
@@ -435,19 +465,11 @@ function driveFor<T>(props: ForProps<T>, renderItem: ForProps<T>['children'], ta
     // teardown, which is what we need.
     onRootDispose(() =>
     {
-        for (const entry of keyMap.values())
-        {
-            entry.dispose();
-            destroyComponent(entry.el);
-        }
-        keyMap.clear();
-
-        for (const orphan of orphans)
-        {
-            orphan.dispose();
-            destroyComponent(orphan.el);
-        }
-        orphans = [];
+        const errors: unknown[] = [];
+        closing = true;
+        endAll(errors);
+        attempt(stop, errors);
+        reportTeardownErrors(errors);
     });
 }
 

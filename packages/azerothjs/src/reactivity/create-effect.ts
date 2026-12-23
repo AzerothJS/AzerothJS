@@ -31,13 +31,13 @@ import {
     unlinkAll,
     depsChanged
 } from './graph.ts';
-import { isBatching, queueEffect } from './batch.ts';
+import { ancestorDue, isBatching, queueEffect } from './batch.ts';
 import { isHydrating, isStringMode } from './render-mode.ts';
 import { HydrationMismatchError } from './hydration.ts';
-import { currentOwner, registerDisposer, setCurrentOwner, drainOwner } from './create-root.ts';
+import { currentOwner, registerDisposer, setCurrentOwner, endRun } from './create-root.ts';
 import type { Owner } from './create-root.ts';
 import { DEV } from './dev.ts';
-import { currentErrorHandler, setCurrentErrorHandler, uncaughtErrorHandler, type UncaughtErrorContext } from './catch-error.ts';
+import { currentErrorHandler, routeAsyncError, setCurrentErrorHandler, uncaughtErrorHandler, undoApart } from './catch-error.ts';
 import { assertFunction } from './validate.ts';
 import { dtRegister, dtRun, dtDispose, dtEnabled } from './devtools.ts';
 
@@ -47,42 +47,6 @@ import { dtRegister, dtRun, dtDispose, dtEnabled } from './devtools.ts';
  * this bound only trips on a genuine cycle.
  */
 const MAX_SELF_RERUNS = 1000;
-
-/**
- * Routes an error that escaped through an async seam - a rejected effect-body promise, a
- * throwing subscriber during a resource or stream settle - down the same ladder a
- * synchronous effect error takes: the handler captured at construction, then the global
- * uncaught handler, then a rethrow.
- *
- * The rethrow is deferred to a microtask so it surfaces as a genuine uncaught error the
- * host reports at top level, rather than an unhandled rejection nothing downstream can
- * observe - which on Node terminates the process from inside a promise reaction the
- * application never sees.
- *
- * @internal Shared by createEffect, createResource and createStream.
- */
-export function routeAsyncError(
-    error: unknown,
-    handler: ((error: unknown) => void) | null,
-    name: string | undefined,
-    source: UncaughtErrorContext['source'] = 'effect'
-): void
-{
-    if (handler)
-    {
-        handler(error);
-        return;
-    }
-    if (uncaughtErrorHandler)
-    {
-        uncaughtErrorHandler(error, { source, name });
-        return;
-    }
-    queueMicrotask(() =>
-    {
-        throw error;
-    });
-}
 
 /** Structural thenable check, the same duck-typing `await` itself applies. */
 function isThenable(value: unknown): value is PromiseLike<unknown>
@@ -148,7 +112,7 @@ function isThenable(value: unknown): value is PromiseLike<unknown>
  */
 export function createEffect(fn: EffectFn, options?: EffectOptions): DisposeFn
 {
-    return buildEffect(fn, options, false);
+    return buildEffect(fn, options, false, false);
 }
 
 /**
@@ -158,17 +122,31 @@ export function createEffect(fn: EffectFn, options?: EffectOptions): DisposeFn
  */
 export function createHydrationEffect(hasCursor: boolean, fn: EffectFn): DisposeFn
 {
-    return buildEffect(fn, undefined, hasCursor && isHydrating());
+    return buildEffect(fn, undefined, hasCursor && isHydrating(), false);
 }
 
-function buildEffect(fn: EffectFn, options: EffectOptions | undefined, adoptNow: boolean): DisposeFn
+/**
+ * Keeps one place on the page showing its current value. When a cleanup of the last value throws,
+ * the next one still replaces it, and the error reaches the writer after that.
+ * @internal
+ */
+export function createContentEffect(hasCursor: boolean, fn: EffectFn): DisposeFn
+{
+    return buildEffect(fn, undefined, hasCursor && isHydrating(), true);
+}
+
+function buildEffect(fn: EffectFn, options: EffectOptions | undefined, adoptNow: boolean, alwaysRuns: boolean): DisposeFn
 {
     assertFunction(fn, 'createEffect', 'Pass the effect body as a function: createEffect(() => { ... }).');
 
-    let cleanups: CleanupFn[] = [];
+    // One list for the effect's life; ending a run empties it.
+    const cleanups: CleanupFn[] = [];
 
     // False only for the initial (unconditional) run; later runs validate versions first.
     let hasRun = false;
+
+    // False while createEffect is on the stack. An error thrown there disposes the effect.
+    let created = false;
 
     // A re-trigger arriving WHILE the body is on the stack must not re-enter synchronously,
     // which would corrupt this run's tracking cursor. Record it and re-run after the body
@@ -285,35 +263,41 @@ function buildEffect(fn: EffectFn, options: EffectOptions | undefined, adoptNow:
 
     function runOnce(): void
     {
-        // Teardown of the PREVIOUS run happens in a neutral scope: no subscriber, no cleanup
-        // array. A signal read inside a cleanup body would otherwise link to whichever
-        // computation happened to be ambient - and a re-run triggered from inside another
-        // computation's tracked run (which is exactly what error-boundary.ts does when it tears a
-        // branch down) made that a foreign subscriber. The graph then woke computations that never
-        // read the signal at all. Cleanups tear down; they must not subscribe.
-        const teardownFrame = currentTrackingFrame;
-        const teardownCleanups = currentCleanups;
-        setTrackingFrame(null);
-        setCurrentCleanups(null);
+        let failure: { error: unknown } | null = null;
+        const live = !subscriber.isDisposed;
         try
         {
-            if (cleanups.length > 0)
-            {
-                const pending = cleanups;
-                cleanups = [];
-                for (const c of pending)
-                {
-                    c();
-                }
-            }
-            // Then the work this effect's last run OWNED - nested computations, onMount handles,
-            // resources. Drained, not disposed: the node stays alive for the next run.
-            drainOwner(owner);
+            endRun(owner, cleanups);
         }
-        finally
+        catch (error)
         {
-            setTrackingFrame(teardownFrame);
-            setCurrentCleanups(teardownCleanups);
+            if (!alwaysRuns || subscriber.isDisposed)
+            {
+                throw error;
+            }
+            if (ancestorDue(owner))
+            {
+                // What runs next above can close this place, where the next value has no use and the error is dropped.
+                // Where it does not, the round after this one shows the value.
+                queueEffect(subscriber);
+                throw error;
+            }
+            if (created)
+            {
+                failure = { error };
+            }
+            else
+            {
+                // A second round of the first run, as when a boundary's child fails at once. No
+                // write is waiting for it, and throwing would take down what this run shows.
+                queueMicrotask(() => routeAsyncError(error, subscriber.errorHandler, subscriber.name));
+            }
+        }
+        // A cleanup can close the page this effect is on, and the effect with it. One that was
+        // disposed while its sources were checked still runs, to deliver what a source threw.
+        if (live && subscriber.isDisposed)
+        {
+            return;
         }
 
         // While fn runs, getters link this subscriber to their producer and onCleanup() pushes
@@ -364,17 +348,32 @@ function buildEffect(fn: EffectFn, options: EffectOptions | undefined, adoptNow:
             {
                 throw err;
             }
-            if (subscriber.errorHandler)
+            try
             {
-                subscriber.errorHandler(err);
+                if (subscriber.errorHandler)
+                {
+                    subscriber.errorHandler(err);
+                }
+                else if (uncaughtErrorHandler)
+                {
+                    uncaughtErrorHandler(err, { source: 'effect', name: subscriber.name });
+                }
+                else
+                {
+                    throw err;
+                }
             }
-            else if (uncaughtErrorHandler)
+            catch (unhandled)
             {
-                uncaughtErrorHandler(err, { source: 'effect', name: subscriber.name });
-            }
-            else
-            {
-                throw err;
+                if (failure === null)
+                {
+                    throw unhandled;
+                }
+                // The write throws once, and the cleanup failed first. The handlers have had this one.
+                queueMicrotask(() =>
+                {
+                    throw unhandled;
+                });
             }
         }
         finally
@@ -390,6 +389,10 @@ function buildEffect(fn: EffectFn, options: EffectOptions | undefined, adoptNow:
             {
                 dtRun(devtoolsId);
             }
+        }
+        if (failure !== null)
+        {
+            throw failure.error;
         }
     }
 
@@ -420,10 +423,11 @@ function buildEffect(fn: EffectFn, options: EffectOptions | undefined, adoptNow:
     }
     catch (err)
     {
-        dispose();
+        undoApart(dispose, subscriber.errorHandler, subscriber.name, 'effect');
         throw err;
     }
 
+    created = true;
     registerDisposer(dispose);
 
     // Idempotent. The unlink is what stops a disposed effect from lingering in subscriber lists.
@@ -434,36 +438,20 @@ function buildEffect(fn: EffectFn, options: EffectOptions | undefined, adoptNow:
             return;
         }
 
+        // The effect is going away for good, so its scope retires with it: `disposed` is set and the
+        // context payload freed, which endRun deliberately does not do.
         subscriber.isDisposed = true;
-
-        // Same neutral scope as the re-run teardown, and for the same reason: disposal is often
-        // driven from inside another computation's tracked run.
-        const teardownFrame = currentTrackingFrame;
-        const teardownCleanups = currentCleanups;
-        setTrackingFrame(null);
-        setCurrentCleanups(null);
+        owner.disposed = true;
         try
         {
-            const pending = cleanups;
-            cleanups = [];
-            for (const c of pending)
-            {
-                c();
-            }
-            // The effect is going away for good, so its scope retires with it: `disposed` is set
-            // and the context payload freed, which drainOwner deliberately does not do.
-            owner.disposed = true;
-            drainOwner(owner);
-            owner.context = null;
+            endRun(owner, cleanups);
         }
         finally
         {
-            setTrackingFrame(teardownFrame);
-            setCurrentCleanups(teardownCleanups);
+            owner.context = null;
+            unlinkAll(subscriber);
+            dtDispose(devtoolsId);
         }
-
-        unlinkAll(subscriber);
-        dtDispose(devtoolsId);
     }
 
     return dispose;
