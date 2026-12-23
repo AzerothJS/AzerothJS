@@ -33,6 +33,7 @@ single mode-aware artifact through one intermediate representation, so the same 
 DOM on the client, serializes HTML on the server, and adopts that HTML on hydration.
 
 ```azeroth
+// counter.azeroth
 export default component Counter(props: { start?: number })
 {
     state count = props.start ?? 0;

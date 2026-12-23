@@ -24,7 +24,9 @@ In a `.azeroth` component the idiomatic way to use this package is the **`form` 
 lowers to `createForm` and pairs with `bind:value` / `bind:checked` for two-way input binding:
 
 ```azeroth
+// sign-in.azeroth
 import { required, email, minLength, combine } from 'azerothjs';
+import { signIn } from './session';
 
 export default component SignIn
 {
@@ -114,18 +116,27 @@ one `createForm` per row with per-row disposal, plus `append` / `remove` / `move
 `values()` / `isValid()` / `error()`. In `.azeroth` it is the `form NAME[]` keyword:
 
 ```azeroth
-form items[] = { description: '', qty: 1 } with {
-    validate: { description: required(), qty: min(1) },
-    validateArray: (rows) => rows.length === 0 ? 'Add at least one item' : null
-};
+// invoice.azeroth
+import { min, required } from 'azerothjs';
 
-<For each={ items.rows() } key={ (item) => item.key } let={ item } index={ i }>
-    <fieldset>
-        <input bind:value={ item.description } />
-        <input type="number" bind:value={ item.qty } />
-        <button type="button" onClick={ () => items.remove(i) }>Remove</button>
-    </fieldset>
-</For>
+export default component Invoice
+{
+    form items[] = { description: '', qty: 1 } with {
+        validate: { description: required(), qty: min(1) },
+        validateArray: (rows) => rows.length === 0 ? 'Add at least one item' : null
+    };
+
+    <form>
+        <For each={ items.rows() } key={ (item) => item.key } let={ item } index={ i }>
+            <fieldset>
+                <input bind:value={ item.description } />
+                <input type="number" bind:value={ item.qty } />
+                <button type="button" onClick={ () => items.remove(i) }>Remove</button>
+            </fieldset>
+        </For>
+        <button type="button" onClick={ () => items.append() }>Add item</button>
+    </form>
+}
 ```
 
 `with { initial: [...] }` seeds starting rows; the `= { ... }` shape is the blank a new row gets.

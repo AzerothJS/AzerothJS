@@ -67,7 +67,7 @@ export const routes: Route[] = [
 A layout places its nested content with `<Outlet>`:
 
 ```azeroth
-// users-layout.azeroth
+// pages/users-layout.azeroth
 import { Outlet, type MountNode } from 'azerothjs';
 
 export default component UsersLayout(props: { children?: MountNode })
@@ -100,7 +100,7 @@ export const userRoute = defineRoute('/users/:id', {
 ```
 
 ```azeroth
-// user-profile.azeroth
+// pages/user-profile.azeroth
 import { useLoader, useSearch, useNavigate } from 'azerothjs';
 import { userRoute } from '../routes';
 
@@ -321,11 +321,11 @@ import { Form, useActionResult, useLoader } from 'azerothjs';
 export default component TodoPage()
 {
     const todos = useLoader();
-    const refusal = useActionResult();
+    const refusal = useActionResult<{ fields: { text: string } }>();
 
     <Form>
         <input name="text" />
-        <p class="error">{ refusal()?.fields?.text }</p>
+        <p class="error">{ refusal()?.fields.text }</p>
         <button type="submit">Add</button>
     </Form>
 }

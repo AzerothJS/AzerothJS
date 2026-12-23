@@ -27,9 +27,10 @@ import { ErrorBoundary } from 'azerothjs';
 ```
 
 ```azeroth
-import { ErrorBoundary } from 'azerothjs';
+// app.azeroth
+import RiskyThing from './risky-thing.azeroth';
 
-component App
+export default component App
 {
     <ErrorBoundary fallback={ (err, reset) => <button onClick={ reset }>Retry - { String(err) }</button> }>
         <RiskyThing />
@@ -56,9 +57,15 @@ a layout's children or inside an `ErrorBoundary` keeps its draft when the name c
 To start a fresh editor, remove and reinsert its branch, or change the identity in a keyed row:
 
 ```azeroth
-<For each={ [revision] } key={ version => version }>
-    <div><Editor name={ name } /></div>
-</For>
+// editor-page.azeroth
+import Editor from './editor.azeroth';
+
+export default component EditorPage(props: { name: string; revision: number })
+{
+    <For each={ [props.revision] } key={ (version) => version }>
+        <div><Editor name={ props.name } /></div>
+    </For>
+}
 ```
 
 `ErrorBoundary` catches a throw during child construction or in a later owned effect or memo.
@@ -82,7 +89,10 @@ badges. Both can run effects and start requests even though only one appears on 
 Use the value supplied by `Show` to test and display a slot in one evaluation:
 
 ```azeroth
-component Frame(props: { badge?: Child })
+// frame.azeroth
+import type { Child } from 'azerothjs';
+
+export default component Frame(props: { badge?: Child })
 {
     <section>
         <Show when={ props.badge } let={ badge }>{ badge }</Show>

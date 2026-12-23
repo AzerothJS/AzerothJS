@@ -25,6 +25,7 @@ Author `.azeroth` single-file components (compiled by `@azerothjs/compiler`) wit
 third-party runtime dependencies. ESM-only, Node >= 22.
 
 ```azeroth
+// counter.azeroth
 export default component Counter(props: { start?: number })
 {
     state count = props.start ?? 0;
@@ -177,10 +178,6 @@ for named props, children builders and deliberate reuse.
     <p>Welcome, { user.name }</p>
 </Show>
 
-<For each={ items() } key={ (item) => item.id } let={ item } index={ i }>
-    <li>{ i + 1 }. { item.label }</li>
-</For>
-
 <Switch fallback={ <NotFound /> }>
     <Match when={ tab() === 'home' }><Home /></Match>
     <Match when={ tab() === 'about' }><About /></Match>
@@ -189,6 +186,23 @@ for named props, children builders and deliberate reuse.
 <ErrorBoundary fallback={ (error, reset) => <button onClick={ reset }>Retry ({ String(error) })</button> }>
     <Profile />
 </ErrorBoundary>
+```
+
+`For` renders a row for each item. `key` says which item a row belongs to, so a reordered list moves its
+rows and keeps their state, and `let` and `index` name the item and its position for the row:
+
+```azeroth
+// todo-list.azeroth
+interface Todo { id: number; label: string }
+
+export default component TodoList(props: { todos: Todo[] })
+{
+    <ul>
+        <For each={ props.todos } key={ (todo) => todo.id } let={ todo } index={ i }>
+            <li>{ i + 1 }. { todo.label }</li>
+        </For>
+    </ul>
+}
 ```
 
 `Dynamic` renders a component chosen at runtime, `Suspense` shows a fallback while the resources in

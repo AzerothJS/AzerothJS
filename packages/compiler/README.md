@@ -118,7 +118,8 @@ A component is a `component` block. Declare reactive state with `state`, derived
 resolved at compile time with a tiny runtime.
 
 ```azeroth
-component Greeting(props: { name: string })
+// greeting.azeroth
+export default component Greeting(props: { name: string })
 {
     <p>Hello { props.name }</p>
 }
@@ -264,6 +265,7 @@ indistinguishable from the `save()` mistake and is therefore rejected - bind it 
 A file's CSS can live in the file. `style { ... }` is a module-level section holding plain CSS:
 
 ```azeroth
+// card.azeroth
 style
 {
     .card { padding: 1rem; border-radius: .5rem; }

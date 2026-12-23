@@ -1,99 +1,151 @@
 // @vitest-environment node
 //
-// The `.azeroth` examples printed in the shipped documentation, run through the same compile and
-// per-module type-check (typeCheckModuleTS) the examples/ directory gets, without its azeroth-tsc
-// project pass: some snippets import modules the docs leave out. A guide's example is the first code a
-// reader writes, and one that does not compile costs them a debugging session before they
-// have written anything of their own - which is how the nested-layout example in the router
-// guide came to be reported: `props: { children?: unknown }` yields TS2322 at `<Outlet>`.
+// The `.azeroth` examples printed in the shipped documentation. A guide's example is the first code a reader writes: each
+// compiles, the build's check finds nothing in it, and azeroth-tsc finds nothing in all of them as one project.
 //
-// Only COMPLETE modules are checked, marked by the convention the docs already follow: a
-// leading `// name.azeroth` comment plus a `component` declaration. Fragments (`children:
-// [ ... ]`) are prose, not code, and cannot compile. The count is asserted, so a change to
-// that convention fails here instead of silently checking nothing.
-import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+// A complete module starts with the name of its file in a comment, such as `// counter.azeroth`, and holds a component. Any
+// other block is a fragment of one, which cannot compile. The complete ones are listed here, so one that loses its name
+// fails instead of going unchecked.
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+
 import { generateModule } from '../src/codegen.ts';
 import { typeCheckModuleTS } from '../src/typecheck-ts.ts';
+import { runTsc } from '../src/check/tsc.ts';
 
-const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-
-function markdownIn(dir: string, out: string[] = []): string[]
-{
-    for (const entry of readdirSync(dir))
-    {
-        if (entry === 'node_modules' || entry === 'dist')
-        {
-            continue;
-        }
-        const full = path.join(dir, entry);
-        if (statSync(full).isDirectory())
-        {
-            markdownIn(full, out);
-        }
-        else if (entry.endsWith('.md'))
-        {
-            out.push(full);
-        }
-    }
-    return out;
-}
+const repository = fileURLToPath(new URL('../../../', import.meta.url));
 
 interface DocExample
 {
-    /** Where it lives, as the failure message a reader can act on. */
-    where: string;
-
-    /**
-     * A path in the DOCUMENT'S OWN directory. Load-bearing: with a virtual path nothing
-     * above it resolves, `azerothjs` types are absent, and every cross-module error the
-     * check exists for silently disappears.
-     */
-    fileName: string;
+    /** The document, from the repository. */
+    document: string;
+    /** The file the example says it is. */
+    name: string;
     source: string;
 }
 
-function docExamples(): DocExample[]
+const LISTED = [
+    'README.md counter.azeroth',
+    'packages/azerothjs/README.md counter.azeroth',
+    'packages/azerothjs/README.md todo-list.azeroth',
+    'packages/azerothjs/docs/component.md app.azeroth',
+    'packages/azerothjs/docs/component.md editor-page.azeroth',
+    'packages/azerothjs/docs/component.md frame.azeroth',
+    'packages/azerothjs/docs/form.md sign-in.azeroth',
+    'packages/azerothjs/docs/form.md invoice.azeroth',
+    'packages/azerothjs/docs/head.md ProfilePage.azeroth',
+    'packages/azerothjs/docs/head.md Deferred.azeroth',
+    'packages/azerothjs/docs/router.md app.azeroth',
+    'packages/azerothjs/docs/router.md pages/users-layout.azeroth',
+    'packages/azerothjs/docs/router.md pages/user-profile.azeroth',
+    'packages/azerothjs/docs/router.md todo-page.azeroth',
+    'packages/compiler/README.md greeting.azeroth',
+    'packages/compiler/README.md card.azeroth'
+];
+
+/** The modules the examples of a document import and its text describes, as it describes them. */
+const BESIDE: Record<string, string> = {
+    'packages/azerothjs/docs/component.md editor.azeroth': 'export default component Editor(props: { name: string })\n{\n    <input value={ props.name } />\n}\n',
+    'packages/azerothjs/docs/component.md risky-thing.azeroth': 'export default component RiskyThing\n{\n    <p>fine</p>\n}\n',
+    'packages/azerothjs/docs/form.md session.ts': 'export const signIn = async (_values: { email: string; password: string }): Promise<void> => undefined;\n',
+    'packages/azerothjs/docs/router.md routes.ts': `import { defineRoute, type Route } from 'azerothjs';
+import { enumOf, number, object } from '@azerothjs/schema';
+
+export const routes: Route[] = [];
+export const userRoute = defineRoute('/users/:id', {
+    lazy: () => import('./pages/user-profile.azeroth'),
+    loader: async ({ params }): Promise<{ id: string; name: string }> => ({ id: params.id, name: 'Ada' }),
+    search: object({ tab: enumOf(['posts', 'bio']).optional(), page: number({ coerce: true }).optional() })
+});
+`
+};
+
+/** The documents a package ships, and the repository's own. */
+const documents = ['README.md', ...readdirSync(path.join(repository, 'packages')).flatMap((name) => ['', 'docs'].flatMap((folder) =>
 {
-    const found: DocExample[] = [];
-    for (const file of markdownIn(repoRoot))
+    const from = path.posix.join('packages', name, folder);
+    try
     {
-        const text = readFileSync(file, 'utf8');
-        for (const block of text.matchAll(/```azeroth\r?\n([\s\S]*?)```/g))
-        {
-            const source = block[1] ?? '';
-            const named = /^\/\/\s*(\S+\.azeroth)/m.exec(source);
-            if (named === null || !/\bcomponent\s+\w+/.test(source))
-            {
-                continue;
-            }
-            found.push({
-                where: `${ path.relative(repoRoot, file) } -> ${ named[1] }`,
-                fileName: path.join(path.dirname(file), named[1] as string),
-                source
-            });
-        }
+        return readdirSync(path.join(repository, from)).filter((file) => file.endsWith('.md')).map((file) => path.posix.join(from, file));
     }
-    return found;
+    catch
+    {
+        return [];
+    }
+}))];
+
+const examples = documents.flatMap((document): DocExample[] =>
+    [...readFileSync(path.join(repository, document), 'utf8').matchAll(/```azeroth\r?\n(\/\/ (\S+\.azeroth)\r?\n[^]*?)```/g)].map(([, source = '', name = '']) => ({ document, name, source })));
+
+const called = ({ document, name }: DocExample): string => `${ document } ${ name }`;
+
+let project: string;
+
+beforeAll(() =>
+{
+    project = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'azeroth-docs-')));
+    const source = (name: string): string[] => [path.join(repository, 'packages', name, 'src/index.ts').replace(/\\/g, '/')];
+    for (const [at, text] of [...examples.map((example) => [called(example), example.source] as const), ...Object.entries(BESIDE)])
+    {
+        const file = path.join(project, at.replace('.md ', '/'));
+        mkdirSync(path.dirname(file), { recursive: true });
+        writeFileSync(file, text);
+    }
+    writeFileSync(path.join(project, 'tsconfig.json'), JSON.stringify({
+        compilerOptions: { strict: true, target: 'es2022', module: 'esnext', moduleResolution: 'bundler', lib: ['es2022', 'dom', 'dom.iterable'], types: [], paths: { azerothjs: source('azerothjs'), '@azerothjs/schema': source('schema') } },
+        include: ['**/*.azeroth']
+    }));
+});
+
+afterAll(() =>
+{
+    rmSync(project, { recursive: true, force: true });
+});
+
+function check(): string
+{
+    let printed = '';
+    runTsc({ cwd: project, write: (text) =>
+    {
+        printed += text;
+    } });
+    return printed;
 }
 
-const examples = docExamples();
-
-describe('documented .azeroth examples compile and type-check', () =>
+describe('documented .azeroth examples', () =>
 {
-    it('finds the complete examples the docs ship', () =>
+    it('are the ones that are listed, and no other block holds a whole component', () =>
     {
-        expect(examples.length).toBeGreaterThanOrEqual(3);
+        expect(examples.map(called)).toEqual(LISTED);
+        const nameless = documents.flatMap((document) => [...readFileSync(path.join(repository, document), 'utf8').matchAll(/```azeroth\r?\n([^]*?)```/g)]
+            .filter(([, source = '']) => /^(?:export (?:default )?)?component\s+\w/m.test(source) && !/^\/\/ \S+\.azeroth\r?$/m.test(source.split('\n')[0] ?? ''))
+            .map(([, source = '']) => `${ document }: ${ source.slice(0, 60) }`));
+        expect(nameless).toEqual([]);
     });
 
-    for (const example of examples)
+    it.each(examples.map((example) => [called(example), example] as const))('build: %s', (_called, { document, name, source }) =>
     {
-        it(`checks ${ example.where }`, () =>
-        {
-            expect(() => generateModule(example.source)).not.toThrow();
-            expect(typeCheckModuleTS(example.source, { fileName: example.fileName })).toEqual([]);
-        });
-    }
+        expect(() => generateModule(source)).not.toThrow();
+        // Named in the document's own folder, from which the types of azerothjs are found.
+        expect(typeCheckModuleTS(source, { fileName: path.join(repository, path.dirname(document), name) })).toEqual([]);
+    });
+
+    it('type-check as one project', { timeout: 60_000 }, () =>
+    {
+        const components = examples.length + Object.keys(BESIDE).filter((name) => name.endsWith('.azeroth')).length;
+        expect(check()).toBe(`Checked ${ components } file(s) (${ components } .azeroth, 0 .ts); no type errors.\n`);
+    });
+
+    it('are checked with the types they import', { timeout: 60_000 }, () =>
+    {
+        // A row's index is a number. The build's check, which reads attributes alone, says nothing of a hole.
+        const list = path.join(project, 'packages/azerothjs/README/todo-list.azeroth');
+        const wrong = readFileSync(list, 'utf8').replace('{ i + 1 }', '{ i() + 1 }');
+        writeFileSync(list, wrong);
+        expect(check()).toContain('packages/azerothjs/README/todo-list.azeroth(8,19): error TS2349');
+        expect(typeCheckModuleTS(wrong, { fileName: path.join(repository, 'packages/azerothjs/todo-list.azeroth') })).toEqual([]);
+    });
 });
