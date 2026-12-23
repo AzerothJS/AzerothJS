@@ -1229,6 +1229,13 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   text of a `<style>` again. A line break is now a line feed there, as in an HTML file, and a lone CR in text is a line break
   like any other.
 
+- **A no-break space typed in markup stays one.** Between two elements or holes on a line, as in a price and its currency, it
+  became a plain space, where a line can break; only `&nbsp;` was kept. It stays now, and so does every other space that HTML
+  takes for text, such as the wide space in front of a line of Japanese or Chinese. Alone in the indentation, where one may
+  come with pasted code, it is still dropped: write `&nbsp;` there. `&nbsp;` between the rows or cells of a table broke the page
+  in the browser and is dropped too, as no text can stand there. In a component of your own that is named `For`, `&nbsp;` beside
+  a row with `let=` is no longer dropped.
+
 - **Text the server wrote otherwise is put right at hydration.** Text between tags that is no hole was taken over
   without a look at it, so where only the browser knows who is signed in, `<p>Please sign in</p>` stayed in place of
   `<p>Welcome back</p>` for good and without a word. It now gets the text of this page in its own node, as a hole and

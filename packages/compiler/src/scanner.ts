@@ -101,6 +101,13 @@ export function isWhitespace(ch: string | undefined): boolean
     return ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === '\f' || ch === '\v';
 }
 
+/** The text with each run of {@link isWhitespace} that holds a line break as one space. Every other space is text, as in HTML. */
+export function collapseLineBreaks(text: string): string
+{
+    // The break is looked for in the run: a pattern with a quantifier on each side of it is quadratic in a long run of spaces.
+    return text.replace(/[ \t\n\f\v\r]+/g, run => /[\n\r]/.test(run) ? ' ' : run);
+}
+
 const lineEnd = /[\r\n\u2028\u2029]/;
 
 /** What TypeScript takes for space between tokens, line breaks included. HTML keeps its own whitespace rules. */

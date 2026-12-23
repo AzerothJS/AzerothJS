@@ -324,11 +324,17 @@ Spread          := `{` `...` Expression `}`
     is meant is written `&#13;`, or comes from a hole.
   - **Entities are decoded**: the named set (`&amp;`, `&nbsp;`, ...) plus numeric
     decimal and hex refs (`&#65;`, `&#x42;`). An unrecognized `&foo;` stays literal.
-  - **Newline whitespace collapses**: a whitespace-only run containing a newline is
-    dropped (so indentation between tags emits no text node), and inside a run that
-    has real text each `\s*\n\s*` sequence becomes a single space. Same-line spacing
-    is authored spacing and is preserved - `a <b>x</b> c` keeps both spaces - except
-    beside a one-element child (below).
+  - **Newline whitespace collapses**: whitespace is space, tab, line break, form feed
+    and vertical tab. Spaces alone between two tags or holes that hold a line break are
+    indentation and are dropped, whatever spaces they are, so they emit no text node.
+    A reference such as `&nbsp;` is text there. Beside real text each stretch of
+    whitespace that holds a line break becomes a single space. Same-line spacing is
+    authored spacing - `a <b>x</b> c` keeps both spaces - except beside a one-element
+    child (below): beside real text it stays as written, and whitespace alone between
+    two tags or holes becomes one space, in a `<pre>` too. Any other space on a line,
+    such as a no-break space, is text, typed or written as a reference. Alone and
+    straight in a `table`, a section, a row or a column group, where no text can stand,
+    it is dropped.
 - **One-element children**: a row of the built-in `<For>` is ONE host element,
   because the list moves it by identity; it may instead be one function literal (the
   manual form). A same-line run of ASCII spacing (space, tab, form feed, vertical

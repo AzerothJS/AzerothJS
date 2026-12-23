@@ -59,7 +59,7 @@ export interface MarkupFragment extends Span
     children: MarkupChild[];
 }
 
-/** Literal text between tags. Whitespace-only text is dropped by the parser. */
+/** Literal text between tags. The parser drops spaces that stand alone and hold a line break. */
 export interface MarkupText extends Span
 {
     kind: 'text';

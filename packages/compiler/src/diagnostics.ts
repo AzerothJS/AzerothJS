@@ -121,7 +121,7 @@ import {
 import { attributeMarkupContext, barePath, isRenderCallback, loneFunctionChild, markupBindingName, withoutSpacing } from './markup-util.ts';
 import { analyzeComponent, arrayFormEachName, readExpressions } from './analyze.ts';
 import { parseStatementsSlice, parseExpressionSlice, parseDeclarationSlice, declarationTail, optionNames } from './ts-slice.ts';
-import { createMarkupSearch, findMarkupStart, INVISIBLE, isIdentStart, isWhitespace, scanTypeParams, skipBalanced, skipTrivia, withoutInvisible } from './scanner.ts';
+import { collapseLineBreaks, createMarkupSearch, findMarkupStart, INVISIBLE, isIdentStart, isWhitespace, scanTypeParams, skipBalanced, skipTrivia, withoutInvisible } from './scanner.ts';
 import { traverseReactive } from './walk.ts';
 import { isSetupHandler, setupHandlerMessage } from './handler.ts';
 import { assignToDerivedMessage } from './rewrite.ts';
@@ -3413,9 +3413,7 @@ function forRowRule(el: MarkupElement, source: string, out: AzerothDiagnostic[],
             end--;
         }
         // A line break reads as a space; only an invisible character is spelled by code point.
-        const quoted = source.slice(start, end)
-            .replace(/[ \t\n\f\v\r]+/g, run => /[\n\r]/.test(run) ? ' ' : run)
-            .replace(/(?! )[\p{White_Space}\p{Cc}\p{Cf}]/gu, codePoint);
+        const quoted = collapseLineBreaks(source.slice(start, end)).replace(/(?! )[\p{White_Space}\p{Cc}\p{Cf}]/gu, codePoint);
         const role = el.tag === 'For' ? 'row' : 'child';
         out.push({
             code: 'azeroth/for-row-shape',

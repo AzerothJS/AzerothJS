@@ -24,6 +24,7 @@ import type {
 } from './types.ts';
 import {
     attributeParsingContext,
+    collapseLineBreaks,
     decodeEntities,
     createMarkupSearch,
     rawTextEnd,
@@ -101,6 +102,9 @@ export class CompileError extends Error
  * {@link CompileError} instead of overflowing the recursive parser's stack.
  */
 export const MAX_MARKUP_DEPTH = 500;
+
+/** The elements of a table that hold no text of their own. A browser moves any there in front of the table. */
+const TABLE_PARTS: ReadonlySet<string> = new Set(['table', 'colgroup', 'thead', 'tbody', 'tfoot', 'tr']);
 
 /**
  * The located failure the depth cap raises. Exported because the cap is per {@link parseMarkup} call
@@ -339,6 +343,11 @@ class MarkupParser
             const encoding = tag.toLowerCase() === 'annotation-xml' ? annotationEncoding(node)?.value : undefined;
             const childContext = isComponent ? parent : hostChildContext(tag, namespace ?? 'html', encoding?.kind === 'static' ? encoding.value : undefined);
             node.children = this.#parseChildren(childContext);
+            if (namespace === 'html' && TABLE_PARTS.has(tag.toLowerCase()))
+            {
+                // No text can stand there: a space that HTML takes for text, such as `&nbsp;`, is dropped like indentation.
+                node.children = node.children.filter(child => !(child.kind === 'text' && child.value.trim() === '' && /[^ \t\n\f\r]/.test(child.value)));
+            }
         }
         this.#expectClosingTag(tag, start);
         node.end = this.pos;
@@ -594,7 +603,11 @@ class MarkupParser
         return this.#braceEnds && this.#peek() === '}';
     }
 
-    /** Reads raw text up to the next `<` or `{`, normalised the usual way. */
+    /**
+     * Reads the text up to the next `<` or `{`. Spaces alone, of any kind, are formatting where they hold a line
+     * break (indentation between children) and are dropped. On one line, as in `{ label } <span>`, white space is
+     * spacing the author wrote and stays as one space, or the neighbours render fused. Any other space is text.
+     */
     #readText(): MarkupText | null
     {
         const start = this.pos;
@@ -617,38 +630,13 @@ class MarkupParser
             );
         }
 
-        const value = MarkupParser.#normalizeText(normalizeLineBreaks(raw));
-        if (value === '')
+        if (raw.trim() === '' && /[\n\r]/.test(raw))
         {
             return null;
         }
-        // Only ASCII spacing is marked: a character reference or a non-ASCII space is text.
         return /^[ \t\f\v]+$/.test(raw)
-            ? { kind: 'text', value, start, end: this.pos, spacing: true }
-            : { kind: 'text', value, start, end: this.pos };
-    }
-
-    /**
-     * Markup whitespace handling: collapse runs that are purely formatting
-     * (whitespace containing a newline) to a single space, and preserve
-     * meaningful same-line spacing like `Count: `.
-     */
-    static #normalizeText(raw: string): string
-    {
-        if (/^\s*$/.test(raw))
-        {
-            // Only FORMATTING whitespace (a run containing a newline - indentation
-            // between block-ish children) disappears. A same-line space between two
-            // inline children (`{ label } <span>`) is authored spacing and must
-            // survive as a single-space text node, or the neighbours render fused.
-            return raw.includes('\n') ? '' : ' ';
-        }
-        // The newline test runs in JS, not in the pattern: a `\s*\n\s*` (or `[^\S\n]*\n[^\S\n]*`)
-        // shape makes a newline-free whitespace run quadratic - the leading quantifier consumes the
-        // whole run at every start offset and hands it back one character at a time. Measured at
-        // 160000 spaces: 4.6s for the pattern form, 0.2ms for this one. It matters because lintSource
-        // and generateVirtualCode re-normalise the region on every edit.
-        return decodeEntities(raw.replace(/\s+/g, run => run.includes('\n') ? ' ' : run));
+            ? { kind: 'text', value: ' ', start, end: this.pos, spacing: true }
+            : { kind: 'text', value: decodeEntities(collapseLineBreaks(raw)), start, end: this.pos };
     }
 
     /**
@@ -727,7 +715,7 @@ class MarkupParser
  * here; nested markup inside them is compiled later. Keeping this to pure markup structure is
  * what leaves TypeScript as the one grammar responsible for expression interiors.
  *
- * Whitespace-only text between tags is dropped.
+ * Spaces between tags that hold a line break are dropped.
  *
  * @param src - The module source.
  * @param start - MUST be the offset of the opening `<`. Anywhere else throws or mis-parses.

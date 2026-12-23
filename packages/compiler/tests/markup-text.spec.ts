@@ -61,3 +61,102 @@ describe.each([['CR LF', '\r\n'], ['CR', '\r']])('a source whose lines end in %s
         expect(messages(source.replaceAll('\n', lineBreak))).toEqual(messages(source));
     });
 });
+
+describe('a space other than those of ASCII', () =>
+{
+    const SPACES = ['\u00a0', '\u202f', '\u2003', '\u3000', '\u2028', '\ufeff'];
+    const named = SPACES.map((space) => [`U+${ space.charCodeAt(0).toString(16).padStart(4, '0').toUpperCase() }`, space]);
+
+    /** The children of an element: a text as it is, any other as its kind. */
+    const children = (markup: string): string[] =>
+    {
+        const { node } = parseMarkup(markup, 0);
+        return node.children.map((child) => child.kind === 'text' ? child.value : child.kind);
+    };
+
+    it.each(named)('is text on a line and beside other text: %s', (_name, space) =>
+    {
+        expect(children(`<p><b/>${ space }<b/></p>`)).toEqual(['element', space, 'element']);
+        expect(children(`<p>{ a }${ space }{ b }</p>`)).toEqual(['expression', space, 'expression']);
+        expect(children(`<p> ${ space } </p>`)).toEqual([` ${ space } `]);
+        expect(children(`<p>a${ space }\n    ${ space }b</p>`)).toEqual([`a${ space } ${ space }b`]);
+        expect(children(`<p>\n    ${ space }a\n</p>`)).toEqual([` ${ space }a `]);
+    });
+
+    it.each(named)('is indentation where it stands alone with a line break: %s', (_name, space) =>
+    {
+        expect(children(`<p>\n    ${ space }<b/>\n    ${ space }\n    { a }${ space }\r</p>`)).toEqual(['element', 'expression']);
+    });
+
+    it.each(['table', 'colgroup', 'thead', 'tBody', 'tfoot', 'tr'])('is dropped straight in a <%s>, typed or as a reference, as no text can stand there', (tag) =>
+    {
+        for (const space of [...SPACES, '&nbsp;', '&#160;', '\u00a0 &emsp;'])
+        {
+            expect(children(`<${ tag }>${ space }<tr/> ${ space }<tr/>${ space }</${ tag }>`), space).toEqual(['element', 'element']);
+        }
+        // The white space of HTML may stand there, and a word stays where it is written.
+        expect(children(`<${ tag }> <tr/>&#32;<tr/>&#10;<tr/>a&nbsp;</${ tag }>`)).toEqual([' ', 'element', ' ', 'element', '\n', 'element', 'a\u00a0']);
+    });
+
+    it('is kept in a cell, a caption, an option and a <tr> of an svg', () =>
+    {
+        expect(['td', 'th', 'caption', 'select', 'option', 'ul', 'my-table'].map((tag) => children(`<${ tag }>\u00a0<b/>&nbsp;</${ tag }>`))).toEqual(Array(7).fill(['\u00a0', 'element', '\u00a0']));
+        expect(parseMarkup('<svg><tr>\u00a0</tr></svg>', 0).node.children).toMatchObject([{ tag: 'tr', children: [{ value: '\u00a0' }] }]);
+    });
+
+    it('is no spacing that a row or a branch may lose', () =>
+    {
+        expect(parseMarkup('<p>\u00a0<b/> </p>', 0).node.children).toMatchObject([{ value: '\u00a0' }, { kind: 'element' }, { value: ' ', spacing: true }]);
+        expect(parseMarkup('<p>\u00a0<b/> </p>', 0).node.children[0]).not.toHaveProperty('spacing');
+    });
+
+    it('leaves the ASCII ones to collapse (control)', () =>
+    {
+        expect(children('<p><b/> \t\f\v <b/>\n \t\f\v\r\n<b/></p>')).toEqual(['element', ' ', 'element', 'element']);
+        expect(children('<p>a \t\f\v b \t\f\v\n c</p>')).toEqual(['a \t\f\v b c']);
+    });
+
+    it('keeps white space that is written as a reference (control)', () =>
+    {
+        expect(children('<p>&#10;a&#13;&#10; b&#9;\n    c</p>')).toEqual(['\na\r\n b\t c']);
+        expect(children('<p>&#10;</p>')).toEqual(['\n']);
+    });
+
+    it.each(MODES)('shows as its reference does: %s', (mode) =>
+    {
+        const page = (space: string): string[] =>
+        {
+            const { host, served } = open(compile(app(`<p><b>a</b>${ space }<b>b</b>\n    c${ space }\n    <i>d</i></p>`)), mode);
+            return [host.textContent, host.innerHTML, served];
+        };
+        expect(page('\u00a0')[0]).toBe('a\u00a0b c\u00a0 d');
+        expect(page('\u00a0')).toEqual(page('&nbsp;'));
+    });
+
+    it.each(MODES)('changes nothing in the indentation of what takes no text: %s', (mode) =>
+    {
+        const page = (space: string): string[] =>
+        {
+            const markup = `<Switch>
+    ${ space }
+    <Match when={ on }><b>x</b></Match>
+${ space }</Switch>
+<Rows items={ [1, 2] }>
+    ${ space }{ (n: number) => <li>{ n }</li> }
+</Rows>
+<Box>
+    ${ space }
+</Box>
+<table><tbody>
+    ${ space }<tr><td>{ on }</td>
+    ${ space }<td>y</td></tr>
+</tbody></table>`;
+            const { host, served } = open(compile(`component Rows(props: { items: number[]; children: (n: number) => unknown }) { <ul>{ props.items.map((n) => props.children(n)) }</ul> }
+component Box(props: { children?: unknown }) { <p>{ props.children ?? 'nothing' }</p> }
+export default component App() { state on = 'v'; <main>${ markup }</main> }`), mode);
+            return [host.innerHTML, served];
+        };
+        expect(page('\u00a0')).toEqual(page(''));
+        expect(page('')[0]?.replace(/<!--.*?-->/g, '')).toBe('<main><b>x</b><ul><li>1</li><li>2</li></ul><p>nothing</p><table><tbody><tr><td>v</td><td>y</td></tr></tbody></table></main>');
+    });
+});

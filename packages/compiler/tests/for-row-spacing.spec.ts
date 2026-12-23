@@ -170,9 +170,17 @@ describe('spaces beside the element of a one-element child', () =>
         expect(sequence(markup, LIST, 'hydrate')).toBe(unnamed);
     });
 
-    it('a line break beside the element is formatting and gets no warning', () =>
+    it.each(['', '\xa0', '\u3000'])('a line break beside the element is formatting and gets no warning, whatever space is with it: %j', (space) =>
     {
-        expect(diagnoseModule(moduleSource(`<ul><For each={ list } ${ K }>\n    <li>x</li>\n</For></ul>`))).toEqual([]);
+        for (const markup of [
+            `<ul><For each={ list } ${ K }>\n    ${ space }<li>x</li>\n</For></ul>`,
+            `<ul><For each={ list } ${ K } let={ row }>${ space }\n    <li>{ row.n }</li>\n    ${ space }\n</For></ul>`,
+            `<Transition when={ on }><p>x</p>${ space }\n</Transition>`,
+            `<Portal>\n    ${ space }<p>x</p>\n</Portal>`
+        ])
+        {
+            expect(diagnoseModule(moduleSource(markup)), markup).toEqual([]);
+        }
     });
 });
 
@@ -308,6 +316,18 @@ describe('a component the module imports under a builtin name', () =>
             }
         });
     }
+});
+
+describe('a row of a <For> the module imports from elsewhere', () =>
+{
+    const own = (props: { each: Row[]; children: (row: () => Row) => Child }): unknown => runtime.h('section', {}, ...props.each.map((row) => props.children(() => row)));
+
+    it.each([['&nbsp;', '&nbsp;'], ['\xa0', '&nbsp;'], ['&#32;', ' '], [' ', '']])('keeps the text beside it where it declares a name, but no spacing: %j', (written, shown) =>
+    {
+        const src = moduleSource(`<For each={ list } ${ K } let={ row }>${ written }<b>{ row.n }</b></For>`, 'import { For } from \'./ui\';\n');
+        const page = `<div><section>${ shown }<b>a</b>${ shown }<b>b</b></section></div>`;
+        expect(lanes(src, [], { For: own })).toEqual({ render: page, 'client-only': page, server: page, hydrate: page, warnings: '' });
+    });
 });
 
 describe('a builtin the module imports from azerothjs', () =>

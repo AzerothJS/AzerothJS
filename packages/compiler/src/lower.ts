@@ -499,7 +499,7 @@ function createLowerer(source: string, scopeByStart: Map<number, ReactiveScope> 
             // same per-row template the callback form produced - instead of a per-row
             // h() tree. Component-rooted and multi-child bodies stay on the markup
             // path, mirroring renderClone's eligibility.
-            const real = oneElement ? kids : kids.filter(child => !(child.kind === 'text' && child.value.trim() === ''));
+            const real = oneElement ? kids : withoutSpacing(kids);
             const solo = real[0];
             if (node.tag === 'For' && real.length === 1 && solo !== undefined
                 && solo.kind === 'element' && !solo.isComponent)
