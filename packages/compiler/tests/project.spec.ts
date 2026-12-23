@@ -50,9 +50,10 @@ describe('generateVirtualCode - component signature', () =>
         expect(code('export default component App { <p>x</p> }')).toContain('export default function App(');
     });
 
-    it('returns the rendered markup so the inferred return type is HTMLElement', () =>
+    it('calls its root in a statement, and returns the type of what the root is', () =>
     {
-        expect(code('component C { <div>hi</div> }')).toContain('return (h(');
+        expect(code('component C { <div>hi</div> }')).toContain(";h('div', {  }, 'hi');\nreturn (null as unknown as __AzReturned<typeof h>);\n");
+        expect(code('component C { <Card>hi</Card> }')).toContain(";__azRender(() => 'hi');\nlet __azRoot0; __azRoot0 = (Card({ ...__children }));\nreturn (__azRoot0);\n");
     });
 });
 

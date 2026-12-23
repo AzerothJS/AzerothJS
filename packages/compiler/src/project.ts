@@ -20,8 +20,8 @@
  * `const`, `effect`/wrappers->block, `watch (deps)`->`on([...getters...], ...)`) at ANY nesting depth (a
  * composable, a render callback, an effect body); markup becomes `h(...)` / component-call expressions with
  * the same reactive wrapping the runtime codegen uses; and the rendered markup is `return`ed so a
- * component's inferred type is its real return (`HTMLElement` for element roots, `MountNode` for
- * control-flow roots). Every user-authored span is copied
+ * component's inferred type is that of its root (`HTMLElement` for element roots, `MountNode` for
+ * control-flow roots), whatever the root is given or renders. Every user-authored span is copied
  * byte-for-byte and registered as a mapping segment; generated scaffolding is emitted unmapped.
  *
  * SELF-CONTAINED: the runtime bindings the projection references (`h`, `on`, the built-in control-flow
@@ -277,6 +277,9 @@ export function generateVirtualCode(source: string): VirtualCode
     let usedAny = false;
     let usedGiven = false;
     let usedField = false;
+    let usedReturned = false;
+    let scope: ReturnType<typeof moduleBindScope> | undefined;
+    const moduleScope = (): ReturnType<typeof moduleBindScope> => (scope ??= moduleBindScope(source, module.items));
     /** Parser context for embedded markup and the current host's ref type. */
     let markupNamespace: MarkupContext | undefined;
     /** Expression-hole nesting depth of the markup walk, and the offset of the region it is inside. */
@@ -755,18 +758,22 @@ export function generateVirtualCode(source: string): VirtualCode
         return when ? attrExprSpan(source, when) : null;
     };
 
-    function emitNode(node: MarkupElement | MarkupFragment): void
+    /** Whether a component's children are checked beside its call, not as a prop of it. */
+    const rendersBeside = (node: MarkupElement): boolean => node.isComponent && node.children.length > 0 && onlyRenderCallback(node.children) === null;
+
+    /** Emits one node as an expression, or, for a component that renders beside, as two statements: `start` begins its call's. */
+    function emitNode(node: MarkupElement | MarkupFragment, start: string | null = null): void
     {
         const saved = markupNamespace;
         if (node.kind === 'element')
         {
             markupNamespace = node.context ?? node.namespace;
         }
-        emitNodeContents(node);
+        emitNodeContents(node, start);
         markupNamespace = saved;
     }
 
-    function emitNodeContents(node: MarkupElement | MarkupFragment): void
+    function emitNodeContents(node: MarkupElement | MarkupFragment, start: string | null): void
     {
         if (node.kind === 'fragment')
         {
@@ -869,7 +876,7 @@ export function generateVirtualCode(source: string): VirtualCode
                     usedNarrow = true;
                 }
 
-                builder.emit(`(__azRender(() => ${ node.tag === 'For' ? '__azForNames' : '__azNarrow' }(`);
+                builder.emit(`${ start === null ? '(' : ';' }__azRender(() => ${ node.tag === 'For' ? '__azForNames' : '__azNarrow' }(`);
                 if (sourceAttr !== undefined)
                 {
                     const span = attrExprSpan(source, sourceAttr);
@@ -898,7 +905,7 @@ export function generateVirtualCode(source: string): VirtualCode
                 }
                 builder.emit(') => ');
                 emitChildrenValue(node.children);
-                builder.emit(')), ');
+                builder.emit(start === null ? ')), ' : `));\n${ start }(`);
                 builder.copy(tagStart, tagStart + node.tag.length, 'tag');
                 builder.emit('(');
                 emitProps(propAttrs, childrenSpread, node);
@@ -913,9 +920,9 @@ export function generateVirtualCode(source: string): VirtualCode
             if (hasChildren)
             {
                 usedRender = true;
-                builder.emit('(__azRender(');
+                builder.emit(start === null ? '(__azRender(' : ';__azRender(');
                 emitChildrenRender(node.children, narrowingGuard(node));
-                builder.emit('), ');
+                builder.emit(start === null ? '), ' : `);\n${ start }(`);
             }
             builder.copy(tagStart, tagStart + node.tag.length, 'tag');
             // Always a `Name({ ... })` call (never `Name()`), so a component with a REQUIRED props type is
@@ -1149,6 +1156,56 @@ export function generateVirtualCode(source: string): VirtualCode
         }
     };
 
+    /** Emits an element or a component's call as a statement that begins with `start`. */
+    const emitCall = (node: MarkupElement, start: string): void =>
+    {
+        const beside = rendersBeside(node);
+        if (!beside)
+        {
+            builder.emit(start);
+        }
+        emitNode(node, beside ? start : null);
+        builder.emit(';\n');
+    };
+
+    let roots = 0;
+
+    /**
+     * Emits the calls a component's root makes, as statements, and answers an expression of their type. Were they part of the
+     * expression, TypeScript would infer the component's type from all they are given, and give up where that renders the
+     * component again or reads a route that loads it. An element or a built-in returns one type for every call. Any other
+     * component goes to a variable without a type, which TypeScript gives what the function returns without a look at the
+     * arguments.
+     */
+    const emitRoot = (node: MarkupChild | MarkupFragment): string =>
+    {
+        if (node.kind === 'text')
+        {
+            return quoteString(node.value);
+        }
+        if (node.kind === 'fragment')
+        {
+            return `[${ node.children.map(emitRoot).join(', ') }]`;
+        }
+        const name = `__azRoot${ roots++ }`;
+        if (node.kind === 'expression')
+        {
+            builder.emit(`const ${ name } = `);
+            emitChild(node);
+            builder.emit(';\n');
+            return name;
+        }
+        const called = node.isComponent ? BUILTIN_SET.has(node.tag) && !moduleScope().shadowed.has(node.tag) ? node.tag : null : 'h';
+        if (called === null)
+        {
+            emitCall(node, `let ${ name }; ${ name } = `);
+            return name;
+        }
+        usedReturned = true;
+        emitCall(node, ';');
+        return `null as unknown as __AzReturned<typeof ${ called }>`;
+    };
+
     /** Projects one component to a typed TS function with its reactive body rewritten and markup returned. */
     const projectComponent = (component: ComponentDecl): void =>
     {
@@ -1218,9 +1275,21 @@ export function generateVirtualCode(source: string): VirtualCode
                 // type IS the component's real return type (`h()` returns HTMLElement; a control-flow
                 // root returns MountNode).
                 collect(item.node);
-                builder.emit(index === lastMarkup ? 'return (' : ';(');
-                emitNode(item.node);
-                builder.emit(');\n');
+                if (index !== lastMarkup)
+                {
+                    builder.emit(';(');
+                    emitNode(item.node);
+                    builder.emit(');\n');
+                }
+                else if (item.node.kind === 'element' && item.node.tag === component.name)
+                {
+                    // Of a call of the function itself TypeScript takes no type for what it returns.
+                    emitCall(item.node, 'return ');
+                }
+                else
+                {
+                    builder.emit(`return (${ emitRoot(item.node) });\n`);
+                }
                 return;
             }
             emitConstruct(item, 'script');
@@ -1274,13 +1343,13 @@ export function generateVirtualCode(source: string): VirtualCode
     {
         // A module binding already gives TypeScript the tag's type. Redeclaring it as
         // the framework Show would hide a local factory or conflict with a default import.
-        const scope = moduleBindScope(source, module.items);
-        if (scope.imports.has('Show') || scope.shadowed.has('Show'))
+        const { imports, shadowed } = moduleScope();
+        if (imports.has('Show') || shadowed.has('Show'))
         {
             usedRuntime.delete('Show');
         }
     }
-    return finalize(builder, source, usedRuntime, usedHandler, usedRef, usedChildren, usedRender, usedRow, usedNarrow, usedForNames, usedAny, usedGiven, usedField);
+    return finalize(builder, source, usedRuntime, usedHandler, usedRef, usedChildren, usedRender, usedRow, usedNarrow, usedForNames, usedAny, usedGiven, usedField, usedReturned);
 }
 
 /** Re-bases every offset field of a {@link BodyItem} returned by a sub-region scan onto the full source. */
@@ -1303,7 +1372,7 @@ function shiftConstruct(c: BodyItem, delta: number): BodyItem
  * markup used - so the virtual module type-checks in any `ts.Program`. They are APPENDED (after all user
  * code) and ambient/module-scoped, so user offsets are unchanged and the segments map 1:1 with no shift.
  */
-function finalize(builder: Builder, source: string, usedRuntime: Set<string>, usedHandler: boolean, usedRef: boolean, usedChildren: boolean, usedRender: boolean, usedRow: boolean, usedNarrow: boolean, usedForNames: boolean, usedAny: boolean, usedGiven: boolean, usedField: boolean): VirtualCode
+function finalize(builder: Builder, source: string, usedRuntime: Set<string>, usedHandler: boolean, usedRef: boolean, usedChildren: boolean, usedRender: boolean, usedRow: boolean, usedNarrow: boolean, usedForNames: boolean, usedAny: boolean, usedGiven: boolean, usedField: boolean, usedReturned: boolean): VirtualCode
 {
     const parts: string[] = [];
     if (usedHandler)
@@ -1392,6 +1461,11 @@ function finalize(builder: Builder, source: string, usedRuntime: Set<string>, us
         // What a form's setter may be given for a field: text for a number, which it converts. One that starts as null has
         // no other type to hold a value to.
         parts.push('type __AzField<Held> = [Held] extends [null | undefined] ? any : Held | string;');
+    }
+    if (usedReturned)
+    {
+        // ReturnType, by a name no module has.
+        parts.push('type __AzReturned<F> = F extends (...args: any) => infer R ? R : any;');
     }
     if (parts.length === 0)
     {

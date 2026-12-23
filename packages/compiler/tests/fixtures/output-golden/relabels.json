@@ -4,21 +4,21 @@
         "divergence": "D9",
         "reason": "a U+2028 or U+2029 inside a regular expression in a declaration value: TypeScript 6 ended the literal there and reported a malformed declaration; TypeScript 7 keeps the character in the literal, so the module compiles and the Vite build then rejects the unterminated regular expression",
         "before": "4f53cda191312b366beb285c6beb285c6beb285c6beb285c--------e371cc88",
-        "after": "4f53cda14f53cda109213958afb65efd4dbb409b9847bb2a4f53cda14f08601e"
+        "after": "4f53cda14f53cda109213958afb65efd4dbb409b9847bb2a4f53cda10b915264"
     },
     {
         "id": "db589f6f2dea",
         "divergence": "D9",
         "reason": "a U+2028 or U+2029 inside a regular expression in a declaration value: TypeScript 6 ended the literal there and reported a malformed declaration; TypeScript 7 keeps the character in the literal, so the module compiles and the Vite build then rejects the unterminated regular expression",
         "before": "4f53cda191312b366beb285c6beb285c6beb285c6beb285c--------52528947",
-        "after": "4f53cda14f53cda18afcaa07217ba9396a50f8fd889afb104f53cda180afac42"
+        "after": "4f53cda14f53cda18afcaa07217ba9396a50f8fd889afb104f53cda153270e3c"
     },
     {
         "id": "30c0d0d809df",
         "divergence": "D9",
         "reason": "a U+2028 or U+2029 inside a regular expression in a declaration value: TypeScript 6 ended the literal there and reported a malformed declaration; TypeScript 7 keeps the character in the literal, so the module compiles and the Vite build then rejects the unterminated regular expression",
         "before": "4f53cda191312b366beb285c6beb285c6beb285c6beb285c--------4b9a50e8",
-        "after": "4f53cda14f53cda1187ef9c4915412f5fcf3c591aa7c1dd04f53cda151c1b123"
+        "after": "4f53cda14f53cda1187ef9c4915412f5fcf3c591aa7c1dd04f53cda157c135dd"
     },
     {
         "id": "c1f45de1aa99",

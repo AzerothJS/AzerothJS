@@ -660,6 +660,15 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 ### Fixed
 
+- **A component can render itself in `azeroth check`.** A tree or a comment thread that renders itself, and
+  a page that reads `useLoader(route)` from the route that loads it, were TS7022, TS7023 or TS7024,
+  "implicitly has type any": a component's type was inferred from everything it renders and passes on. It
+  is that of its root alone now. These are still inferred from all they hold: markup behind a `return` you
+  write yourself, a fragment with a `{ }` in it, and a root whose type depends on its props, such as a
+  generic component. What a loader gives was `any` in such a page, so `azeroth check` and the build now
+  report a wrong prop made from it. Without `noImplicitAny`, code that calls a component gets `any` where
+  the component's root is another component.
+
 - A `resource` or a `stream` no longer starts a request for a page that is gone. Its `source`, or the
   code around it, can close the page while the page is still being built, for example by mounting the
   login page; the request started all the same and was aborted. `loading()` is `true` for such a
