@@ -661,7 +661,12 @@ export function createStream<S = void>(
         });
 
         Promise.resolve()
-            .then(() => options.fetcher({ source: sourceValue, signal: controller.signal }))
+            .then(() =>
+            {
+                // What asked for this can be gone by now: a newer key, or the page its source closed.
+                controller.signal.throwIfAborted();
+                return options.fetcher({ source: sourceValue, signal: controller.signal });
+            })
             .then(response => consume(response, controller))
             .then(
                 () =>

@@ -843,6 +843,24 @@ describe('what goes away with a page', () =>
     });
 });
 
+describe.each(['h() child', 'template hole', 'only child', 'compiled only child'] as const)('a value that fails as it goes, %s', (way) =>
+{
+    it('is heard although building the next one mounts over the page', () =>
+    {
+        const [side, setSide] = createSignal(true);
+        const next = (): HTMLElement =>
+        {
+            render(() => board.panel('login'), root);
+            return board.panel('next');
+        };
+        render(() => h('main', {}, hole(way, () => side() ? board.panel('old') : next())), root);
+        board.fail('old');
+        expect(() => setSide(false)).toThrow('old');
+        expect(shown(root)).toBe('login');
+        expect(board.live()).toBe(1);
+    });
+});
+
 describe('two failures of one hole', () =>
 {
     it('throws the cleanup and hands the host what onUncaughtError throws on', async () =>

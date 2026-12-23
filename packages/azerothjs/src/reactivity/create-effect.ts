@@ -34,7 +34,7 @@ import {
 import { ancestorDue, isBatching, queueEffect } from './batch.ts';
 import { isHydrating, isStringMode } from './render-mode.ts';
 import { HydrationMismatchError } from './hydration.ts';
-import { currentOwner, registerDisposer, setCurrentOwner, endRun } from './create-root.ts';
+import { currentOwner, registerDisposer, setCurrentOwner, endRun, isRetired } from './create-root.ts';
 import type { Owner } from './create-root.ts';
 import { DEV } from './dev.ts';
 import { currentErrorHandler, routeAsyncError, setCurrentErrorHandler, uncaughtErrorHandler, undoApart } from './catch-error.ts';
@@ -389,6 +389,12 @@ function buildEffect(fn: EffectFn, options: EffectOptions | undefined, adoptNow:
             if (devtoolsId !== 0)
             {
                 dtRun(devtoolsId);
+            }
+            if (subscriber.isDisposed && isRetired(owner.parent))
+            {
+                // The page this effect is on went away while the body ran. This undoes what the body
+                // made after that. A body that only stops its own effect keeps what it starts then.
+                undoApart(() => endRun(owner, cleanups), subscriber.errorHandler, subscriber.name, 'effect');
             }
         }
         if (failure !== null)

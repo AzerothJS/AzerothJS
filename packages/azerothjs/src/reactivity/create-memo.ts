@@ -252,6 +252,11 @@ function buildMemo<T>(compute: () => T, options: SignalOptions<T> | undefined, t
             {
                 dtRun(devtoolsId);
             }
+            if (node.isDisposed)
+            {
+                // The scope around this memo ended while it computed. This undoes what it made after that.
+                undoApart(() => endRun(owner, cleanups), node.errorHandler, options?.name, 'memo');
+            }
         }
 
         state = CLEAN;

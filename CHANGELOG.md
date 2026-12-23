@@ -660,6 +660,13 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 ### Fixed
 
+- A `resource` or a `stream` no longer starts a request for a page that is gone. Its `source`, or the
+  code around it, can close the page while the page is still being built, for example by mounting the
+  login page; the request started all the same and was aborted. `loading()` is `true` for such a
+  resource, so the rest of the page is built as before. A stream whose key changes again in the same tick
+  sends one request, for the last key, and none when its page goes away in that tick. An effect whose page
+  goes away while it runs no longer leaves behind what it starts after that.
+
 - A component that mounts something else in its own container while it is being built, such as the login
   page for an expired session, keeps that mount. `render()` put the old component beside it. `hydrate()`
   took it down and rendered the old component again when the served markup did not match, and could leave

@@ -34,7 +34,7 @@ import { withHydrationRoots } from './adopt-roots.ts';
 import { createHydrationEffect } from '../reactivity/create-effect.ts';
 import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
-import { onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
+import { getOwner, onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
 import { createBranchRoot } from '../reactivity/create-root.ts';
 import { refuseSlotHandle } from '../reactivity/slot-handle.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
@@ -180,6 +180,7 @@ function driveTransition(props: TransitionProps, target: CoTarget, hydrateFirstR
     let currentEl: HTMLElement | null = null;
     let currentDispose: DisposeFn | null = null;
     let phase: Phase = 'idle';
+    const owner = getOwner();
 
     /**
      * Cancels the in-flight `transitionend`/timeout wait, if any -
@@ -235,6 +236,11 @@ function driveTransition(props: TransitionProps, target: CoTarget, hydrateFirstR
         });
         currentEl = el;
         currentDispose = dispose;
+        if (owner?.disposed)
+        {
+            // Building the element closed the page this is on. Nothing else ends it.
+            unmountElImmediate();
+        }
         return el;
     }
 

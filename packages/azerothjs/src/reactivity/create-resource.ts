@@ -17,6 +17,7 @@ import type { AsWritten, EqualsFn, Getter } from './types.ts';
 import type { CacheEntry, DataCache } from './data-cache.ts';
 import { createSignal } from './create-signal.ts';
 import { createEffect } from './create-effect.ts';
+import { getOwner, isRetired } from './create-root.ts';
 import { onCleanup } from './on-cleanup.ts';
 import { batch } from './batch.ts';
 import { assertFunction, describeArg } from './validate.ts';
@@ -789,12 +790,18 @@ export function buildResource<T, S>(
             pendingInitial = false;
             hasValue = false;
         }
-        // A source can synchronously unmount the component that asked for this read.
-        if (disposed)
+        // A source can synchronously unmount the component that asked for this read. While that
+        // component is still being built, the disposal has not reached this resource yet.
+        if (disposed || isRetired(getOwner()))
         {
             if (key?.kind === 'error')
             {
                 throw key.error;
+            }
+            if (previousKey === undefined && key?.kind !== 'skip' && !pendingInitial)
+            {
+                // The rest of the component is built all the same, and must not take this for an answer.
+                setLoading(true);
             }
             return;
         }
