@@ -20,12 +20,24 @@ const CASES = [
     ['a CR in a hole', '<pre title={ cr }>{ cr }</pre>', 'a\rb', 'a\rb'],
     ['CR LF in a hole beside text', '<pre>x{ crlf }y</pre>', 'xa\r\nby'],
     ['a CR in a constant', '<pre title={ \'a\\rb\' }>{ \'c\\rd\' }</pre>', 'c\rd', 'a\rb'],
-    ['a CR in an svg', '<svg><text>{ cr }</text></svg>', 'a\rb']
+    ['a CR in an svg', '<svg><text>{ cr }</text></svg>', 'a\rb'],
+    ['a line feed at the start of a pre', '<pre>&#10;a</pre>', '\na'],
+    ['nothing but one', '<pre>&#10;</pre>', '\n'],
+    ['one before what is bound', '<pre>&#10;{ cr }<b title={ crlf }>{ lead }</b>c</pre>', '\na\rb\nac', 'a\r\nb'],
+    ['one in a hole', '<pre>{ lead }</pre>', '\na'],
+    ['one in a constant', '<listing>{ \'\\na\' }</listing>', '\na'],
+    ['one in a branch', '<listing><Show when={ cr }>{ lead }</Show></listing>', '\na'],
+    ['one in an element of a pre', '<pre><b>&#10;a</b></pre>', '\na'],
+    ['two in a pre', '<pre>&#10;&#10;a</pre>', '\n\na'],
+    ['code in a pre', '<pre>&lt;b&gt;&#10;</pre>', '<b>\n'],
+    ['one in a textarea', '<textarea>&#10;a</textarea>', '\na'],
+    ['one in a textarea of an svg', '<svg><textarea>&#10;a</textarea></svg>', '\na']
 ];
 
+const STATES = 'state cr = "a\\rb"; state crlf = "a\\r\\nb"; state lead = "\\na"; state on = true;';
 const source = CASES.map(([, markup], i) => `
-export component Case${ i }() { state cr = 'a\\rb'; state crlf = 'a\\r\\nb'; ${ markup } }
-export component Branch${ i }() { state cr = 'a\\rb'; state crlf = 'a\\r\\nb'; state on = true; <Show when={ on }>${ markup }</Show> }`).join('\n');
+export component Case${ i }() { ${ STATES } ${ markup } }
+export component Branch${ i }() { ${ STATES } <Show when={ on }>${ markup }</Show> }`).join('\n');
 const files = { 'cases.azeroth': source, 'entry.js': 'export * from "./cases.azeroth"; export { hydrate, render, renderToString } from "azerothjs";' };
 const [bundle] = await build({
     configFile: false,

@@ -1689,6 +1689,7 @@ function serialize(node: TemplateNode, displaced: TemplateNode[]): string
     {
         return `${ html }</${ node.tag }>`;
     }
+    let content = '';
     // An only-child hole serializes to NOTHING: the element bounds the content,
     // so bindContent needs no anchor pair (see onlyChildHoleOf).
     if (onlyChildHoleOf(node) === null)
@@ -1702,20 +1703,20 @@ function serialize(node: TemplateNode, displaced: TemplateNode[]): string
             if (mixedTable && child.kind === 'text')
             {
                 displaced.push(child);
-                html += '<!---->';
+                content += '<!---->';
             }
             else if (mixedTable && child.kind === 'element' && !isTableLiteral(child))
             {
                 displaced.push(child);
-                html += `<template>${ serialize(child, displaced) }</template>`;
+                content += `<template>${ serialize(child, displaced) }</template>`;
             }
             else
             {
-                html += serialize(child, displaced);
+                content += serialize(child, displaced);
             }
         }
     }
-    return `${ html }</${ node.tag }>`;
+    return `${ html }${ leadingNewlinePad(node.tag, content, node.namespace) }${ content }</${ node.tag }>`;
 }
 
 /** Content for a text-model element whose children have been validated as static. */

@@ -819,7 +819,7 @@ export function serializeElement(tag: string, props: Props, children: Child[], n
         }
     }
 
-    return ssr(`<${ tagName }${ attrs }>${ inner }</${ tagName }>`);
+    return ssr(`<${ tagName }${ attrs }>${ leadingNewlinePad(tagName, inner, namespace) }${ inner }</${ tagName }>`);
 }
 
 /**

@@ -74,6 +74,25 @@ describe('textarea and title compile to one text binding', () =>
         expect(emitted('<div><title>&#10;hi</title></div>')).toContain('tmpl(\'<div><title>\\nhi</title></div>\')');
     });
 
+    it.each(['pre', 'listing'])('adds it in the template of a <%s> too, where a bound node after it is counted from there', (tag) =>
+    {
+        const lead = emitted(`<${ tag }>&#10;hi</${ tag }>`);
+        expect(lead).toContain(`tmpl('<${ tag }>\\n\\nhi</${ tag }>')`);
+        expect(lead).toContain(`h('${ tag }', {  }, '\\nhi')`);
+        expect(emitted(`<${ tag }>{ '\\nfoo' }</${ tag }>`)).toContain(`tmpl('<${ tag }>\\n\\nfoo</${ tag }>')`);
+        expect(emitted(`<div><${ tag }>&#10;{ v }<b>{ w }</b></${ tag }></div>`)).toContain(`tmpl('<div><${ tag }>\\n\\n<!--[--><!--]--><b></b></${ tag }></div>')`);
+        // Nothing is dropped after a tag, a comment or any other text.
+        expect(emitted(`<${ tag }><b>&#10;x</b></${ tag }>`)).toContain(`tmpl('<${ tag }><b>\\nx</b></${ tag }>')`);
+        expect(emitted(`<${ tag }>{ v }&#10;x</${ tag }>`)).toContain(`tmpl('<${ tag }><!--[--><!--]-->\\nx</${ tag }>')`);
+        expect(emitted(`<${ tag }>&lt;b&gt;</${ tag }>`)).toContain(`tmpl('<${ tag }>&lt;b&gt;</${ tag }>')`);
+    });
+
+    it.each(['svg', 'math'])('adds none in a <textarea> inside <%s>, which is no field', (tag) =>
+    {
+        expect(emitted(`<${ tag }><textarea>&#10;x</textarea></${ tag }>`)).toContain(`tmpl('<${ tag }><textarea>\\nx</textarea></${ tag }>')`);
+        expect(emitted('<svg><foreignObject><textarea>&#10;x</textarea></foreignObject></svg>')).toContain('<textarea>\\n\\nx</textarea>');
+    });
+
     it('lowers a static value with no spread before it to the default text, in the template and the h() tree', () =>
     {
         const plain = emitted('<textarea value="hi"></textarea>');

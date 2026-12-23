@@ -224,13 +224,16 @@ describe('write-back, content, and property facts', () =>
         expect([null, undefined, false, 0, 'x', ['a', 'b']].map(textValue)).toEqual(['', '', 'false', '0', 'x', 'a,b']);
     });
 
-    it('leadingNewlinePad answers content that starts with LF, CR or a reference, after <textarea> only', () =>
+    it('leadingNewlinePad answers content that starts with a line break or a reference that can be one, after the tags whose first LF is dropped', () =>
     {
-        expect(['\nx', '\rx', '&#10;x', '&amp;'].map((html) => leadingNewlinePad('textarea', html))).toEqual(['\n', '\n', '\n', '\n']);
-        expect(leadingNewlinePad('textArea', '\nx')).toBe('\n');
-        expect(['x', ' \n', ''].map((html) => leadingNewlinePad('textarea', html))).toEqual(['', '', '']);
-        expect(leadingNewlinePad('title', '\nx')).toBe('');
-        expect(leadingNewlinePad('pre', '\nx')).toBe('');
+        for (const tag of ['textarea', 'pre', 'listing', 'textArea', 'PRE'])
+        {
+            expect(['\nx', '\rx', '\n', '&#10;x', '&#xA;x', '&NewLine;x', '&#13;x'].map((html) => leadingNewlinePad(tag, html)), tag).toEqual(Array(7).fill('\n'));
+            expect(['x', ' \n', '', '<b>\n</b>', '<!--[-->\n', '&amp;', '&lt;b&gt;'].map((html) => leadingNewlinePad(tag, html)), tag).toEqual(Array(7).fill(''));
+        }
+        expect(['title', 'div', 'xmp', 'present', 'x-pre'].map((tag) => leadingNewlinePad(tag, '\nx'))).toEqual(['', '', '', '', '']);
+        // Inside <svg> and <math> it is no field, and nothing is dropped.
+        expect((['html', 'svg', 'math'] as const).map((namespace) => leadingNewlinePad('textarea', '\nx', namespace))).toEqual(['\n', '', '']);
     });
 
     it('escapeText and escapeAttr write each CR as a reference and leave line feeds, so a leading CR gets the pad', () =>

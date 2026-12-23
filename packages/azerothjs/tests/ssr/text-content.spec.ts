@@ -141,10 +141,10 @@ describe('textarea and title content is one escaped text', () =>
             .toBe('<title>&lt;/title&gt;&lt;b&gt;x&lt;/b&gt; &amp; &lt;!--c--&gt;</title>');
     });
 
-    it('pads escaped textarea text that starts with a reference, whose extra line feed the parser drops', () =>
+    it('adds nothing to textarea text that starts with a character of markup', () =>
     {
         expect(quiet(() => h('textarea', {}, () => '</textarea> & <!--c-->')))
-            .toBe('<textarea>\n&lt;/textarea&gt; &amp; &lt;!--c--&gt;</textarea>');
+            .toBe('<textarea>&lt;/textarea&gt; &amp; &lt;!--c--&gt;</textarea>');
     });
 
     it('refuses an element or a component output inside, in string mode', () =>
@@ -172,6 +172,39 @@ describe('textarea and title content is one escaped text', () =>
             .toBe('<textarea>a &amp; b&lt;/TEXTAREA ><i id="leak">x</i></textarea>');
         expect(quiet(() => h('title', { innerHTML: 'a</title><i>x</i>' })))
             .toBe('<title>a&lt;/title><i>x</i></title>');
+    });
+});
+
+describe('a line feed at the start of a <pre> or a <listing>', () =>
+{
+    it.each(['pre', 'listing'])('is written twice in a <%s>, as the parser drops the first', async (tag) =>
+    {
+        const page = (child: () => Child): string => quiet(() => h(tag, {}, child())).replace(/^<\w+>|<\/\w+>$/g, '');
+        expect(page(() => '\nx')).toBe('\n\nx');
+        expect(page(() => '\n')).toBe('\n\n');
+        expect(page(() => () => '\nx')).toBe('\n\nx');
+        expect(page(() => ['', '\nx'])).toBe('\n\nx');
+        expect(page(() => h('b', {}, '\nx'))).toBe('<b>\nx</b>');
+        expect(page(() => 'x\n')).toBe('x\n');
+        expect(page(() => '<b>')).toBe('&lt;b&gt;');
+        expect(quiet(() => h(tag, { textContent: '\nx' }))).toBe(`<${ tag }>\n\nx</${ tag }>`);
+        expect(quiet(() => h(tag, { innerHTML: '&#10;x' }))).toBe(`<${ tag }>\n&#10;x</${ tag }>`);
+
+        // The comment of a hole is no text, so nothing is dropped after it.
+        const view = (): HTMLElement => h('div', {}, h(tag, {}, '\nx', () => 'y'), h(tag, {}, () => '\nz'));
+        expect(renderToString(view)).toBe(`<div><${ tag }>\n\nx<!--[-->y<!--]--></${ tag }><${ tag }><!--[-->\nz<!--]--></${ tag }></div>`);
+        expect(await streamed(view)).toBe(renderToString(view));
+    });
+
+    it('is written as it is in any other element (control)', () =>
+    {
+        expect(quiet(() => h('div', { style: 'white-space: pre' }, '\nx'))).toBe('<div style="white-space: pre">\nx</div>');
+    });
+
+    it.each(['svg', 'math'] as const)('is written as it is in a <textarea> inside <%s>, which is no field', (namespace) =>
+    {
+        expect(quiet(() => hNS(namespace, 'textarea', {}, '\nx'))).toBe('<textarea>\nx</textarea>');
+        expect(quiet(() => hNS(namespace, 'textarea', { textContent: '\nx' }))).toBe('<textarea>\nx</textarea>');
     });
 });
 

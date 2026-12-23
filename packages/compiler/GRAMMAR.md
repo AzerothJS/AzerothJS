@@ -321,7 +321,9 @@ Spread          := `{` `...` Expression `}`
   in one more:
   - **Line breaks are LF**: a CR LF and a lone CR in the source are read as one LF, also
     in a quoted attribute value and in the body of a `<style>` or `<script>`. A CR that
-    is meant is written `&#13;`, or comes from a hole.
+    is meant is written `&#13;`, or comes from a hole. An LF that is meant is written
+    `&#10;`, or comes from a hole, and is kept at the start of a `<pre>` too, where an
+    HTML file loses it.
   - **Entities are decoded**: the named set (`&amp;`, `&nbsp;`, ...) plus numeric
     decimal and hex refs (`&#65;`, `&#x42;`). An unrecognized `&foo;` stays literal.
   - **Newline whitespace collapses**: whitespace is space, tab, line break, form feed

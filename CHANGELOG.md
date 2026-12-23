@@ -1241,6 +1241,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   hydration. The server and the compiled templates write it as `&#13;` now, as `escapeText` and `escapeAttr` do for
   markup of your own.
 
+- **A `<pre>` keeps a line feed it starts with.** The browser drops the first one after `<pre>` and `<listing>`, so
+  `<pre>&#10;text</pre>` was served without its empty line, which came back at hydration, and a page the browser built never
+  had it. With a bound element behind it, as in `<pre>&#10;<b title={ name }>text</b></pre>`, it threw "Cannot read properties
+  of null". One more is written now, as for a `<textarea>`.
+
 - **Text the server wrote otherwise is put right at hydration.** Text between tags that is no hole was taken over
   without a look at it, so where only the browser knows who is signed in, `<p>Please sign in</p>` stayed in place of
   `<p>Welcome back</p>` for good and without a word. It now gets the text of this page in its own node, as a hole and

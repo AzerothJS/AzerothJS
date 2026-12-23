@@ -566,12 +566,13 @@ export function neutralizeRawText(tag: string, content: string, kind: 'text' | '
 }
 
 /**
- * The LF a textarea's content needs in front: the parser drops one LF, CR or `&#10;` right after
- * `<textarea>`, so content whose HTML starts with LF, CR or `&` gets one more.
+ * The LF an element's content needs in front: the parser drops one line break right after an HTML
+ * `<textarea>`, `<pre>` and `<listing>`, written as it is or as a reference (`&#10;`, `&NewLine;`),
+ * so content that starts with one gets one more.
  */
-export function leadingNewlinePad(tag: string, html: string): string
+export function leadingNewlinePad(tag: string, html: string, namespace: HostNamespace = 'html'): string
 {
-    return tag.toLowerCase() === 'textarea' && /^[\n\r&]/.test(html) ? '\n' : '';
+    return namespace === 'html' && /^(?:[\n\r]|&[#N])/.test(html) && /^(?:textarea|pre|listing)$/i.test(tag) ? '\n' : '';
 }
 
 /** What the HTML parser would read as markup, or a CR as a line feed, by the reference that stands for it. */
