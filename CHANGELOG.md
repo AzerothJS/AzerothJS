@@ -460,8 +460,8 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   installed. So do a `--project` or a directory that is not there and an argument `azeroth-tsc` does not
   take, which `parseArgs` returns as `unknown`. All of these were ignored.
 
-- `azeroth-tsc -p` with a config that lies elsewhere and takes in nothing of the current directory checks
-  that config's own folder. No component there was read, and the run passed.
+- `azeroth-tsc -p` with a config that lies elsewhere checks the components of that config's own folder as
+  well as those of the current directory. It passed over them without a word.
 
 - Options TypeScript 7 removed fail the run too:
   - `baseUrl`: write each entry of `paths` relative to the tsconfig, as in `"@/*": ["./src/*"]`.
@@ -493,8 +493,8 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - A component whose name holds `.d.`, such as `Card.d.azeroth`, is an error, and so is an import of it.
   TypeScript reads such a name as a declaration file's, so the component was counted as checked and
   nothing in it was. A declaration written by hand for a component, `Card.d.azeroth.ts`, gives way to
-  the component beside it. A project on a Windows network share is refused, as TypeScript 7 refuses it; map the share to a drive
-  letter.
+  the component beside it. A project on a Windows network share is refused, as TypeScript 7 refuses it;
+  map the share to a drive letter.
 
 ### Changed (create-azeroth, cli) - `create-azeroth` moves to its own repository and versions on its own
 

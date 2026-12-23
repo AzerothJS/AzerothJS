@@ -86,9 +86,9 @@ const put = (file: string, content: string | object): void =>
 };
 const link = (at: string, target: string): void => symlinkSync(path.join(base, target), path.join(base, at), 'junction');
 const passes = (): number => printed.split('checking...').length - 1;
-const start = ({ project, onWrite }: { project?: string; onWrite?: (text: string) => void } = {}): TscWatcher =>
+const start = ({ cwd = app, project, onWrite }: { cwd?: string; project?: string; onWrite?: (text: string) => void } = {}): TscWatcher =>
 {
-    watcher = watchTsc({ cwd: app, ...(project === undefined ? {} : { project }), write: (text) =>
+    watcher = watchTsc({ cwd, ...(project === undefined ? {} : { project }), write: (text) =>
     {
         printed += text;
         onWrite?.(text);
@@ -103,6 +103,8 @@ beforeEach(() =>
     printed = '';
     Object.assign(state, { captured: true, unavailable: false, watched: [], asked: new Map() });
     put('Shared/Base.json', { compilerOptions: OPTIONS });
+    // Not from just now: the clock a pass is timed by can be milliseconds behind the file system's.
+    utimesSync(path.join(base, 'Shared', 'Base.json'), 1e9, 1e9);
     put('app/tsconfig.json', { extends: '../Shared/Base.json', include: ['src'] });
     put('app/src/parts/Card.azeroth', 'export default component Card()\n{\n    <p>x</p>\n}\n');
     put('app/src/main.ts', "import Card from './parts/Card.azeroth';\nimport data from './data.json';\nexport const all = [Card, data];\n");
@@ -137,8 +139,9 @@ describe('an event under azeroth-tsc --watch', () =>
 
     const there = { nlink: 1 } as Parameters<StatsListener>[0];
     const missing = { nlink: 0 } as Parameters<StatsListener>[0];
-    /** The state of a folder by which one is told from another. */
-    const folder = (ino: bigint, birthtimeNs = 1n): Parameters<StatsListener>[0] => ({ ino, birthtimeNs }) as unknown as Parameters<StatsListener>[0];
+    /** The state of a folder by which one is told from another, or of one that is gone. */
+    const folder = (ino: bigint, birthtimeNs = 1n): Parameters<StatsListener>[0] => ({ ino, birthtimeNs, nlink: 1n }) as unknown as Parameters<StatsListener>[0];
+    const gone = { ino: 0n, birthtimeNs: 0n, nlink: 0n } as unknown as Parameters<StatsListener>[0];
 
     /** Whether a change of state starts a pass. */
     const tells = (file: string, now = there, before = there): boolean =>
@@ -272,13 +275,104 @@ describe('an event under azeroth-tsc --watch', () =>
     {
         start();
         expect(state.watched.map(({ folder, recursive }) => [path.relative(base, folder), recursive])).toEqual([['app', true]]);
-        expect(asked()).toEqual(['Shared/Base.json']);
+        expect(asked()).toEqual(['Shared/Base.json', 'node_modules']);
         put('Shared/Base.json', { compilerOptions: { ...OPTIONS, strct: true } });
         expect(tells('Shared/Base.json')).toBe(true);
         expect(printed).toContain('Shared/Base.json(1,');
         put('app/tsconfig.json', { compilerOptions: OPTIONS, include: ['src'] });
         expect(starts('change', 'tsconfig.json')).toBe(true);
-        expect(asked()).toEqual([]);
+        expect(asked()).toEqual(['node_modules']);
+    });
+
+    it('starts a pass when the folder of an extended config is moved away', () =>
+    {
+        put('app/configs/base.json', { compilerOptions: OPTIONS });
+        put('app/tsconfig.json', { extends: './configs/base.json', include: ['src'] });
+        start();
+        expect(printed).toContain('no type errors');
+        renameSync(path.join(app, 'configs'), path.join(base, 'moved'));
+        expect(starts('rename', 'configs')).toBe(true);
+        expect(printed).toContain('error TS5083');
+    });
+
+    it('waits for a folder that an import looked in, beside the config and far from it', () =>
+    {
+        // Of a folder that is not there TypeScript asks nothing but that.
+        put('app/src/main.ts', "import Row from '../../ui/src/parts/Row.azeroth';\nexport const row = Row;\n");
+        put('kit/src/parts/Row.azeroth', 'export default component Row()\n{\n    <p>x</p>\n}\n');
+        start({ cwd: base, project: app });
+        expect(printed).toContain('app/src/main.ts(1,17): error TS2307');
+        renameSync(path.join(base, 'kit'), path.join(base, 'ui'));
+        expect(starts('rename', 'ui')).toBe(true);
+        printed = 'checking...';
+        renameSync(path.join(base, 'ui', 'src', 'parts'), path.join(base, 'ui', 'src', 'old'));
+        expect(starts('rename', 'ui/src/parts')).toBe(true);
+        expect(printed).toContain('error TS2307');
+        printed = 'checking...';
+        renameSync(path.join(base, 'ui', 'src', 'old'), path.join(base, 'ui', 'src', 'parts'));
+        expect(starts('rename', 'ui/src/parts')).toBe(true);
+        expect(printed).toContain('no type errors');
+    });
+
+    it('waits for a folder outside that is not there, however long it is away', () =>
+    {
+        put('app/src/main.ts', "import type { Api } from '../../server/generated/api';\nexport const api: Api = 1;\n");
+        start();
+        expect(printed).toContain('src/main.ts(1,26): error TS2307');
+        expect(asked()).toEqual(['Shared/Base.json', 'node_modules', 'server/generated']);
+        put('server/generated/api.ts', 'export type Api = number;\n');
+        printed = 'checking...';
+        expect(tells('server/generated', there, missing)).toBe(true);
+        expect(printed).toContain('no type errors');
+        expect(asked()).toEqual(['Shared/Base.json', 'node_modules', 'server/generated', 'server/generated/api.ts']);
+        rmSync(path.join(base, 'server'), { recursive: true });
+        expect(tells('server/generated/api.ts', missing)).toBe(true);
+        expect(asked()).toEqual(['Shared/Base.json', 'node_modules', 'server/generated']);
+    });
+
+    it('waits for one behind a link too, and for none in the checked directory, whose watcher sees it', () =>
+    {
+        mkdirSync(path.join(base, 'elsewhere'));
+        link('app/linked', 'elsewhere');
+        put('app/src/main.ts', "import type { A } from '../linked/later/a';\nimport type { B } from '../later/b';\nexport type Both = A | B;\n");
+        start();
+        expect(asked()).toEqual(['Shared/Base.json', 'app/linked', 'app/linked/later', 'node_modules']);
+    });
+
+    it('waits for no folder inside an installed package', () =>
+    {
+        put('node_modules/ui/package.json', { name: 'ui', types: './index.d.ts' });
+        put('node_modules/ui/index.d.ts', "import type { Dep } from 'dep';\nexport declare const value: Dep;\n");
+        put('app/src/main.ts', "export { value } from 'ui';\n");
+        start();
+        expect(asked()).toContain('node_modules/ui/index.d.ts');
+        expect(asked().filter((file) => file.startsWith('node_modules/ui/node_modules'))).toEqual([]);
+    });
+
+    it('starts a pass when what made one fail is mended', () =>
+    {
+        // TypeScript 7.1.2 itself fails on a name in which the ends of a pattern overlap.
+        const manifest = (exports: object): void => put('app/node_modules/ui/package.json', { name: 'ui', exports });
+        put('app/node_modules/ui/index.d.ts', 'export declare const value: number;\n');
+        put('app/src/main.ts', "import { value } from 'ui/index';\nexport const n: number = value;\n");
+        manifest({ './*/index': './*/index.d.ts' });
+        start();
+        expect(printed).toContain('check failed');
+        manifest({ './index': './index.d.ts' });
+        expect(starts('change', 'node_modules/ui/package.json')).toBe(true);
+        expect(printed).toContain('no type errors');
+    });
+
+    it('follows the components of a config that lies elsewhere, each by its own name', () =>
+    {
+        put('other/tsconfig.json', { compilerOptions: OPTIONS, include: ['src'] });
+        put('other/src/Late.azeroth', 'export default component Late()\n{\n    <p>x</p>\n}\n');
+        start({ project: path.join(base, 'other') });
+        expect(printed).toContain('Checked 1 file(s) (1 .azeroth, 0 .ts)');
+        expect(asked().filter((file) => /^other\/(?!.*node_modules)/.test(file))).toEqual(['other/src', 'other/src/Late.azeroth', 'other/tsconfig.json']);
+        put('other/src/Late.azeroth', WRONG);
+        expect(tells('other/src/Late.azeroth')).toBe(true);
+        expect(printed).toContain('../other/src/Late.azeroth(1,14): error TS2322');
     });
 
     it('waits for a config outside that is not there yet', () =>
@@ -304,12 +398,12 @@ describe('an event under azeroth-tsc --watch', () =>
         link('app/node_modules/ui', 'ui');
         start();
         expect(printed).toContain('no type errors');
-        expect(asked()).toEqual(['Shared/Base.json', 'app/node_modules/ui', 'app/node_modules/ui/package.json', 'ui/first.d.ts', 'ui/package.json']);
+        expect(asked()).toEqual(['Shared/Base.json', 'app/node_modules/ui', 'app/node_modules/ui/package.json', 'node_modules', 'ui/first.d.ts', 'ui/package.json']);
         expect(tells('ui/first.d.ts')).toBe(true);
         put('ui/package.json', { name: 'ui', types: './second.d.ts' });
         expect(tells('ui/package.json')).toBe(true);
         expect(printed).toContain('src/ui.ts(2,14): error TS2322');
-        expect(asked()).toEqual(['Shared/Base.json', 'app/node_modules/ui', 'app/node_modules/ui/package.json', 'ui/package.json', 'ui/second.d.ts']);
+        expect(asked()).toEqual(['Shared/Base.json', 'app/node_modules/ui', 'app/node_modules/ui/package.json', 'node_modules', 'ui/package.json', 'ui/second.d.ts']);
     });
 
     it('waits for a package that is built again, however long that takes', () =>
@@ -338,13 +432,13 @@ describe('an event under azeroth-tsc --watch', () =>
         link('app/src/link', 'linked');
         start();
         expect(printed).toContain('no type errors');
-        expect(asked()).toEqual(['Shared/Base.json', 'app/src/link', 'app/src/link/deep', 'app/src/link/deep/one.ts', 'app/src/link/empty']);
+        expect(asked()).toEqual(['Shared/Base.json', 'app/src/link', 'app/src/link/deep', 'app/src/link/deep/one.ts', 'app/src/link/empty', 'node_modules']);
         put('linked/empty/first.ts', WRONG);
         expect(tells('app/src/link/empty')).toBe(true);
         expect(printed).toContain('src/link/empty/first.ts(1,14): error TS2322');
         unlinkSync(path.join(app, 'src', 'link'));
         expect(starts('change', 'src/main.ts')).toBe(true);
-        expect(asked()).toEqual(['Shared/Base.json']);
+        expect(asked()).toEqual(['Shared/Base.json', 'node_modules']);
     });
 
     it('lets a file outside go once nothing imports it', () =>
@@ -352,10 +446,10 @@ describe('an event under azeroth-tsc --watch', () =>
         put('shared/value.ts', 'export const value = 1;\n');
         put('app/src/main.ts', "export { value } from '../../shared/value';\n");
         start();
-        expect(asked()).toEqual(['Shared/Base.json', 'shared', 'shared/value.ts']);
+        expect(asked()).toEqual(['Shared/Base.json', 'node_modules', 'shared', 'shared/value.ts']);
         put('app/src/main.ts', 'export const value = 2;\n');
         expect(starts('change', 'src/main.ts')).toBe(true);
-        expect(asked()).toEqual(['Shared/Base.json']);
+        expect(asked()).toEqual(['Shared/Base.json', 'node_modules']);
     });
 
     it('checks again what changed outside while the first pass ran', () =>
@@ -393,18 +487,65 @@ describe('an event under azeroth-tsc --watch', () =>
         expect(tells('app', folder(1n), folder(1n))).toBe(false);
         const moved = path.join(base, 'moved');
         renameSync(app, moved);
-        expect(tells('app', folder(0n, 0n), folder(1n))).toBe(true);
+        expect(tells('app', gone, folder(1n))).toBe(true);
         expect(printed).toContain('error TS5058');
         expect(state.watched.map(({ closed }) => closed)).toEqual([true]);
         put('app/tsconfig.json', { compilerOptions: OPTIONS, include: ['src'] });
         put('app/src/again.ts', WRONG);
-        expect(tells('app', folder(2n), folder(0n, 0n))).toBe(true);
+        // What was there before is told of as the last folder there was, not as none.
+        expect(tells('app', folder(2n), folder(1n))).toBe(true);
         expect(state.watched.map(({ closed }) => closed)).toEqual([true, false]);
         expect(printed).toContain('src/again.ts(1,14): error TS2322');
         // A file system may give a new folder the number of the one that was removed, or its time.
         expect(tells('app', folder(2n, 9n), folder(2n))).toBe(true);
         expect(tells('app', folder(3n, 9n), folder(2n, 9n))).toBe(true);
         expect(state.watched.map(({ closed }) => closed)).toEqual([true, true, true, false]);
+    });
+
+    it('follows the checked directory when it is moved away and back', () =>
+    {
+        start();
+        const moved = path.join(base, 'moved');
+        renameSync(app, moved);
+        expect(tells('app', gone, folder(1n))).toBe(true);
+        renameSync(moved, app);
+        printed = 'checking...';
+        expect(tells('app', folder(1n), folder(1n))).toBe(true);
+        expect(printed).toContain('no type errors');
+        expect(state.watched.map(({ closed }) => closed)).toEqual([true, false]);
+        put('app/src/again.ts', WRONG);
+        expect(starts('rename', 'src/again.ts')).toBe(true);
+        expect(printed).toContain('src/again.ts(1,14): error TS2322');
+    });
+
+    it('lets go of the checked directory when it is told that it is gone', () =>
+    {
+        start();
+        const moved = path.join(base, 'moved');
+        renameSync(app, moved);
+        expect(starts('rename', app)).toBe(true);
+        expect(printed).toContain('error TS5058');
+        expect(state.watched.map(({ closed }) => closed)).toEqual([true]);
+        // Seen gone after that, it is no news.
+        expect(tells('app', gone, folder(1n))).toBe(false);
+        renameSync(moved, app);
+        expect(tells('app', folder(1n), folder(1n))).toBe(true);
+        expect(state.watched.map(({ closed }) => closed)).toEqual([true, false]);
+    });
+
+    it('waits for a checked directory that is not there', () =>
+    {
+        const moved = path.join(base, 'moved');
+        renameSync(app, moved);
+        start();
+        expect(printed).toContain('error TS5058');
+        expect(printed.split('\n').at(-2)).toBe(`[azeroth-tsc] watching ${ app } for changes (Ctrl+C to exit)`);
+        // One that is missing is told of once, as it is.
+        expect(tells('app', gone, gone)).toBe(false);
+        renameSync(moved, app);
+        expect(tells('app', folder(1n), gone)).toBe(true);
+        expect(printed).toContain('no type errors');
+        expect(starts('change', 'src/main.ts')).toBe(true);
     });
 
     it('waits for a config that is named in a folder that is not there', () =>

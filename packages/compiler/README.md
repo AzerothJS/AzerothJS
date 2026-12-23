@@ -427,11 +427,12 @@ The tsconfig decides what is checked, as with `tsc`:
 - without a tsconfig, every `.azeroth` file under the directory is checked, `node_modules`, `dist` and
   folders whose name starts with a dot aside.
 
-`azeroth-tsc` reads `.azeroth` files only from inside the directory it checks. An import or a
-reference that leaves it reports TS2307 or TS6053 even when the file exists, so a monorepo whose
-packages import each other's components runs it from a directory that contains them all. The
-directory, its tsconfig and its installed packages are trusted; `.ts` and declaration files outside
-it, or linked into it, are read as `tsc` reads them.
+`azeroth-tsc` reads `.azeroth` files only from inside the directory it checks, and from the folder of
+a `--project` that lies elsewhere. An import or a reference that leads out of them reports TS2307 or
+TS6053 even when the file exists, and a component that a pattern of the tsconfig matches outside is not
+checked, so a monorepo whose packages import each other's components runs it from a directory that
+contains them all. The directory, its tsconfig and its installed packages are trusted; `.ts` and
+declaration files outside it, or linked into it, are read as `tsc` reads them.
 
 ```sh
 npx azeroth-tsc                         # check the project in the current directory
@@ -440,10 +441,8 @@ npx azeroth-tsc -p tsconfig.app.json    # under this tsconfig, or the one in a f
 npx azeroth-tsc --watch                 # check again on every change (alias: -w)
 ```
 
-`--project` is read from the current directory, which is the one that is checked. Only where the config
-lies elsewhere and takes in nothing of it, the config's own folder is. A pass of `--watch` reads the tsconfig and every file anew, so it answers
-what a run started then would answer, whatever was created, renamed or deleted. What the project reads
-outside the checked directory is looked at once a second.
+A pass of `--watch` reads the tsconfig and every file anew, so it answers what a run started then would
+answer. What the project reads outside the checked directory is looked at once a second.
 
 A build can gate on it:
 

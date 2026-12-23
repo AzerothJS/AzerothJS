@@ -123,6 +123,13 @@ describe('a component imported in another case than its own', () =>
         expect(errors(run(app))).toEqual([expect.stringMatching(existsSync(at('').toUpperCase()) ? error : MISSING)]);
     });
 
+    it('is an error in the folder of a config that is named from elsewhere', () =>
+    {
+        const here = project('case-elsewhere/here', { 'note.txt': 'x' });
+        const other = project('case-elsewhere/other', { 'tsconfig.json': config(), ...files('./Card') });
+        expect(errors(run(here, other))).toEqual(['../other/src/use.ts(1,22) TS2307']);
+    });
+
     it('is found where the config allows it', (context) =>
     {
         context.skip(!existsSync(at('').toUpperCase()), 'names differ by case here');
@@ -167,7 +174,14 @@ describe('a component a manifest leads to', () =>
         ['a folder of `exports`', { name: 'app', exports: { './': './src/' } }, 'app/Card.azeroth'],
         ['a pattern that adds the ending', { name: 'app', exports: { './*': './src/*.azeroth' } }, 'app/Card'],
         ['a pattern for components alone', { name: 'app', exports: { './*': './dist/*.js', './*.azeroth': './src/*.azeroth' } }, 'app/Card.azeroth'],
-        ['a pattern whose first condition leads nowhere', { name: 'app', imports: { '#ui/*': { types: './types/*.d.ts', default: ['./none/*', './src/*'] } } }, '#ui/Card.azeroth']
+        ['a folder that a list leads to after a file', { name: 'app', exports: { './': ['./src/None.azeroth', './src/'] } }, 'app/Card.azeroth'],
+        ['a pattern whose first condition leads nowhere', { name: 'app', imports: { '#ui/*': { types: './types/*.d.ts', default: ['./none/*', './src/*'] } } }, '#ui/Card.azeroth'],
+        ['a pattern with an ending of its own', { name: 'app', exports: { './*.js': './src/*' } }, 'app/Card.azeroth.js'],
+        ['a pattern that ends in a dot', { name: 'app', exports: { './Card.*': './src/Card.*' } }, 'app/Card.azeroth'],
+        ['a pattern that ends within the ending', { name: 'app', exports: { './Card.az*.js': './src/Card.az*' } }, 'app/Card.azeroth.js'],
+        ['a pattern before a folder of the same name', { name: 'app', exports: { './*': './src/*', './': './none/' } }, 'app/Card.azeroth'],
+        ['an entry that names a package', { name: 'app', imports: { '#card': 'app/Card.azeroth' }, exports: { './Card.azeroth': './src/Card.azeroth' } }, '#card'],
+        ['a pattern that names a package', { name: 'app', imports: { '#ui/*': 'app/*' }, exports: { './*.azeroth': './src/*.azeroth' } }, '#ui/Card.azeroth']
     ])('is found through %s', (what, manifest, from) =>
     {
         const app = project(`manifest-${ what.replace(/\W+/g, '-') }`, {
@@ -179,16 +193,41 @@ describe('a component a manifest leads to', () =>
         expect(errors(run(app))).toEqual(['src/use.ts(2,28) TS2322']);
     });
 
-    it('gives way to a declaration that a condition names for it', () =>
+    it.each([
+        ['a pattern that leads to a folder', { './*': './src/' }, 'app/Card.azeroth'],
+        ['a folder that leads to a file', { './': './src/Card.azeroth' }, 'app/Card.azeroth'],
+        ['an entry for a component its package keeps', { './*': './src/*', './Card.azeroth': null }, '#card']
+    ])('is not found where TypeScript finds nothing: %s', (what, exports, from) =>
     {
-        const app = project('manifest-types', {
-            'package.json': { name: 'app', exports: { './*': { types: './types/*.d.ts', default: './src/*' } } },
+        const app = project(`manifest-${ what.replace(/\W+/g, '-') }`, { 'package.json': { name: 'app', exports, imports: { '#card': 'app/Card.azeroth' } }, 'tsconfig.json': config(), 'src/Card.azeroth': COUNTED, 'src/use.ts': use(from) });
+        expect(errors(run(app))).toEqual(['src/use.ts(1,18) TS2307']);
+    });
+
+    const DECLARED = 'declare const Card: (props: { count: boolean }) => unknown;\nexport default Card;\n';
+    const AS_DECLARED = "src/use.ts(2,28): error TS2322: Type 'string' is not assignable to type 'boolean'";
+
+    it.each([
+        ['declaration', './types/*.d.ts', 'types/Card.azeroth.d.ts'],
+        ['folder of declarations', './types/*', 'types/Card.d.azeroth.ts']
+    ])('gives way to a %s that a condition names for it', (what, types, file) =>
+    {
+        const app = project(`manifest-${ what.replace(/\W+/g, '-') }`, {
+            'package.json': { name: 'app', exports: { './*': { types, default: './src/*' } } },
             'tsconfig.json': config(),
-            'types/Card.azeroth.d.ts': 'declare const Card: (props: { count: boolean }) => unknown;\nexport default Card;\n',
+            [file]: DECLARED,
             'src/Card.azeroth': COUNTED,
             'src/use.ts': use('app/Card.azeroth')
         });
-        expect(run(app)).toContain("src/use.ts(2,28): error TS2322: Type 'string' is not assignable to type 'boolean'");
+        expect(run(app)).toContain(AS_DECLARED);
+    });
+
+    it('is typed by the declaration somebody wrote beside it where it cannot be read', () =>
+    {
+        const ui = { 'node_modules/ui/package.json': { name: 'ui', exports: { './*': './src/*' } }, 'node_modules/ui/src/Card.azeroth': COUNTED, 'node_modules/ui/src/Card.d.azeroth.ts': DECLARED };
+        project('hoisted', { ...ui, 'app/tsconfig.json': config(), 'app/src/use.ts': use('ui/Card.azeroth') });
+        expect(run(at('hoisted', 'app'))).toContain(AS_DECLARED);
+        // In the checked directory it is read.
+        expect(run(project('installed', { ...ui, 'tsconfig.json': config(), 'src/use.ts': use('ui/Card.azeroth') }))).toContain("src/use.ts(2,28): error TS2322: Type 'string' is not assignable to type 'number'");
     });
 
     it('is found where the folder that is exported is a link', () =>

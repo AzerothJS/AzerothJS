@@ -7,7 +7,7 @@
 
 /**
  * What TypeScript is shown of a project in one pass, beside what the disk holds:
- *   - each component, under the name of a `.ts` file, as its projection, read only inside the checked directory;
+ *   - each component, under the name of a `.ts` file, as its projection, read only where the check may read them;
  *   - each folder that holds components, with those files in their place, so the config's own patterns match them;
  *   - each config, under a config of the check's own that extends it and changes only what the check needs;
  *   - each package's manifest, whose entries lead to those files.
@@ -20,6 +20,7 @@ import { serverFS, type FileSystemEntries } from 'typescript7/fs';
 import { ModuleKind, ModuleResolutionKind, type API, type CompilerOptions, type Diagnostic as TypeScriptDiagnostic, type ParsedCommandLine } from 'typescript7/sync';
 
 import { isComponentName, isDeclarationLike, keyOf, newSession, readDisk, realPath, type Session } from '../native-check.ts';
+import { containedIn } from './containment.ts';
 import { readComponent, type Component } from './document-diagnostics.ts';
 import { isBelow } from './left-out.ts';
 
@@ -60,25 +61,40 @@ const asNode = ({ module = ModuleKind.ESNext, moduleResolution }: CompilerOption
 
 /**
  * A manifest whose `exports` and `imports` lead to components as the `.ts` files they are shown as. A pattern that takes the
- * ending from the import gets a second one for that ending.
+ * ending from the import gets a second one for that ending. A program that imports the manifest itself sees this text.
  */
 function shownManifest(text: string): string
 {
-    const changed = (value: unknown, change: (target: string) => string): unknown => (typeof value === 'string' ? change(value)
-        : Array.isArray(value) ? value.map((each) => changed(each, change))
-            : typeof value === 'object' && value !== null ? Object.fromEntries(Object.entries(value).map(([key, each]) => [key, changed(each, change)])) : value);
-    const shown = (target: string): string => target.replace(/\.azeroth$/, '.azeroth.ts');
+    /** What an entry leads to, each target `filled` with what a pattern takes from the import, or left out. */
+    const shown = (value: unknown, filled: (target: string) => string | undefined = (target) => target): unknown =>
+    {
+        if (typeof value === 'string')
+        {
+            const target = filled(value);
+            // One without a dot in front names another package, whose own manifest leads on. Both conditions hold and are tried in
+            // turn: where there is no such component, TypeScript looks for a declaration somebody wrote.
+            return target !== undefined && /^\.\/.*\.azeroth$/.test(target) ? { types: `${ target }.ts`, default: target } : target;
+        }
+        return Array.isArray(value) ? value.map((each) => shown(each, filled)).filter((each) => each !== undefined)
+            : typeof value === 'object' && value !== null ? Object.fromEntries(Object.entries(value).map(([key, each]) => [key, shown(each, filled)])) : value;
+    };
     const entries = (table: unknown): unknown =>
     {
-        const direct = changed(table, shown);
-        if (typeof direct !== 'object' || direct === null || Array.isArray(direct))
+        const direct = shown(table);
+        if (typeof table !== 'object' || table === null || Array.isArray(table))
         {
             return direct;
         }
-        // A folder's entry, which ends in a slash, is a pattern too.
-        const patterns = Object.entries(table as object).filter(([key]) => /[*/]$/.test(key))
-            .map(([key, value]) => [key.replace(/\*?$/, '*.azeroth'), changed(value, (target) => shown(target.replace(/\/$/, '/*').replaceAll('*', '*.azeroth')))]);
-        return { ...Object.fromEntries(patterns), ...direct };
+        // An entry for a folder, which ends in a slash and leads to one, is a pattern too. The longest key of a name holds.
+        const patterns = Object.entries(table).filter(([key]) => /\*|\/$/.test(key)).toSorted(([a], [b]) => a.length - b.length).flatMap(([key, value]) =>
+        {
+            const [start = '', tail = ''] = key.split('*');
+            const second = (star: string): [string, unknown] => [`${ start }${ star }${ tail }`, shown(value, (target) => (key.includes('*') ? target.replaceAll('*', star) : target.endsWith('/') ? `${ target }${ star }` : undefined))];
+            // TypeScript fails on a name in which the ends of a pattern overlap, as those of `Card.*.azeroth` in `Card.azeroth`.
+            const overlap = /\.(?:a|az|aze|azer|azero|azerot|azeroth)?$/.exec(start)?.[0];
+            return [second('*.azeroth'), ...(overlap === undefined ? [] : [second('.azeroth'.slice(overlap.length))])];
+        });
+        return { ...Object.fromEntries(patterns), ...direct as object };
     };
     try
     {
@@ -119,10 +135,13 @@ export class ProjectFiles
     /** The folders TypeScript listed for the patterns of a config, or looked for a module in. */
     readonly listed: Set<string> = new Set();
 
+    /** The folders TypeScript asked for, there or not. */
+    readonly asked: Set<string> = new Set();
+
     /** The check's own configs, by the server's name for each. */
     readonly configs: Map<string, DerivedConfig> = new Map();
 
-    readonly #cwd: string;
+    readonly #roots: readonly string[];
 
     readonly #inRoot: (file: string) => boolean;
 
@@ -140,15 +159,21 @@ export class ProjectFiles
     /** A config of this pass lets a file be named in another case than the disk's. */
     #anyCase = false;
 
-    constructor(cwd: string, inRoot: (file: string) => boolean, kept: ReadonlyMap<string, Component>)
+    /**
+     * @param roots - The folders whose components may be read.
+     * @param kept - The components of the pass before.
+     */
+    constructor(roots: readonly string[], kept: ReadonlyMap<string, Component>)
     {
-        this.#cwd = cwd;
-        this.#inRoot = inRoot;
+        const within = roots.map(containedIn);
+        this.#roots = roots;
+        this.#inRoot = (file) => within.some((contains) => contains(file));
         this.#kept = kept;
         this.session = newSession((file) => this.#component(file), false);
         this.session.project = {
             list: (folder) => (this.#listing ? this.#list(folder) : NOTHING),
             looksFor: (file) => void (file.endsWith('.json') ? this.looked.add(file) : this.listed.add(path.posix.dirname(file))),
+            looksIn: (folder) => void this.asked.add(folder),
             manifest: (file) => this.#manifest(file),
             // One with a declaration file's name is not found under this one either.
             declares: (component) => this.#asNode && !isDeclarationLike(component),
@@ -166,10 +191,11 @@ export class ProjectFiles
         return this.#manifests.get(file);
     }
 
-    /** Whether the part of a component's path below the checked directory is the disk's. A path through a link is another's. */
+    /** Whether the part of a component's path below the folder it may be read in is the disk's. A path through a link is another's. */
     #isSpelled(component: string): boolean
     {
-        const below = isBelow(component, this.#cwd) ? component.slice(this.#cwd.length) : '';
+        const root = this.#roots.find((each) => isBelow(component, each)) ?? component;
+        const below = component.slice(root.length);
         const real = realPath(component) ?? '';
         return real.endsWith(below) || !real.toLowerCase().endsWith(below.toLowerCase());
     }

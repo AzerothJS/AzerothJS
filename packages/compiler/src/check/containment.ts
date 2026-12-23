@@ -11,9 +11,10 @@
  * A `.azeroth` file in a cloned repository is untrusted input, exactly like a request path: its
  * imports, reference directives and tsconfig entries can name any file on the machine. The checker
  * reads a `.azeroth` source only when the file's real path lies inside the real path of the
- * directory it checks, so a traversal, an absolute spelling or an in-root link cannot read, compile
- * or surface in a diagnostic a file outside the project. Both sides go through the native realpath,
- * which follows links and gives one spelling for short names and case.
+ * directory it checks, or of the folder of the config it is given, so a traversal, an absolute
+ * spelling or an in-root link cannot read, compile or surface in a diagnostic a file outside the
+ * project. Both sides go through the native realpath, which follows links and gives one spelling for
+ * short names and case.
  */
 
 import { realpathSync } from 'node:fs';
@@ -24,7 +25,7 @@ import { normalizeSlashes, realPath } from '../native-check.ts';
  * A test for "this path exists and its real path is `root`'s or lies inside it". The root resolves
  * once; each path resolves on every call, so a file replaced by a link is judged by where it points now.
  *
- * @param root - The directory the checker may read `.azeroth` sources from.
+ * @param root - A directory the checker may read `.azeroth` sources from.
  * @throws When the root exists but its real path cannot be resolved, rather than check nothing.
  */
 export function containedIn(root: string): (file: string) => boolean

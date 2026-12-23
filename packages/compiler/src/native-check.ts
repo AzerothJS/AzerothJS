@@ -142,6 +142,8 @@ export interface Session
         list(folder: string): FileSystemEntries | typeof serverFS.useOS;
         /** Told of each file TypeScript looks for, found or not. */
         looksFor(file: string): void;
+        /** Told of each folder TypeScript asks for. In one that is not there it looks for no file. */
+        looksIn(folder: string): void;
         /** A package's manifest as TypeScript is shown it, or undefined where that is what the disk holds. */
         manifest(file: string): string | undefined;
         /** Whether TypeScript may look for a component only as a declaration of an arbitrary extension. */
@@ -300,7 +302,7 @@ function servedAs(session: Session, name: string): { component: string; ending: 
     const { project } = session;
     const as = (ending: string): { component: string; ending: string } => ({ component: `${ name.slice(0, -ending.length) }.azeroth`, ending });
     // An error TypeScript places where a file is imported, such as a name in the wrong case, lies in a re-export where one is
-    // served, and nobody reads it there. So one is served only where TypeScript does not look for the component itself.
+    // served, and nobody reads it there. So one is served only for Node's resolution, where an ES module finds nothing else.
     if (name.endsWith('.d.azeroth.ts'))
     {
         const served = as('.d.azeroth.ts');
@@ -426,7 +428,11 @@ const checkServer: ServerSlot =
                 const text = virtualRead(session, name) ?? (name.endsWith('/package.json') ? session.project?.manifest(name) : undefined);
                 return text === undefined ? serverFS.useOS : serve(session, text);
             }),
-            directoryExists: (d) => guard(false, (session) => (session.claimFolders && !inNodeModules(d) ? true : serverFS.useOS)),
+            directoryExists: (d) => guard(false, (session) =>
+            {
+                session.project?.looksIn(normalizeSlashes(d));
+                return session.claimFolders && !inNodeModules(d) ? true : serverFS.useOS;
+            }),
             getAccessibleEntries: (d) => guard<FileSystemEntries>({ files: [], directories: [], symlinks: undefined }, (session) => session.project?.list(normalizeSlashes(d)) ?? serverFS.useOS),
             realpath: (f) => guard<string>(f, (session) => virtualRealPath(session, normalizeSlashes(f)) ?? serverFS.useOS),
             stat: serverFS.useOS,

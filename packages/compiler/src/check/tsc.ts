@@ -23,7 +23,6 @@ import path from 'node:path';
 import { unwatchFile, watch as fsWatch, watchFile, type BigIntStats, type FSWatcher, type Stats } from 'node:fs';
 
 import { localName, normalizeSlashes } from '../native-check.ts';
-import { isBelow } from './left-out.ts';
 import { ProjectCheck } from './project-check.ts';
 import { stateOf } from './project-files.ts';
 import { DiagnosticSeverity, type Finding } from './types.ts';
@@ -32,8 +31,8 @@ import { DiagnosticSeverity, type Finding } from './types.ts';
 export interface TscOptions
 {
     /**
-     * The directory to check, the only one `.azeroth` files are read from (default: the process's, or the folder of
-     * `project` where that lies elsewhere and takes in nothing here).
+     * The directory to check (default: the process's). `.azeroth` files are read from it, and from the folder of a
+     * `project` that lies elsewhere.
      */
     cwd?: string;
 
@@ -110,31 +109,7 @@ const toStdout = (text: string): void =>
     process.stdout.write(text);
 };
 
-function checkedDirectory({ cwd, project }: TscOptions): string
-{
-    const here = localName(path.resolve(cwd ?? ''));
-    if (cwd !== undefined || project === undefined || project === '')
-    {
-        return here;
-    }
-    const named = localName(path.resolve(project));
-    const there = stateOf(named)?.isDirectory() === true ? named : path.dirname(named);
-    const [from, to] = [here, there].map((folder) => `${ normalizeSlashes(folder) }/`) as [string, string];
-    if (isBelow(to, from) || isBelow(from, to) || stateOf(there) === undefined)
-    {
-        return here;
-    }
-    // A config may be kept beside what it takes in, as config/tsconfig.app.json with "include": ["../app/src"].
-    const check = new ProjectCheck(here, project);
-    try
-    {
-        return check.pass().files.some((file) => isBelow(file, from)) ? here : there;
-    }
-    finally
-    {
-        check.dispose();
-    }
-}
+const checkedDirectory = ({ cwd = '' }: TscOptions): string => localName(path.resolve(cwd));
 
 /**
  * Type-checks the project in `cwd`, the `.ts` and `.azeroth` files its tsconfig
@@ -262,8 +237,15 @@ export function watchTsc(options: TscOptions = {}): TscWatcher
         {
             return fsWatch(cwd, { recursive: true }, (event, name) =>
             {
+                // Windows names the directory itself once it is removed, and goes on without end.
+                const removed = name !== null && path.isAbsolute(name);
+                if (removed)
+                {
+                    watcher?.close();
+                    watcher = undefined;
+                }
                 // A change comes without a name when there are more than the platform can note.
-                if (name === null || SOURCE.test(name) || project.concerns(name, event === 'rename'))
+                if (removed || name === null || SOURCE.test(name) || project.concerns(name, event === 'rename'))
                 {
                     schedule();
                 }
@@ -279,11 +261,12 @@ export function watchTsc(options: TscOptions = {}): TscWatcher
         }
     };
 
-    // A directory that is removed or moved away, and made again, is another one. A watcher stays with the first, which
-    // Windows reports without end once it is gone.
+    // A directory that is removed or moved away, and made again, is another one, and a watcher stays with the first. One that
+    // comes back is told of as if it had never been away.
     const follow = (now: BigIntStats, before: BigIntStats): void =>
     {
-        if (now.ino !== before.ino || now.birthtimeNs !== before.birthtimeNs)
+        const isAnother = now.ino !== before.ino || now.birthtimeNs !== before.birthtimeNs;
+        if (now.nlink > 0n ? isAnother || watcher === undefined : watcher !== undefined)
         {
             watcher?.close();
             watcher = watchDirectory();
@@ -333,17 +316,18 @@ export function watchTsc(options: TscOptions = {}): TscWatcher
         }
     };
 
-    // Before the first pass, so an edit made while it runs is seen.
+    // Before the first pass, so an edit made while it runs is seen. A directory that is not there yet is waited for.
     watcher = watchDirectory();
-    if (watcher !== undefined)
+    const follows = watcher !== undefined || stateOf(cwd) === undefined;
+    if (follows)
     {
         watchFile(cwd, { bigint: true, interval: INTERVAL }, follow);
     }
     recheck();
     // Recursive watch isn't supported on every platform; there this was a one-shot check.
-    write(watcher === undefined
-        ? '[azeroth-tsc] file watching unavailable on this platform; ran a single check\n'
-        : `[azeroth-tsc] watching ${ cwd } for changes (Ctrl+C to exit)\n`);
+    write(follows
+        ? `[azeroth-tsc] watching ${ cwd } for changes (Ctrl+C to exit)\n`
+        : '[azeroth-tsc] file watching unavailable on this platform; ran a single check\n');
 
     return { recheck, close };
 }

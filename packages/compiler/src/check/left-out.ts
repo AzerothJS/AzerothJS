@@ -40,10 +40,11 @@ export function folderOfAll(folder: string, files: readonly string[], cwd: strin
  * The warning that names what a config leaves out.
  *
  * @param config - The config, as the warning names it.
- * @param leftOut - The components it leaves out, all below `folder`.
+ * @param folders - The folders that were looked through.
+ * @param leftOut - The components it leaves out, each below one of those.
  * @param checked - The files that are checked.
  */
-export function leftOutWarning(config: string, folder: string, leftOut: readonly string[], checked: readonly string[], cwd: string): string
+export function leftOutWarning(config: string, folders: readonly string[], leftOut: readonly string[], checked: readonly string[], cwd: string): string
 {
     const holding = new Set<string>();
     for (const file of checked)
@@ -57,10 +58,11 @@ export function leftOutWarning(config: string, folder: string, leftOut: readonly
     const groups = new Map<string, { files: string[]; elsewhere: boolean }>();
     for (const file of leftOut)
     {
+        const folder = folders.find((each) => isBelow(file, each)) ?? cwd;
         const parts = path.relative(folder, file).split(path.sep);
-        const folders = parts.map((_part, i) => path.posix.join(folder, ...parts.slice(0, i + 1)));
-        const own = folders.find((each) => existsSync(path.posix.join(each, 'tsconfig.json')));
-        const at = folders.find((each) => each === own || !holding.has(folded(each))) ?? file;
+        const below = parts.map((_part, i) => path.posix.join(folder, ...parts.slice(0, i + 1)));
+        const own = below.find((each) => existsSync(path.posix.join(each, 'tsconfig.json')));
+        const at = below.find((each) => each === own || !holding.has(folded(each))) ?? file;
         const group = groups.get(at) ?? { files: [], elsewhere: true };
         group.files.push(file);
         group.elsewhere &&= own !== undefined;

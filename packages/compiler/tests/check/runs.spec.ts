@@ -30,24 +30,45 @@ describe('the checked directory', () =>
         return run(undefined, named);
     };
 
-    it('is the folder of the config where that lies elsewhere', () =>
+    it('is not the only one where a config is named that lies elsewhere: its folder is read too', () =>
     {
-        // The process's folder holds none of its components, so nothing would be checked there.
         project('apart', { 'here/note.txt': 'x', 'other/tsconfig.json': config(), 'other/src/Bad.azeroth': BAD, 'other/src/fine.ts': 'export const fine = 1;\n' });
         for (const named of ['../other', '../other/tsconfig.json', at('apart', 'other')])
         {
-            expect(errors(from(at('apart', 'here'), named)), named).toEqual(['src/Bad.azeroth(1,14) TS2322']);
+            expect(errors(from(at('apart', 'here'), named)), named).toEqual(['../other/src/Bad.azeroth(1,14) TS2322']);
         }
+        expect(errors(run(at('apart', 'here'), at('apart', 'other')))).toEqual(['../other/src/Bad.azeroth(1,14) TS2322']);
     });
 
-    it('is the process\'s where a config kept beside it takes in what lies there', () =>
+    it('holds what a config kept beside it takes in', () =>
     {
-        // Read from its own folder, the config would have its components passed over without a word.
         project('kept-apart', { 'config/tsconfig.app.json': config({}, { include: ['../app/src'] }), 'app/src/Bad.azeroth': BAD, 'app/src/fine.ts': 'export const fine = 1;\n' });
         for (const named of ['../config/tsconfig.app.json', at('kept-apart', 'config', 'tsconfig.app.json')])
         {
             expect(errors(from(at('kept-apart', 'app'), named)), named).toEqual(['src/Bad.azeroth(1,14) TS2322']);
         }
+    });
+
+    it('and the folder of a config elsewhere are both checked where that takes in both', () =>
+    {
+        project('both', { 'other/tsconfig.json': config({}, { include: ['src', '../here/src'] }), 'other/src/Bad.azeroth': BAD, 'here/src/Bad.azeroth': BAD });
+        expect(errors(from(at('both', 'here'), '../other'))).toEqual(['src/Bad.azeroth(1,14) TS2322', '../other/src/Bad.azeroth(1,14) TS2322']);
+        // A file of one is enough to take the other in.
+        project('one-file', { 'e2e/tsconfig.json': config({}, { include: ['.'] }), 'e2e/Bad.azeroth': BAD, 'e2e/main.ts': "export { default } from '../here/src/Card.azeroth';\n", 'here/src/Card.azeroth': CARD });
+        expect(errors(from(at('one-file', 'here'), '../e2e'))).toEqual(['../e2e/Bad.azeroth(1,14) TS2322']);
+    });
+
+    it('and the folder of a config elsewhere have what is left out named, each where the config takes in something of it', () =>
+    {
+        const leftOut = (name: string, include: string[]): string[] =>
+        {
+            project(name, { 'other/tsconfig.json': config({}, { include }), 'other/src/main.ts': 'export {};\n', 'other/Theirs.azeroth': CARD, 'here/src/main.ts': 'export {};\n', 'here/env.d.ts': 'declare const env: string;\n', 'here/Ours.azeroth': CARD });
+            return from(at(name, 'here'), '../other').split('\n').filter((line) => line.startsWith('  '));
+        };
+        expect(leftOut('left-out-there', ['src'])).toEqual(['  ../other/Theirs.azeroth']);
+        expect(leftOut('left-out-env', ['src', '../here/env.d.ts'])).toEqual(['  ../other/Theirs.azeroth']);
+        expect(leftOut('left-out-both', ['src', '../here/src'])).toEqual(['  Ours.azeroth', '  ../other/Theirs.azeroth']);
+        expect(leftOut('left-out-here', ['../here/src/**/*.ts'])).toEqual(['  Ours.azeroth']);
     });
 
     it('is the process\'s where the config lies in it or above it', () =>
@@ -69,6 +90,9 @@ describe('the checked directory', () =>
             'node_modules/kit/Theirs.azeroth': BAD
         });
         expect(run(app)).toBe("Bad.azeroth(1,14): error TS2322: Type 'string' is not assignable to type 'number'.\n\nFound 1 error(s) across 2 file(s) (1 .azeroth, 1 .ts).\n");
+        // So may the folder of a config that is named.
+        project('home', { 'here/note.txt': 'x' });
+        expect(errors(from(at('home', 'here'), '../node_modules/app'))).toEqual(['../node_modules/app/Bad.azeroth(1,14) TS2322']);
     });
 
     it('may hold a link that leads back up, beside a component', { timeout: 60_000 }, () =>

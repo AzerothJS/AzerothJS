@@ -134,6 +134,9 @@ export class ProjectCheck
 
     readonly #project: string | undefined;
 
+    /** The folders whose components the last pass could read. */
+    #roots: readonly string[] = [];
+
     /** The components of the last pass, by the server's name for the file each is shown as. */
     #components: ReadonlyMap<string, Component> = new Map();
 
@@ -146,15 +149,19 @@ export class ProjectCheck
     /** The `.json` files the last pass looked for, by their names in lower case. */
     #looked: ReadonlyMap<string, string> = new Map();
 
-    /** The folders above those files, by their names in lower case. */
-    #above: ReadonlySet<string> = new Set();
-
     /** The folders the last pass listed or looked for a module in, by their names in lower case. */
     #listed: ReadonlyMap<string, string> = new Map();
 
+    /** The folders the last pass asked for, there or not, those inside installed packages aside. */
+    #asked: readonly string[] = [];
+
+    /** The folders it asked for and those above all it held or looked for, by their names in lower case. */
+    #above: ReadonlySet<string> = new Set();
+
     /**
-     * @param cwd - The directory whose components may be read.
+     * @param cwd - The directory to check, whose components may be read.
      * @param project - The config to check under, or its folder, from the process's directory. The nearest one otherwise.
+     * Where it lies elsewhere, the components of its folder may be read too.
      */
     constructor(cwd: string, project?: string)
     {
@@ -166,22 +173,23 @@ export class ProjectCheck
     pass(): PassResult
     {
         const { config, refused, looked } = this.#config();
-        this.#looked = byLowerCase(looked);
         this.#held = [];
         if (refused !== undefined)
         {
+            this.#note(looked);
             return { findings: [refused], files: [] };
         }
-        const files = new ProjectFiles(this.#cwd, containedIn(this.#cwd), this.#components);
+        // A config that was named may lie beside the checked directory, with components of its own.
+        const folder = config === undefined ? this.#cwd : path.dirname(config);
+        const isApart = !isBelow(`${ folder }/`, this.#cwd) && !isBelow(`${ this.#cwd }/`, folder);
+        this.#roots = isApart ? [folder, this.#cwd] : [this.#cwd];
+        const files = new ProjectFiles(this.#roots, this.#components);
         const before = this.#snapshots;
         this.#snapshots = [];
         try
         {
             const { answers, general, leftOut } = ask(files.session, (api) => this.#answers(api, files, config));
             this.#components = files.components;
-            this.#looked = byLowerCase([...looked, ...files.looked]);
-            this.#listed = byLowerCase(files.listed);
-            this.#above = foldersAbove(this.#held);
             // One line for one mistake: a projection can hold a text twice, and two projects a file.
             const once = new Map<string, Finding>();
             for (const finding of [...general, ...answers.flatMap((answer) => this.#findings(files, answer))])
@@ -198,11 +206,22 @@ export class ProjectCheck
         }
         finally
         {
+            // A pass that failed may be mended by a change of what it read.
+            this.#note(looked, files);
             for (const { snapshot, server } of [...before, ...this.#snapshots.splice(1)])
             {
                 release(snapshot, server);
             }
         }
+    }
+
+    /** Notes what a pass looked for, by which a change is known to concern the next one. */
+    #note(looked: readonly string[], files?: ProjectFiles): void
+    {
+        this.#looked = byLowerCase([...looked, ...files?.looked ?? []]);
+        this.#listed = byLowerCase(files?.listed ?? []);
+        this.#asked = [...files?.asked ?? []].filter((folder) => !inNodeModules(path.posix.dirname(folder)));
+        this.#above = foldersAbove([...this.#held, ...this.#looked.values(), ...this.#asked.map((folder) => `${ folder }/.`)]);
     }
 
     /**
@@ -216,14 +235,14 @@ export class ProjectCheck
     {
         const file = normalizeSlashes(path.join(this.#cwd, name));
         const known = file.toLowerCase();
-        // A folder that is renamed or moved in or out reports only itself: one that held a file, or one in a folder where a
-        // pattern or an import may find it.
+        // A folder that is renamed or moved in or out reports only itself: one that a file was in or was looked for in, or one
+        // in a folder that was listed.
         return this.#looked.has(known) || (moved && (this.#above.has(known) || (this.#listed.has(path.posix.dirname(known)) && isFolder(file))));
     }
 
     /**
      * What the last pass read outside the checked directory, by a path that lies there or that a link leads there: each file,
-     * each config it looked for, found or not, and each folder it listed or looked for a module in.
+     * each config it looked for, found or not, each folder it listed or looked for a module in, and each it did not find.
      */
     outside(): string[]
     {
@@ -231,12 +250,14 @@ export class ProjectCheck
         const known = new Map<string, boolean>();
         const isOutside = (folder: string): boolean =>
         {
-            const outside = known.get(folder) ?? !inRoot(folder);
+            // A folder that is not there lies where the one above it does.
+            const outside = known.get(folder) ?? (isFolder(folder) || path.dirname(folder) === folder ? !inRoot(folder) : isOutside(path.dirname(folder)));
             known.set(folder, outside);
             return outside;
         };
         const looked = [...this.#looked.values()].filter((file) => path.posix.basename(file) !== 'package.json' || isFile(file));
-        return [...[...this.#held, ...looked].filter((file) => isOutside(path.posix.dirname(file))), ...[...this.#listed.values()].filter(isOutside)];
+        const folders = [...this.#listed.values(), ...this.#asked.filter((folder) => !isFolder(folder))];
+        return [...[...this.#held, ...looked].filter((file) => isOutside(path.dirname(file))), ...folders.filter(isOutside)];
     }
 
     /** Releases what the last pass holds on the server. A later pass starts over. */
@@ -307,7 +328,7 @@ export class ProjectCheck
         {
             const project = projectOf(snapshot, config.name);
             const held = project.program.getSourceFileNames();
-            this.#held = [...this.#held, ...held];
+            this.#held = [...this.#held, ...held.map((name) => this.#fileOf(files, name))];
             for (const name of project.parsedCommandLine.fileNames)
             {
                 taken.add(keyOf(name));
@@ -501,20 +522,22 @@ export class ProjectCheck
     {
         const checked = answers.flatMap((answer) => answer.files);
         const components = checked.filter(({ component }) => component !== undefined).map(({ file }) => file);
-        const folder = folderOfAll(path.dirname(own), components, this.#cwd);
-        const { fileNames } = api.parseJsonConfigFileContent({ include: ['**/*.azeroth.ts'], exclude: ['**/dist'] }, { configDirectory: folder });
-        const others = fileNames.filter((name) => !taken.has(keyOf(name))).map(componentName).filter(isFile);
+        // A config that lies elsewhere may take in something of its own folder, of the checked directory, or of both.
+        const taking = this.#roots.length === 1 ? [] : this.#roots.filter((root) => checked.some(({ file }) => isBelow(file, root) && !isDeclarationFile(file)));
+        const folders = taking.length > 0 ? taking : [folderOfAll(path.dirname(own), components, this.#cwd)];
+        const found = folders.flatMap((folder) => api.parseJsonConfigFileContent({ include: ['**/*.azeroth.ts'], exclude: ['**/dist'] }, { configDirectory: folder }).fileNames);
+        const others = found.filter((name) => !taken.has(keyOf(name))).map(componentName).filter(isFile);
         // A component that is checked through a link is not left out where it really is.
         const real = new Set(others.length === 0 ? [] : components.map(realPath));
         const leftOut = others.filter((file) => !real.has(realPath(file)));
-        return leftOut.length === 0 ? undefined : leftOutWarning(normalizeSlashes(path.relative(this.#cwd, own)), folder, leftOut, checked.map(({ file }) => file), this.#cwd);
+        return leftOut.length === 0 ? undefined : leftOutWarning(normalizeSlashes(path.relative(this.#cwd, own)), folders, leftOut, checked.map(({ file }) => file), this.#cwd);
     }
 
     /** Whether a file belongs to an installed package. The checked directory may itself lie in a node_modules folder. */
     #isInstalled(name: string): boolean
     {
-        const real = realPath(this.#cwd) ?? this.#cwd;
-        return inNodeModules(path.relative(isBelow(name, real) ? real : this.#cwd, name));
+        const root = this.#roots.map((each) => realPath(each) ?? each).find((each) => isBelow(name, each)) ?? this.#cwd;
+        return inNodeModules(path.relative(root, name));
     }
 
     #general(files: ProjectFiles, said: readonly TypeScriptDiagnostic[]): Finding[]
