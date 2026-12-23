@@ -1,0 +1,52 @@
+import { hydrate, render, renderToString } from 'azerothjs';
+
+component Rows(props: { names: string[] })
+{
+    <For each={ props.names } key={ (name) => name } let={ name }><li>{ name }</li></For>
+}
+
+export component Leaflet(props: { given: (write: (text: string) => void) => void })
+{
+    state text = 'one';
+    derived names = text === 'one' ? ['a', 'b'] : ['b', 'c'];
+    props.given((next) => text = next);
+
+    <main>
+        <template id="static"><b>Stock receipt</b></template>
+        <template id="hole">{ text }</template>
+        <template id="mixed">is <b title={ text }>{ text }</b>!</template>
+        <template id="choice">{ text === 'one' ? <b>first</b> : <i>second</i> }</template>
+        <template id="list"><Rows names={ names } /></template>
+        <template id="outer"><b>out</b><template><i>{ text }</i></template></template>
+        <template id="owned" textContent={ text }></template>
+        <Show when={ text !== '' }><template id="branch"><b>{ text }</b></template></Show>
+        <table><tbody><template id="rows"><tr><td>{ text }</td></tr></template></tbody></table>
+        <label>Draft <input /></label>
+    </main>
+}
+
+/** What each template holds, first and after a change, and the draft beside them; written where the test reads it. */
+export async function run(root: HTMLElement, out: HTMLElement, mode: string): Promise<void>
+{
+    let write: (text: string) => void = () => undefined;
+    const said: string[] = [];
+    console.warn = (text: string) => void said.push(text);
+    const page = (): HTMLElement => Leaflet({ given: (by) => write = by });
+    if (mode === 'hydrated')
+    {
+        root.innerHTML = renderToString(page);
+    }
+    const draft = root.querySelector('input');
+    if (draft !== null)
+    {
+        draft.value = 'typed';
+    }
+    (mode === 'hydrated' ? hydrate : render)(page, root);
+    const held = (): Record<string, string> => Object.fromEntries(Array.from(root.querySelectorAll('template'), (each) => [each.id, each.innerHTML.replace(/<!--.*?-->/g, '')]));
+    const loose = (): number => Array.from(root.querySelectorAll('template')).filter((each) => each.childNodes.length > 0).length;
+    const first = held();
+    write('two');
+    const second = held();
+    const kept = draft === null || (root.querySelector('input') === draft && draft.value === 'typed');
+    out.textContent = JSON.stringify({ first, second, loose: loose(), kept, said });
+}

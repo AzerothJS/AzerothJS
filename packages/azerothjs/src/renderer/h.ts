@@ -110,6 +110,12 @@ export function hNS(namespace: HostNamespace, tag: string, props: Props | null, 
     return buildHost(namespace, tag, props, children);
 }
 
+/** Where the children of an element stand: in the content of an HTML template, else in the element. @internal */
+function childrenHost(el: HTMLElement): HTMLElement | DocumentFragment
+{
+    return el instanceof HTMLTemplateElement ? el.content : el;
+}
+
 function buildHost(namespace: HostNamespace | undefined, tag: string, props: Props | null, children: Child[]): HTMLElement
 {
     // null is the conventional "no props" spelling (createElement muscle memory, and the natural
@@ -185,7 +191,7 @@ function buildHost(namespace: HostNamespace | undefined, tag: string, props: Pro
     }
     else if (model !== 'server-only')
     {
-        appendChildren(el, children);
+        appendChildren(childrenHost(el), children);
     }
 
     // The element's own children are in place, so a <select value> written above can apply. This
@@ -389,7 +395,8 @@ function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAtt
             el.textContent = neutralizeRawText(el.localName, String(value ?? ''));
             return;
         }
-        (el as unknown as Record<string, unknown>)[key] = value;
+        const target = (key === 'textContent' ? childrenHost(el) : el) as unknown as Record<string, unknown>;
+        target[key] = value;
         // An <option>'s value is what RESOLVES its select's value, and `value` is a DOM PROPERTY
         // here - a property assignment produces no mutation record, so no MutationObserver of any
         // kind can see it. Changing an existing option's value in place therefore left the select
@@ -1070,12 +1077,12 @@ export function bindHole(openAnchor: ChildNode, child: Child): void
  * fragments, NO `display:contents` wrapper), swap teardown, and component-destroy hooks as an
  * anchored hole. A static (non-function) child is placed once with no effect at all.
  *
- * @param el - The element the hole fills
+ * @param el - The element the hole fills, or the content of a template
  * @param child - The hole's value: a getter for a reactive hole, or the value itself
  *
  * @internal Compiler-emitted runtime; not part of the application API.
  */
-export function bindContent(el: HTMLElement, child: Child): void
+export function bindContent(el: HTMLElement | DocumentFragment, child: Child): void
 {
     if (typeof child === 'function')
     {
@@ -1092,7 +1099,7 @@ export function bindContent(el: HTMLElement, child: Child): void
  *
  * @internal
  */
-function placeStatic(el: HTMLElement, value: unknown): void
+function placeStatic(el: HTMLElement | DocumentFragment, value: unknown): void
 {
     if (Array.isArray(value) || isFragment(value))
     {
@@ -1614,7 +1621,7 @@ function createHydrationNode(tag: string, props: Props, children: Child[], names
             return;
         }
 
-        const childCursor = new HydrationCursor(el);
+        const childCursor = new HydrationCursor(childrenHost(el));
         for (const child of children)
         {
             hydrateChild(child, childCursor);

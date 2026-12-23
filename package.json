@@ -18,6 +18,7 @@
         "typecheck": "node scripts/tsc.mjs -p tsconfig.json",
         "test": "vitest run",
         "test:browser:tables": "node --test packages/compiler/tests/browser/table-rows.test.mjs",
+        "test:browser:templates": "node --test packages/compiler/tests/browser/template-content.test.mjs",
         "test:watch": "vitest",
         "test:coverage": "vitest run --coverage",
         "lint:publish": "node scripts/publint-all.mjs",

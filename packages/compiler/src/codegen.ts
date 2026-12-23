@@ -1583,17 +1583,17 @@ function computePaths(node: TemplateNode, path: CloneStep[], into: Map<number, C
     {
         return;
     }
-    // An only-child hole has no anchors in the clone - its binding targets the
-    // PARENT element itself (bindContent drives the element's content).
+    const owner: CloneStep[] = htmlTagOf(node) === 'template' ? [...path, 'content'] : path;
+    // An only-child hole has no anchors in the clone - its binding targets what holds it
+    // (bindContent drives the content of the element or the template).
     const onlyHole = onlyChildHoleOf(node);
     if (onlyHole !== null)
     {
-        into.set(onlyHole.id, path);
+        into.set(onlyHole.id, owner);
         return;
     }
     if (node.kind === 'element' || node.kind === 'fragment')
     {
-        const owner: CloneStep[] = htmlTagOf(node) === 'template' ? [...path, 'content'] : path;
         let offset = 0;
         for (const child of node.children)
         {

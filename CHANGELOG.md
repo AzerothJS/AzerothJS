@@ -1107,6 +1107,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   taken by `<For>`, `<TransitionGroup>`, `<VirtualList>` and the `on` of a `<Suspense>`, so `on={ router.loaders }`
   passes too. Code that reads `ForProps['each']` itself sees the wider type.
 
+- **The children of a `<template>` are its content.** A hole alone in one, its `textContent`, and all children of a
+  `<template>` in a `<Show>`, a hole or `h()` were put on the element, so `template.content` was empty. A page with a
+  filled `<template>` was rendered again at hydration, which lost what was typed before.
+
 - **A `fallback` is typed by what it may show:** whatever a hole shows, so text, a number, a list and `null`
   too. The build and `azeroth check` refused `<Show fallback={ 'Loading' }>`, and let anything pass on a
   `<Suspense>` or an `<ErrorBoundary>`. On every component that has one they now report an object, a promise
