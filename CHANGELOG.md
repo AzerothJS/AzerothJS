@@ -1235,6 +1235,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   back to a place between the tags of a component, or out of a `<Portal>`, a `<Transition>` or a `<TransitionGroup>`,
   and after a leave with a `name` it was shown again with the classes of that leave, deaf to the pointer.
 
+- **A page inside a layout can aim the focus when both arrive.** After a navigation into a layout the focus went to the
+  layout, although the page in it marks an element with `data-route-focus`. An element that the page focuses itself
+  in `onMount` keeps the focus.
+
 - **`<Dynamic>` hands its children on.** `<Dynamic component={ Card }>text</Dynamic>` dropped what stands between the
   tags, without a word. A component gets it as `children`, as it does under its own name and before any `children` in
   `props`, and an element shows it.

@@ -31,7 +31,7 @@
 
 import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
-import { createEffect, createMemo, createSignal, getOwner, isStringMode, isHydrating, onRootDispose, runInMode, untrack } from '../reactivity/index.ts';
+import { createEffect, createMemo, createSignal, getOwner, isStringMode, isHydrating, onMount, onRootDispose, runInMode, untrack } from '../reactivity/index.ts';
 import { createBranchRoot } from '../reactivity/create-root.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode, deferHydration, runInPass, HydrationMismatchError } from '../reactivity/internal.ts';
 import { createSlotHandle, claimSlotPlacement, releaseSlotPlacement, type SlotHandle } from '../reactivity/slot-handle.ts';
@@ -860,6 +860,7 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
         {
             return;
         }
+        const deeper = selection.match.matched.length > level + 1;
         createBranchRoot((dispose) =>
         {
             branchDispose = dispose;
@@ -879,7 +880,15 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
             }
             if (moveFocus)
             {
-                focusRouteContent(rootsIn(target).filter((root) => !leaving.has(root)));
+                const focus = (): void => focusRouteContent(rootsIn(target).filter((root) => !leaving.has(root)));
+                if (deeper)
+                {
+                    onceMounted(focus);
+                }
+                else
+                {
+                    focus();
+                }
             }
         });
     };
@@ -1001,6 +1010,26 @@ function rootsIn({ start, end }: CoTarget): HTMLElement[]
         }
     }
     return roots;
+}
+
+/**
+ * Moves the focus once the pages below this one are mounted too. Whatever has taken it by then keeps it:
+ * the page itself, or the code that navigated. The body has it when the element that had it is gone, such
+ * as a link in a menu that closes.
+ *
+ * @internal
+ */
+function onceMounted(focus: () => void): void
+{
+    const before = document.activeElement;
+    onMount(() =>
+    {
+        const now = document.activeElement;
+        if (now === before || now === null || now === document.body)
+        {
+            focus();
+        }
+    });
 }
 
 /**
