@@ -1239,6 +1239,9 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   layout, although the page in it marks an element with `data-route-focus`. An element that the page focuses itself
   in `onMount` keeps the focus.
 
+- **`<Routes />` and `<Form />` need no attribute.** They threw "Cannot read properties of undefined (reading 'router')"
+  on the server and in the browser, where a `<RouterProvider>` around them has the router.
+
 - **`<Dynamic>` hands its children on.** `<Dynamic component={ Card }>text</Dynamic>` dropped what stands between the
   tags, without a word. A component gets it as `children`, as it does under its own name and before any `children` in
   `props`, and an element shows it.

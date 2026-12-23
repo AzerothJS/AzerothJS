@@ -215,6 +215,8 @@ export async function askCsrfCookie(target: string, held: boolean, ask: () => Pr
  */
 export function Form(props: FormProps): MountNode
 {
+    // `<Form />` without attributes is called with nothing.
+    props ??= {};
     const router = resolveRouter(props.router, 'Form');
     const { router: _router, action, children, onSettled, ...rest } = props;
     const [submitting, setSubmitting] = createSignal(false);

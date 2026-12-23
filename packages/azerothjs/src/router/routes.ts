@@ -194,6 +194,8 @@ interface RoutesShared
  */
 export function Routes(props: RoutesProps): MountNode
 {
+    // `<Routes />` without attributes is called with nothing.
+    props ??= {};
     const router = resolveRouter(props.router, 'Routes');
 
     // Server-side rendering: evaluate the match ONCE (no live effects anywhere - pinned)

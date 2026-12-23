@@ -217,7 +217,8 @@ write to `f.setValue('field', v)`); the rest of the form API is explicit - `f.er
 also be driven by a hand-built field component when an app prefers that abstraction.
 
 A prop-less, child-less component tag compiles to a zero-argument call (`<Comp/>` -> `Comp()`), so a
-component without props never declares an unused props parameter.
+component without props never declares an unused props parameter. A component written by hand whose props
+are all optional gives them a default for it: `function Badge(props: BadgeProps = {})`.
 
 ### Event handlers (`on*` attributes)
 
