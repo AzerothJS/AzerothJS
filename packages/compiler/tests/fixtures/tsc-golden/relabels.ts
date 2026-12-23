@@ -4,7 +4,7 @@
 import type { Row } from './run.ts';
 
 export type ProjectKind = 'refused' | 'answered' | 'config' | 'left out' | 'resolved' | 'more files' | 'bare' | 'named' | 'once' | 'place' | 'found' | 'reviewed';
-export type ModuleKind = 'property' | 'place' | 'more' | 'fewer' | 'outcome';
+export type ModuleKind = 'property' | 'place' | 'more' | 'fewer' | 'outcome' | 'syntax';
 
 export interface ProjectRelabel
 {
@@ -136,7 +136,11 @@ export const MODULE_KINDS: Record<ModuleKind, (before: string[], after: string[]
     more: (before, after) => fails(before) && after.length > before.length && without(before, after).length === 0,
     fewer: (before, after) => fails(after) && after.length < before.length && without(after, before).length === 0,
     // The module passes on one TypeScript and fails on the other, for the reason given.
-    outcome: (before, after) => fails(before) !== fails(after)
+    outcome: (before, after) => fails(before) !== fails(after),
+    // The compiler itself names a syntax error in the braces of markup, on the line where TypeScript did. What TypeScript says of
+    // that markup, and of a module that does not parse, goes.
+    syntax: (before, after) => without(after, before).length > 0
+        && without(after, before).every((line) => line.includes(' error Syntax error: ') && before.some((each) => isPlain(each) && lineOf(each) === lineOf(line)))
 };
 
 /** The kinds whose rule does not say why. */

@@ -72,6 +72,13 @@ export function identifierEnd(source: string, i: number): number
     return isWord(token) ? next : i;
 }
 
+/** Whether a word is reserved everywhere and so names nothing, as `new` is. */
+export function isReservedWord(word: string): boolean
+{
+    const { token } = scanToken(word, 0, false);
+    return token >= SyntaxKind.FirstReservedWord && token <= SyntaxKind.LastReservedWord;
+}
+
 /** Represent a consumed markup tree as one TS operand with the same offsets and line breaks.
  * Keeping the padding inside parentheses also keeps its newlines inside the operand for ASI. */
 export function maskMarkupOperand(source: string, start: number, end: number): string

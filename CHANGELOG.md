@@ -18,6 +18,15 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   a block, a handler and at module scope. An option only the other kind of `form` takes is reported too:
   `onSubmit` or `schema` on `form rows[]`, `validateArray` on a flat form. The message names the keyword
   as it is written, where an effect with dependencies was called `watch`.
+- **BREAKING: braces in markup hold one expression.** The compiler only checked that the braces of a hole,
+  an attribute or a spread were balanced, and wrote what they held into code of its own.
+  `<p>{ name), (save()), (name }</p>` called `save` at every render, `title={ a, b }` was `b` from the server
+  and `a` in the browser, and `onClick={ () => { count = ; } }` built. Text after the expression, a syntax
+  error that TypeScript's parser finds in it, and an attribute or a spread with nothing in its braces now fail
+  the build and `azeroth check`, once and where they stand. Most of them failed only in the bundler, at a line
+  of generated code. A mistake that the parser takes, such as `a ?? b || c` or an `await` outside an async
+  function, is still named by `azeroth check` and the bundler. As in `.tsx`, a comma does not join two
+  expressions: write an array for several values, and a function for a handler that does several things.
 - **BREAKING: U+0085 and U+200B in code fail the build and `azeroth check`.** They come in with pasted code
   and cannot be seen. TypeScript takes them for space and JavaScript does not: `azeroth check` passed, and a
   build stopped at a line of generated code wherever one was left in it, as the newest Vite stops at one in a
@@ -820,7 +829,7 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - A tag that names neither a component nor an element is refused where it opens, by the build and by
   `azeroth check`. `<My-Widget />` compiled to a subtraction; `<_x>` and `<$x>` were text in the browser and
   an error in a server render. The name of a custom element starts with a lower-case letter, as in
-  `<my-widget />`. The rules for tags, attributes, handlers and lists now read the markup in a
+  `<my-widget />`. The rules for tags, attributes, handlers, lists and expressions now read the markup in a
   default value of a component's parameter as well; the compiler does not compile such markup yet.
 
 - A `state` with options and no value compiles inside a function too, as in

@@ -35,7 +35,7 @@ import { traverseReactive } from './walk.ts';
 import { CompileError } from './markup-parser.ts';
 
 /** A position-based text edit (insertion when `start === end`). */
-interface Edit
+export interface Edit
 {
     start: number;
     end: number;
@@ -368,7 +368,7 @@ function collectEdits(sourceFile: ts.SourceFile, sources: ReactiveSources, offse
 }
 
 /** Applies edits to `text`, right-to-left so earlier offsets stay valid. */
-function applyEdits(text: string, edits: Edit[]): string
+export function applyEdits(text: string, edits: Edit[]): string
 {
     const sorted = [...edits].sort((a, b) => b.start - a.start || b.end - a.end);
     let out = text;

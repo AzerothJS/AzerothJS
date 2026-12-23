@@ -87,14 +87,15 @@ describe('the azeroth-tsc golden', () =>
         expect(refused.map(([before, after]) => PROJECT_KINDS[kind](before, after))).toEqual(refused.map(() => false));
     });
 
-    const [handler, plain, later, below] = ['A.azeroth(1,2) error Event handler', 'A.azeroth(1,2) error TypeScript', 'A.azeroth(1,9) error TypeScript', 'A.azeroth(9,9) error TypeScript'];
+    const [handler, plain, later, below, syntax] = ['A.azeroth(1,2) error Event handler', 'A.azeroth(1,2) error TypeScript', 'A.azeroth(1,9) error TypeScript', 'A.azeroth(9,9) error TypeScript', 'A.azeroth(1,9) error Syntax error: X'];
 
     it.each<[ModuleRelabel['kind'], [string[], string[]][], [string[], string[]][]]>([
         ['property', [[[handler], [later]], [[handler, later], [later]]], [[[handler], []], [[plain], [later]], [[handler], ['A.azeroth(1,2) error Element ref']], [[handler, below], [below]]]],
         ['place', [[[plain], [later]]], [[[plain], []], [[handler], [later]], [[plain], [plain]]]],
         ['more', [[[plain], [plain, later]]], [[[], [plain]], [[plain], [later, handler]], [[plain, later], [plain]]]],
         ['fewer', [[[plain, later], [plain]]], [[[plain], []], [[plain, handler], [later]]]],
-        ['outcome', [[[plain], []], [[], [plain]]], [[[plain], [later]], [[], []]]]
+        ['outcome', [[[plain], []], [[], [plain]]], [[[plain], [later]], [[], []]]],
+        ['syntax', [[[plain], [syntax]], [[later, below], [syntax]]], [[[below], [syntax]], [[plain], [later]], [[plain], []], [[handler], [syntax]]]]
     ])('admits and refuses planted %s pairs of a module', (kind, admitted, refused) =>
     {
         expect(admitted.map(([before, after]) => MODULE_KINDS[kind](before, after))).toEqual(admitted.map(() => true));

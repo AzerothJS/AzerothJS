@@ -1307,9 +1307,9 @@
   },
   {
    "id": "probe:grammar-jsdoc-unknown",
-   "kind": "place",
+   "kind": "syntax",
    "row": [
-    "App.azeroth(2,28) error TypeScript"
+    "App.azeroth(2,28) error Syntax error: Type expected."
    ]
   },
   {
@@ -1474,6 +1474,27 @@
    "row": [
     "__parity_probe__.azeroth(2,20) warning Expected exactly one space inside the braces of a markup expression - write `{ expression }`.",
     "__parity_probe__.azeroth(2,6) error TypeScript"
+   ]
+  },
+  {
+   "id": "relation:satisfies-adjacent-escaped-attribute",
+   "kind": "syntax",
+   "row": [
+    "App.azeroth(5,40) error Syntax error: Keywords cannot contain escape characters."
+   ]
+  },
+  {
+   "id": "relation:satisfies-escaped-arrow-both-attribute",
+   "kind": "syntax",
+   "row": [
+    "App.azeroth(13,27) error Syntax error: Keywords cannot contain escape characters."
+   ]
+  },
+  {
+   "id": "relation:satisfies-outer-in-syntax-error-module",
+   "kind": "syntax",
+   "row": [
+    "relation-satisfies-outer-in-syntax-error-module.azeroth(3,107) error Syntax error: Expression expected."
    ]
   }
  ]

@@ -33,10 +33,12 @@ import type { RenderPlan } from './ir.ts';
 import { renderSources, type Dep, type ReactiveSources } from './dep.ts';
 
 import { createMarkupSearch } from './scanner.ts';
+import { maskMarkupOperands } from './parser.ts';
 import { parseMarkup, CompileError, MAX_MARKUP_DEPTH, markupDepthError } from './markup-parser.ts';
-import { lowerMarkup, renderClone, componentChildren } from './lower.ts';
+import { attrInnerSpan, lowerMarkup, renderClone, componentChildren } from './lower.ts';
+import { withCalls } from './lower-reactive.ts';
 import { attributeMarkupContext, markupBindingName } from './markup-util.ts';
-import { parseDeclarationSlice, parseStatementsSlice, parseExpressionSlice, parseComponentParam, formFieldKeys } from './ts-slice.ts';
+import { IN_FUNCTION, parseDeclarationSlice, parseStatementsSlice, parseExpressionSlice, parseComponentParam, formFieldKeys, wholeExpressions, type Written } from './ts-slice.ts';
 import { collectReads } from './resolve.ts';
 import { componentPropAliases } from './prop-aliases.ts';
 import { rethrowParseServerError } from './ts-parser.ts';
@@ -70,6 +72,8 @@ export interface ReactiveAnalysis
     sources: ReactiveSourceInfo[];
     hasProps: boolean;
     scopes: ReactiveScope[];
+    /** Where each expression starts in the source that the component's markup holds and TypeScript read whole. */
+    whole: ReadonlySet<number>;
     /** The props parameter's author-chosen identifier (`props`/`p`/`data`), or null for a destructured
      * pattern. Codegen emits the runtime signature with this name so `p.x` body reads resolve. */
     paramName?: string | null | undefined;
@@ -196,6 +200,7 @@ export function analyzeComponent(source: string, component: ComponentDecl, shado
 
     const reactive: ReactiveSources = { names, hasProps, paramName: param.identName, propAliases, forms, rowForms };
     const scopes: ReactiveScope[] = [];
+    const whole = new Set<number>();
 
     for (const item of component.body)
     {
@@ -218,7 +223,7 @@ export function analyzeComponent(source: string, component: ComponentDecl, shado
         }
         else if (item.kind === 'markup')
         {
-            collectMarkupBindings(source, item.node, reactive, scopes, shadowed);
+            collectMarkupBindings(source, item.node, reactive, scopes, shadowed, whole);
         }
     }
 
@@ -235,7 +240,7 @@ export function analyzeComponent(source: string, component: ComponentDecl, shado
             }
         }
     }
-    return { sources, hasProps, scopes, paramName: param.identName, hasRestProp: param.hasRest, ...pattern, forms, openForms, arrayForms, openRows, rowForms };
+    return { sources, hasProps, scopes, whole, paramName: param.identName, hasRestProp: param.hasRest, ...pattern, forms, openForms, arrayForms, openRows, rowForms };
 }
 
 /**
@@ -489,7 +494,9 @@ function arrayFormEachKeys(
 /** The first parameter NAME of an arrow-function expression `(row, i) => ...`, or null. */
 function firstArrowParam(code: string): string | null
 {
-    const expr = parsedExpression(projectMarkup(code));
+    const into = writing();
+    projectMarkup(into, code, (offset) => offset, false);
+    const expr = parsedExpression(into.text);
     const firstParam = expr !== undefined && ts.isArrowFunction(expr) ? expr.parameters[0] : undefined;
     if (expr !== undefined && ts.isArrowFunction(expr) && firstParam !== undefined)
     {
@@ -511,16 +518,44 @@ function parsedExpression(code: string): ts.Expression | undefined
     return expr !== undefined && ts.isParenthesizedExpression(expr) ? expr.expression : expr;
 }
 
-/** Analyzes one expression's source (projecting any nested markup first). */
-function analyzeExpression(code: string, reactive: ReactiveSources, anchor = 0, namespace?: MarkupContext): { deps: Dep[]; pure: boolean }
+/** Analyzes one expression of the source (projecting any nested markup first), and adds to `whole` what of it TypeScript read whole. */
+function analyzeExpression(source: string, { start, end }: Span, reactive: ReactiveSources, whole: Set<number>, anchor: number, namespace?: MarkupContext): { deps: Dep[]; pure: boolean }
 {
-    const { sourceFile } = parseExpressionSlice(projectMarkup(code, 0, anchor, namespace), 0);
+    const into = writing();
+    writeExpression(into, source.slice(start, end), (offset) => start + offset, false, 0, anchor, namespace);
+    const { sourceFile } = parseStatementsSlice(into.text, 0);
+    for (const each of [...wholeExpressions(sourceFile, into.written), ...into.callbacks])
+    {
+        whole.add(each);
+    }
     return { deps: collectReads(sourceFile, reactive), pure: isPure(sourceFile) };
+}
+
+/**
+ * Where those of these expressions, and of the ones in their markup, start that TypeScript reads whole, as
+ * {@link ReactiveAnalysis.whole} says of a component's. One request answers for all of them. It is given their keyword
+ * statements as the calls they become; markup that does not parse is left out. Markup that code holds may stand in a function
+ * that awaits or yields, so its expressions are read `inFunction`; a single one is read without as codegen reads it.
+ */
+export function readExpressions(source: string, expressions: readonly (Span & { namespace: MarkupContext | undefined })[], inFunction: boolean): Set<number>
+{
+    const into = writing();
+    into.text = inFunction ? `${ IN_FUNCTION }[` : '';
+    for (const { start, end, namespace } of expressions)
+    {
+        writeExpression(into, source.slice(start, end), (offset) => start + offset, true, 0, start, namespace);
+    }
+    if (into.written.length === 0)
+    {
+        return new Set();
+    }
+    const { sourceFile } = parseStatementsSlice(inFunction ? `${ into.text }]}` : into.text, 0);
+    return new Set([...wholeExpressions(sourceFile, into.written), ...into.callbacks]);
 }
 
 /** Walks a markup node, recording one scope per dynamic binding. */
 function collectMarkupBindings(source: string, node: MarkupElement | MarkupFragment, reactive: ReactiveSources,
-    scopes: ReactiveScope[], shadowed: ReadonlySet<string>, depth = 0): void
+    scopes: ReactiveScope[], shadowed: ReadonlySet<string>, whole: Set<number>, depth = 0): void
 {
     const visitChild = (child: MarkupChild, current: ReactiveSources): void =>
     {
@@ -530,7 +565,7 @@ function collectMarkupBindings(source: string, node: MarkupElement | MarkupFragm
         }
         if (child.kind === 'expression')
         {
-            const { deps, pure } = analyzeExpression(child.code, current, child.start, child.namespace);
+            const { deps, pure } = analyzeExpression(source, { start: child.start + 1, end: child.end - 1 }, current, whole, child.start, child.namespace);
             scopes.push({ origin: 'text', span: { start: child.start, end: child.end }, deps, pure });
             return;
         }
@@ -552,7 +587,7 @@ function collectMarkupBindings(source: string, node: MarkupElement | MarkupFragm
                         (childLocals ??= new Set(current.locals)).add(declared);
                         continue;
                     }
-                    const { deps, pure } = analyzeExpression(attr.value.code, current, attr.start, attributeMarkupContext(n, attr));
+                    const { deps, pure } = analyzeExpression(source, attrInnerSpan(source, attr), current, whole, attr.start, attributeMarkupContext(n, attr));
                     scopes.push({ origin: 'attribute', span: { start: attr.start, end: attr.end }, deps, pure });
                 }
             }
@@ -574,8 +609,9 @@ function collectMarkupBindings(source: string, node: MarkupElement | MarkupFragm
                     // Creating the callback reads nothing. Its body's bindings own their
                     // dependencies and are analyzed once, in the callback's lexical scope.
                     scopes.push({ origin: 'text', span: { start: arrow.start, end: arrow.end }, deps: [], pure: true });
+                    whole.add(arrow.start + 1);
                     const parameters = source.slice(clone.param.start, clone.param.end);
-                    collectMarkupBindings(source, clone.node, renderSources(inner, parameters), scopes, shadowed, depth + 1);
+                    collectMarkupBindings(source, clone.node, renderSources(inner, parameters), scopes, shadowed, whole, depth + 1);
                     return;
                 }
             }
@@ -589,21 +625,72 @@ function collectMarkupBindings(source: string, node: MarkupElement | MarkupFragm
     visitNode(node, reactive);
 }
 
+/** A text for TypeScript in the making, and the expressions of the source in it. */
+interface Writing
+{
+    text: string;
+    written: Written[];
+    /** Where the render callbacks start in the source of which {@link renderClone} leaves only the markup. */
+    callbacks: number[];
+}
+
+const writing = (): Writing => ({ text: '', written: [], callbacks: [] });
+
 /**
- * Replaces markup regions inside an expression with a parseable, READ-ONLY
+ * Adds an expression to the text in parentheses of its own. `at` gives the place in the source of an offset of `code`, and
+ * `calls` writes its keyword statements as the calls they become.
+ */
+function writeExpression(into: Writing, code: string, at: (offset: number) => number, calls: boolean, holeDepth: number, anchor: number, namespace?: MarkupContext): void
+{
+    let text = code;
+    let place = at;
+    if (calls)
+    {
+        let lowered: ReturnType<typeof withCalls>;
+        try
+        {
+            lowered = withCalls(code, maskMarkupOperands(code, true, namespace));
+        }
+        catch (error)
+        {
+            rethrowParseServerError(error);
+            if (error instanceof CompileError)
+            {
+                return;
+            }
+            throw error;
+        }
+        text = lowered.text;
+        place = (offset) => at(lowered.place(offset));
+    }
+    if (into.text !== '' && !into.text.endsWith('['))
+    {
+        into.text += ', ';
+    }
+    const start = into.text.length;
+    into.text += '(';
+    projectMarkup(into, text, place, calls, holeDepth, anchor, namespace);
+    into.text += ')';
+    into.written.push({ start, end: into.text.length, source: at(0) });
+}
+
+/**
+ * Adds an expression to the text with its markup regions replaced by a parseable, READ-ONLY
  * projection so the expression parses as TypeScript and the dependency collector
  * sees every reactive read. Each markup region is lowered (the ONE shared lowerer,
  * {@link lowerMarkup}) and its dynamic expressions are collected into an array
- * literal `[e1, e2, ...]`; static structure (tags, literal attrs) carries no reads
+ * literal `~[(e1), (e2), ...]`; static structure (tags, literal attrs) carries no reads
  * and is dropped. Reads stay RAW (the collector needs `count`, not `count()`).
  * Recursive so markup nested inside those expressions is projected too. Identity
  * for expressions with no markup. (No `h()`/`generate()` - shares the IR lowerer.)
  *
+ * The operator keeps TypeScript from reading the array as an index of what stands before
+ * it, as a pattern or as the name of a member, none of which markup can be.
+ *
  * @internal
  */
-const projectMarkup = (code: string, holeDepth = 0, anchor = 0, namespace?: MarkupContext): string =>
+function projectMarkup(into: Writing, code: string, at: (offset: number) => number, calls: boolean, holeDepth = 0, anchor = 0, namespace?: MarkupContext): void
 {
-    let out = '';
     let j = 0;
     const search = createMarkupSearch(code, j, code.length, true);
     for (;;)
@@ -611,19 +698,21 @@ const projectMarkup = (code: string, holeDepth = 0, anchor = 0, namespace?: Mark
         const start = search(j);
         if (start === -1)
         {
-            return out + code.slice(j);
+            into.text += code.slice(j);
+            return;
         }
-        out += code.slice(j, start);
+        into.text += code.slice(j, start);
         // The parser's cap is per parseMarkup call and every hole re-enters it at depth 0, so nesting
         // THROUGH holes is bounded here or nowhere - unbounded it overflows this recursion's stack.
         if (holeDepth >= MAX_MARKUP_DEPTH)
         {
             throw markupDepthError(anchor);
         }
+        let plan: RenderPlan;
         try
         {
             const { node, end } = parseMarkup(code, start, namespace);
-            out += `[${ collectExprs(code, lowerMarkup(code, node), holeDepth + 1, anchor).join(', ') }]`;
+            plan = lowerMarkup(code, node);
             j = end;
         }
         catch (err)
@@ -634,24 +723,27 @@ const projectMarkup = (code: string, holeDepth = 0, anchor = 0, namespace?: Mark
                 throw err;
             }
             // Not parseable markup here; keep the rest verbatim.
-            return out + code.slice(start);
+            into.text += code.slice(start);
+            return;
         }
+        into.text += '~[';
+        collectExprs(into, code, plan, at, calls, holeDepth + 1, anchor);
+        into.text += ']';
     }
-};
+}
 
 /**
- * Collects every read-bearing expression from a lowered plan as raw source slices
- * (recursively projecting any markup they themselves contain), so the dependency
- * collector can parse them. Walks bindings and nested component props/children.
+ * Adds every read-bearing expression of a lowered plan to the text (recursively
+ * projecting any markup they themselves contain), so the dependency collector can
+ * read them. Walks bindings and nested component props/children.
  *
  * @internal
  */
-function collectExprs(code: string, plan: RenderPlan, holeDepth = 0, anchor = 0): string[]
+function collectExprs(into: Writing, code: string, plan: RenderPlan, at: (offset: number) => number, calls: boolean, holeDepth: number, anchor: number): void
 {
-    const out: string[] = [];
     const add = (span: Span, namespace?: MarkupContext): void =>
     {
-        out.push(projectMarkup(code.slice(span.start, span.end), holeDepth, anchor, namespace));
+        writeExpression(into, code.slice(span.start, span.end), (offset) => at(span.start + offset), calls, holeDepth, anchor, namespace);
     };
     for (const binding of plan.bindings)
     {
@@ -725,7 +817,7 @@ function collectExprs(code: string, plan: RenderPlan, holeDepth = 0, anchor = 0)
                 }
                 if (children.kind === 'markup')
                 {
-                    out.push(...collectExprs(code, children.plan, holeDepth, anchor));
+                    collectExprs(into, code, children.plan, at, calls, holeDepth, anchor);
                 }
                 else if (children.kind === 'dynamic')
                 {
@@ -733,7 +825,12 @@ function collectExprs(code: string, plan: RenderPlan, holeDepth = 0, anchor = 0)
                 }
                 else if ('template' in children.body)
                 {
-                    out.push(...collectExprs(code, children.body, holeDepth, anchor));
+                    if (children.param !== null)
+                    {
+                        // Only space stands between the brace of the hole and the parameters.
+                        into.callbacks.push(at(code.lastIndexOf('{', children.param.start) + 1));
+                    }
+                    collectExprs(into, code, children.body, at, calls, holeDepth, anchor);
                 }
                 else
                 {
@@ -743,7 +840,6 @@ function collectExprs(code: string, plan: RenderPlan, holeDepth = 0, anchor = 0)
             }
         }
     }
-    return out;
 }
 
 /**

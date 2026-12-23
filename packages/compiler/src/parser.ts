@@ -38,6 +38,7 @@
  */
 
 import type { Module, ModuleItem, ComponentDecl, StyleSection, BodyItem } from './ast.ts';
+import type { MarkupContext } from './types.ts';
 
 import {
     INVISIBLE,
@@ -57,20 +58,20 @@ import { identifierEnd, maskMarkupOperand, type Step } from './code-walker.ts';
 import { rethrowParseServerError } from './ts-parser.ts';
 export type { Step, StepKind } from './code-walker.ts';
 
-/** Structural cursor using the committed markup parser and the shared JS lexical goal. */
-export function createCodeWalker(source: string, from = 0, limit: number = source.length, expression = false, allowGenericArrows = false): (i: number) => Step
+/** Structural cursor using the committed markup parser and the shared JS lexical goal. `context` is what the code stands in where that is markup. */
+export function createCodeWalker(source: string, from = 0, limit: number = source.length, expression = false, allowGenericArrows = false, context?: MarkupContext): (i: number) => Step
 {
-    return markupWalker(source, from, limit, expression, i => tryConsumeMarkup(source, i), allowGenericArrows);
+    return markupWalker(source, from, limit, expression, i => tryConsumeMarkup(source, i, context), allowGenericArrows, context);
 }
 
-/** Give TypeScript one operand per complete markup region, keeping source offsets and line breaks. */
-export function maskMarkupOperands(code: string, expression: boolean): string
+/** Give TypeScript one operand per complete markup region, keeping source offsets and, unless `operand` writes another, line breaks. */
+export function maskMarkupOperands(code: string, expression: boolean, context?: MarkupContext, operand: typeof maskMarkupOperand = maskMarkupOperand): string
 {
     if (!code.includes('<'))
     {
         return code;
     }
-    const walk = createCodeWalker(code, 0, code.length, expression, true);
+    const walk = createCodeWalker(code, 0, code.length, expression, true, context);
     const parts: string[] = [];
     let from = 0;
     for (let i = 0; i < code.length;)
@@ -78,7 +79,7 @@ export function maskMarkupOperands(code: string, expression: boolean): string
         const token = walk(i);
         if (token.kind === 'markup')
         {
-            parts.push(code.slice(from, i), maskMarkupOperand(code, i, token.next));
+            parts.push(code.slice(from, i), operand(code, i, token.next));
             from = token.next;
         }
         i = token.next;
@@ -835,11 +836,11 @@ function statementEnd(source: string, from: number, limit: number): number
  * Re-throws a COMMITTED parse failure (genuinely malformed markup) so it surfaces as a
  * located error rather than being silently mis-scanned as opaque TS.
  */
-function tryConsumeMarkup(source: string, at: number): number
+function tryConsumeMarkup(source: string, at: number, context?: MarkupContext): number
 {
     try
     {
-        return parseMarkup(source, at).end;
+        return parseMarkup(source, at, context).end;
     }
     catch (e)
     {

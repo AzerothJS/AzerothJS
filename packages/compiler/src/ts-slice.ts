@@ -76,12 +76,19 @@ function parse(text: string): ts.SourceFile
 const VALUE_PREFIX = 'let __v = ';
 
 /**
+ * What stands before a text whose own function is out of sight, and `}` after it: in this one `await` and `yield` are the
+ * operators they may be there.
+ */
+export const IN_FUNCTION = 'async function* __f() {';
+
+/**
  * Where a value expression ends, read by the TypeScript parser from `let __v = <code>;`. `end` is an
  * index into `code` - the end of the FIRST declarator's initializer, which excludes a terminator,
  * trailing trivia and any further declarator, and falls back to the whole text when the parse
  * recovered no initializer at all. `dirty` means the outer expression still needed recovery.
  *
  * @param code - A value expression, with no markup left in it
+ * @param inFunction - Whether it is read as in {@link IN_FUNCTION}
  * @returns The initializer's end within `code` and whether the parse recorded a diagnostic
  * @internal
  *
@@ -90,9 +97,9 @@ const VALUE_PREFIX = 'let __v = ';
  * parseValueEnd('(1) // note'); // { end: 3, dirty: false }
  * ```
  */
-export function parseValueEnd(code: string): { end: number; dirty: boolean }
+export function parseValueEnd(code: string, inFunction = false): { end: number; dirty: boolean }
 {
-    const raw = readValueEnd(code);
+    const raw = readValueEnd(code, inFunction);
     if (!raw.dirty || !code.includes('{'))
     {
         return raw;
@@ -102,7 +109,7 @@ export function parseValueEnd(code: string): { end: number; dirty: boolean }
     // can terminate the *outer* initializer halfway through its body. For the boundary
     // alone a balanced block, object or type literal can keep just its two braces.
     const emptied = emptyBraces(code, 1);
-    return emptied === code ? raw : readValueEnd(emptied);
+    return emptied === code ? raw : readValueEnd(emptied, inFunction);
 }
 
 /** What stands before the attributes of an import type, the one pair of braces TypeScript does not read empty. */
@@ -141,16 +148,18 @@ function emptyBraces(code: string, level: number): string
     return parts.join('') + code.slice(from);
 }
 
-function readValueEnd(code: string): { end: number; dirty: boolean }
+function readValueEnd(code: string, inFunction: boolean): { end: number; dirty: boolean }
 {
-    const sourceFile = parse(`${ VALUE_PREFIX }${ code };`);
-    const statement = sourceFile.statements[0];
+    const before = `${ inFunction ? IN_FUNCTION : '' }${ VALUE_PREFIX }`;
+    const sourceFile = parse(`${ before }${ code };${ inFunction ? '}' : '' }`);
+    const first = sourceFile.statements[0];
+    const statement = first !== undefined && ts.isFunctionDeclaration(first) ? first.body?.statements[0] : first;
     const declaration = statement !== undefined && ts.isVariableStatement(statement)
         ? statement.declarationList.declarations[0]
         : undefined;
     const initializer = declaration?.initializer;
     return {
-        end: initializer !== undefined ? initializer.getEnd() - VALUE_PREFIX.length : code.length,
+        end: initializer !== undefined ? initializer.getEnd() - before.length : code.length,
         dirty: hasParseError(sourceFile)
     };
 }
@@ -162,6 +171,7 @@ function readValueEnd(code: string): { end: number; dirty: boolean }
  *
  * @param code - The raw expression source
  * @param codeStart - The offset of `code` in the original source
+ * @param inFunction - Whether it is read as in {@link IN_FUNCTION}
  * @returns The parsed slice (`(code)`) plus its slice->source position mapper
  * @internal
  *
@@ -172,13 +182,53 @@ function readValueEnd(code: string): { end: number; dirty: boolean }
  * mapPos(1);       // 10 - the 'c' of 'count' (slice index 1) maps back to source
  * ```
  */
-export function parseExpressionSlice(code: string, codeStart: number): ParsedSlice
+export function parseExpressionSlice(code: string, codeStart: number, inFunction = false): ParsedSlice
 {
+    const before = `${ inFunction ? IN_FUNCTION : '' }(`;
     return {
-        sourceFile: parse(`(${ code })`),
-        // The wrapping '(' shifts the code one character right in the slice.
-        mapPos: (p: number): number => codeStart + p - 1
+        sourceFile: parse(`${ before }${ code })${ inFunction ? '}' : '' }`),
+        // What stands before it shifts the code right in the slice.
+        mapPos: (p: number): number => codeStart + p - before.length
     };
+}
+
+/** An expression of the source in parentheses of its own in a text for TypeScript: their range there, and where it starts in the source. */
+export interface Written extends Span
+{
+    source: number;
+}
+
+/**
+ * Where those of the expressions start in the source that TypeScript reads whole: the text parses, and each is all that
+ * its parentheses hold. A comma between two expressions makes two of them, as in TSX.
+ */
+export function wholeExpressions(sourceFile: ts.SourceFile, written: readonly Written[]): number[]
+{
+    const whole: number[] = [];
+    if (hasParseError(sourceFile))
+    {
+        return whole;
+    }
+    const byStart = new Map(written.map((each) => [each.start, each]));
+    const pending: ts.Node[] = [sourceFile];
+    while (pending.length > 0 && whole.length < written.length)
+    {
+        const node = pending.pop() as ts.Node;
+        if (ts.isParenthesizedExpression(node))
+        {
+            const each = byStart.get(nodeStart(node, sourceFile));
+            const list = ts.isBinaryExpression(node.expression) && node.expression.operatorToken.kind === ts.SyntaxKind.CommaToken;
+            if (each?.end === node.end && !list)
+            {
+                whole.push(each.source);
+            }
+        }
+        node.forEachChild((child) =>
+        {
+            pending.push(child);
+        });
+    }
+    return whole;
 }
 
 /**

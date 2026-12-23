@@ -393,32 +393,41 @@ export function hasParseError(file: SourceFile): boolean
     return (file.flags & NodeFlags.ThisNodeOrAnySubNodesHasError) !== 0;
 }
 
+/** A syntax error: its range in the file, and what TypeScript says of it. @internal */
+export interface ParseError
+{
+    start: number;
+    end: number;
+    text: string;
+}
+
 /**
- * Where the parser reported errors in the file, ascending: the starts of its syntax diagnostics.
+ * The syntax errors the parser reported in the file, in the order of their places.
  *
  * @throws {@link ParseServerError} when the server fails
  * @internal
  */
-export function parseErrorPositions(file: SourceFile): number[]
+export function parseErrors(file: SourceFile): ParseError[]
 {
     if (!callerText.has(file))
     {
-        throw new TypeError('parseErrorPositions takes a file that parseSource returned');
+        throw new TypeError('parseErrors takes a file that parseSource returned');
     }
     if (!hasParseError(file))
     {
         return [];
     }
     const { diagnostics } = serverRequest(parser, (api) => api.transpileModule(file.text, { fileName: file.fileName, reportDiagnostics: true }));
-    const starts = new Set<number>();
-    for (const diagnostic of diagnostics ?? [])
-    {
-        if (diagnostic.category === DiagnosticCategory.Error && diagnostic.fileName === file.fileName && diagnostic.pos >= 0)
-        {
-            starts.add(diagnostic.pos);
-        }
-    }
-    return [...starts].sort((a, b) => a - b);
+    return (diagnostics ?? [])
+        .filter((each) => each.category === DiagnosticCategory.Error && each.fileName === file.fileName && each.pos >= 0)
+        .map(({ pos, end, text }) => ({ start: pos, end, text }))
+        .sort((a, b) => a.start - b.start);
+}
+
+/** Where the parser reported errors in the file, ascending. @throws {@link ParseServerError} when the server fails @internal */
+export function parseErrorPositions(file: SourceFile): number[]
+{
+    return [...new Set(parseErrors(file).map(({ start }) => start))];
 }
 
 /** The text a tree was parsed from, as the caller gave it (the tree's own text holds the server's stand-ins). @internal */

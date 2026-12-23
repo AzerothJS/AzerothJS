@@ -288,13 +288,14 @@ Element         := `<` TagName Attributes ( `/>` | `>` Children `</` TagName `>`
 TagName         := Identifier ( `.` Identifier )*               // a component
                  | Letter ( Letter | Digit | `-` | `_` )*       // an element
 Children        := ( Element | Fragment | Text | Hole )*
-Hole            := `{` ... balanced TS expression ... `}`
+Hole            := `{` Expression? `}`
+Expression      := one TypeScript expression, a comma outside brackets excluded
 
 Attributes      := ( Attribute | Spread )*
 Attribute       := Name
                  | Name `=` StringLiteral
-                 | Name `=` `{` ... TS expression ... `}`
-Spread          := `{` `...` TS expression `}`
+                 | Name `=` `{` Expression `}`
+Spread          := `{` `...` Expression `}`
 ```
 
 - **Component vs element tags**: a tag whose first character is uppercase, or that
@@ -339,6 +340,14 @@ Spread          := `{` `...` TS expression `}`
   dropped. A comment may stand beside the expression of a hole, an attribute or a
   spread, before the dots of the spread included. The name that a `let=` or an
   `index=` declares stands alone.
+- **One expression.** The braces of a hole, an attribute and a spread hold one
+  expression, and TypeScript's parser decides what one is. Text left over after it, a
+  syntax error that the parser finds in it, and an attribute or a spread with nothing in
+  its braces are refused where they stand (`azeroth/malformed-expression`). An error in a
+  text that the parser takes, such as `a ?? b || c`, is named by `azeroth check` and the
+  bundler. As in `.tsx`, a comma does not join two expressions there; in parentheses it
+  does. A function in the expression may hold the keyword statements that section 7
+  lowers in one.
 - **Directive attribute names** are contextual, resolved by the markup layer (they
   are NOT keywords): `class:name={cond}`, `style:prop={value}`, `bind:value={ref}`,
   and `on*` event handlers. A bare attribute (`disabled`) is boolean-true.

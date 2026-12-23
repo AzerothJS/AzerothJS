@@ -29,6 +29,8 @@
  *                                    (the swallowed binding would silently vanish);
  *   - azeroth/non-ascii-name       - a letter outside ASCII or an escape in the name of a component, a
  *                                    declaration, a let= or an index= (every later stage reads ASCII names);
+ *   - azeroth/malformed-expression - text in the braces of a hole, an attribute or a spread that is not one
+ *                                    expression: it would run beside the code it is written into;
  *   - azeroth/invisible-character  - U+0085 or U+200B in code, which TypeScript takes for space and JavaScript
  *                                    does not;
  *   - azeroth/style-section        - a `style { ... }` section that is unterminated, repeated, or
@@ -75,9 +77,10 @@ import type { ReactiveSources } from './dep.ts';
 import { parseModule, createCodeWalker, declaredName, isAsciiName, readName } from './parser.ts';
 import { identifierEnd } from './code-walker.ts';
 import { annotationEncoding, blankMarkupRegions, CompileError, parseMarkup, spreadArgument } from './markup-parser.ts';
+import { misreading, type Misreading } from './expression-text.ts';
+import { attrInnerSpan } from './lower.ts';
 import { findConstructs } from './lower-reactive.ts';
 import { evalConstant } from './optimize.ts';
-import { arrayFormEachName } from './analyze.ts';
 import { DECLARATION_KEYWORDS, SOURCE_KINDS } from './keyword-spec.ts';
 import { KEYWORD_OPTIONS } from './keyword-options.ts';
 import { diagnoseOperatorDeclarationTails } from './operator-declaration-tails.ts';
@@ -114,7 +117,7 @@ import {
     ONE_ELEMENT_COMPONENTS
 } from 'azerothjs/semantics';
 import { attributeMarkupContext, barePath, isRenderCallback, loneFunctionChild, markupBindingName, withoutSpacing } from './markup-util.ts';
-import { analyzeComponent } from './analyze.ts';
+import { analyzeComponent, arrayFormEachName, readExpressions } from './analyze.ts';
 import { parseStatementsSlice, parseExpressionSlice, parseDeclarationSlice, declarationTail, optionNames } from './ts-slice.ts';
 import { createMarkupSearch, findMarkupStart, INVISIBLE, isIdentStart, isWhitespace, scanTypeParams, skipBalanced, skipTrivia, withoutInvisible } from './scanner.ts';
 import { traverseReactive } from './walk.ts';
@@ -170,7 +173,12 @@ export function diagnoseModule(source: string): AzerothDiagnostic[]
     const shadowed = moduleScope.shadowed;
     diagnoseStyleSections(source, items, diagnostics);
     diagnoseInvisibleCharacters(source, items, diagnostics);
-    for (const item of items)
+    // The analysis reads the expressions a component renders. One request reads those of all other markup in the module.
+    const holding = items.map((item) => ({ item, held: heldExpressions(source, item) }));
+    const outer = outermost(holding.flatMap(({ held }) => held));
+    // One alone is read as codegen reads it, so its text is asked for once, and in a function only where that fails.
+    const whole = readExpressions(source, outer, outer.length > 1);
+    for (const { item, held } of holding)
     {
         if (item.kind === 'style')
         {
@@ -184,27 +192,32 @@ export function diagnoseModule(source: string): AzerothDiagnostic[]
             {
                 diagnostics.push(nonAsciiName(item));
             }
-            diagnoseComponent(source, item, diagnostics, moduleScope, shadowed);
+            diagnoseComponent(source, item, diagnostics, moduleScope, shadowed, held, whole);
         }
         else
         {
             diagnoseMalformedComponents(source, item.start, item.end, diagnostics);
+            const shapes: AzerothDiagnostic[] = [];
+            const malformed = shapeDeclarations(source.slice(item.start, item.end), item.start, false, shapes);
+            const misread = diagnoseExpressions(source, held, whole, toldSpans(malformed, shapes), diagnostics, true);
             // Module-scope markup (`const row = () => <li/>`) compiles through the same
             // lowerer, so it answers to the same GRAMMAR 6.6 rules.
-            walkEmbeddedMarkup(source, item.start, item.end, embeddedRuleVisitor(source, diagnostics, shadowed), diagnostics);
+            const markup: AzerothDiagnostic[] = [];
+            walkEmbeddedMarkup(source, item.start, item.end, { element: embeddedRuleVisitor(source, markup, shadowed), syntax: markup });
             // ...to the declaration shape rules, since its keywords are lowered too...
-            shapeDeclarations(source.slice(item.start, item.end), item.start, false, diagnostics);
             // ...and to the bind-target rule: a bind in module-scope markup was invisible to the
             // per-component pass and compiled to the same silent half-dead binding. A synthetic
             // one-item body reuses the whole resolver with module scope only.
+            const binds: AzerothDiagnostic[] = [];
             diagnoseBindTargets(
                 source,
                 { body: [{ kind: 'opaque-statements', start: item.start, end: item.end }] } as unknown as ComponentDecl,
-                { sources: [], hasProps: false, scopes: [], forms: new Map(), rowForms: new Map() },
-                diagnostics,
+                { sources: [], hasProps: false, scopes: [], whole, forms: new Map(), rowForms: new Map() },
+                binds,
                 moduleScope,
                 true
             );
+            diagnostics.push(...besides(misread, markup), ...shapes, ...besides(misread, binds));
         }
     }
     // The rest of a word that an invisible character splits stands where no word may, which was told with the character.
@@ -212,7 +225,7 @@ export function diagnoseModule(source: string): AzerothDiagnostic[]
 }
 
 /** The rules that find text where none may stand. */
-const LEFT_OVER: ReadonlySet<string> = new Set(['azeroth/malformed-declaration', 'azeroth/syntax']);
+const LEFT_OVER: ReadonlySet<string> = new Set(['azeroth/malformed-declaration', 'azeroth/malformed-expression', 'azeroth/syntax']);
 
 /**
  * The parser is TOTAL: a `component` header that fails its shape check (no name, an
@@ -791,11 +804,12 @@ function* embeddedSpans(source: string, component: ComponentDecl): Generator<[nu
         }
         else if (item.kind === 'effect' || item.kind === 'watch' || item.kind === 'wrapper')
         {
-            yield [item.bodyStart, item.bodyEnd];
+            // In the order of the source.
             if (item.kind !== 'wrapper' && item.optionsStart !== null && item.optionsEnd !== null)
             {
                 yield [item.optionsStart, item.optionsEnd];
             }
+            yield [item.bodyStart, item.bodyEnd];
         }
         else if (DECLARATION_KINDS.has(item.kind))
         {
@@ -813,6 +827,16 @@ function* embeddedSpans(source: string, component: ComponentDecl): Generator<[nu
             }
         }
     }
+}
+
+/** Every span of a component that may hold markup it does not render in place: those above, and a parameter with its default values. */
+function* markupSpans(source: string, component: ComponentDecl): Generator<[number, number]>
+{
+    if (component.propsParam)
+    {
+        yield [component.propsParam.start, component.propsParam.end];
+    }
+    yield* embeddedSpans(source, component);
 }
 
 /**
@@ -1033,7 +1057,7 @@ function diagnoseDeclarationShape(
     if (!isAsciiName(decl.name))
     {
         out.push(nonAsciiName(decl, shift));
-        return [decl.start + shift, decl.valueEnd + shift];
+        return [decl.start + shift, decl.end + shift];
     }
     // TypeScript ends the name at such a character, which was told.
     if (INVISIBLE.test(source.slice(decl.nameStart, decl.nameEnd)))
@@ -1087,7 +1111,7 @@ function diagnoseDeclarationShape(
         start: decl.start + shift,
         end: decl.valueEnd + shift
     });
-    return [decl.start + shift, decl.valueEnd + shift];
+    return [decl.start + shift, decl.end + shift];
 }
 
 /** A character by its code point, such as U+200D: one that cannot be seen has no other spelling in a message. */
@@ -1203,13 +1227,34 @@ function findAbsorbedDeclaration(source: string, from: number, to: number): numb
     return -1;
 }
 
-function diagnoseComponent(source: string, component: ComponentDecl, out: AzerothDiagnostic[], moduleScope: ModuleBindScope, shadowed: ReadonlySet<string>): void
+/** `held` are the expressions of the markup that the component does not render in place, and `whole` says which of them TypeScript read whole. */
+function diagnoseComponent(source: string, component: ComponentDecl, out: AzerothDiagnostic[], moduleScope: ModuleBindScope, shadowed: ReadonlySet<string>,
+    held: readonly WrittenExpression[], whole: ReadonlySet<number>): void
 {
     diagnoseKeywordShadows(source, component, out);
-    const malformedSpans = diagnoseDeclarationSlips(source, component, out);
-
-    // azeroth/constant-derived and azeroth/inert-effect
+    const slips: AzerothDiagnostic[] = [];
+    const malformedSpans = diagnoseDeclarationSlips(source, component, slips);
+    out.push(...slips);
+    const told = toldSpans(malformedSpans, slips);
     const analysis = analyzeComponent(source, component, shadowed);
+    const shown: WrittenExpression[] = [];
+    for (const item of component.body)
+    {
+        if (item.kind === 'markup')
+        {
+            walkMarkupDeep(source, item.node, { expression: (each) => shown.push(each) });
+        }
+    }
+    const misread = [...diagnoseExpressions(source, shown, analysis.whole, told, out, false), ...diagnoseExpressions(source, held, whole, told, out, true)];
+    const found: AzerothDiagnostic[] = [];
+    diagnoseMeaning(source, component, found, moduleScope, shadowed, analysis, malformedSpans);
+    out.push(...besides(misread, found));
+}
+
+/** The rules about what a component's code and markup mean, which read more than the shape of a declaration or an expression. */
+function diagnoseMeaning(source: string, component: ComponentDecl, out: AzerothDiagnostic[], moduleScope: ModuleBindScope, shadowed: ReadonlySet<string>,
+    analysis: ReactiveAnalysis, malformedSpans: readonly [number, number][]): void
+{
     for (const { name, start, end } of analysis.propDefaultWrites ?? [])
     {
         out.push({
@@ -1233,6 +1278,7 @@ function diagnoseComponent(source: string, component: ComponentDecl, out: Azerot
             end: component.propsParam.end
         });
     }
+    // azeroth/constant-derived and azeroth/inert-effect
     for (const scope of analysis.scopes)
     {
         // A reactive dependency means it is neither constant nor inert. A scope that is NOT pure
@@ -1305,18 +1351,13 @@ function diagnoseComponent(source: string, component: ComponentDecl, out: Azerot
         if (item.kind === 'markup')
         {
             diagnoseEventHandlers(source, item.node, out);
-            walkMarkupDeep(source, item.node, markupRuleVisitor(source, out, shadowed), out);
+            walkMarkupDeep(source, item.node, { element: markupRuleVisitor(source, out, shadowed), syntax: out });
         }
     }
     const embeddedRules = embeddedRuleVisitor(source, out, shadowed);
-    // The default values of the parameter may hold markup too. They are outside the scope the other rules resolve names in.
-    if (component.propsParam)
+    for (const [start, end] of markupSpans(source, component))
     {
-        walkEmbeddedMarkup(source, component.propsParam.start, component.propsParam.end, embeddedRules, out);
-    }
-    for (const [start, end] of embeddedSpans(source, component))
-    {
-        walkEmbeddedMarkup(source, start, end, embeddedRules, out);
+        walkEmbeddedMarkup(source, start, end, { element: embeddedRules, syntax: out });
     }
 
     // azeroth/multiple-roots. The generator returns the LAST top-level markup region,
@@ -1335,6 +1376,159 @@ function diagnoseComponent(source: string, component: ComponentDecl, out: Azerot
             end: extra.end
         });
     }
+}
+
+/** The expressions of the markup in code that is not rendered in place: statements, values, options, the default values of a parameter. */
+function heldExpressions(source: string, item: ModuleItem): WrittenExpression[]
+{
+    const held: WrittenExpression[] = [];
+    const spans = item.kind === 'component' ? markupSpans(source, item) : item.kind === 'opaque' ? [[item.start, item.end] as const] : [];
+    for (const [start, end] of spans)
+    {
+        walkEmbeddedMarkup(source, start, end, { expression: (each) => held.push(each) });
+    }
+    return held;
+}
+
+/** Those of the expressions that stand in no other. Each comes before the ones in it. */
+function outermost(expressions: readonly WrittenExpression[]): WrittenExpression[]
+{
+    let end = 0;
+    return expressions.filter((each) =>
+    {
+        const outer = each.start >= end;
+        end = Math.max(end, each.end);
+        return outer;
+    });
+}
+
+/** What rules found, without what they say of the places of `misread` markup: they judge the start of a text that is no expression. */
+function besides(misread: readonly Span[], found: readonly AzerothDiagnostic[]): AzerothDiagnostic[]
+{
+    return found.filter(({ start, end }) => !misread.some((place) => place.start <= start && end <= place.end));
+}
+
+/** Where a syntax error is a mistake that a rule for declarations told, and what it said. */
+interface ToldSpan extends Span
+{
+    by: AzerothDiagnostic | undefined;
+}
+
+/** Where the rules for declarations have found a mistake: in the declaration and in what they name. A warning refuses nothing. */
+function toldSpans(malformed: readonly [number, number][], found: readonly AzerothDiagnostic[]): ToldSpan[]
+{
+    const errors = found.filter(({ severity }) => severity === 'error');
+    return [
+        ...malformed.map(([start, end]) => ({ start, end, by: errors.find((each) => start <= each.start && each.end <= end) })),
+        ...errors.map((by) => ({ start: by.start, end: by.end, by }))
+    ];
+}
+
+/**
+ * @internal `azeroth/malformed-expression` - the braces of a hole, an attribute and a spread hold one expression. `whole` has
+ * those TypeScript read whole; each of the others is read alone. A `bind:` that starts with no expression has no target.
+ * Returns the holes, attributes and spreads that were reported.
+ */
+function diagnoseExpressions(source: string, expressions: readonly WrittenExpression[], whole: ReadonlySet<number>, told: readonly ToldSpan[], out: AzerothDiagnostic[], held: boolean): Span[]
+{
+    const read = new Set(whole);
+    const misread: Span[] = [];
+    let done = 0;
+    for (const each of expressions)
+    {
+        // What an expression holds is judged once the expression is right.
+        if (each.start < done || read.has(each.start))
+        {
+            continue;
+        }
+        for (const start of readExpressions(source, [each], held))
+        {
+            read.add(start);
+        }
+        const code = source.slice(each.start, each.end);
+        const wrong = read.has(each.start) ? null : misreading(code, held, each.namespace);
+        if (wrong === null)
+        {
+            continue;
+        }
+        const at = { start: each.start + wrong.start, end: each.start + wrong.end };
+        const { start: from, end: to } = wrong.part ?? wrong;
+        const declared = wrong.kind === 'syntax' ? told.find(({ start, end }) => start < each.start + to && each.start + from < end) : undefined;
+        if (declared !== undefined)
+        {
+            // TypeScript finds the same mistake.
+            if (declared.by !== undefined)
+            {
+                declared.by.unreadable = each.place;
+            }
+            continue;
+        }
+        done = each.end;
+        misread.push(each.place);
+        const untargeted = each.attr?.name?.startsWith('bind:') === true && wrong.start <= skipTrivia(code, 0);
+        out.push({
+            code: untargeted ? 'azeroth/bind-target-not-reactive' : 'azeroth/malformed-expression',
+            severity: 'error',
+            message: untargeted ? missingTargetMessage(code.trim()) : misreadingMessage(code, wrong, each.attr),
+            ...(untargeted || wrong.kind === 'nothing' ? each.place : at),
+            unreadable: each.place
+        });
+    }
+    return misread;
+}
+
+/** What is wrong with a `bind:` that has no target. */
+function missingTargetMessage(text: string): string
+{
+    return text === ''
+        ? '`bind:` needs a writable reactive value, but this target is empty. Bind a `state` name or a `form` field.'
+        : `\`bind:\` needs a writable reactive value, but \`${ text }\` is not a valid target expression. Bind a \`state\` name or a \`form\` field, or handle the event yourself with an onInput handler.`;
+}
+
+/** What is wrong with the text of an expression, and what to write in its place. */
+function misreadingMessage(code: string, wrong: Misreading, attr: MarkupAttribute | null): string
+{
+    if (wrong.kind === 'syntax')
+    {
+        return `Syntax error: ${ wrong.text }`;
+    }
+    if (wrong.kind === 'nothing')
+    {
+        return attr?.name ? `'${ attr.name }' has nothing between its braces. Write ${ attr.name }={ value }.` : 'This spread has nothing between its braces. Write { ...props }.';
+    }
+    const first = code.slice(skipTrivia(code, 0), wrong.start).trim();
+    const rest = code.slice(wrong.start, wrong.end);
+    const several = /^,\s*\S/.test(rest);
+    const statement = wrong.statement === true || /^;\s*\S/.test(rest);
+    let advice = '';
+    if (several && attr?.spread)
+    {
+        advice = ' Give each spread braces of its own.';
+    }
+    else if ((several || statement) && attr?.name && hostEventType(attr.name) !== null)
+    {
+        advice = ' A handler that does several things is a function: () => { ... }.';
+    }
+    else if (several)
+    {
+        advice = ' Write an array for several values.';
+    }
+    else if (statement)
+    {
+        advice = ' Statements go in the body of the component or of a function.';
+    }
+    else if (rest.startsWith('<') && first.endsWith('>'))
+    {
+        advice = ' Elements side by side go in a fragment, <>...</>.';
+    }
+    else if (rest.startsWith('...') && attr === null)
+    {
+        advice = ' Write { list } to render the items of a list.';
+    }
+    const excerpt = declarationExcerpt(rest, 0, rest.length);
+    return first === ''
+        ? `\`${ excerpt }\` is not an expression.${ advice }`
+        : `Braces in markup hold one expression, and \`${ excerpt }\` is left over after \`${ declarationExcerpt(first, 0, first.length) }\`.${ advice }`;
 }
 
 /**
@@ -1554,10 +1748,6 @@ function diagnoseBindTargets(
         '`' + text + '` goes deeper than the field: `bind:` wires exactly one level (`' + field
         + '`), and a deeper write mutates the values snapshot without notifying anything. Bind '
         + '`' + field + '`, or handle the event yourself with an onInput handler.';
-    const notValidMessage = (text: string): string =>
-        '`bind:` needs a writable reactive value, but `' + text + '` is not a valid target '
-        + 'expression. Bind a `state` name or a `form` field, or handle the event yourself '
-        + 'with an onInput handler.';
     const notAssignableMessage = (text: string): string =>
         '`bind:` needs a writable reactive value, but `' + text + '` is not an assignable '
         + 'expression. Bind a `state` name or a `form` field, or handle the event yourself '
@@ -1846,16 +2036,9 @@ function diagnoseBindTargets(
         let expression: ts.Expression;
         try
         {
-            const { sourceFile } = parseExpressionSlice(text, 0);
-            const statement = sourceFile.statements[0];
-            if (statement === undefined || !ts.isExpressionStatement(statement))
-            {
-                return '`bind:` needs a writable reactive value, but this target is empty. '
-                    + 'Bind a `state` name or a `form` field.';
-            }
-            // parseExpressionSlice wraps the text in parentheses; unwrap ITS wrapper only.
-            expression = ts.isParenthesizedExpression(statement.expression)
-                ? statement.expression.expression : statement.expression;
+            // parseExpressionSlice wraps the text in parentheses, with which no other statement starts; unwrap ITS wrapper only.
+            const { expression: wrapped } = parseExpressionSlice(text, 0).sourceFile.statements[0] as ts.ExpressionStatement;
+            expression = ts.isParenthesizedExpression(wrapped) ? wrapped.expression : wrapped;
         }
         catch (error)
         {
@@ -1873,16 +2056,11 @@ function diagnoseBindTargets(
         }
         if (ts.isIdentifier(expression))
         {
-            if (expression.text.length === 0)
-            {
-                return notValidMessage(text);
-            }
             return resolveBare(expression.text, scope);
         }
         if (ts.isPropertyAccessExpression(expression) || ts.isElementAccessExpression(expression))
         {
             let sawOptional = false;
-            let sawInvalid = false;
             let computedAccess = false;
             let bracketKey: string | null = null;
             let node: ts.Expression = expression;
@@ -1898,14 +2076,7 @@ function diagnoseBindTargets(
                 {
                     sawOptional = true;
                 }
-                if (ts.isPropertyAccessExpression(node))
-                {
-                    if (!ts.isIdentifier(node.name) || node.name.text.length === 0)
-                    {
-                        sawInvalid = true;
-                    }
-                }
-                else
+                if (ts.isElementAccessExpression(node))
                 {
                     const argument = node.argumentExpression;
                     if (ts.isStringLiteral(argument) || ts.isNoSubstitutionTemplateLiteral(argument))
@@ -1928,10 +2099,6 @@ function diagnoseBindTargets(
                 return '`bind:` needs a writable reactive value, but `' + text + '` is an optional '
                     + 'chain, which can never be assigned. Bind the non-optional path, or handle '
                     + 'the event yourself with an onInput handler.';
-            }
-            if (sawInvalid || (ts.isIdentifier(node) && node.text.length === 0))
-            {
-                return notValidMessage(text);
             }
             if (bracketKey !== null && ts.isIdentifier(node)
                 && (analysis.forms.has(node.text) || arrayForms.has(node.text)))
@@ -2195,12 +2362,7 @@ function diagnoseBindTargets(
                 }
                 const target = attr.value.code.trim();
                 let message: string | null;
-                if (target.length === 0)
-                {
-                    message = '`bind:` needs a writable reactive value, but this target is '
-                        + 'empty. Bind a `state` name or a `form` field.';
-                }
-                else if (IDENT.test(target))
+                if (IDENT.test(target))
                 {
                     message = resolveBare(target, inner);
                 }
@@ -2875,22 +3037,44 @@ function* collectMarkupExpressions(source: string, node: MarkupElement | MarkupF
     }
 }
 
+/** An expression written in markup, the attribute or spread it is the value of, null for a hole, and what holds it. */
+interface WrittenExpression extends Span
+{
+    attr: MarkupAttribute | null;
+    place: Span;
+    namespace: MarkupContext | undefined;
+}
+
+/** What a walk of markup calls: for each element, and for each expression before those in its own markup. Markup that does not parse goes to `syntax`. */
+interface MarkupVisitor
+{
+    element?: (el: MarkupElement) => void;
+    expression?: (written: WrittenExpression) => void;
+    syntax?: AzerothDiagnostic[];
+}
+
 /**
  * Walks EVERY markup element reachable from `node`: direct children, and markup embedded in
  * expression values (attribute values and holes), re-parsed from the ORIGINAL source so a
  * finding inside `{cond ? <a/> : <b/>}` carries its absolute span. One walker for every
  * markup-level rule, so no rule can quietly cover less markup than another.
  */
-function walkMarkupDeep(source: string, node: MarkupElement | MarkupFragment, visit: (el: MarkupElement) => void, syntax?: AzerothDiagnostic[]): void
+function walkMarkupDeep(source: string, node: MarkupElement | MarkupFragment, visit: MarkupVisitor): void
 {
     if (node.kind === 'element')
     {
-        visit(node);
+        visit.element?.(node);
         for (const attr of node.attributes)
         {
             if (attr.value.kind === 'expression')
             {
-                walkEmbeddedMarkup(source, source.indexOf('{', attr.start) + 1, attr.end - 1, visit, syntax, attributeMarkupContext(node, attr), true);
+                const namespace = attributeMarkupContext(node, attr);
+                // A `let=` and an `index=` hold a name.
+                if (attr.name === null || !isBindingAttr(node.tag, attr.name))
+                {
+                    visit.expression?.({ ...attrInnerSpan(source, attr), attr, place: { start: attr.start, end: attr.end }, namespace });
+                }
+                walkEmbeddedMarkup(source, source.indexOf('{', attr.start) + 1, attr.end - 1, visit, namespace, true);
             }
         }
     }
@@ -2898,11 +3082,12 @@ function walkMarkupDeep(source: string, node: MarkupElement | MarkupFragment, vi
     {
         if (child.kind === 'element' || child.kind === 'fragment')
         {
-            walkMarkupDeep(source, child, visit, syntax);
+            walkMarkupDeep(source, child, visit);
         }
         else if (child.kind === 'expression')
         {
-            walkEmbeddedMarkup(source, child.start + 1, child.end - 1, visit, syntax, child.namespace, true);
+            visit.expression?.({ start: child.start + 1, end: child.end - 1, attr: null, place: { start: child.start, end: child.end }, namespace: child.namespace });
+            walkEmbeddedMarkup(source, child.start + 1, child.end - 1, visit, child.namespace, true);
         }
     }
 }
@@ -2912,7 +3097,7 @@ function walkMarkupDeep(source: string, node: MarkupElement | MarkupFragment, vi
  * A committed parse error refers to an actual markup span. A speculative parse can
  * instead have encountered TypeScript, so keep looking for the next markup region.
  */
-function walkEmbeddedMarkup(source: string, start: number, end: number, visit: (el: MarkupElement) => void, syntax?: AzerothDiagnostic[], namespace?: MarkupContext, expression = false): void
+function walkEmbeddedMarkup(source: string, start: number, end: number, visit: MarkupVisitor, namespace?: MarkupContext, expression = false): void
 {
     let pos = start;
     const search = createMarkupSearch(source, start, end, expression);
@@ -2933,13 +3118,13 @@ function walkEmbeddedMarkup(source: string, start: number, end: number, visit: (
             rethrowParseServerError(error);
             if (error instanceof CompileError && error.committed)
             {
-                syntax?.push({ code: 'azeroth/syntax', severity: 'error', message: error.message, start: error.offset, end: Math.min(source.length, error.offset + 1) });
+                visit.syntax?.push({ code: 'azeroth/syntax', severity: 'error', message: error.message, start: error.offset, end: Math.min(source.length, error.offset + 1) });
                 return;
             }
             pos = at + 1;
             continue;
         }
-        walkMarkupDeep(source, parsed.node, visit, syntax);
+        walkMarkupDeep(source, parsed.node, visit);
         pos = parsed.end;
     }
 }
@@ -2985,7 +3170,8 @@ function bindingAttrRules(el: MarkupElement, source: string, out: AzerothDiagnos
                 severity: 'error',
                 message: `'${ attr.name }' declares a subtree name and needs one: write ${ attr.name }={ name }`,
                 start: attr.start,
-                end: attr.end
+                end: attr.end,
+                unreadable: { start: attr.start, end: attr.end }
             });
             continue;
         }
@@ -3005,7 +3191,8 @@ function bindingAttrRules(el: MarkupElement, source: string, out: AzerothDiagnos
                 message: `'${ attr.name }' declares a NAME, not an expression - write ${ attr.name }={ someName } `
                     + 'and read it bare in the subtree (a reserved word cannot be a name)',
                 start: attr.start,
-                end: attr.end
+                end: attr.end,
+                unreadable: { start: attr.start, end: attr.end }
             });
             continue;
         }
@@ -3774,7 +3961,7 @@ function setupHandlerRule(out: AzerothDiagnostic[]): (el: MarkupElement) => void
 /** Walks markup for on* handlers whose value would run at setup, not on the event. */
 function diagnoseEventHandlers(source: string, node: MarkupElement | MarkupFragment, out: AzerothDiagnostic[]): void
 {
-    walkMarkupDeep(source, node, setupHandlerRule(out));
+    walkMarkupDeep(source, node, { element: setupHandlerRule(out) });
 }
 
 /**

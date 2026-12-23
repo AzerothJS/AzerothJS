@@ -36,6 +36,7 @@
  * @internal Compiler lowering stage; not part of the package's public API.
  */
 
+import { isReservedWord } from './code-walker.ts';
 import { findMarkupStart } from './scanner.ts';
 import { parseMarkup, spreadArgument, CompileError } from './markup-parser.ts';
 import { hostEventType, bindWriteBack, isBindingAttr, isBranchPosition, isChildResolvedProperty, isTextValueProperty, normalizeLineBreaks, CONTENT_PROPERTIES, BUILTIN_SET as BUILTINS, ONE_ELEMENT_COMPONENTS } from 'azerothjs/semantics';
@@ -575,14 +576,15 @@ export function componentChildren(node: MarkupElement, shadowed: ReadonlySet<str
 /**
  * A directly returned host element can be detached into a clone plan. Keep a
  * complex parameter list with the whole arrow so its patterns, initializers and
- * TypeScript syntax are scoped and rewritten together.
+ * TypeScript syntax are scoped and rewritten together. What this takes apart is one
+ * expression; a parameter named by a reserved word is left for TypeScript to refuse.
  */
 export function renderClone(source: string, span: Span, namespace?: MarkupContext): { node: MarkupElement; param: Span } | null
 {
     const code = source.slice(span.start, span.end);
     const arrow = /^\s*(\(\s*(?:[A-Za-z_$][\w$]*(?:\s*,\s*[A-Za-z_$][\w$]*)*\s*,?\s*)?\)|[A-Za-z_$][\w$]*)\s*=>\s*(?=<)/.exec(code);
     const header = arrow?.[1];
-    if (arrow === null || header === undefined)
+    if (arrow === null || header === undefined || header.match(/[\w$]+/g)?.some(isReservedWord) === true)
     {
         return null;
     }
@@ -613,7 +615,7 @@ export function renderClone(source: string, span: Span, namespace?: MarkupContex
 }
 
 /** The inner expression span of an attribute's `{ ... }` value (or spread arg). */
-function attrInnerSpan(source: string, attr: MarkupAttribute): Span
+export function attrInnerSpan(source: string, attr: MarkupAttribute): Span
 {
     const start = source.indexOf('{', attr.start) + 1;
     return expressionSpan(source, attr.spread ? spreadArgument(source, start) : start, attr.end - 1);

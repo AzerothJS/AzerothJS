@@ -33,14 +33,15 @@ import * as ts from 'typescript/ast';
 import { hasParseError, isTriviaSpace, nodeStart, nodeText, rethrowParseServerError } from './ts-parser.ts';
 import type { ReactiveSources } from './dep.ts';
 import type { BodyItem, StateDecl, DerivedDecl, DeferredDecl, EffectBlock, WatchBlock, WrapperBlock } from './ast.ts';
+import type { Span } from './types.ts';
 
 import { CompileError } from './markup-parser.ts';
 import { createCodeWalker, maskMarkupOperands, tryParseConstruct } from './parser.ts';
 import { skipTrivia } from './scanner.ts';
 import { parseDeclarationSlice, parseExpressionSlice, parseStatementsSlice, type ParsedSlice } from './ts-slice.ts';
-import { rewriteStatements, rewriteReactive, setterName } from './rewrite.ts';
+import { applyEdits, rewriteStatements, rewriteReactive, setterName, type Edit } from './rewrite.ts';
 import { MARKER_MEMO, MARKER_SIGNAL, MARKER_DEFERRED } from './markers.ts';
-import { RUNTIME_FN, LOWERABLE, LOWERABLE_WORDS } from './keyword-spec.ts';
+import { RUNTIME_FN, LOWERABLE, LOWERABLE_WORDS, SOURCE_KINDS } from './keyword-spec.ts';
 
 /**
  * Splits `[start, end)` of `source` at TOP-LEVEL commas - skipping nested ()/[]/{}, strings,
@@ -131,9 +132,6 @@ export function watchDepGetters(depsText: string, sources: ReactiveSources, call
 {
     return splitTopLevelCommas(depsText).map(dep => called ? `() => (${ rewriteReactive(dep, sources) })` : `() => (${ dep })`);
 }
-
-/** A position-based text edit (insertion when `start === end`). */
-interface Edit { start: number; end: number; text: string }
 
 /**
  * Words after which a `{` opens an object literal: each expects an expression, a type after
@@ -425,12 +423,15 @@ function scanConstructs(code: string, expression: boolean): BodyItem[]
 function stateEdits(code: string, decl: StateDecl): Edit[]
 {
     const parsed = parseDeclarationSlice(code, decl);
-    if (parsed === null)
+    const type = parsed?.type && nodeText(parsed.type, parsed.sourceFile);
+    const value = parsed?.initializer && nodeText(parsed.initializer, parsed.sourceFile);
+    // TypeScript would read a call without the type or the value that the author left out, as in `state n: = 1` and `state n = ;`.
+    if (parsed === null || type === '' || (!value && !parsed.clean))
     {
         return [];
     }
     const setter = setterName(decl.name);
-    const typeArg = parsed.type ? `<${ nodeText(parsed.type, parsed.sourceFile) }>` : '';
+    const typeArg = type === undefined ? '' : `<${ type }>`;
     const header = { start: decl.start, text: `const [${ decl.name }, ${ setter }] = ${ MARKER_SIGNAL }${ typeArg }(` };
     if (parsed.initializer)
     {
@@ -509,14 +510,14 @@ function wrapperEdits(w: WrapperBlock): Edit[]
  * (effect/watch/wrappers) emit their runtime call directly. `used` reports those directly-emitted
  * runtime helpers (the marker ones are reported by {@link stripMarkers}).
  */
-function toMarkers(code: string, expression = false): { code: string; hasKeywords: boolean; used: string[] }
+function toMarkers(code: string, expression = false): { code: string; hasKeywords: boolean; used: string[]; edits: Edit[] }
 {
     const constructs = findConstructs(code, expression);
+    const edits: Edit[] = [];
     if (constructs.length === 0)
     {
-        return { code, hasKeywords: false, used: [] };
+        return { code, hasKeywords: false, used: [], edits };
     }
-    const edits: Edit[] = [];
     const used = new Set<string>();
     for (const c of constructs)
     {
@@ -548,13 +549,80 @@ function toMarkers(code: string, expression = false): { code: string; hasKeyword
             used.add(c.fn);
         }
     }
-    edits.sort((a, b) => b.start - a.start || b.end - a.end);
-    let out = code;
-    for (const edit of edits)
+    return { code: applyEdits(code, edits), hasKeywords: true, used: [...used], edits };
+}
+
+/**
+ * An expression with its keyword statements as the calls they become, as {@link lowerExpression} has TypeScript read it, and
+ * where a character that no call replaces stands in the expression. `masked` is the expression with its markup as operands
+ * of the same length: TypeScript would end a value in the middle of `<b>it's</b>`.
+ */
+export function withCalls(code: string, masked: string): { text: string; place: (at: number) => number }
+{
+    const { edits } = toMarkers(masked, true);
+    const inOrder = [...edits].sort((a, b) => a.start - b.start);
+    const place = (at: number): number =>
     {
-        out = out.slice(0, edit.start) + edit.text + out.slice(edit.end);
+        let shift = 0;
+        for (const { start, end, text } of inOrder)
+        {
+            if (at < start + shift)
+            {
+                break;
+            }
+            shift += text.length - (end - start);
+        }
+        return at - shift;
+    };
+    return { text: applyEdits(code, edits), place };
+}
+
+/**
+ * An expression with its keyword statements as statements of TypeScript that keep every offset, so that TypeScript finds a
+ * mistake where its author made it: a declaration as a `let`, a block without what stands before its brace. The options of
+ * either and the dependencies and parameters of an effect are in `others`, each as an expression. A `store` and its like,
+ * which no function may declare, stay as they are.
+ */
+export function asStatements(code: string): { text: string; others: (Span & { text: string })[] }
+{
+    let out = code;
+    const put = (start: number, end: number, text: string): void =>
+    {
+        out = out.slice(0, start) + text.padEnd(end - start) + out.slice(end);
+    };
+    const others: (Span & { text: string })[] = [];
+    const add = (start: number, end: number, after = ''): void =>
+    {
+        others.push({ start, end, text: `${ code.slice(start, end) }${ after }` });
+    };
+    for (const c of findConstructs(code, true))
+    {
+        if (c.kind === 'watch')
+        {
+            splitTopLevelCommaSpans(code, c.depsStart, c.depsEnd).forEach(({ start, end }) => add(start, end));
+            if (c.paramsStart !== null && c.paramsEnd !== null)
+            {
+                add(c.paramsStart - 1, c.paramsEnd + 1, ' => 0');
+            }
+        }
+        if ('optionsStart' in c && c.optionsStart !== null && c.optionsEnd !== null)
+        {
+            add(c.optionsStart, c.optionsEnd);
+        }
+        if ('name' in c && SOURCE_KINDS.has(c.kind))
+        {
+            put(c.start, c.nameStart, 'let');
+            if (c.optionsEnd !== null)
+            {
+                put(c.valueEnd, c.optionsEnd, '');
+            }
+        }
+        else if ('bodyStart' in c)
+        {
+            put(c.start, c.bodyStart - 1, '');
+        }
     }
-    return { code: out, hasKeywords: true, used: [...used] };
+    return { text: out, others };
 }
 
 /** Replaces the transient source markers with the real runtime calls; reports which were used. */
