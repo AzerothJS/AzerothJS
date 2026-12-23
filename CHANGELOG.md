@@ -1192,6 +1192,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   rendered it. After a navigation the focus goes to the element such a page marks with `data-route-focus`, or to
   its first one.
 
+- **`catchError` around markup hears its later errors on a hydrated page.** An error thrown later in a hole of that
+  markup was unhandled there, where a page the browser rendered gave it to the handler. A handler that throws lets its
+  error out of `hydrate()`, as out of `render()`.
+
 - **A ref box may be made for a wider element.** `createRef()` and `createRef<HTMLElement>()` on a `<button>` were refused by
   the build and `azeroth check`, though the button fits in them. A box for a narrower element still is.
 

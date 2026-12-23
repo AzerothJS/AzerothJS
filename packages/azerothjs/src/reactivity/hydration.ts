@@ -22,6 +22,7 @@
  * app always boots.
  */
 
+import { currentErrorHandler, setCurrentErrorHandler } from './catch-error.ts';
 import { getOwner, runWithOwner } from './create-root.ts';
 import { adoptionEnded } from './render-mode.ts';
 
@@ -65,15 +66,27 @@ export function isHydrationNode(x: unknown): x is HydrationNode
  * route slots, row builds) would lose the creation scope's CONTEXT: a RouterProvider or
  * theme provided on a component scope is invisible from the container, and a Link inside
  * a hydrated row threw "found no router" while the same tree worked in dom mode, where
- * construction is synchronous inside the provider. Capture the creation owner and adopt
- * under it, so hydrate-mode ownership and context match dom mode's.
+ * construction is synchronous inside the provider. Capture the creation owner and error
+ * handler and adopt under them, so hydrate-mode ownership, context and catchError match dom mode's.
  *
  * @param hydrate - Claims nodes from a cursor.
  */
 export function hydrationNode(hydrate: (cursor: HydrationCursor) => void): HydrationNode
 {
     const owner = getOwner();
-    return new HydrationNode((cursor: HydrationCursor): void => runWithOwner(owner, () => hydrate(cursor)));
+    const handler = currentErrorHandler;
+    return new HydrationNode((cursor: HydrationCursor): void => runWithOwner(owner, () =>
+    {
+        const previous = setCurrentErrorHandler(handler);
+        try
+        {
+            hydrate(cursor);
+        }
+        finally
+        {
+            setCurrentErrorHandler(previous);
+        }
+    }));
 }
 
 /**
