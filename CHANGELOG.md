@@ -1201,6 +1201,22 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   down signs the user in as it is set up, and for markup kept in a constant that is first shown later, as in
   `const menu = <Menu />; <main>{ open ? menu : null }</main>`. A page the browser rendered was right.
 
+- **An `<ErrorBoundary>` keeps what the server wrote.** At hydration it threw its content away and built it again, so
+  what a visitor had typed before the script ran, in a field that no state drives, was lost, and the focus with it.
+
+  Where its content cannot be taken over, because the served page has other elements or because something throws, the
+  browser builds it again, with a warning, and the rest of the page stays. So setup that fails for good runs twice there
+  before the fallback shows. A page that differs elsewhere, or in a boundary that holds rows straight in a `<table>`, is
+  still built again as a whole. A boundary whose children failed on the server says so in the comment that opens it, and
+  builds them in the browser: re-prerender a cached page that shows such a fallback.
+
+  As on the rest of a hydrated page, a name that holds markup is no element for the code of a component in a boundary.
+  Instead of `const box = <input />; onMount(() => box.focus())` write `const box = createRef()`, `<input ref={ box } />` and
+  `onMount(() => box.current?.focus())`.
+
+- **A lazy route that fails on a hydrated page leaves the others alone.** A second `<Routes>` that still waited for its
+  code kept the served page with dead buttons.
+
 - **A ref box may be made for a wider element.** `createRef()` and `createRef<HTMLElement>()` on a `<button>` were refused by
   the build and `azeroth check`, though the button fits in them. A box for a narrower element still is.
 

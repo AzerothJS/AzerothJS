@@ -99,7 +99,7 @@ const HOLES: Array<[string, string, string, string]> = [
     ['markup or nothing', '{ text === \'one\' && <b>first</b> }', '<b>first</b>', '']
 ];
 
-describe.each(AROUND)('a hole alone in %s', (tag, around) =>
+describe.each(AROUND)('a hole alone in %s', (_tag, around) =>
 {
     for (const mode of MODES)
     {
@@ -124,8 +124,7 @@ describe.each(AROUND)('a hole alone in %s', (tag, around) =>
         host.innerHTML = renderToString(() => App());
         const served = host.querySelector('b');
         hydrate(() => App(), host);
-        // The boundary builds its subtree anew on the served range, whatever stands in it.
-        expect(host.querySelector('b') === served).toBe(tag !== 'ErrorBoundary');
+        expect(host.querySelector('b')).toBe(served);
         expect(warn.mock.calls).toEqual([]);
     });
 });

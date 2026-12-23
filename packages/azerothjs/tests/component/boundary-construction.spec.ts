@@ -78,8 +78,7 @@ describe('manual ErrorBoundary construction', () =>
             expect(servedInput).toBeInstanceOf(HTMLInputElement);
             hydrate(app, container);
             expect(container.querySelector('main')).toBe(main);
-            // ErrorBoundary adopts the surrounding page and rebuilds its own content once.
-            expect(container.querySelector('input')).not.toBe(servedInput);
+            expect(container.querySelector('input')).toBe(servedInput);
         }
         else
         {
@@ -231,7 +230,7 @@ describe('manual ErrorBoundary construction', () =>
         expect([cleaned.mock.calls.length, observed.mock.calls.flat()]).toEqual([1, origin === 'setup' ? [0] : []]);
     });
 
-    it.each([false, true])('rolls back a failed fallback before the global error handler (cleanup throws=%s)', doubleFault =>
+    it.each([false, true])('rolls back a failed fallback before the global error handler (cleanup throws=%s)', async doubleFault =>
     {
         const [pulse, setPulse] = createSignal(0);
         const setupError = new Error('fallback construction');
@@ -269,16 +268,11 @@ describe('manual ErrorBoundary construction', () =>
                     throw setupError;
                 }
             }), container);
-            expect(captured).toHaveLength(1);
-            if (doubleFault)
-            {
-                expect(captured[0]).toBeInstanceOf(AggregateError);
-                expect((captured[0] as AggregateError).errors).toEqual([setupError, cleanupError]);
-            }
-            else
-            {
-                expect(captured[0]).toBe(setupError);
-            }
+            const reported = cleanupsBeforeReport;
+            await Promise.resolve();
+            // What fails as it is undone is reported on its own, after the failure itself.
+            expect(captured).toEqual(doubleFault ? [setupError, cleanupError] : [setupError]);
+            cleanupsBeforeReport = reported;
             setPulse(1);
             expect([cleanupsBeforeReport, cleaned.mock.calls.length, observed.mock.calls.flat()]).toEqual([1, 1, [0]]);
             render(() => h('div', null), container);

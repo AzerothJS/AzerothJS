@@ -94,4 +94,24 @@ describe('markup made while the page is taken over', () =>
         setMade(false);
         expect(shown()).toBe(`<main>${ html }</main>`);
     });
+
+    it('lives on where another part of the page fails and nothing builds it anew', () =>
+    {
+        const [n, setN] = createSignal(0);
+        let broken = false;
+        const host = document.body.appendChild(document.createElement('div'));
+        const app = (): HTMLElement => h('main', {}, h('b', { title: () => n() }, () => n()), Show({ when: () => n() > 0, children: () => h('s', {}) }), h('p', {}, () =>
+        {
+            if (broken)
+            {
+                throw new Error('now');
+            }
+            return 'fine';
+        }));
+        host.innerHTML = renderToString(app);
+        broken = true;
+        expect(() => hydrate(app, host)).toThrow('now');
+        setN(1);
+        expect(host.innerHTML.replace(/<!--.*?-->/g, '')).toBe('<main><b title="1">1</b><s></s><p>fine</p></main>');
+    });
 });

@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { createMemo, getOwner, onRootDispose, untrack, type DisposeFn } from '../reactivity/index.ts';
+import { createMemo, getOwner, onRootDispose, runInMode, untrack, type DisposeFn } from '../reactivity/index.ts';
 import { currentErrorHandler, routeAsyncError } from '../reactivity/catch-error.ts';
 import { adoptionEnded } from '../reactivity/render-mode.ts';
 import { resolveThunks, type HydrationCursor } from '../reactivity/internal.ts';
@@ -115,7 +115,8 @@ type BranchBuild = ((adopting: boolean) => Child) | FailedSelection | undefined;
 interface BranchMount
 {
     mounted: () => boolean;
-    mount: (choose: () => BranchBuild) => DisposeFn;
+    /** `guard` runs the build. It can keep an error to itself, and what was built stays until the next mount. */
+    mount: (choose: () => BranchBuild, guard?: (place: () => void) => void) => DisposeFn;
 }
 
 /** Own the active range. Only a successfully built branch may suppress a same-selection retry. */
@@ -131,10 +132,16 @@ export function createBranchMount(target: CoTarget, cursor: HydrationCursor | un
         clearCo(target, outgoing);
     };
 
-    function mount(choose: () => BranchBuild): DisposeFn
+    const mount: BranchMount['mount'] = (choose, guard = (place) => place()) =>
     {
         const adoption = cursor;
         cursor = undefined;
+        // A page can still be being taken over around what is built here.
+        return adoption === undefined ? runInMode('dom', () => fill(choose, guard)) : fill(choose, guard, adoption);
+    };
+
+    function fill(choose: () => BranchBuild, guard: (place: () => void) => void, adoption?: HydrationCursor): DisposeFn
+    {
         try
         {
             const build = choose();
@@ -149,18 +156,24 @@ export function createBranchMount(target: CoTarget, cursor: HydrationCursor | un
                     open(stop =>
                     {
                         dispose = stop;
-                        const child = build(adoption !== undefined);
-                        if (adoption)
+                        guard(() =>
                         {
-                            hydrateChild(child, adoption);
-                        }
-                        else
-                        {
-                            appendToCo(target, materializeChild(child));
-                        }
+                            if (adoption)
+                            {
+                                hydrateChild(build(true), adoption);
+                                adoption.assertExhausted(label);
+                            }
+                            else
+                            {
+                                appendToCo(target, materializeChild(build(false)));
+                            }
+                        });
                     });
                 }
-                adoption?.assertExhausted(label);
+                else
+                {
+                    adoption?.assertExhausted(label);
+                }
             });
         }
         catch (error)

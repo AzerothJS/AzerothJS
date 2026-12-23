@@ -176,53 +176,56 @@ export function appendToCo(target: CoTarget, node: Node | null | undefined): voi
  */
 export function clearCo(target: CoTarget, dispose?: DisposeFn | null): void
 {
-    // Scope and DOM cleanup may detach descendants or move the end marker. Capture only
-    // the original range. A pair already split across parents cannot identify content.
-    const parent = target.start.parentNode;
-    const outgoing: Array<{ node: ChildNode; hooks: readonly HTMLElement[] }> = [];
-    if (parent !== null && target.end.parentNode === parent)
-    {
-        let node = target.start.nextSibling;
-        while (node !== null && node !== target.end)
-        {
-            outgoing.push({ node, hooks: snapshotDestroyTargets(node) });
-            node = node.nextSibling;
-        }
-        if (node !== target.end)
-        {
-            outgoing.length = 0;
-        }
-    }
-
+    // Taken before the scope ends, which may detach descendants or move the end marker.
+    const outgoing = contentOf(target);
+    const next = target.end.nextSibling;
     const errors: unknown[] = [];
     if (dispose)
     {
         attempt(dispose, errors);
     }
-    for (const { node, hooks } of outgoing)
+    remove(outgoing, errors);
+    if (dispose && target.end.nextSibling === next)
     {
-        if (parent !== null && node.parentNode === parent)
+        // What a cleanup added on the way out. With the end marker moved, others' nodes could be in the range.
+        remove(contentOf(target), errors);
+    }
+    reportTeardownErrors(errors);
+}
+
+interface Outgoing
+{
+    node: ChildNode;
+    parent: Node;
+    hooks: readonly HTMLElement[];
+}
+
+/** The nodes in the range. A pair already split across parents cannot identify any. */
+function contentOf(target: CoTarget): Outgoing[]
+{
+    const parent = target.start.parentNode;
+    const content: Outgoing[] = [];
+    if (parent === null || target.end.parentNode !== parent)
+    {
+        return content;
+    }
+    let node = target.start.nextSibling;
+    while (node !== null && node !== target.end)
+    {
+        content.push({ node, parent, hooks: snapshotDestroyTargets(node) });
+        node = node.nextSibling;
+    }
+    return node === target.end ? content : [];
+}
+
+function remove(content: readonly Outgoing[], errors: unknown[]): void
+{
+    for (const { node, parent, hooks } of content)
+    {
+        if (node.parentNode === parent)
         {
             parent.removeChild(node);
         }
         drainDestroyHooks(hooks, errors);
     }
-    reportTeardownErrors(errors);
-}
-
-/**
- * Ends the scope of a branch, then empties its range, so what a cleanup adds to the range on the way
- * out goes too. Both run whatever throws; failures join `errors`.
- *
- * @param target - The co-range to empty (markers preserved).
- * @param dispose - The outgoing branch scope, or null when nothing is shown.
- * @param errors - Collects what the cleanups throw.
- */
-export function endCo(target: CoTarget, dispose: DisposeFn | null, errors: unknown[]): void
-{
-    if (dispose !== null)
-    {
-        attempt(dispose, errors);
-    }
-    attempt(() => clearCo(target), errors);
 }

@@ -695,14 +695,14 @@ describe('the end of an adoption', () =>
         expect(warn.mock.calls).toEqual([[named]]);
     });
 
-    it('waits for a cold route', async () =>
+    it.each(['', ' in an ErrorBoundary'])('waits for a cold route%s', async (where) =>
     {
         let land!: () => void;
         const app = (server: boolean): HTMLElement =>
         {
             const cold = coldRoutes(server, 'home', () => undefined);
             land = cold.land;
-            return h('main', {}, boundary(), cold.routes());
+            return h('main', {}, boundary(), where === '' ? cold.routes() : ErrorBoundary({ fallback: () => 'failed', children: cold.routes }));
         };
         root.innerHTML = renderToString(() => app(true));
         hydrate(() => app(false), root);
@@ -710,6 +710,37 @@ describe('the end of an adoption', () =>
         land();
         await settled();
         expect(warn.mock.calls).toEqual([[named]]);
+    });
+
+    it('waits no longer for a cold route in an ErrorBoundary that went away', () =>
+    {
+        const [open, setOpen] = createSignal(true);
+        const app = (server: boolean): HTMLElement => h('main', {}, boundary(), Show({
+            when: open,
+            children: () => ErrorBoundary({ fallback: () => 'failed', children: coldRoutes(server, 'home', () => undefined).routes })
+        }));
+        root.innerHTML = renderToString(() => app(true));
+        hydrate(() => app(false), root);
+        expect(warn).not.toHaveBeenCalled();
+        setOpen(false);
+        expect(warn.mock.calls).toEqual([[named]]);
+    });
+
+    it('does not come when a component failed, which others of the page may have needed', () =>
+    {
+        let served = true;
+        const app = (): HTMLElement => h('main', {}, boundary(), () =>
+        {
+            if (!served)
+            {
+                throw new Error('now');
+            }
+            return 'served';
+        });
+        root.innerHTML = renderToString(app);
+        served = false;
+        expect(() => hydrate(app, root)).toThrow('now');
+        expect(warn).not.toHaveBeenCalled();
     });
 
     it('comes for an island too', async () =>

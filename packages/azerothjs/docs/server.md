@@ -121,6 +121,9 @@ preserving a draft typed before startup.
 
 If the trees differ structurally, `hydrate()` reports the mismatched parent and
 the node where adoption stopped, then renders the container again on the client.
+Within an `ErrorBoundary` that does not stand straight in a `<table>`, only its content
+is built again, and the rest of the page keeps its state. That also holds for an error thrown there during hydration: the
+fallback shows when the content fails in the browser's own build too.
 For example, a missing closing marker can report `unterminated reactive-hole
 anchor (parent <section>, stopped at end of children)`. The warning appears in
 the console in development and production, including for a deferred route.

@@ -21,19 +21,26 @@
  * one branch alive at a time, each branch owned by its own createRoot so effects and destroy
  * hooks fire in order. The captured error is stored as `{ value } | null` (not `unknown | null`)
  * so a thrown null/undefined is distinguishable from "no error", at zero runtime cost.
+ *
+ * On a page the server wrote, the children are taken over in place. When that goes wrong, whether the page
+ * differs or something throws, they are built in the browser once. What throws there shows the fallback.
  */
 
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
 import type { Child } from '../renderer/types.ts';
 import type { MountNode } from './types.ts';
-import { createSignal, catchError, isStringMode, isHydrating, runInMode, untrack } from '../reactivity/index.ts';
+import type { DisposeFn } from '../reactivity/index.ts';
+import { createEffect, createSignal, catchError, getOwner, isStringMode, isHydrating, runWithOwner, untrack } from '../reactivity/index.ts';
 import { createContentEffect } from '../reactivity/create-effect.ts';
-import { createBranchRoot } from '../reactivity/create-root.ts';
-import { serializeChild, wrapContentsAnchored, hydrationNode, assertAdopting, resolveThunks } from '../reactivity/internal.ts';
+import { undoApart } from '../reactivity/catch-error.ts';
+import { assertAdopting, serializeChild, wrapContentsAnchored, hydrationNode, resolveThunks } from '../reactivity/internal.ts';
+import { beginHydrationPass, deferHydration, runInPass, settleHydrationPass } from '../reactivity/internal.ts';
 import { MAX_THUNK_DEPTH } from '../reactivity/resolve-thunks.ts';
-import { materializeChild } from '../renderer/h.ts';
-import { createCoMarkers, appendToCo, endCo } from './co-range.ts';
-import { reportTeardownErrors } from './destroy-component.ts';
+import { createBranchMount, readOnce } from '../renderer/branch-selection.ts';
+import { type CoTarget, adoptCoRange, clearCo, createCoMarkers } from './co-range.ts';
+
+/** The range of a boundary whose children failed on the server. */
+const FAILED = 'errorboundary:failed';
 
 /**
  * Props for the `<ErrorBoundary>` component.
@@ -99,6 +106,8 @@ function soleFunction(made: unknown): unknown
 interface ErrorState
 {
     value: unknown;
+    /** Whether it came up while the served children were taken over, so they are built before the fallback is. */
+    adopting: boolean;
 }
 
 /**
@@ -143,44 +152,30 @@ export function ErrorBoundary(props: ErrorBoundaryProps): MountNode
     // static HTML.
     if (isStringMode())
     {
-        let inner: string;
         try
         {
-            inner = serializeChild(props.children());
+            return wrapContentsAnchored('errorboundary', serializeChild(props.children())) as unknown as MountNode;
         }
         catch (err)
         {
-            inner = serializeChild(renderFallback(props, err, () => undefined));
+            return wrapContentsAnchored(FAILED, serializeChild(renderFallback(props, err, () => undefined))) as unknown as MountNode;
         }
-        return wrapContentsAnchored('errorboundary', inner) as unknown as MountNode;
     }
 
-    // Hydration: adopt the comment markers and rebuild the boundary's subtree
-    // fresh in DOM mode, splicing it in where the server content was. The
-    // error-effect machinery lives outside the renderer, so v1 recreates the
-    // boundary's children rather than adopting them in place - a localized,
-    // one-time rebuild of matching content.
+    // Hydration: adopt the server's children. Where it served the fallback there are none to
+    // adopt, so they are built here, on the served range.
     if (isHydrating())
     {
         return hydrationNode((cursor: HydrationCursorType): void =>
         {
-            const start = cursor.takeCoOpen();
-            const { content, end } = cursor.takeCoBalanced();
-            const parent = cursor.parent;
-
-            // ErrorBoundary's dom-mode return is the anchored fragment it builds below, always a
-            // single node - narrower than the MountNode it is declared as, which also admits the
-            // ARRAY form of a fragment-rooted USER component. This is the boundary itself, not its
-            // children, so the narrowing is a statement about this function.
-            const real = runInMode('dom', () => ErrorBoundary(props)) as DocumentFragment;
-            assertAdopting(parent, start);
-            parent.insertBefore(real, start);
-            for (const node of content)
+            const { target, contentCursor } = adoptCoRange(cursor);
+            if ((target.start as Comment).data !== `azc:${ FAILED }`)
             {
-                parent.removeChild(node);
+                driveBoundary(props, target, contentCursor);
+                return;
             }
-            parent.removeChild(start);
-            parent.removeChild(end);
+            clearCo(target);
+            driveBoundary(props, target);
         }, () => ErrorBoundary(props)) as unknown as MountNode;
     }
 
@@ -188,61 +183,104 @@ export function ErrorBoundary(props: ErrorBoundaryProps): MountNode
     // boundary works inside <table>/<select>/<ul>. See ./co-range.ts.
     const { fragment, target } = createCoMarkers('errorboundary');
 
-    const [error, setError] = createSignal<ErrorState | null>(null);
-
-    /**
-     * Clears the captured error and re-mounts `children()`.
-     *
-     * Passed to the fallback so user code can present "Try again"
-     * affordances. Calling reset when no error is captured is a
-     * no-op (the signal already holds null).
-     */
-    function reset(): void
-    {
-        setError(null);
-    }
-
-    createContentEffect(false, () =>
-    {
-        const captured = error();
-        // Only the captured error selects a branch. Its setup, including any returned
-        // thunks, can sample signals without subscribing this swap effect.
-        return untrack(() => createBranchRoot((dispose) =>
-        {
-            function teardownBranch(): void
-            {
-                const errors: unknown[] = [];
-                endCo(target, dispose, errors);
-                reportTeardownErrors(errors);
-            }
-
-            try
-            {
-                if (captured === null)
-                {
-                    catchError(() => appendToCo(target, materializeChild(resolveThunks(props.children()))), err => setError({ value: err }));
-                }
-                else
-                {
-                    appendToCo(target, materializeChild(renderFallback(props, captured.value, reset)));
-                }
-            }
-            catch (error)
-            {
-                // A failed fallback never returns a disposer to the swap effect.
-                try
-                {
-                    teardownBranch();
-                }
-                catch (cleanupError)
-                {
-                    throw new AggregateError([error, cleanupError], 'ErrorBoundary construction and cleanup both failed', { cause: cleanupError });
-                }
-                throw error;
-            }
-            return teardownBranch;
-        }));
-    });
+    driveBoundary(props, target);
 
     return fragment;
+}
+
+/**
+ * Shows the children in the range, or the fallback once something in them has failed. Shared by the
+ * client render and hydration, whose first run adopts what the server wrote.
+ *
+ * @internal
+ */
+function driveBoundary(props: ErrorBoundaryProps, target: CoTarget, cursor?: HydrationCursorType): void
+{
+    const branch = createBranchMount(target, cursor, '<ErrorBoundary> content');
+    const [failure, setFailure] = createSignal<ErrorState | null>(null);
+
+    const owner = getOwner();
+    // Whether the caller waits for the children to be taken over, and whether effects that this has queued
+    // are still to run. A part that waits for its code is taken over later.
+    let called = cursor !== undefined;
+    let queued = false;
+    const pass = cursor === undefined ? null : beginHydrationPass((error) =>
+    {
+        if (called)
+        {
+            // The fallback failed too, or the page was given to another mount.
+            throw error;
+        }
+        setFailure({ value: error, adopting: true });
+    }, deferHydration());
+
+    // Handed to the fallback as its "Try again". With nothing failed it does nothing.
+    const reset = (): void =>
+    {
+        setFailure(null);
+    };
+
+    // Only the failure selects a branch. Its setup, including any returned thunks, can sample
+    // signals without subscribing the effect below.
+    const mountChildren = (): DisposeFn => untrack(() => branch.mount(
+        () => (adopting) => (adopting ? readOnce(props.children()) : resolveThunks(props.children())) as Child,
+        (place) => catchError(place, (error) =>
+        {
+            if (called)
+            {
+                // The page can have been given to another mount, and this range with it.
+                assertAdopting(target.parent(), target.start);
+            }
+            setFailure({ value: error, adopting: queued || (pass?.open === true && isHydrating()) });
+        })
+    ));
+
+    const drive = (): DisposeFn => createContentEffect(cursor !== undefined, () =>
+    {
+        const failed = failure();
+        if (failed === null)
+        {
+            const end = mountChildren();
+            return (): void =>
+            {
+                if (untrack(failure)?.adopting === true)
+                {
+                    // It was never on the page, so what its cleanups say is no failure of the page.
+                    undoApart(end, null, undefined, 'effect');
+                    return;
+                }
+                end();
+            };
+        }
+        if (failed.adopting)
+        {
+            queued = false;
+            console.warn('[azeroth hydrate] The content of an <ErrorBoundary> could not be taken over and is built in the browser:', failed.value);
+            return mountChildren();
+        }
+        return untrack(() => branch.mount(() => () => renderFallback(props, failed.value, reset) as Child));
+    });
+
+    if (pass === null)
+    {
+        drive();
+        return;
+    }
+    pass.onAdopted = () =>
+    {
+        queued = true;
+        runWithOwner(owner, () => createEffect(() =>
+        {
+            queued = false;
+        }));
+    };
+    try
+    {
+        runInPass(pass, drive);
+    }
+    finally
+    {
+        called = false;
+        settleHydrationPass(pass);
+    }
 }

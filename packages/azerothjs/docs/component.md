@@ -69,6 +69,7 @@ export default component EditorPage(props: { name: string; revision: number })
 ```
 
 `ErrorBoundary` catches a throw during child construction or in a later owned effect or memo.
+On a hydrated page, content that throws while it is taken over is built once in the browser before the fallback shows.
 Its fallback receives the error and a `reset` callback to retry construction with the current values,
 also when it is given by name, as in `fallback={ failed }`. To validate
 later prop changes, perform the check in an effect. An ordinary read during child or fallback

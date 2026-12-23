@@ -18,8 +18,8 @@
  *
  * These are the DOM-free primitives shared by the renderer and the component layer;
  * element-specific adoption lives in the renderer. Any structural mismatch throws
- * {@link HydrationMismatchError}, and hydrate() falls back to a full client render, so the
- * app always boots.
+ * {@link HydrationMismatchError}, and hydrate() falls back to a full client render, or an
+ * ErrorBoundary around it builds its content, so the app always boots.
  */
 
 import { currentErrorHandler, setCurrentErrorHandler } from './catch-error.ts';
@@ -119,8 +119,9 @@ export function hydrationNode(adopt: (cursor: HydrationCursor) => Node | void, b
 
 /**
  * Thrown when server-rendered DOM does not structurally match the client tree (wrong
- * tag, missing node, absent marker, or extra node). hydrate() catches it and falls back
- * to a full client render, so a mismatch degrades gracefully rather than breaking boot.
+ * tag, missing node, absent marker, or extra node). An ErrorBoundary around it builds its content
+ * again. Else hydrate() falls back to a full client render, so a mismatch degrades gracefully
+ * rather than breaking boot.
  */
 export class HydrationMismatchError extends Error
 {

@@ -36,7 +36,6 @@ import { createBranchRoot } from '../reactivity/create-root.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode, deferHydration, runInPass, HydrationMismatchError } from '../reactivity/internal.ts';
 import { createSlotHandle, claimSlotPlacement, releaseSlotPlacement, type SlotHandle } from '../reactivity/slot-handle.ts';
 import { type CoTarget, type MountNode, createCoMarkers, appendToCo, clearCo, adoptCoRange, resolveMountNode } from '../component/index.ts';
-import { endCo } from '../component/co-range.ts';
 import { attempt, endNode, releaseNode, reportTeardownErrors } from '../component/destroy-component.ts';
 import { playTransitionClasses } from '../renderer/transition-classes.ts';
 import { adoptStyleSheet } from '../renderer/adopt-style.ts';
@@ -339,7 +338,7 @@ function driveRoutes(props: RoutesProps, router: Router, target: CoTarget, hydra
         deferred = null;
         const outgoing = shownDispose;
         shownDispose = null;
-        endCo(target, outgoing, errors);
+        attempt(() => clearCo(target, outgoing), errors);
     };
 
     /** Mounts the chain from level 0 into the routes range. */
@@ -616,7 +615,16 @@ function createChildHandle(parentPlacement: SegmentPlacement, level: number, sha
             // recursively; the slot effect is then created with its first run consumed.
             const { target: slotTarget, contentCursor } = adoptCoRange(cursor, 'outlet');
             const selection = untrack(parentPlacement.selection);
-            adoptSegmentSlot(shared, selection, level, slotTarget, handle, contentCursor, parentPlacement);
+            try
+            {
+                adoptSegmentSlot(shared, selection, level, slotTarget, handle, contentCursor, parentPlacement);
+            }
+            catch (error)
+            {
+                // Whoever builds the page anew places the slot again.
+                releaseSlotPlacement(handle);
+                throw error;
+            }
         }
     });
     return handle;
@@ -739,7 +747,8 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
     let lastComputed: SegmentIdentity | null = frozenIdentity;
     const identity = createMemo<SegmentIdentity | null>(() =>
     {
-        if (shared.adopting())
+        // A slot that is placed meanwhile, by an ErrorBoundary that builds its content, takes over nothing.
+        if (adoptedMatch !== null && shared.adopting())
         {
             return frozenIdentity;
         }
@@ -827,7 +836,7 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
         currentEl = null;
         if (el === null || outgoing === null)
         {
-            endCo(target, outgoing, errors);
+            attempt(() => clearCo(target, outgoing), errors);
             return;
         }
         // A single element goes from wherever the page has put it.

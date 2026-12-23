@@ -78,15 +78,26 @@ export interface HydrationPass
     /** Outstanding tickets, the entry window's included. The pass cannot close above zero. */
     pending: number;
 
+    /** What a part of a page holds of the pass around it, which stays open until the part is done. */
+    outer: HydrationTicket | null;
+
     /**
-     * Where a failure during DEFERRED adoption goes. Without it such a throw escapes as an
-     * unhandled rejection, because the entry point's own catch returned with the frame -
-     * which is why a deferred mismatch left an inert page while a synchronous one fell back
-     * cleanly. hydrate() installs the same fallback it uses for the synchronous case.
+     * Gets what goes wrong during adoption, at once or in a range that adopts later. When it throws,
+     * the ranges that still wait go on waiting.
      */
-    onMismatch: ((error: unknown) => void) | null;
+    onFailure: (error: unknown) => void;
+    /** Runs after each walk of the pass. Effects the walk has queued are still to run then. */
+    onAdopted?: () => void;
     /** Development diagnostics run after the last deferred range finishes. */
     onComplete?: () => void;
+}
+
+/** Says that a range still owes adoption. @internal */
+export interface HydrationTicket
+{
+    pass: HydrationPass;
+    /** Idempotent. It settles the pass when the last ticket goes. */
+    release: () => void;
 }
 
 /** The pass being adopted right now, or null outside one. @internal */
@@ -106,11 +117,19 @@ function currentHydrationPass(): HydrationPass | null
  * {@link runInPass} and gives that ticket back with {@link settleHydrationPass}.
  *
  * @internal
- * @param onMismatch - Handles a failure during deferred adoption.
+ * @param onFailure - Handles what goes wrong during adoption.
+ * @param outer - For a part that recovers on its own: a {@link deferHydration} ticket of its page.
  */
-export function beginHydrationPass(onMismatch: (error: unknown) => void): HydrationPass
+export function beginHydrationPass(onFailure: (error: unknown) => void, outer: HydrationTicket | null = null): HydrationPass
 {
-    return { open: true, pending: 1, onMismatch };
+    return { open: true, pending: 1, outer, onFailure };
+}
+
+/** Ends a pass, which adopts nothing from then on. @internal */
+export function closeHydrationPass(pass: HydrationPass): void
+{
+    pass.open = false;
+    pass.outer?.release();
 }
 
 /**
@@ -118,12 +137,10 @@ export function beginHydrationPass(onMismatch: (error: unknown) => void): Hydrat
  * window and every later resumption of the same pass go through here, so they are the same
  * code path rather than two that must be kept in step.
  *
- * A throw is routed to the pass's mismatch handler and CLOSES the pass, so a failed
- * adoption degrades to a clean client render instead of retrying against DOM that the
- * fallback is about to replace.
+ * A throw is routed to the pass's handler.
  *
  * @internal
- * @returns `fn`'s value, or undefined when the mismatch handler absorbed a throw.
+ * @returns `fn`'s value, or undefined when the handler absorbed a throw.
  */
 export function runInPass<T>(pass: HydrationPass, fn: () => T): T | undefined
 {
@@ -135,29 +152,30 @@ export function runInPass<T>(pass: HydrationPass, fn: () => T): T | undefined
     }
     catch (error)
     {
-        if (pass.onMismatch === null)
-        {
-            throw error;
-        }
-        pass.open = false;
-        pass.onMismatch(error);
+        pass.onFailure(error);
         return undefined;
     }
     finally
     {
         activePass = previous;
+        pass.onAdopted?.();
     }
 }
 
 /**
- * Whether the pass that is adopting right now has been closed under it: something else was
- * mounted in the container, and the nodes ahead are not this pass's to claim.
+ * Whether the pass that is adopting right now, or one around it, has been closed under it: something
+ * else was mounted in the container, and the nodes ahead are not this pass's to claim.
  *
  * @internal
  */
 export function adoptionEnded(): boolean
 {
-    return activePass !== null && !activePass.open;
+    let pass = isHydrating() ? activePass : null;
+    while (pass?.open === true)
+    {
+        pass = pass.outer?.pass ?? null;
+    }
+    return pass !== null;
 }
 
 /**
@@ -177,7 +195,7 @@ export function adoptionEnded(): boolean
  * @internal
  * @returns The pass and its release, or null when called outside an open pass.
  */
-export function deferHydration(): { pass: HydrationPass; release: () => void } | null
+export function deferHydration(): HydrationTicket | null
 {
     const pass = currentHydrationPass();
     if (pass === null)
@@ -213,7 +231,7 @@ export function settleHydrationPass(pass: HydrationPass): void
     pass.pending -= 1;
     if (pass.open && pass.pending === 0)
     {
-        pass.open = false;
+        closeHydrationPass(pass);
         pass.onComplete?.();
     }
 }

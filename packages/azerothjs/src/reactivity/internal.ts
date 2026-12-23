@@ -38,7 +38,7 @@ export type { HydrationNode } from './hydration.ts';
 export { setStoreScopeResolver, runInExistingStoreScope, getStoreScope } from './store-scope.ts';
 
 // Streaming SSR: the per-render session (rides the mode frame) and its hydrate-side seeds.
-export { currentStreamSession, beginHydrationPass, runInPass, settleHydrationPass, deferHydration } from './render-mode.ts';
+export { currentStreamSession, beginHydrationPass, runInPass, settleHydrationPass, closeHydrationPass, deferHydration } from './render-mode.ts';
 export type { HydrationPass } from './render-mode.ts';
 export { StreamSession } from './stream-session.ts';
 export type { PendingBoundary, ServerFetch } from './stream-session.ts';

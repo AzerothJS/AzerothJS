@@ -18,7 +18,7 @@
 
 import { createRoot, onRootDispose, type DisposeFn } from '../reactivity/index.ts';
 import { DEV } from '../reactivity/dev.ts';
-import { HydrationCursor, HydrationMismatchError, warnUnclaimedSeeds, beginHydrationPass, runInPass, settleHydrationPass } from '../reactivity/internal.ts';
+import { HydrationCursor, HydrationMismatchError, warnUnclaimedSeeds, beginHydrationPass, runInPass, settleHydrationPass, closeHydrationPass } from '../reactivity/internal.ts';
 import type { MountNode } from '../component/index.ts';
 import { attempt, reportTeardownErrors } from '../component/destroy-component.ts';
 import { containerDisposers, vacate } from './container-disposers.ts';
@@ -43,6 +43,8 @@ export function adoptMount(host: HTMLElement, walk: () => void, recover: (error:
     {
         if (!(error instanceof HydrationMismatchError))
         {
+            // A seed can be left because its component was never reached.
+            delete pass.onComplete;
             throw error;
         }
         if (containerDisposers.get(host) === own)
@@ -60,10 +62,7 @@ export function adoptMount(host: HTMLElement, walk: () => void, recover: (error:
         own = dispose;
         containerDisposers.set(host, dispose);
         // Whatever ends this root owns the nodes from then on, and a closed pass claims no more.
-        onRootDispose(() =>
-        {
-            pass.open = false;
-        });
+        onRootDispose(() => closeHydrationPass(pass));
         walk();
     })), errors);
     settleHydrationPass(pass);
@@ -78,7 +77,8 @@ export function adoptMount(host: HTMLElement, walk: () => void, recover: (error:
  * costs the page's focus and unsaved input, so keep SSR and client rendering the same tree for
  * the same inputs. That fallback also covers a root component that produces no hydratable
  * node, and it fires for a deferred mismatch, such as a route still waiting on a lazy chunk,
- * exactly as it does for a synchronous one.
+ * exactly as it does for a synchronous one. Within an `<ErrorBoundary>` only its content is
+ * built again.
  *
  * A previous mount on the same container, from either render or hydrate, is disposed first. A
  * component that mounts something else in the container while it is being adopted gives the
