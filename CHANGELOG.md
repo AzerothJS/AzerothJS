@@ -1022,6 +1022,15 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   or an arrow gains one `<!--[-->` and `<!--]-->` pair, so re-prerender cached pages: a page
   rendered by 2.1.0 still hydrates, through a client render with a development warning.
 
+- **A `{ hole }` alone in a `<Suspense>`, an `<ErrorBoundary>` or a `<RouterProvider>` follows its signals.**
+  `<RouterProvider router={ router }>{ signedIn ? <Shell /> : <SignIn /> }</RouterProvider>` stayed at what it
+  showed first, and so did a `fallback={ expr }` on a `<Suspense>`; an `<ErrorBoundary>` rebuilt all it held
+  when such a hole changed. `<Suspense>{ props.children }</Suspense>` and a fallback that is a function given
+  by name are hydrated in place, where the page was rendered again. As in every other place, a choice is built
+  again when a value it reads changes, also when it chooses the same: `{ user ? <Shell user={ user } /> : <SignIn /> }`
+  starts a new shell for each new `user`, and `<Show when={ user } fallback={ <SignIn /> }><Shell user={ user } /></Show>`
+  keeps it. The served markup of these holes gains the pair of comments named above too.
+
 - **A `fallback` given by name gets what it is called with.** `<ErrorBoundary fallback={ failed }>` called
   `failed` without the error and `reset`: it showed `undefined`, and its button to retry did not. The same for
   `props.fallback`, `pick('x')`, a choice between two and a list. A component given by name takes the error

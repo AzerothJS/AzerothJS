@@ -23,6 +23,7 @@
  */
 
 import { createBranchRoot } from '../reactivity/create-root.ts';
+import { soleNode } from './sole-node.ts';
 import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
 import { onRootDispose, isStringMode, isHydrating, runInMode } from '../reactivity/index.ts';
@@ -225,7 +226,7 @@ export function Portal(props: PortalProps): HTMLElement
     createBranchRoot((d) =>
     {
         contentDispose = d;
-        content = children();
+        content = soleNode(children()) as HTMLElement;
     });
 
     // The dom-path (and hydration-rebuild) half of the three-mode refusal. Production

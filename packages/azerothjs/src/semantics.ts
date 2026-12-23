@@ -567,16 +567,19 @@ export function isBindingAttr(tag: string, name: string): boolean
 }
 
 /**
- * The positions a builtin builds as a branch, under untrack. A markup hole there lowers as a hole
- * inside the branch so it tracks under its own effect; an explicit arrow stays the branch itself.
+ * The positions a framework component builds once, under untrack. A markup hole there lowers as a
+ * hole inside the branch so it tracks under its own effect; an explicit arrow stays the branch itself.
  */
 const BRANCH_POSITIONS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     ['Show', new Set(['children', 'fallback'])],
     ['Match', new Set(['children'])],
-    ['Switch', new Set(['fallback'])]
+    ['Switch', new Set(['fallback'])],
+    ['Suspense', new Set(['children', 'fallback'])],
+    ['ErrorBoundary', new Set(['children', 'fallback'])],
+    ['RouterProvider', new Set(['children'])]
 ]);
 
-/** True when `tag` builds its `name` prop as an untracked branch. */
+/** True when `tag` builds its `name` prop once, as an untracked branch. */
 export function isBranchPosition(tag: string, name: string): boolean
 {
     return BRANCH_POSITIONS.get(tag)?.has(name) ?? false;

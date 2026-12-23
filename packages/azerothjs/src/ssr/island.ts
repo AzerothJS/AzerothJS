@@ -23,6 +23,7 @@
 
 import { isStringMode, isHydrating, escapeAttr, ssr } from '../reactivity/index.ts';
 import { serializeChild } from '../reactivity/internal.ts';
+import { soleNode } from '../renderer/sole-node.ts';
 
 /**
  * Marks a component as an interactivity boundary in an otherwise static page.
@@ -64,7 +65,7 @@ export function island<P extends Record<string, unknown>>(
     if (isStringMode())
     {
         const json = serializeProps(src, props);
-        const inner = serializeChild(component(props));
+        const inner = serializeChild(soleNode(component(props)));
 
         // The anchor attributes ride on the island's OWN root element - no wrapper node
         // of any kind. A wrapper (even `display:contents`) is invalid inside

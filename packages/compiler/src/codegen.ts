@@ -1038,7 +1038,7 @@ function emitComponentCall(source: string, binding: ComponentBinding, sources: R
                 // the arguments. A bare markup value (`fallback={<p/>}`) is wrapped so it stays lazy.
                 const raw = source.slice(prop.expr.span.start, prop.expr.span.end).trim();
                 // A branch fallback that is neither an arrow nor plain markup is a hole in the branch.
-                const factory = isBranchPosition(binding.tag, prop.name) && !raw.startsWith('<')
+                const factory = !emit.shadowed.has(binding.tag) && isBranchPosition(binding.tag, prop.name) && !raw.startsWith('<')
                     ? `() => [${ exprValue(source, prop.expr, sources, emit) }]`
                     : `() => (${ value })`;
                 parts.push(`${ objectKey(prop.name) }: ${ isFunctionLiteral(raw) ? value : factory }`);

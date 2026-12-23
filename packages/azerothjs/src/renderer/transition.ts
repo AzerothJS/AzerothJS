@@ -36,6 +36,7 @@ import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
 import { getOwner, onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
 import { createBranchRoot } from '../reactivity/create-root.ts';
+import { soleNode } from './sole-node.ts';
 import { refuseSlotHandle } from '../reactivity/slot-handle.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
 import { type CoTarget, type MountNode, createCoMarkers, appendToCo, adoptCoRange } from '../component/index.ts';
@@ -138,7 +139,7 @@ export function Transition(props: TransitionProps): MountNode
     // no-enter-animation first mount of the client path.
     if (isStringMode())
     {
-        const child = untrack(() => resolveReactive(props.when)) ? props.children() : '';
+        const child = untrack(() => resolveReactive(props.when)) ? soleNode(props.children()) as MountNode : '';
         // A route slot cannot live in a Transition (single-element machine); refused
         // identically in every mode so the server never serializes a segment the
         // client would then refuse to animate.
@@ -223,7 +224,7 @@ function driveTransition(props: TransitionProps, target: CoTarget, hydrateFirstR
         createBranchRoot((d) =>
         {
             dispose = d;
-            const built = props.children();
+            const built = soleNode(props.children()) as HTMLElement;
             // A route slot's marker range is not a single element: the classList /
             // transitionend / removeChild machinery below would TypeError or leak on it.
             if (refuseSlotHandle(built, 'Transition', TRANSITION_SLOT_HINT))
@@ -259,7 +260,7 @@ function driveTransition(props: TransitionProps, target: CoTarget, hydrateFirstR
                 dispose = d;
                 const cursor = hydrationCursor as HydrationCursorType;
                 const adopted = cursor.peekElement();
-                const child = props.children();
+                const child = soleNode(props.children()) as HTMLElement;
                 // Refused BEFORE hydrateChild: its bare-branded branch would otherwise
                 // ADOPT the slot into a host whose machine cannot manage it.
                 if (refuseSlotHandle(child, 'Transition', TRANSITION_SLOT_HINT))

@@ -21,6 +21,7 @@ import { DEV } from '../reactivity/dev.ts';
 import { isHydrationNode, HydrationCursor, HydrationMismatchError } from '../reactivity/internal.ts';
 import { reportTeardownErrors } from '../component/destroy-component.ts';
 import { containerDisposers, vacate } from './container-disposers.ts';
+import { soleNode } from './sole-node.ts';
 import { adoptMount } from './hydrate.ts';
 import { discardStreamChildren } from './stream-swap.ts';
 
@@ -135,7 +136,7 @@ function hydrateIslandRoot(component: () => HTMLElement, anchor: HTMLElement): v
 
     adoptMount(anchor, () =>
     {
-        const root = component() as unknown;
+        const root = soleNode(component());
         if (!isHydrationNode(root))
         {
             throw new HydrationMismatchError('island component did not produce a hydratable node', parent, anchor);
@@ -158,7 +159,7 @@ function hydrateIslandRoot(component: () => HTMLElement, anchor: HTMLElement): v
         // its effects are owned and disposable, then swap it for the server markup.
         createRoot((dispose) =>
         {
-            const fresh = component();
+            const fresh = soleNode(component()) as HTMLElement;
             if (containerDisposers.has(anchor))
             {
                 // Building it mounted something else on the anchor, which stays.

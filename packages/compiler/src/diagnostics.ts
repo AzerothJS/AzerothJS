@@ -2269,9 +2269,9 @@ export function moduleBindScope(source: string, items: readonly ModuleItem[], di
     const sourceRegions: Array<{ item: ModuleItem; starts: Set<number> }> = [];
     for (const item of items)
     {
-        if (item.kind === 'component' && item.name === 'Show')
+        if (item.kind === 'component')
         {
-            shadowed.add(item.name);
+            vars.add(item.name);
         }
         if (item.kind !== 'opaque')
         {
@@ -2376,9 +2376,12 @@ export function moduleBindScope(source: string, items: readonly ModuleItem[], di
             }
         }
     }
-    if (vars.has('Show'))
+    for (const name of vars)
     {
-        shadowed.add('Show');
+        if (BUILTIN_SET.has(name))
+        {
+            shadowed.add(name);
+        }
     }
     return { imports, vars, shadowed };
 }

@@ -5,10 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { createMemo, getOwner, onRootDispose, type DisposeFn } from '../reactivity/index.ts';
+import { createMemo, getOwner, onRootDispose, untrack, type DisposeFn } from '../reactivity/index.ts';
 import { currentErrorHandler, routeAsyncError } from '../reactivity/catch-error.ts';
 import { adoptionEnded } from '../reactivity/render-mode.ts';
-import type { HydrationCursor } from '../reactivity/internal.ts';
+import { resolveThunks, type HydrationCursor } from '../reactivity/internal.ts';
 import { appendToCo, clearCo, type CoTarget } from '../component/index.ts';
 import { reportTeardownErrors } from '../component/destroy-component.ts';
 import { hydrateChild, materializeChild } from './h.ts';
@@ -103,6 +103,12 @@ export function createSelectionMemo<T>(select: () => T, mounted: () => boolean):
             return previous ?? failure;
         }
     }, { equals: (a, b) => mounted() && Object.is(a, b) });
+}
+
+/** The server wrote a getter that a branch answers as a hole. It is taken over, and read once like the rest of a branch. */
+export function readOnce(made: unknown): unknown
+{
+    return typeof made === 'function' ? (): unknown => untrack(() => resolveThunks(made)) : made;
 }
 
 type BranchBuild = ((adopting: boolean) => Child) | FailedSelection | undefined;

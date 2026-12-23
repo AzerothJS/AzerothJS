@@ -15,7 +15,7 @@
  * a MutationObserver can observe each removal. Portal's automatic cleanup depends on that.
  */
 
-import { createBranchMount, createSelectionMemo, FailedSelection, ownBranchWork } from './branch-selection.ts';
+import { createBranchMount, createSelectionMemo, FailedSelection, ownBranchWork, readOnce } from './branch-selection.ts';
 import { renderBranchValue } from './branch-value.ts';
 import { createContentEffect } from '../reactivity/create-effect.ts';
 import { createSetupMemo } from '../reactivity/create-memo.ts';
@@ -213,11 +213,7 @@ export function driveShow<W>(props: ShowProps<W>, target: CoTarget, hydrateFirst
         {
             return isTruthy;
         }
-        if (isTruthy)
-        {
-            return () => untrack(() => resolveReactive(buildShown())) as Child;
-        }
-        const fallback = compiled || usesValue ? untrack(() => props.fallback) : props.fallback;
-        return fallback ? () => untrack(() => resolveReactive(fallback)) as Child : undefined;
+        const build = isTruthy ? buildShown : compiled || usesValue ? untrack(() => props.fallback) : props.fallback;
+        return build ? adopting => untrack(() => adopting ? readOnce(build()) : resolveReactive(build)) as Child : undefined;
     }));
 }

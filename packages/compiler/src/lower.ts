@@ -550,7 +550,7 @@ function createLowerer(source: string, scopeByStart: Map<number, ReactiveScope> 
                 return { kind: 'render', param: clone.param, body: { template, bindings: subCtx.bindings } };
             }
             // A branch builds its children untracked, so a sole hole there stays a hole.
-            if (!isBranchPosition(tag, 'children'))
+            if (shadowed.has(tag) || !isBranchPosition(tag, 'children'))
             {
                 return { kind: 'dynamic', expr };
             }
