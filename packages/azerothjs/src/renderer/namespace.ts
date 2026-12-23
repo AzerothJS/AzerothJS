@@ -5,12 +5,12 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { hostNamespaceForTag } from '../semantics.ts';
+import { hostNamespaceForTag, HTML_NAMESPACE } from '../semantics.ts';
 import type { HostNamespace } from '../semantics.ts';
 
 /** DOM namespace URIs indexed by the compiler's markup context. */
 export const NAMESPACE_URIS: Readonly<Record<HostNamespace, string>> = {
-    html: 'http://www.w3.org/1999/xhtml',
+    html: HTML_NAMESPACE,
     svg: 'http://www.w3.org/2000/svg',
     math: 'http://www.w3.org/1998/Math/MathML'
 };

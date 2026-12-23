@@ -21,9 +21,9 @@
 
 import * as ts from 'typescript/ast';
 
-import type { RenderPlan, TemplateNode, StaticAttr, Binding } from './ir.ts';
+import type { RenderPlan, TemplateNode, TemplateElement, StaticAttr, Binding } from './ir.ts';
 
-import { CONTENT_PROPERTIES, isAriaStateAttribute, isChildResolvedProperty, isTextValueProperty } from 'azerothjs/semantics';
+import { CONTENT_PROPERTIES, attributeText, isChildResolvedProperty, isTextValueProperty } from 'azerothjs/semantics';
 import { literalText } from './ts-parser.ts';
 import { parseExpressionSlice } from './ts-slice.ts';
 
@@ -48,9 +48,9 @@ export function optimize(source: string, plan: RenderPlan): RenderPlan
 
 /**
  * Folds compile-time-constant bindings into the static template, dropping them: a text hole becomes
- * static text; a constant attribute becomes a static template attribute (`tabindex={0}` ->
- * `tabindex="0"`; a `true` boolean becomes a bare attribute, a `false` one is dropped). Each fold
- * eliminates a runtime `bindHole`/`setProp` call.
+ * static text; a constant attribute becomes the static template attribute the runtime would write
+ * for it (`tabindex={0}` -> `tabindex="0"`), or none. Each fold eliminates a runtime
+ * `bindHole`/`setProp` call.
  *
  * @param source - The original `.azeroth` source (to read binding spans).
  * @param plan - The render plan to fold over.
@@ -67,8 +67,8 @@ export function foldConstants(source: string, plan: RenderPlan): RenderPlan
     const foldedText = new Map<number, string>();
     const foldedAttrs = new Map<number, StaticAttr[]>();
     const dropped = new Set<Binding>();
-    // Bindings carry a node id, not a tag, and the child-resolved rule is keyed on both.
-    const tagOf = collectTags(plan.template, new Map<number, string>());
+    // Bindings carry a node id, and what an attribute is written as depends on its element.
+    const elements = collectElements(plan.template, new Map<number, TemplateElement>());
     const spread = new Set<number>();
 
     for (const binding of plan.bindings)
@@ -88,9 +88,10 @@ export function foldConstants(source: string, plan: RenderPlan): RenderPlan
         }
         else if (binding.kind === 'attribute')
         {
+            const element = elements.get(binding.target);
             // The template stands before every spread, so a constant written after one stays a
             // binding: the later of the two wins.
-            if (spread.has(binding.target))
+            if (element === undefined || spread.has(binding.target))
             {
                 continue;
             }
@@ -102,7 +103,7 @@ export function foldConstants(source: string, plan: RenderPlan): RenderPlan
             // deliberately keeps it OUT of the template, and folding it back in would undo that and
             // leave no writer, which is exactly the bug for a literal `value="de"`. A textarea's
             // `value` has no attribute form either.
-            const tag = tagOf.get(binding.target) ?? '';
+            const { tag } = element;
             if (CONTENT_PROPERTIES.has(binding.name) || isChildResolvedProperty(binding.name, tag) || isTextValueProperty(binding.name, tag))
             {
                 continue;
@@ -110,21 +111,12 @@ export function foldConstants(source: string, plan: RenderPlan): RenderPlan
             const value = evalConstant(source.slice(binding.expr.span.start, binding.expr.span.end));
             if (value !== null)
             {
-                // An ARIA state is a STRING, not an HTML boolean. Folding here applies HTML-boolean
-                // semantics to the template text, so `aria-expanded={false}` vanished and `={true}`
-                // became a bare `aria-expanded` - both invisible to an accessibility tree, and both
-                // decided BEFORE the writers that know the rule ever run. Leave it a binding: setProp
-                // and the SSR serializer agree on "true"/"false". A string-valued aria-* still folds.
-                if (typeof value === 'boolean' && isAriaStateAttribute(binding.name))
-                {
-                    continue;
-                }
                 dropped.add(binding);
-                if (value !== false)
+                const text = attributeText(binding.name, value, tag, element.namespace);
+                if (text !== null)
                 {
-                    // `false` -> absent attribute; `true` -> bare; else stringify.
                     const attrs = foldedAttrs.get(binding.target) ?? [];
-                    attrs.push({ name: binding.name, value: value === true ? true : String(value) });
+                    attrs.push({ name: binding.name, value: value === true && text === '' ? true : text });
                     foldedAttrs.set(binding.target, attrs);
                 }
             }
@@ -142,22 +134,18 @@ export function foldConstants(source: string, plan: RenderPlan): RenderPlan
     };
 }
 
-/** Maps every element node's id to its tag, so a binding can be judged against its element. */
-function collectTags(node: TemplateNode, into: Map<number, string>): Map<number, string>
+/** Every element node by its id, so a binding can be judged against its element. */
+function collectElements(node: TemplateNode, into: Map<number, TemplateElement>): Map<number, TemplateElement>
 {
     if (node.kind === 'element')
     {
-        into.set(node.id, node.tag);
-        for (const child of node.children)
-        {
-            collectTags(child, into);
-        }
+        into.set(node.id, node);
     }
-    else if (node.kind === 'fragment')
+    if (node.kind === 'element' || node.kind === 'fragment')
     {
         for (const child of node.children)
         {
-            collectTags(child, into);
+            collectElements(child, into);
         }
     }
     return into;

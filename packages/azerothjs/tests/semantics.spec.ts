@@ -12,6 +12,8 @@ import {
     isEventNamespace,
     canonicalHandlerName,
     reservedHostAttributeMessage,
+    attributeText,
+    markupValue,
     bindWriteBack,
     CONTENT_PROPERTIES,
     DOM_PROPERTIES,
@@ -110,6 +112,43 @@ describe('the delegated event set', () =>
         {
             expect(hostEventType(canonicalHandlerName(type))).toBe(type);
         }
+    });
+});
+
+describe('what a value is written as', () =>
+{
+    // The writers are held to these answers in renderer/attribute-values.spec.ts.
+    it('asks the element for its namespace only about a boolean on an attribute that has words', () =>
+    {
+        let asked = 0;
+        const place = {
+            get namespaceURI(): string
+            {
+                asked += 1;
+                return 'http://www.w3.org/1999/xhtml';
+            }
+        };
+        const all: [string, unknown][] = [['title', 'x'], ['draggable', 'false'], ['draggable', null], ['tabindex', 0], ['hidden', true], ['hidden', false], ['aria-busy', true]];
+        expect(all.map(([name, value]) => attributeText(name, value, 'div', place))).toEqual(['x', 'false', null, '0', '', null, 'true']);
+        expect(asked).toBe(0);
+        expect(attributeText('draggable', false, 'x-card', place)).toBeNull();
+        expect(asked).toBe(0);
+        expect(attributeText('draggable', false, 'div', place)).toBe('false');
+        expect(asked).toBe(1);
+    });
+
+    it('leaves the words of HTML to HTML elements', () =>
+    {
+        expect((['html', 'svg', 'math'] as const).map(namespace => attributeText('draggable', false, 'mi', namespace))).toEqual(['false', null, null]);
+        expect((['html', 'svg', 'math'] as const).map(namespace => attributeText('aria-hidden', false, 'mi', namespace))).toEqual(['false', 'false', 'false']);
+    });
+
+    it('takes a bare attribute for true, in its word, and a text in quotes for itself', () =>
+    {
+        expect(['draggable', 'translate', 'contenteditable', 'hidden', 'aria-pressed', 'aria-label'].map(name => markupValue(name, true, 'p')))
+            .toEqual(['true', 'yes', true, true, 'true', true]);
+        expect(markupValue('draggable', true, 'g', 'svg')).toBe(true);
+        expect(['', 'no', 'x'].map(written => markupValue('translate', written, 'p'))).toEqual(['', 'no', 'x']);
     });
 });
 

@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { azeroth } from '@azerothjs/compiler';
+import { chromium } from 'playwright-core';
+import { build } from 'vite';
+
+// What an element does with an attribute, which no DOM without a browser shows. Every component is rendered in the
+// browser, and served and hydrated.
+const [bundle] = await build({
+    configFile: false,
+    logLevel: 'error',
+    plugins: [azeroth()],
+    build: { write: false, lib: { entry: fileURLToPath(new URL('./Gallery.azeroth', import.meta.url)), name: 'gallery', formats: ['iife'] } }
+});
+const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const PROPS = { Words: { off: false, on: true } };
+
+/** One origin for the pages, the script and what they load. */
+async function serve(t)
+{
+    const pages = new Map();
+    const server = createServer((request, response) =>
+    {
+        const [path] = request.url.split('?');
+        const [type, body] = path === '/gallery.js' ? ['text/javascript', bundle.output[0].code]
+            : path === '/pixel' ? ['image/png', PIXEL]
+                : ['text/html; charset=utf-8', `<!doctype html><title>t</title><div id="app">${ pages.get(path) ?? '' }</div><script src="/gallery.js"></script>`];
+        response.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' });
+        response.end(body);
+    });
+    await new Promise(done => server.listen(0, '127.0.0.1', done));
+    t.after(() => server.close());
+    return { origin: `http://127.0.0.1:${ server.address().port }`, pages };
+}
+
+/** Opens a page with the component on it: rendered in the browser, or served and hydrated once everything has loaded. */
+async function open(page, site, name, how)
+{
+    if (how === 'hydrated')
+    {
+        await page.goto(`${ site.origin }/blank`);
+        site.pages.set(`/${ name }`, await page.evaluate(([component, props]) =>
+            window.gallery.renderToString(() => window.gallery[component](props)), [name, PROPS[name]]));
+    }
+    await page.goto(`${ site.origin }/${ how === 'hydrated' ? name : 'blank' }`, { waitUntil: 'load' });
+    await page.evaluate(([mount, component, props]) =>
+    {
+        window.gallery[mount](() => window.gallery[component](props), document.getElementById('app'));
+    }, [how === 'hydrated' ? 'hydrate' : 'render', name, PROPS[name]]);
+}
+
+/** Whether pulling at the element starts a drag. */
+async function drags(page, id)
+{
+    await page.evaluate(() =>
+    {
+        window.dragged = false;
+        document.addEventListener('dragstart', () => { window.dragged = true; }, { once: true, capture: true });
+        getSelection().removeAllRanges();
+    });
+    const box = await page.locator(`#${ id }`).boundingBox();
+    await page.mouse.move(box.x + 8, box.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 60, box.y + 60, { steps: 8 });
+    await page.mouse.up();
+    await page.keyboard.press('Escape');
+    return page.evaluate(() => window.dragged);
+}
+
+test('attributes do what their values say in Chromium', async t =>
+{
+    const site = await serve(t);
+    const browser = await chromium.launch();
+    t.after(() => browser.close());
+    for (const how of ['rendered', 'hydrated'])
+    {
+        await t.test(`a boolean is the word of its attribute, ${ how }`, async scenario =>
+        {
+            const page = await browser.newPage();
+            scenario.after(() => page.close());
+            await open(page, site, 'Words', how);
+            const dragged = {};
+            for (const id of ['img', 'img-literal', 'img-variable', 'img-branch', 'card', 'card-bare'])
+            {
+                dragged[id] = await drags(page, id);
+            }
+            assert.deepEqual(dragged, { img: true, 'img-literal': false, 'img-variable': false, 'img-branch': false, card: true, 'card-bare': true });
+            assert.deepEqual(await page.evaluate(() => ['code', 'note'].map(id => document.getElementById(id)).map(el => [el.spellcheck, el.translate])),
+                [[false, false], [true, true]]);
+            assert.deepEqual(await page.evaluate(() => [document.querySelector('p').isContentEditable, document.getElementById('chip').isContentEditable]), [true, false]);
+            assert.match(await page.locator('#pressed').ariaSnapshot(), /button "pressed" \[pressed\]/);
+            assert.match(await page.locator('#named').ariaSnapshot(), /button "Save"/);
+        });
+    }
+});

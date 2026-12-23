@@ -64,7 +64,8 @@ command.
   install Chromium with `npx playwright-core install chromium`, then run
   `npm run test:browser:tables`. This exercises the browser's template parser
   with both default and client-only builds. `npm run test:browser:templates`
-  does the same for what a `<template>` holds.
+  does the same for what a `<template>` holds, and `npm run test:browser:attributes`
+  checks what elements do with the attributes and properties a value writes.
 - Tests live in each package's `tests/` directory as `*.spec.ts` (not a top-level
   `test/` folder, and not `.test.ts`).
 - The harness is vitest + happy-dom. Files default to a DOM environment; opt out

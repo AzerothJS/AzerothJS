@@ -422,6 +422,24 @@ TypeScript's structural typing - a structurally identical wrong annotation canno
 be told apart). On a component tag `ref` is an ordinary prop and carries no such
 rule.
 
+**Attribute values.** What a value writes depends on the attribute and its element, and
+is the same in every mode: `attributeText` in `azerothjs/semantics` is the rule.
+`null` and `undefined` are no attribute, and a value that is no boolean is its text. A
+boolean is:
+
+- on an attribute that has words for true and false, the word: `true` and `false` on
+  `draggable`, `contenteditable`, `spellcheck` and `writingsuggestions`, `yes` and `no`
+  on `translate`, `on` and `off` on `autocorrect`, and `true` and `false` on the ARIA
+  attributes that take them, such as `aria-pressed` and `aria-expanded`. On
+  `contenteditable` and `writingsuggestions` the empty text says true and is what `true`
+  writes. `false` is never "no attribute" on any of these: give `undefined` for that;
+- on every other attribute, `aria-label` and the rest of ARIA included, the empty text
+  for `true` and no attribute for `false`.
+
+A bare attribute is `true`. A text in quotes is HTML's own and is written as it stands.
+A custom element and an SVG or MathML element define their own attributes: there only
+the words of ARIA hold, and the last rule for everything else.
+
 **Content ownership.** `innerHTML` and `textContent` OWN an element's content:
 combining either with children is a rejected program
 (`azeroth/content-property-children`), at compile time for markup and by the same

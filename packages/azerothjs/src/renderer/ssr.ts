@@ -28,6 +28,7 @@ import { isSlotHandle } from '../reactivity/slot-handle.ts';
 import type { HostNamespace } from '../semantics.ts';
 import {
     neutralizeRawText,
+    attributeText,
     isChildResolvedProperty,
     isTextValueProperty,
     textHoleValueMessage,
@@ -44,7 +45,6 @@ import {
     canonicalHandlerName,
     CONTENT_PROPERTIES,
     VOID_ELEMENTS,
-    isAriaStateAttribute,
     URL_ATTRIBUTES,
     REFUSED_TAGS,
     rendersAsImage,
@@ -467,30 +467,6 @@ function assertSafeUrl(key: string, value: unknown, tag?: string, peer?: PeerAtt
  *
  * @internal
  */
-/**
- * Whether this attribute is an ARIA boolean, which does NOT follow the HTML boolean-attribute
- * convention.
- *
- * For a real boolean attribute, presence IS the value: `disabled=""` is disabled and an absent
- * `disabled` is not. ARIA is the opposite - the value is a STRING, and the three states are
- * distinct: `aria-expanded="true"` (open), `aria-expanded="false"` (a collapsed control, which
- * assistive technology announces as collapsed), and absent (not expandable at all). Writing
- * `false` as "remove the attribute" silently downgrades the second to the third, and writing
- * `true` as `aria-expanded=""` is not a valid ARIA value at all.
- *
- * Shared by both writers so the DOM and SSR paths cannot drift apart on it. String values
- * (`aria-checked="mixed"`) pass through untouched.
- *
- * @internal
- * @param key - The attribute name.
- * @param value - The value about to be written.
- * @returns true when the value must be written as the literal "true"/"false".
- */
-export function isAriaBoolean(key: string, value: unknown): boolean
-{
-    return typeof value === 'boolean' && isAriaStateAttribute(key);
-}
-
 function asWritten(value: unknown): string | null
 {
     if (value === true)
@@ -612,9 +588,7 @@ function resolveValue(value: unknown): unknown
  *   - `ref` and `on*` handlers -> skipped (no meaning in static HTML)
  *   - `innerHTML` / `textContent` -> skipped here (emitted as content)
  *   - reactive values (functions) -> resolved once via {@link resolveValue}
- *   - `false` / `null` / `undefined` -> attribute omitted
- *   - `true` -> boolean attribute (`disabled=""`)
- *   - everything else -> `key="<escaped value>"`
+ *   - everything else -> its {@link attributeText}, escaped, or no attribute
  *
  * `value`, `checked`, `selected` and `disabled` are DOM properties on the client, and their
  * initial representation on the server is the matching attribute, which these rules already
@@ -626,13 +600,13 @@ function resolveValue(value: unknown): unknown
  *
  * @example
  * ```ts
- * serializeAttrs({ id: 'box', disabled: true, hidden: false });
+ * serializeAttrs({ id: 'box', disabled: true, hidden: false }, 'div', 'html');
  * // ' id="box" disabled=""'  (false attribute omitted, leading space)
  *
- * serializeAttrs({ onClick: handler, ref: r }); // '' (handlers/refs skipped)
+ * serializeAttrs({ onClick: handler, ref: r }, 'div', 'html'); // '' (handlers/refs skipped)
  * ```
  */
-function serializeAttrs(props: Props, tag?: string): string
+function serializeAttrs(props: Props, tag: string, namespace: HostNamespace): string
 {
     let out = '';
 
@@ -683,30 +657,17 @@ function serializeAttrs(props: Props, tag?: string): string
 
         // `<select value>` and `<textarea value>` have no attribute form (see serializeElement), so
         // emitting one would be inert markup the pre-hydration paint disagrees with.
-        if (tag !== undefined && (isChildResolvedProperty(key, tag) || isTextValueProperty(key, tag)))
+        if (isChildResolvedProperty(key, tag) || isTextValueProperty(key, tag))
         {
             continue;
         }
 
-        if (isAriaBoolean(key, value))
+        const text = attributeText(key, value, tag, namespace);
+        if (text !== null)
         {
-            out += ` ${ key }="${ String(value) }"`;
-            continue;
+            // The words of a boolean hold nothing to escape.
+            out += ` ${ key }="${ typeof value === 'boolean' ? text : escapeAttr(text) }"`;
         }
-
-        if (value === false || value === null || value === undefined)
-        {
-            continue;
-        }
-
-        if (value === true)
-        {
-            out += ` ${ key }=""`;
-            continue;
-        }
-
-        // Last-resort attribute coercion, mirroring the DOM path's setAttribute fallback.
-        out += ` ${ key }="${ escapeAttr(String(value)) }"`;
     }
 
     return out;
@@ -770,7 +731,7 @@ export function serializeElement(tag: string, props: Props, children: Child[], n
     const isVoid = namespace === 'html' && VOID_ELEMENTS.has(tagName);
     const owner = captured?.key ?? null;
     const body = isVoid || captured === null ? undefined : resolveValue(readContent(props, captured));
-    const attrs = serializeAttrs(props, tagName);
+    const attrs = serializeAttrs(props, tagName, namespace);
 
     if (isVoid)
     {

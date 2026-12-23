@@ -146,6 +146,88 @@ export function contentChildrenMessage(prop: string): string
     return `'${ prop }' and element children are mutually exclusive - the content property owns the element's content.`;
 }
 
+/** The words an attribute has for true and for false. */
+type Words = readonly [yes: string, no: string];
+
+const TRUE_FALSE: Words = ['true', 'false'];
+
+/** What a value says on one attribute, where that is more than its text. */
+export interface AttributeRow
+{
+    /** The words of the attribute: a boolean is written as the word for it. */
+    readonly value: Words;
+}
+
+/** The same row for each name of a list. */
+function rows(names: string, row: AttributeRow): [string, AttributeRow][]
+{
+    return names.split(' ').map(name => [name, row]);
+}
+
+/**
+ * What the HTML standard and WAI-ARIA 1.2 make of a value, by the attribute's lower-case name. On an
+ * attribute without a row `true` is the empty text and `false` is no attribute.
+ */
+export const ATTRIBUTES: ReadonlyMap<string, AttributeRow> = new Map<string, AttributeRow>([
+    // The words of HTML. The empty text says true too, except on draggable, but Firefox reads an empty
+    // spellcheck or translate as none: only the first two keep it.
+    ...rows('contenteditable writingsuggestions', { value: ['', 'false'] }),
+    ...rows('draggable spellcheck', { value: TRUE_FALSE }),
+    ['translate', { value: ['yes', 'no'] }],
+    ['autocorrect', { value: ['on', 'off'] }],
+    // The other attributes of ARIA are texts, numbers and ids, which no boolean is.
+    ...rows('aria-atomic aria-busy aria-checked aria-current aria-disabled aria-expanded aria-grabbed aria-haspopup aria-hidden '
+        + 'aria-invalid aria-modal aria-multiline aria-multiselectable aria-pressed aria-readonly aria-required aria-selected', { value: TRUE_FALSE })
+]);
+
+/** What a value says on this element. A custom or a foreign element defines its own attributes, ARIA's apart. */
+function meaningOf(name: string, tag: string, place: HostPlace): AttributeRow['value'] | undefined
+{
+    const key = name.toLowerCase();
+    const row = ATTRIBUTES.get(key);
+    if (row === undefined || key.startsWith('aria-'))
+    {
+        return row?.value;
+    }
+    const own = tag.includes('-') || (typeof place === 'string' ? place !== 'html' : place.namespaceURI !== HTML_NAMESPACE);
+    return own ? undefined : row.value;
+}
+
+/**
+ * The text a value is written as in an attribute, or null for no attribute: the one answer of the
+ * client, the server and the compiler's templates.
+ *
+ * @param name - The attribute, in any case.
+ * @param tag - The element's tag.
+ * @param place - The element's namespace, or the element. Its tag tells it for `<svg>`, `<math>` and HTML.
+ * @example
+ * ```ts
+ * attributeText('hidden', true, 'div');       // ''
+ * attributeText('hidden', false, 'div');      // null
+ * attributeText('draggable', false, 'img');   // 'false'
+ * attributeText('translate', false, 'p');     // 'no'
+ * ```
+ */
+export function attributeText(name: string, value: unknown, tag: string, place: HostPlace = hostNamespaceForTag(tag)): string | null
+{
+    if (value === null || value === undefined)
+    {
+        return null;
+    }
+    if (typeof value !== 'boolean')
+    {
+        return String(value);
+    }
+    const words = meaningOf(name, tag, place);
+    return words === undefined ? (value ? '' : null) : words[value ? 0 : 1];
+}
+
+/** The value an attribute written without braces hands on: a bare one is `true`, or the word for it. */
+export function markupValue(name: string, written: string | true, tag: string, namespace?: HostNamespace): string | true
+{
+    return written === true ? attributeText(name, true, tag, namespace) || true : written;
+}
+
 /**
  * Attribute names written as live DOM properties on the client. For most of them the server
  * representation is the matching attribute (`value="x"`), which the browser parses back into
@@ -217,20 +299,6 @@ export function titleValueMessage(attr: string): string
     return `'${ attr }' does nothing on <title> - a title's text is its content: write <title>{ text }</title>.`;
 }
 
-/**
- * Whether `name` is an ARIA attribute, whose booleans are the STRINGS "true"/"false" and never
- * HTML boolean attributes. `aria-expanded={false}` must serialize as `aria-expanded="false"`:
- * dropping it loses the state entirely, and writing `={true}` bare as `aria-expanded=""` reads
- * as neither true nor false to an accessibility tree.
- *
- * The compiler needs this too - a constant-folded attribute is decided before any writer runs -
- * so the fact lives here rather than in a renderer.
- */
-export function isAriaStateAttribute(name: string): boolean
-{
-    return name.startsWith('aria-');
-}
-
 /** HTML void elements: no closing tag and no children (`<br>`, `<img>`, ...). */
 export const VOID_ELEMENTS: ReadonlySet<string> = new Set([
     'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
@@ -244,6 +312,12 @@ export function voidChildrenMessage(tag: string): string
 }
 
 export type HostNamespace = 'html' | 'svg' | 'math';
+
+/** The namespace of every HTML element. */
+export const HTML_NAMESPACE = 'http://www.w3.org/1999/xhtml';
+
+/** Where an element stands: its namespace, or the element itself, which is asked only when it matters. */
+export type HostPlace = HostNamespace | { readonly namespaceURI: string | null };
 
 /** Standalone foreign host names used when no parent establishes a markup namespace. */
 const SVG_TAGS = new Set

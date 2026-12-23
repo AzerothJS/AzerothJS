@@ -182,15 +182,15 @@ describe('azerothjs/semantics', () =>
     it('exports these names and no others', async () =>
     {
         expect(Object.keys(await import('azerothjs/semantics')).sort()).toEqual([
-            'BINDING_ATTRS', 'BUILTIN_COMPONENTS', 'BUILTIN_SET', 'CONTENT_PROPERTIES', 'DELEGATED_EVENTS',
-            'DOM_PROPERTIES', 'FACTORY_ATTRS', 'FACTORY_COMPONENTS', 'ONE_ELEMENT_COMPONENTS', 'REFUSED_TAGS',
-            'URL_ATTRIBUTES', 'VOID_ELEMENTS', 'bindWriteBack', 'canonicalForeignTag', 'canonicalHandlerName',
+            'ATTRIBUTES', 'BINDING_ATTRS', 'BUILTIN_COMPONENTS', 'BUILTIN_SET', 'CONTENT_PROPERTIES', 'DELEGATED_EVENTS',
+            'DOM_PROPERTIES', 'FACTORY_ATTRS', 'FACTORY_COMPONENTS', 'HTML_NAMESPACE', 'ONE_ELEMENT_COMPONENTS', 'REFUSED_TAGS',
+            'URL_ATTRIBUTES', 'VOID_ELEMENTS', 'attributeText', 'bindWriteBack', 'canonicalForeignTag', 'canonicalHandlerName',
             'contentChildrenMessage', 'contentModel', 'elementNamespace', 'escapeCarriageReturns',
             'executableScriptMessage', 'executableUrlMessage', 'externalRedirectMessage', 'fetcherReadMessage',
             'handlerValueMessage', 'hashCss', 'hostChildContext', 'hostEventType', 'hostNamespaceForTag',
-            'isAbsoluteAppPath', 'isAriaStateAttribute', 'isBindingAttr', 'isBranchPosition', 'isChildResolvedProperty',
+            'isAbsoluteAppPath', 'isBindingAttr', 'isBranchPosition', 'isChildResolvedProperty',
             'isComponentTag', 'isDelegatedEvent', 'isEventNamespace', 'isExecutableUrl', 'isExternalUrl',
-            'isFactoryProp', 'isReservedHostAttribute', 'isTagName', 'isTextValueProperty', 'leadingNewlinePad',
+            'isFactoryProp', 'isReservedHostAttribute', 'isTagName', 'isTextValueProperty', 'leadingNewlinePad', 'markupValue',
             'neutralizeRawText', 'normalizeLineBreaks', 'rawTextParsedMessage', 'rawTextParsedRefusal', 'refValueMessage', 'refreshRefusal',
             'refreshTarget', 'refusedTagMessage', 'rendersAsImage', 'reservedHostAttributeMessage',
             'resolveMarkupContext', 'scopeSelectors', 'scriptTypeExecutes', 'srcdocMessage', 'textHoleValueMessage',

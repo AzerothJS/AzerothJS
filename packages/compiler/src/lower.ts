@@ -39,7 +39,7 @@
 import { isReservedWord } from './code-walker.ts';
 import { findMarkupStart } from './scanner.ts';
 import { parseMarkup, spreadArgument, CompileError } from './markup-parser.ts';
-import { hostEventType, bindWriteBack, isBindingAttr, isBranchPosition, isChildResolvedProperty, isTextValueProperty, normalizeLineBreaks, CONTENT_PROPERTIES, BUILTIN_SET as BUILTINS, ONE_ELEMENT_COMPONENTS } from 'azerothjs/semantics';
+import { hostEventType, bindWriteBack, isBindingAttr, isBranchPosition, isChildResolvedProperty, isTextValueProperty, markupValue, normalizeLineBreaks, CONTENT_PROPERTIES, BUILTIN_SET as BUILTINS, ONE_ELEMENT_COMPONENTS } from 'azerothjs/semantics';
 import { attributeMarkupContext, expressionSpan, loneFunctionChild, withoutSpacing } from './markup-util.ts';
 import type { MarkupContext, MarkupElement, MarkupFragment, MarkupChild, MarkupAttribute, Span } from './types.ts';
 import type { ComponentDecl } from './ast.ts';
@@ -345,9 +345,10 @@ function createLowerer(source: string, scopeByStart: Map<number, ReactiveScope> 
             }
             if (attr.value.kind === 'static' || attr.value.kind === 'none')
             {
-                const value = attr.value.kind !== 'static'
+                const written = attr.value.kind !== 'static'
                     ? true
                     : (name === 'class' ? scopeClassList(attr.value.value) : attr.value.value);
+                const value = markupValue(name, written, node.tag, node.namespace);
                 // A content property has no attribute form (see CONTENT_PROPERTIES), so it goes to the
                 // binding list even though its value is a literal; a static AFTER a spread goes there
                 // too (the source-order rule above); everything else bakes into the template.

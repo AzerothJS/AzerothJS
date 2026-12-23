@@ -126,6 +126,15 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   persist in a loader after rollback. Use a subscribed resource to display pending guesses.
   Aborting a direct call rejects that reader with its signal's reason.
 
+- **The runtime contract moves to v8.** A boolean writes other attributes than it did (see Fixed), and the
+  compiler writes them into its templates. Rebuild precompiled components with the matching compiler and
+  runtime.
+
+- **`azerothjs/semantics` no longer exports `isAriaStateAttribute`.** Ask `attributeText(name, value, tag)`
+  what a value is written as; it is null for no attribute. `ATTRIBUTES` holds what HTML and ARIA make of each
+  name. An earlier 2.x `@azerothjs/compiler` imports the removed name and fails to load beside this
+  `azerothjs`: install both from one version.
+
 - **The runtime contract moves to v6.** Compiled Show tags use the new internal `renderShow`
   helper. Rebuild precompiled components with the matching compiler and runtime.
   The preceding v5 change also changed the compiled output for a sole `{ expr }` in a
@@ -687,6 +696,26 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - **`azeroth doctor` no longer checks the `.azeroth/types` mirror.**
 
 ### Fixed
+
+- **A boolean on an attribute that has words for it is written as the word.** `draggable={ false }` was left
+  out and `draggable={ true }` written empty, which HTML reads as neither, so an image or a link could always
+  be dragged and anything else never. `false` was left out on `spellcheck`, `contenteditable`,
+  `writingsuggestions`, `translate` and `autocorrect` too, and they stayed on. It is `"false"`, `"no"` and
+  `"off"` now, in every render, for a literal, a variable, a spread and an update. `true` is `"true"`, `"yes"`
+  and `"on"` on `spellcheck`, `translate` and `autocorrect`, where Firefox takes an empty one for what the
+  element around it says, and a bare `draggable` is `draggable="true"`.
+
+  `false` no longer means "no attribute" on these six. `translate={ code && 'no' }` turns translation off when
+  `code` is false too: write `code ? 'no' : undefined`. A selector for the attribute alone, `[contenteditable]`
+  or `[draggable]`, also matches an element that says false: write `[contenteditable=""]`, or
+  `:not([contenteditable="false"])`. `[draggable=""]` no longer matches `draggable={ true }`.
+
+- **An ARIA attribute is given "true" or "false" only where ARIA has those words.** Every `aria-*` attribute
+  was, so `<button aria-label={ icon && 'Close' }>` was named "false" when `icon` was. The 17 that take them,
+  such as `aria-pressed`, `aria-expanded` and `aria-hidden`, are written as before; a bare `aria-pressed` in a
+  template was empty in a client render and is `"true"` there too. On the others, such as `aria-label` and
+  `aria-valuetext`, `false` is no attribute, and `true` or a bare one is empty. Write the text where "true" or
+  "false" is to be read out.
 
 - A literal in braces after a spread wins over it, as a variable does. `<button {...rest} disabled={ false }>`
   was disabled when `rest` said so.

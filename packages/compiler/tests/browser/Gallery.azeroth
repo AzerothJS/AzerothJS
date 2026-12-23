@@ -1,0 +1,21 @@
+export { hydrate, render, renderToString } from 'azerothjs';
+
+/** Elements whose attributes have words for true and false, and one of each kind that says nothing. */
+export component Words(props: { off: boolean; on: boolean })
+{
+    <main>
+        <img id="img" src="/pixel" alt="" width="60" height="40" />
+        <img id="img-literal" src="/pixel" alt="" width="60" height="40" draggable={ false } />
+        <img id="img-variable" src="/pixel" alt="" width="60" height="40" draggable={ props.off } />
+        <Show when={ true }><img id="img-branch" src="/pixel" alt="" width="60" height="40" draggable={ false } /></Show>
+        <div id="card" draggable={ props.on } style="width: 90px; height: 30px; user-select: none">card</div>
+        <div id="card-bare" draggable style="width: 90px; height: 30px; user-select: none">card</div>
+        <form spellcheck={ false } translate={ props.off }>
+            <textarea id="code">teh</textarea>
+            <textarea id="note" spellcheck={ props.on } translate={ true }>teh</textarea>
+        </form>
+        <p contenteditable={ true }>text <span id="chip" contenteditable={ props.off }>chip</span></p>
+        <button id="pressed" aria-pressed>pressed</button>
+        <button id="named" aria-label={ props.off && 'Close' }>Save</button>
+    </main>
+}

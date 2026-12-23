@@ -30,7 +30,7 @@ import { destroyComponent } from '../component/index.ts';
 import { attempt, drainDestroyHooks, endNode, reportTeardownErrors, snapshotDestroyTargets } from '../component/destroy-component.ts';
 import { isSlotHandle, slotDriverOf, refuseSlotHandle } from '../reactivity/slot-handle.ts';
 import type { SlotHandle } from '../reactivity/slot-handle.ts';
-import { serializeElement, contentOwner, readContent, assertSafeAttribute, assertSafeTag, isAriaBoolean, joinText, holdsGetter } from './ssr.ts';
+import { serializeElement, contentOwner, readContent, assertSafeAttribute, assertSafeTag, joinText, holdsGetter } from './ssr.ts';
 import type { ContentOwner, PeerAttr } from './ssr.ts';
 import { writeSelectValue, settleSelectValue, watchFormResets } from './select-value.ts';
 import { boundText, setText, resetPending } from './text-value.ts';
@@ -39,6 +39,7 @@ import {
     canonicalForeignTag,
     neutralizeRawText,
     hostNamespaceForTag,
+    attributeText,
     isChildResolvedProperty,
     isTextValueProperty,
     contentModel,
@@ -353,11 +354,9 @@ function applyRef(el: HTMLElement, ref: unknown): void
 }
 
 /**
- * Sets a single property or attribute on a DOM element, routing by name:
- *   - DOM properties -> set directly (el.value = x)
- *   - false/null/undefined -> remove attribute
- *   - true -> set empty attribute (disabled="")
- *   - everything else -> setAttribute(key, String(value))
+ * Sets a single property or attribute on a DOM element, routing by name: a DOM property is
+ * assigned (`el.value = x`), and any other name is the attribute {@link attributeText} says, as on
+ * the server.
  *
  * Every attribute write is gated by the same {@link assertSafeAttribute} policy the SSR
  * serializer enforces: an invalid NAME throws the framework's error instead of letting
@@ -420,37 +419,24 @@ function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAtt
 
     assertSafeAttribute(key, value, el.tagName, peer);
 
-    // ARIA booleans are STRINGS, not HTML boolean attributes - see isAriaBoolean.
-    if (isAriaBoolean(key, value))
-    {
-        el.setAttribute(key, String(value));
-        return;
-    }
-
-    if (value === false || value === null || value === undefined)
+    const text = attributeText(key, value, el.localName, el);
+    if (text === null)
     {
         el.removeAttribute(key);
-        return;
     }
-
-    if (value === true)
+    else
     {
-        el.setAttribute(key, '');
-        return;
+        el.setAttribute(key, text);
     }
-
-    // Last-resort attribute coercion: primitives stringify correctly; an object here is caller error surfaced visibly rather than thrown mid-render.
-    el.setAttribute(key, String(value));
 }
 
 /**
  * Sets one prop on an element the way the compiled `dom` target does: resolve
  * any getter-chain to a concrete value, then apply it with the same
- * property-vs-attribute semantics as {@link applyProps} (`false`/`null` removes,
- * `true` sets `''`). This is the trimmed counterpart to a pass through
- * applyProps - the compiler knows the dependencies, so it emits one `setProp`
- * per binding with no props object and no dispatch loop. Wrap reactive bindings
- * in createEffect; call it once for static ones.
+ * property-vs-attribute semantics as {@link applyProps}. This is the trimmed
+ * counterpart to a pass through applyProps - the compiler knows the dependencies,
+ * so it emits one `setProp` per binding with no props object and no dispatch
+ * loop. Wrap reactive bindings in createEffect; call it once for static ones.
  *
  * @example
  * ```ts

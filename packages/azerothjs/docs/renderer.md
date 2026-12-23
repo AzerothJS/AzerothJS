@@ -54,6 +54,24 @@ The renderer shares the render-mode flag and SSR/hydration primitives with
 `azerothjs`, so `hydrate` can adopt server-rendered markup by walking
 it with a hydration cursor instead of creating new nodes.
 
+A value is written as the same attribute by `h()`, by the compiled templates and by the
+server. `attributeText(name, value, tag)` from `azerothjs/semantics` gives that text, or
+`null` for no attribute.
+
+| Value | Attribute | Written |
+| --- | --- | --- |
+| `null`, `undefined` | any | no attribute |
+| `true`, `false` | `draggable`, `spellcheck` | `"true"`, `"false"` |
+| `true`, `false` | `contenteditable`, `writingsuggestions` | `""` (which means true), `"false"` |
+| `true`, `false` | `translate` | `"yes"`, `"no"` |
+| `true`, `false` | `autocorrect` | `"on"`, `"off"` |
+| `true`, `false` | the ARIA attributes with those values, such as `aria-pressed` | `"true"`, `"false"` |
+| `true`, `false` | any other | `""`, no attribute |
+| anything else | any | its text |
+
+A custom element and an SVG or MathML element define their own attributes, so of the
+words only ARIA's hold there.
+
 A component used inside markup can return text, a number, a DOM node, an array,
 or a fragment. Arrays and fragments insert their children in order at the component's
 position. `null`, `undefined`, and `false` render nothing. Returning a getter keeps
