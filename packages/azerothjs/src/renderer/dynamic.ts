@@ -60,7 +60,10 @@ import { createMemo, untrack, isStringMode, isHydrating } from '../reactivity/in
 import { createBranchRoot } from '../reactivity/create-root.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
 import { type CoTarget, type MountNode, createCoMarkers, appendToCo, clearCo, adoptCoRange } from '../component/index.ts';
-import { hydrateChild, materializeChild, h } from './h.ts';
+import { VOID_ELEMENTS } from '../semantics.ts';
+import { hydrateChild, materializeChild, h, resolveReactive } from './h.ts';
+import { contentOwner } from './ssr.ts';
+import type { Child } from './types.ts';
 
 /** What `component` may answer; null, undefined and false render nothing. */
 type ComponentOrTag = ((props: never) => MountNode) | string | null | undefined | false;
@@ -110,6 +113,14 @@ export interface DynamicProps<Chosen extends ComponentOrTag = ((props: Record<st
      * `props` out.
      */
     props?: PropsOf<Chosen> | (() => PropsOf<Chosen>);
+
+    /**
+     * Content for the rendered output, in markup what stands between the tags: the `children` of a
+     * component, the content of an element. It goes before `children` in `props`. It is not checked
+     * against what the component takes. The tag is not known when markup is compiled, so what belongs
+     * into an `<svg>` is written with that element around it.
+     */
+    children?: Child | ((...given: never) => unknown);
 }
 
 /**
@@ -120,17 +131,46 @@ export interface DynamicProps<Chosen extends ComponentOrTag = ((props: Record<st
  *
  * @internal
  */
-function resolveComponent(value: ReturnType<DynamicProps['component']>): ((props: Record<string, unknown>) => MountNode) | null
+function resolveComponent(value: ReturnType<DynamicProps['component']>): ((dynamicProps: DynamicProps) => MountNode) | null
 {
     if (typeof value === 'string')
     {
-        return (props) => h(value, props);
+        return (dynamicProps) =>
+        {
+            const props = resolveProps(dynamicProps);
+            // Where a tag can hold none, content that shows nothing is none.
+            const bare = VOID_ELEMENTS.has(value) || contentOwner(props) !== null;
+            return h(value, props, (bare ? untrack(() => resolveReactive(dynamicProps.children)) : dynamicProps.children) as Child);
+        };
     }
     if (value && typeof value !== 'function')
     {
         throw new Error(`<Dynamic> component must resolve to a component function, a tag string, or null - got ${ typeof value }.`);
     }
-    return value;
+    return value ? (dynamicProps) => value(withChildren(resolveProps(dynamicProps), dynamicProps)) : null;
+}
+
+/**
+ * The props of a component with the content given to it, as markup by its name gives it. The caller's
+ * object stays as it is, and is read through, so an instance or a proxy goes on answering.
+ */
+function withChildren(props: Record<string, unknown>, dynamicProps: DynamicProps): Record<string, unknown>
+{
+    if (untrack(() => dynamicProps.children) === undefined)
+    {
+        return props;
+    }
+    const children: PropertyDescriptor = { configurable: true, enumerable: true, get: () => dynamicProps.children };
+    return new Proxy({}, {
+        get: (_target, key) => (key === 'children' ? dynamicProps.children : Reflect.get(props, key)),
+        has: (_target, key) => key === 'children' || Reflect.has(props, key),
+        ownKeys: () => [...Reflect.ownKeys(props).filter((key) => key !== 'children'), 'children'],
+        getOwnPropertyDescriptor: (_target, key) =>
+        {
+            const own = key === 'children' ? children : Reflect.getOwnPropertyDescriptor(props, key);
+            return own === undefined ? undefined : { ...own, configurable: true };
+        }
+    });
 }
 
 /**
@@ -214,7 +254,7 @@ export function Dynamic(dynamicProps: DynamicProps): MountNode
             return wrapContentsAnchored('dynamic', '') as unknown as MountNode;
         }
 
-        return wrapContentsAnchored('dynamic', serializeChild(Component(resolveProps(dynamicProps)))) as unknown as MountNode;
+        return wrapContentsAnchored('dynamic', serializeChild(Component(dynamicProps))) as unknown as MountNode;
     }
 
     // Hydration: adopt the wrapper + current component on the first effect run; a later
@@ -268,8 +308,6 @@ function driveDynamic(dynamicProps: DynamicProps, target: CoTarget, hydrateFirst
 
         if (Component)
         {
-            const props = resolveProps(dynamicProps);
-
             if (firstRun)
             {
                 firstRun = false;
@@ -278,7 +316,7 @@ function driveDynamic(dynamicProps: DynamicProps, target: CoTarget, hydrateFirst
                     openRoot((d) =>
                     {
                         branchDispose = d;
-                        hydrateChild(untrack(() => Component(props)), hydrationCursor as HydrationCursorType);
+                        hydrateChild(untrack(() => Component(dynamicProps)), hydrationCursor as HydrationCursorType);
                     });
                     // The adopted component must claim every server node in the range.
                     hydrationCursor?.assertExhausted('<Dynamic> content');
@@ -291,7 +329,7 @@ function driveDynamic(dynamicProps: DynamicProps, target: CoTarget, hydrateFirst
                 branchDispose = d;
                 // untrack: only the `component` signal drives this effect; a signal read in
                 // the component's setup must not subscribe it (that would rebuild the tree).
-                appendToCo(target, materializeChild(untrack(() => Component(props))));
+                appendToCo(target, materializeChild(untrack(() => Component(dynamicProps))));
             });
         }
         else if (firstRun)

@@ -109,7 +109,7 @@ when the page needs to preserve that content.
 | `for.ts` | `For`: keyed list rendering. |
 | `switch.ts` | `Switch` and `Match`: multi-case rendering. |
 | `portal.ts` | `Portal` and `destroyPortal`: render outside the parent DOM. |
-| `dynamic.ts` | `Dynamic`: swap components at runtime. |
+| `dynamic.ts` | `Dynamic`: swap components at runtime. Its children go to what it renders. |
 | `suspense.ts` | `Suspense`: fallback while resources load. |
 | `transition.ts` | `Transition`: CSS enter/leave animation. |
 | `ref.ts` | `createRef`: direct element access. |

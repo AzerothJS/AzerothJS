@@ -1222,6 +1222,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - **A lazy route that fails on a hydrated page leaves the others alone.** A second `<Routes>` that still waited for its
   code kept the served page with dead buttons.
 
+- **`<Dynamic>` hands its children on.** `<Dynamic component={ Card }>text</Dynamic>` dropped what stands between the
+  tags, without a word. A component gets it as `children`, as it does under its own name and before any `children` in
+  `props`, and an element shows it.
+
 - **A ref box may be made for a wider element.** `createRef()` and `createRef<HTMLElement>()` on a `<button>` were refused by
   the build and `azeroth check`, though the button fits in them. A box for a narrower element still is.
 
