@@ -1027,6 +1027,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   `props.fallback`, `pick('x')`, a choice between two and a list. A component given by name takes the error
   for its props, so write `fallback={ <Oops /> }` for one that has props.
 
+- **`<Routes>` mounts what renders several nodes, or text.** A page or a layout whose root is a fragment, and a
+  `fallback` or `blocked` UI that is one or answers text, threw a TypeError in the browser, where the server
+  rendered it. After a navigation the focus goes to the element such a page marks with `data-route-focus`, or to
+  its first one.
+
 - **A `fallback` is typed by what it may show:** whatever a hole shows, so text, a number, a list and `null`
   too. The build and `azeroth check` refused `<Show fallback={ 'Loading' }>`, and let anything pass on a
   `<Suspense>` or an `<ErrorBoundary>`. On every component that has one they now report an object, a promise

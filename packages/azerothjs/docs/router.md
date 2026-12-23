@@ -382,9 +382,9 @@ directional route animations are one comparison.
 ## Scroll and focus - managed by default
 
 Push/replace scrolls to top (or the `#hash` target); pop RESTORES the position
-recorded for that entry. After each navigation the new route content receives focus
-(mark a specific element with `data-route-focus` to aim it), so keyboard and
-screen-reader users land where the navigation took them.
+recorded for that entry. After each navigation the new route content receives focus,
+its first element when it has several (mark a specific element with `data-route-focus`
+to aim it), so keyboard and screen-reader users land where the navigation took them.
 
 Opt-outs and overrides: `createRouter({ scroll: false })`, `{ focus: false }`, a
 `scrollBehavior` callback, or a per-navigation `navigate(to, { scroll: false })`.

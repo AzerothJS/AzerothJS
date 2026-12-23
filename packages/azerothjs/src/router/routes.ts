@@ -40,7 +40,7 @@ import { endCo } from '../component/co-range.ts';
 import { attempt, endNode, releaseNode, reportTeardownErrors } from '../component/destroy-component.ts';
 import { playTransitionClasses } from '../renderer/transition-classes.ts';
 import { adoptStyleSheet } from '../renderer/adopt-style.ts';
-import { hydrateChild } from '../renderer/h.ts';
+import { hydrateChild, materializeChild } from '../renderer/h.ts';
 import { withHydrationRoots } from '../renderer/adopt-roots.ts';
 import type { Child } from '../renderer/types.ts';
 import type { Params, RouteMatch } from './types.ts';
@@ -364,13 +364,13 @@ function driveRoutes(props: RoutesProps, router: Router, target: CoTarget, hydra
         {
             shownDispose = dispose;
             const scope = placementFor(router, untrack(presented), -1, shared);
-            const built = withRouteFrame(scope.frame, () => resolveMountNode(untrack(settled))) ?? null;
+            const built = withRouteFrame(scope.frame, () => materializeChild(resolveMountNode(untrack(settled))));
             appendToCo(target, built);
             // The match -> fallback swap is a real navigation: focus the fallback
             // content - the driver-level swap presents too.
-            if (present && router.focusManagement && built instanceof HTMLElement)
+            if (present && router.focusManagement)
             {
-                focusRouteContent(built);
+                focusRouteContent(rootsIn(target));
             }
         });
     };
@@ -846,7 +846,7 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
         {
             branchDispose = dispose;
             branch = placementFor(router, selection, level, shared, parent);
-            const built = buildSegment(branch, shared, resolveMountNode) ?? null;
+            const built = buildSegment(branch, shared, (value) => materializeChild(resolveMountNode(value)));
             if (!untrack(branch.frame.active))
             {
                 dispose();
@@ -859,9 +859,9 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
             {
                 enterCancel = playTransitionClasses(currentEl, animatedName, 'enter', props.transitionDuration, () => undefined);
             }
-            if (moveFocus && currentEl !== null)
+            if (moveFocus)
             {
-                focusRouteContent(currentEl);
+                focusRouteContent(rootsIn(target).filter((root) => !leaving.has(root)));
             }
         });
     };
@@ -971,9 +971,23 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
     });
 }
 
+/** The elements that stand in a range themselves. @internal */
+function rootsIn({ start, end }: CoTarget): HTMLElement[]
+{
+    const roots: HTMLElement[] = [];
+    for (let node = start.nextSibling; node !== null && node !== end; node = node.nextSibling)
+    {
+        if (node instanceof HTMLElement)
+        {
+            roots.push(node);
+        }
+    }
+    return roots;
+}
+
 /**
  * Moves focus into freshly swapped route content (an element marked
- * `data-route-focus` wins; the content root otherwise), so keyboard and
+ * `data-route-focus` wins; the first root element otherwise), so keyboard and
  * screen-reader users land where the navigation took them. A transient
  * `tabindex="-1"` makes a non-focusable root focusable for exactly this
  * programmatic move and cleans itself up on blur; `preventScroll` keeps the
@@ -990,10 +1004,16 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
  *
  * @internal
  */
-function focusRouteContent(root: HTMLElement): void
+function focusRouteContent(roots: readonly HTMLElement[]): void
 {
-    const marked = root.querySelector<HTMLElement>('[data-route-focus]');
-    const target = marked ?? root;
+    const mark = '[data-route-focus]';
+    const marked = roots.map((root) => (roots.length > 1 && root.matches(mark) ? root : root.querySelector<HTMLElement>(mark)))
+        .find((found) => found !== null) ?? null;
+    const target = marked ?? roots[0];
+    if (target === undefined)
+    {
+        return;
+    }
     if (!target.hasAttribute('tabindex'))
     {
         target.setAttribute('tabindex', '-1');
