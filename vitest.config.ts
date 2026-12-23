@@ -74,7 +74,6 @@ export default defineConfig({
         // stays on `src` in both projects.
         projects: [
             {
-                extends: true,
                 test:
                 {
                     name: 'unit',
@@ -84,8 +83,9 @@ export default defineConfig({
                 }
             },
             {
-                // A BARE entry: `extends: true` inherits everything and cannot SUBTRACT an
-                // inherited alias, which is the one thing this project exists to do.
+                // Nothing inherited: a project cannot SUBTRACT an alias of the root config, which is
+                // the one thing this one exists to do.
+                extends: false,
                 resolve:
                 {
                     alias: alias.filter((entry) => entry.find !== 'azerothjs' && !entry.find.startsWith('azerothjs/'))
