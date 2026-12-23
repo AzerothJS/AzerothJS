@@ -22,11 +22,12 @@
  * never reached the document kept its observer connected forever.
  */
 
+import { createBranchRoot } from '../reactivity/create-root.ts';
 import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
-import { createRoot, onRootDispose, isStringMode, isHydrating, runInMode } from '../reactivity/index.ts';
+import { onRootDispose, isStringMode, isHydrating, runInMode } from '../reactivity/index.ts';
 import { refuseSlotHandle } from '../reactivity/slot-handle.ts';
-import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
+import { serializeChild, wrapContentsAnchored, hydrationNode, assertAdopting } from '../reactivity/internal.ts';
 import { attempt, releaseNode, reportTeardownErrors } from '../component/destroy-component.ts';
 
 /** Symbol-keyed so user code cannot stomp on the cleanup hook. */
@@ -198,6 +199,7 @@ export function Portal(props: PortalProps): HTMLElement
             const parent = cursor.parent;
 
             const placeholder = runInMode('dom', () => Portal(props));
+            assertAdopting(parent, start);
             parent.insertBefore(placeholder, start);
             for (const node of content)
             {
@@ -220,7 +222,7 @@ export function Portal(props: PortalProps): HTMLElement
     // effects, which keep mutating a detached node.
     let content!: HTMLElement;
     let contentDispose!: DisposeFn;
-    createRoot((d) =>
+    createBranchRoot((d) =>
     {
         contentDispose = d;
         content = children();

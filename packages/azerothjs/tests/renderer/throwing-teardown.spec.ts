@@ -9,7 +9,7 @@ import {
     onUncaughtError, Outlet, Portal, render, renderToString, Show, Switch, Routes, Transition, TransitionGroup, untrack
 } from 'azerothjs';
 import type { MountNode, Router } from 'azerothjs';
-import { bindHole, subscriberCount, tmpl } from 'azerothjs/internal';
+import { bindContent, bindHole, subscriberCount, tmpl } from 'azerothjs/internal';
 import { createBoard, hostErrors, messages, settled, shown, type Board } from '../support/panels.ts';
 
 const key = (name: string): string => name;
@@ -273,6 +273,16 @@ describe('For', () =>
         expect(board.live()).toBe(3);
     });
 
+    it('ends a displaced row before the rows that leave with it', () =>
+    {
+        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        let nth = 0;
+        const [names, setNames] = createSignal(['a', 'a', 'b']);
+        render(() => h('main', {}, list('For', names, (name) => board.panel(`${ name }${ ++nth }`))), root);
+        setNames(['a']);
+        expect(board.cleaned()).toEqual(['a1', 'b3']);
+    });
+
     it.each(['an update that displaces another row', 'disposal'])('ends each displaced row once, in the update after it: %s', (how) =>
     {
         vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -495,6 +505,20 @@ describe('Transition', () =>
         expect(board.live()).toBe(1);
     });
 
+    it('takes its element out when the page goes, and throws what that throws', () =>
+    {
+        const dispose = createRoot((stop) =>
+        {
+            root.append(h('main', {}, Transition({ when: true, children: () => board.panel('sheet') })));
+            return stop;
+        });
+        board.fail('sheet');
+        expect(dispose).toThrow('sheet');
+        expect(shown(root)).toBe('');
+        expect(board.cleaned()).toEqual(['sheet']);
+        expect(board.live()).toBe(0);
+    });
+
     it('builds nothing again when its element writes the condition as the page goes', () =>
     {
         const [selected, setSelected] = createSignal(1);
@@ -512,7 +536,7 @@ describe('Transition', () =>
     });
 });
 
-type Way = 'h() child' | 'template hole' | 'only child';
+type Way = 'h() child' | 'template hole' | 'only child' | 'compiled only child';
 
 /** A section with one reactive value, as h() builds it and as compiled markup does. */
 function hole(way: Way, value: () => unknown): HTMLElement
@@ -523,12 +547,18 @@ function hole(way: Way, value: () => unknown): HTMLElement
         bindHole(section.childNodes[1] as ChildNode, value as () => HTMLElement);
         return section;
     }
+    if (way === 'compiled only child')
+    {
+        const section = tmpl('<section></section>')() as HTMLElement;
+        bindContent(section, value as () => HTMLElement);
+        return section;
+    }
     return way === 'only child' ? h('section', {}, value as () => HTMLElement) : h('section', {}, 'before', value as () => HTMLElement, 'after');
 }
 
-describe.each(['h() child', 'template hole', 'only child'] as const)('a reactive value, %s', (way) =>
+describe.each(['h() child', 'template hole', 'only child', 'compiled only child'] as const)('a reactive value, %s', (way) =>
 {
-    const around = (inner: string): string => way === 'only child' ? inner : `before${ inner }after`;
+    const around = (inner: string): string => way.endsWith('only child') ? inner : `before${ inner }after`;
 
     it.each(['element', 'array', 'text', 'nothing'])('is replaced by its next value although it fails as it goes: %s', (what) =>
     {
@@ -553,6 +583,22 @@ describe.each(['h() child', 'template hole', 'only child'] as const)('a reactive
         expect(shown(root)).toBe('c');
         expect(board.cleaned()).toEqual(['b', 'a']);
         expect(board.live()).toBe(1);
+    });
+
+    it.each(['text', 'nothing'])('keeps nothing alive for a value that is %s', (what) =>
+    {
+        const [turn, setTurn] = createSignal(0);
+        const [beat] = createSignal(0);
+        render(() => h('main', {}, hole(way, () =>
+        {
+            const now = turn();
+            createEffect(() => void beat());
+            return what === 'text' ? String(now) : null;
+        })), root);
+        setTurn(1);
+        setTurn(2);
+        expect(root.textContent).toBe(around(what === 'text' ? '2' : ''));
+        expect(subscriberCount(beat)).toBe(0);
     });
 
     it('writes the next text although the cleanup of the last one fails', () =>
@@ -751,6 +797,27 @@ describe.each(['Show', 'Match', 'Dynamic'] as const)('a batch that changes what 
         })).toThrow('child');
         expect(shown(root)).toBe('failed: setup');
         expect(board.live()).toBe(1);
+    });
+});
+
+describe.each(['Dynamic', 'Portal', 'Transition', 'For', 'TransitionGroup'] as const)('content of a %s that fails while it is built', (owner) =>
+{
+    it('is undone, and the write throws why', () =>
+    {
+        const [open, setOpen] = createSignal(false);
+        const half = (): HTMLElement =>
+        {
+            board.panel('half');
+            throw new Error('build');
+        };
+        const content = (): MountNode => owner === 'Dynamic' ? Dynamic({ component: () => half })
+            : owner === 'Portal' ? Portal({ children: half })
+                : owner === 'Transition' ? Transition({ when: true, children: half })
+                    : list(owner, () => ['a'], half);
+        mount('render', () => h('main', {}, Show({ when: open, children: () => h('section', {}, content()) })));
+        expect(() => setOpen(true)).toThrow('build');
+        expect(board.cleaned()).toEqual(['half']);
+        expect(board.live()).toBe(0);
     });
 });
 

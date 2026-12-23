@@ -130,6 +130,7 @@ function buildMemo<T>(compute: () => T, options: SignalOptions<T> | undefined, t
     const owner: Owner = {
         disposers: [],
         parent: currentOwner,
+        attached: true,
         context: null,
         errorHandler: currentErrorHandler,
         disposed: false

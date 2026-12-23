@@ -16,10 +16,12 @@
  * site stays one line.
  */
 
-import { createRoot, runInMode } from '../reactivity/index.ts';
+import { createRoot } from '../reactivity/index.ts';
 import { DEV } from '../reactivity/dev.ts';
-import { isHydrationNode, HydrationCursor, HydrationMismatchError, warnUnclaimedSeeds } from '../reactivity/internal.ts';
-import { containerDisposers } from './container-disposers.ts';
+import { isHydrationNode, HydrationCursor, HydrationMismatchError } from '../reactivity/internal.ts';
+import { reportTeardownErrors } from '../component/destroy-component.ts';
+import { containerDisposers, vacate } from './container-disposers.ts';
+import { adoptMount } from './hydrate.ts';
 import { discardStreamChildren } from './stream-swap.ts';
 
 /** What an island loader resolves to: the component, or a module whose default is the component. */
@@ -104,6 +106,15 @@ export async function hydrateIslands(registry: IslandRegistry, root: ParentNode 
     return revived;
 }
 
+/** A cleanup of an island's last mount that throws does not keep the next one from reviving. */
+function logFailures(anchor: HTMLElement, errors: unknown[]): void
+{
+    for (const error of errors.splice(0))
+    {
+        console.error(`hydrateIslands: a cleanup of island "${ anchor.getAttribute('data-azeroth-island') }" failed.`, error);
+    }
+}
+
 /**
  * Adopts ONE island in place. The anchor IS the island's root element (the server rides
  * the island attributes on the component's own root - no wrapper node), so this walks a
@@ -116,66 +127,48 @@ export async function hydrateIslands(registry: IslandRegistry, root: ParentNode 
 function hydrateIslandRoot(component: () => HTMLElement, anchor: HTMLElement): void
 {
     // Tear down any previous mount on this island first (parity with hydrate()/render()).
-    const previousDispose = containerDisposers.get(anchor);
-    if (previousDispose)
-    {
-        previousDispose();
-        containerDisposers.delete(anchor);
-    }
+    const errors: unknown[] = [];
+    vacate(anchor, errors);
+    logFailures(anchor, errors);
 
     const parent = anchor.parentNode as Node;
 
-    try
+    adoptMount(anchor, () =>
     {
-        runInMode('hydrate', () =>
+        const root = component() as unknown;
+        if (!isHydrationNode(root))
         {
-            createRoot((dispose) =>
-            {
-                containerDisposers.set(anchor, dispose);
-
-                const root = component() as unknown;
-                if (!isHydrationNode(root))
-                {
-                    throw new HydrationMismatchError('island component did not produce a hydratable node', parent, anchor);
-                }
-
-                // A cursor over exactly the anchor: the descriptor claims the island's
-                // root element itself, then recurses into its children as usual.
-                const cursor = new HydrationCursor(parent, [anchor]);
-                root.hydrate(cursor);
-                cursor.assertExhausted('island root');
-            });
-        });
-        if (DEV)
-        {
-            warnUnclaimedSeeds(anchor);
-        }
-    }
-    catch (error)
-    {
-        if (!(error instanceof HydrationMismatchError))
-        {
-            throw error;
+            throw new HydrationMismatchError('island component did not produce a hydratable node', parent, anchor);
         }
 
+        // A cursor over exactly the anchor: the descriptor claims the island's
+        // root element itself, then recurses into its children as usual.
+        const cursor = new HydrationCursor(parent, [anchor]);
+        root.hydrate(cursor);
+        cursor.assertExhausted('island root');
+    }, (error) =>
+    {
         console.warn(`${ error.message } - island replaced with a fresh client render.`);
 
-        const partialDispose = containerDisposers.get(anchor);
-        if (partialDispose)
-        {
-            partialDispose();
-            containerDisposers.delete(anchor);
-        }
+        const failures: unknown[] = [];
+        vacate(anchor, failures);
+        logFailures(anchor, failures);
 
         // Replace-in-place: build the island fresh (plain dom mode) inside its own root so
         // its effects are owned and disposable, then swap it for the server markup.
-        const fresh = createRoot((dispose) =>
+        createRoot((dispose) =>
         {
-            const el = component();
-            containerDisposers.set(el, dispose);
-            return el;
+            const fresh = component();
+            if (containerDisposers.has(anchor))
+            {
+                // Building it mounted something else on the anchor, which stays.
+                dispose();
+                return;
+            }
+            containerDisposers.set(fresh, dispose);
+            discardStreamChildren(anchor);
+            anchor.replaceWith(fresh);
         });
-        discardStreamChildren(anchor);
-        anchor.replaceWith(fresh);
-    }
+    }, errors);
+    reportTeardownErrors(errors);
 }

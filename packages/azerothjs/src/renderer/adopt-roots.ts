@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { createRoot } from '../reactivity/create-root.ts';
+import { createBranchRoot } from '../reactivity/create-root.ts';
 import { currentErrorHandler, routeAsyncError } from '../reactivity/catch-error.ts';
 import type { DisposeFn } from '../reactivity/types.ts';
 
@@ -14,10 +14,10 @@ import type { DisposeFn } from '../reactivity/types.ts';
  * and any range checks finish, retain every disposer, including the current root's.
  * On success the caller's normal teardown takes ownership.
  */
-export function withHydrationRoots<T>(adopt: (openRoot: typeof createRoot) => T): T
+export function withHydrationRoots<T>(adopt: (openRoot: typeof createBranchRoot) => T): T
 {
     const pending: DisposeFn[] = [];
-    const openRoot: typeof createRoot = build => createRoot(dispose =>
+    const openRoot: typeof createBranchRoot = build => createBranchRoot(dispose =>
     {
         pending.push(dispose);
         return build(dispose);

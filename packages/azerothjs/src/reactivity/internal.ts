@@ -28,6 +28,7 @@ export {
     transferCarriedSymbols,
     HydrationCursor,
     HydrationMismatchError,
+    assertAdopting,
     isImpliedTbody
 } from './hydration.ts';
 export type { HydrationNode } from './hydration.ts';

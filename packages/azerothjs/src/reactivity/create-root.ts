@@ -19,7 +19,7 @@ import type { CleanupFn, DisposeFn } from './types.ts';
 import { assertFunction } from './validate.ts';
 import { currentCleanups, currentTrackingFrame, setCurrentCleanups, setTrackingFrame } from './graph.ts';
 import { withTrackingFrame } from './untrack.ts';
-import { currentErrorHandler, setCurrentErrorHandler } from './catch-error.ts';
+import { currentErrorHandler, setCurrentErrorHandler, undoApart } from './catch-error.ts';
 import { dtRegister, dtDispose, dtEnterOwner, dtExitOwner, dtEnabled } from './devtools.ts';
 
 /**
@@ -39,6 +39,9 @@ export interface Owner
 
     /** @internal The owner this root was created under (the ownership tree edge). */
     parent: Owner | null;
+
+    /** @internal Whether this scope ends with `parent`. A root its caller disposes does not. */
+    attached: boolean;
 
     /** @internal Context values provided AT this owner; null until first provide. */
     context: Map<symbol, unknown> | null;
@@ -200,6 +203,24 @@ export function endRun(owner: Owner, cleanups: CleanupFn[]): void
 }
 
 /**
+ * Whether `scope`, or a scope it ends with, is gone. A computation registers with its owner after
+ * its first run, so until then an ancestor's disposal has not reached what that run made.
+ *
+ * @internal
+ */
+export function isRetired(scope: Owner | null): boolean
+{
+    for (let at = scope; at !== null; at = at.attached ? at.parent : null)
+    {
+        if (at.disposed)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
  * Runs a compiled component's body in an ownership scope of its own.
  *
  * A component is emitted as a plain function call, so without this it has no scope: work it
@@ -220,7 +241,7 @@ export function endRun(owner: Owner, cleanups: CleanupFn[]): void
  */
 export function componentScope<T>(fn: () => T): T
 {
-    const owner: Owner = { disposers: [], parent: currentOwner, context: null, errorHandler: currentErrorHandler, disposed: false };
+    const owner: Owner = { disposers: [], parent: currentOwner, attached: true, context: null, errorHandler: currentErrorHandler, disposed: false };
 
     // Attach BEFORE switching, so this registers with the PARENT. Idempotent: the parent may drain
     // it (a re-run) and something may dispose it again, and a second pass must be a no-op rather
@@ -382,10 +403,26 @@ export function runWithOwner<T>(owner: Owner | null, fn: () => T): T
 export function createRoot<T>(fn: (dispose: DisposeFn) => T): T
 {
     assertFunction(fn, 'createRoot', 'Pass the scope body as a function: createRoot((dispose) => { ... }).');
+    return openRoot(fn, false);
+}
 
+/**
+ * A root whose disposer the enclosing scope keeps: a branch, a row, one value of a hole. It ends
+ * with that scope, which {@link isRetired} has to know before the disposer is registered. One whose
+ * body throws ends at once, since nobody gets its disposer.
+ *
+ * @internal
+ */
+export function createBranchRoot<T>(fn: (dispose: DisposeFn) => T): T
+{
+    return openRoot(fn, true);
+}
+
+function openRoot<T>(fn: (dispose: DisposeFn) => T, attached: boolean): T
+{
     // The ambient error handler is captured so runWithOwner can restore the same error
     // routing for async continuations.
-    const owner: Owner = { disposers: [], parent: currentOwner, context: null, errorHandler: currentErrorHandler, disposed: false };
+    const owner: Owner = { disposers: [], parent: currentOwner, attached, context: null, errorHandler: currentErrorHandler, disposed: false };
     const disposers = owner.disposers;
 
     const previousRoot = currentOwner;
@@ -466,6 +503,14 @@ export function createRoot<T>(fn: (dispose: DisposeFn) => T): T
     try
     {
         return fn(dispose);
+    }
+    catch (error)
+    {
+        if (attached)
+        {
+            undoApart(dispose, owner.errorHandler, undefined, 'effect');
+        }
+        throw error;
     }
     finally
     {

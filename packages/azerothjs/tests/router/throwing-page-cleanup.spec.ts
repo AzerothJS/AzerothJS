@@ -147,6 +147,15 @@ it('lets an ErrorBoundary around the routes show its fallback', async () =>
     expect(board.live()).toBe(1);
 });
 
+it('takes a page out from wherever its element has moved', async () =>
+{
+    await open('/one');
+    const moved = document.body.appendChild(root.querySelector('.panel')!);
+    await go('/two');
+    expect(moved.isConnected).toBe(false);
+    expect(shown(document)).toBe('two');
+});
+
 it('takes a page and its portal out when the portal fails', async () =>
 {
     const target = document.body.appendChild(document.createElement('aside'));
@@ -272,17 +281,28 @@ describe('two failures of one navigation', () =>
 
 describe('a cleanup that closes the page the routes are on', () =>
 {
-    it.each([['/one', '/two', 'one'], ['/one', '/nope', 'one'], ['/nope', '/one', 'missing']])('from %s to %s builds nothing after it', async (from, to, name) =>
+    it.each(([['/one', '/two', 'one'], ['/one', '/nope', 'one'], ['/nope', '/one', 'missing']] as const).flatMap(([from, to, name]) => [[from, to, name, 'fails'], [from, to, name, 'is fine']]))('from %s to %s builds nothing after it: %s %s', async (from, to, name, how) =>
     {
         const heard: unknown[] = [];
         uninstall = onUncaughtError((error) => void heard.push(error));
         await open(from);
+        const built: string[] = [];
+        const { panel } = board;
+        board.panel = (next): HTMLElement =>
+        {
+            built.push(next);
+            return panel(next);
+        };
         board.onLeave.set(name, () => render(() => h('b', {}, 'login'), root));
-        board.fail(name);
+        if (how === 'fails')
+        {
+            board.fail(name);
+        }
         await go(to);
         expect(root.textContent).toBe('login');
+        expect(built).toEqual([]);
         expect(board.live()).toBe(0);
-        expect(messages(heard)).toEqual([name]);
+        expect(messages(heard)).toEqual(how === 'fails' ? [name] : []);
     });
 });
 
@@ -324,6 +344,43 @@ describe('the routes themselves going away', () =>
         expect(dispose).toThrow(name);
         expect(board.live()).toBe(0);
         expect(shown(root)).toBe('');
+    });
+
+    it('end a page in the middle of its leave too', async () =>
+    {
+        await open('/one', { transition: 'fade' });
+        await go('/two');
+        expect(shown(root)).toBe('one two');
+        render(() => h('i', {}, 'next'), root);
+        expect(board.cleaned().sort()).toEqual(['one', 'two']);
+        expect(board.live()).toBe(0);
+    });
+
+    it('build no page in an outlet whose own root goes, when its page navigates', async () =>
+    {
+        let stop!: () => void;
+        const built: string[] = [];
+        const leaf = (name: string) => (): HTMLElement =>
+        {
+            built.push(name);
+            return board.panel(name);
+        };
+        const own = (props: { children?: MountNode | undefined }): MountNode => h('section', {}, createRoot((dispose) =>
+        {
+            stop = dispose;
+            return h('div', {}, props.children as HTMLElement);
+        }));
+        render(() =>
+        {
+            router = createRouter({ history: createMemoryHistory('/a/x'), routes: [{ path: '/a', component: own, children: [{ path: 'x', component: leaf('x') }, { path: 'y', component: leaf('y') }] }] });
+            return h('main', {}, Routes({ router }));
+        }, root);
+        await settled();
+        board.onLeave.set('x', () => void router.navigate('/a/y'));
+        stop();
+        await settled();
+        expect(built).toEqual(['x']);
+        expect(board.live()).toBe(0);
     });
 
     it('build no page for a cleanup that navigates', async () =>

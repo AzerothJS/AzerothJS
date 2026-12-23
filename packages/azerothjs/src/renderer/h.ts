@@ -20,11 +20,12 @@
  */
 
 import { createContentEffect } from '../reactivity/create-effect.ts';
+import { createBranchRoot, isRetired } from '../reactivity/create-root.ts';
 import type { Props, Child } from './types.ts';
 import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationNode, HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
-import { createEffect, createRoot, isStringMode, isHydrating, onCleanup, onRootDispose, untrack } from '../reactivity/index.ts';
-import { hydrationNode, isHydrationNode, HydrationCursor, HydrationMismatchError, transferCarriedSymbols, resolveThunks, isImpliedTbody } from '../reactivity/internal.ts';
+import { createEffect, getOwner, isStringMode, isHydrating, onCleanup, onRootDispose, untrack } from '../reactivity/index.ts';
+import { hydrationNode, isHydrationNode, HydrationCursor, HydrationMismatchError, assertAdopting, transferCarriedSymbols, resolveThunks, isImpliedTbody } from '../reactivity/internal.ts';
 import { destroyComponent } from '../component/index.ts';
 import { attempt, drainDestroyHooks, endNode, reportTeardownErrors, snapshotDestroyTargets } from '../component/destroy-component.ts';
 import { isSlotHandle, slotDriverOf, refuseSlotHandle } from '../reactivity/slot-handle.ts';
@@ -179,7 +180,7 @@ function buildHost(namespace: HostNamespace | undefined, tag: string, props: Pro
     {
         if (hasRenderableChildren(children))
         {
-            driveText(el, children);
+            driveText(el, children, false);
         }
     }
     else if (model !== 'server-only')
@@ -201,7 +202,7 @@ function buildHost(namespace: HostNamespace | undefined, tag: string, props: Pro
  *
  * @internal
  */
-function applyProps(el: HTMLElement, props: Props, owner: ContentOwner | null = contentOwner(props)): void
+function applyProps(el: HTMLElement, props: Props, owner: ContentOwner | null = contentOwner(props), adopting = false): void
 {
     const body = owner === null ? undefined : readContent(props, owner);
     let bodyApplied = false;
@@ -231,12 +232,17 @@ function applyProps(el: HTMLElement, props: Props, owner: ContentOwner | null = 
         {
             continue;
         }
+        if (adopting)
+        {
+            // A ref or a getter before this one can have mounted something else over the page.
+            assertAdopting(el, el);
+        }
 
         if (CONTENT_PROPERTIES.has(key))
         {
             if (key === owner?.key)
             {
-                bindProperty(el, key, body, peer);
+                bindProperty(el, key, body, peer, adopting);
                 bodyApplied = true;
             }
             continue;
@@ -262,20 +268,29 @@ function applyProps(el: HTMLElement, props: Props, owner: ContentOwner | null = 
             throw new TypeError(reservedHostAttributeMessage(key));
         }
 
-        bindProperty(el, key, value, peer);
+        bindProperty(el, key, value, peer, adopting);
     }
     // A non-enumerable owner, or one removed by an earlier getter, still owns the captured value.
     if (owner !== null && !bodyApplied)
     {
-        bindProperty(el, owner.key, body, peer);
+        bindProperty(el, owner.key, body, peer, adopting);
     }
 }
 
-function bindProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAttr): void
+function bindProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAttr, adopting: boolean): void
 {
     if (typeof value === 'function')
     {
-        createEffect(() => setProperty(el, key, resolveReactive(value), peer));
+        createEffect(() =>
+        {
+            const resolved = resolveReactive(value);
+            if (adopting)
+            {
+                // The getter can have mounted something else over the page.
+                assertAdopting(el, el);
+            }
+            setProperty(el, key, resolved, peer);
+        });
     }
     else
     {
@@ -664,7 +679,7 @@ interface PlacedSlot
  */
 function placeSlot(handle: SlotHandle, parent: Node, before: ChildNode): PlacedSlot
 {
-    return createRoot((dispose) =>
+    return createBranchRoot((dispose) =>
     {
         slotDriverOf(handle).place(parent, before);
         return { handle, dispose };
@@ -675,7 +690,8 @@ function placeSlot(handle: SlotHandle, parent: Node, before: ChildNode): PlacedS
  * Wires the reactive-child effect onto an existing node: evaluates `child`
  * per run inside a per-run root and patches `initialNode` (or its
  * replacement) in place. The parent is read from the current node on every
- * run, because a branch builds into a DocumentFragment that then moves.
+ * run, because a branch builds into a DocumentFragment that then moves, and
+ * after the value is built, because that can take the node out of the page.
  *
  * @internal
  */
@@ -701,7 +717,6 @@ function driveReactiveChild(initialNode: ChildNode, child: () => unknown): void
     /** One update of this reactive child. */
     function update(): void
     {
-        const parent = currentNode.parentNode as Node;
         let localDispose!: DisposeFn;
         // Set once something fails. Taking a route slot away can, and the new value shows anyway.
         let errors: unknown[] | null = null;
@@ -712,11 +727,19 @@ function driveReactiveChild(initialNode: ChildNode, child: () => unknown): void
             // creates nested effects, and they must be owned by THIS root so
             // they die when we swap. Evaluating outside the root leaks them -
             // exactly what the leak-regression suite guards against.
-            const value = createRoot((d) =>
+            const value = createBranchRoot((d) =>
             {
                 localDispose = d;
                 return resolveReactive(child);
             });
+            const place = currentNode.parentNode;
+            if (place === null && isRetired(getOwner()))
+            {
+                // Building the value closed the page this hole was on.
+                localDispose();
+                return;
+            }
+            const parent = place as Node;
             if (placedSlot !== null && placedSlot.handle !== value)
             {
                 // Out of the hole, which re-arms the handle. The page in it can throw as it goes.
@@ -1091,7 +1114,7 @@ function placeStatic(el: HTMLElement, value: unknown): void
  */
 export function bindText(el: HTMLElement, ...parts: Child[]): void
 {
-    driveText(el, parts);
+    driveText(el, parts, false);
 }
 
 /**
@@ -1100,7 +1123,7 @@ export function bindText(el: HTMLElement, ...parts: Child[]): void
  *
  * @internal
  */
-function driveText(el: HTMLElement, parts: readonly Child[]): void
+function driveText(el: HTMLElement, parts: readonly Child[], adopting: boolean): void
 {
     if (boundText.has(el))
     {
@@ -1109,7 +1132,13 @@ function driveText(el: HTMLElement, parts: readonly Child[]): void
     const tag = el.localName;
     const write = (): void =>
     {
-        setText(el, joinText(tag, parts));
+        const text = joinText(tag, parts);
+        if (adopting)
+        {
+            // A getter among them can have mounted something else over the page.
+            assertAdopting(el, el);
+        }
+        setText(el, text);
     };
     if (holdsGetter(parts))
     {
@@ -1317,19 +1346,25 @@ function driveHoleRange(parent: Node, openAnchor: ChildNode | null, closeAnchor:
         let errors: unknown[] | null = null;
         try
         {
-            const value = createRoot((d) =>
+            const value = createBranchRoot((d) =>
             {
                 localDispose = d;
                 const resolved = resolveReactive(child);
-                // Hydration first run: an element/list hole built HydrationNode descriptors in
-                // hydrate mode. Adopt the server content between the anchors here (inside this run's
-                // root, so the listeners/effects the descriptors wire are owned and torn down on
-                // swap) rather than letting buildNode stringify the descriptor to `[object Object]`.
-                if (firstRun && containsHydrationNode(resolved))
+                if (firstRun)
                 {
-                    const cursor = new HydrationCursor(closeAnchor?.parentNode ?? parent, content);
-                    hydrateChild(resolved as Child, cursor);
-                    cursor.assertExhausted('reactive hole');
+                    const at = closeAnchor?.parentNode ?? parent;
+                    // The expression can mount something else over the page, on these very nodes.
+                    assertAdopting(at, openAnchor);
+                    // Hydration first run: an element/list hole built HydrationNode descriptors in
+                    // hydrate mode. Adopt the server content between the anchors here (inside this run's
+                    // root, so the listeners/effects the descriptors wire are owned and torn down on
+                    // swap) rather than letting buildNode stringify the descriptor to `[object Object]`.
+                    if (containsHydrationNode(resolved))
+                    {
+                        const cursor = new HydrationCursor(at, content);
+                        hydrateChild(resolved as Child, cursor);
+                        cursor.assertExhausted('reactive hole');
+                    }
                 }
                 return resolved;
             });
@@ -1369,8 +1404,15 @@ function driveHoleRange(parent: Node, openAnchor: ChildNode | null, closeAnchor:
                 parent.insertBefore(openAnchor, textNode);
                 parent.insertBefore(closeAnchor, textNode === null ? null : textNode.nextSibling);
             }
+            const place = closeAnchor.parentNode;
+            if (place === null && isRetired(getOwner()))
+            {
+                // Building the value closed the page this hole was on.
+                localDispose();
+                return;
+            }
             // Read live: a hole in a table can move this range out of the tbody the parser implied.
-            let host = closeAnchor.parentNode ?? parent;
+            let host = place ?? parent;
 
             // Route slot handle resolved by the hole (a conditional outlet,
             // `{ cond() ? props.children : fallback }`). Same handle as the live
@@ -1554,7 +1596,7 @@ function createHydrationNode(tag: string, props: Props, children: Child[], names
 
         stripEventAttributes(el);
 
-        applyProps(el, props, owner);
+        applyProps(el, props, owner, true);
 
         // Move any symbol-keyed teardown hooks the descriptor carried onto the
         // real element, so destroyComponent() finds them on the live node after
@@ -1588,7 +1630,7 @@ function createHydrationNode(tag: string, props: Props, children: Child[], names
                     throw new HydrationMismatchError(`<${ tag }> holds text only`, el, served);
                 }
             }
-            driveText(el, children);
+            driveText(el, children, true);
             return;
         }
 
@@ -1645,6 +1687,8 @@ function createHydrationNode(tag: string, props: Props, children: Child[], names
  */
 export function hydrateChild(child: Child, cursor: HydrationCursorType): void
 {
+    assertAdopting(cursor.parent, cursor.peek());
+
     if (child === null || child === undefined || child === false)
     {
         return;
@@ -1888,13 +1932,14 @@ function adoptSlotHole(child: () => unknown, cursor: HydrationCursorType): void
     // The server emits no [ ] anchors around a slot-hole, so the hole brings its own bounds. The
     // cursor walks a snapshot of its nodes, so the inserts do not disturb the rest of the walk.
     const at = cursor.peek();
+    assertAdopting(cursor.parent, at);
     const open = document.createTextNode('');
     markerHost(at, cursor).insertBefore(open, at);
     // The adoption runs in its OWN root so the hole can dispose the placement on a
     // later handle -> non-handle transition (the slot's machinery registers its
     // teardown on the current owner).
     let slotDispose: DisposeFn = () => undefined;
-    createRoot((dispose) =>
+    createBranchRoot((dispose) =>
     {
         slotDispose = dispose;
         slotDriverOf(resolved).adopt(cursor);

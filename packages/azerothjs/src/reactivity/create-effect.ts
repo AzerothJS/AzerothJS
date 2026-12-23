@@ -169,6 +169,7 @@ function buildEffect(fn: EffectFn, options: EffectOptions | undefined, adoptNow:
     const owner: Owner = {
         disposers: [],
         parent: currentOwner,
+        attached: true,
         context: null,
         errorHandler: currentErrorHandler,
         disposed: false

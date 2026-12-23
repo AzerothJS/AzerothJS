@@ -26,6 +26,7 @@
 
 import { HydrationCursor, HydrationMismatchError, resolveThunks } from '../reactivity/internal.ts';
 import { attempt, drainDestroyHooks, reportTeardownErrors, snapshotDestroyTargets } from './destroy-component.ts';
+import { getOwner, isRetired } from '../reactivity/create-root.ts';
 import type { DisposeFn } from '../reactivity/types.ts';
 import { isSlotHandle, slotDriverOf } from '../reactivity/slot-handle.ts';
 
@@ -146,16 +147,23 @@ export function appendToCo(target: CoTarget, node: Node | null | undefined): voi
         return;
     }
 
+    const parent = target.parent() as Node | null;
+    if (parent === null && isRetired(getOwner()))
+    {
+        // Building the node closed the page this range was on.
+        return;
+    }
+
     // A route slot handle (a layout's `children`) reaching a co-range - a pass-through
     // layout, an ErrorBoundary around an Outlet - places its own markers and effect; the
     // handle is not a Node and insertBefore would throw on it.
     if (isSlotHandle(node))
     {
-        slotDriverOf(node).place(target.parent(), target.end);
+        slotDriverOf(node).place(parent as Node, target.end);
         return;
     }
 
-    target.parent().insertBefore(node, target.end);
+    (parent as Node).insertBefore(node, target.end);
 }
 
 /**

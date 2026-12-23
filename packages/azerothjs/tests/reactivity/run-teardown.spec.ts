@@ -1,7 +1,7 @@
 // How one run of an effect or a memo is undone: every cleanup runs whatever one of them throws, the
 // first failure surfaces once, and a cleanup cannot keep the computation running.
 import { afterEach, describe, expect, it } from 'vitest';
-import { catchError, createEffect, createMemo, createRoot, createSignal, getOwner, onCleanup, onRootDispose, onUncaughtError } from 'azerothjs';
+import { catchError, createContext, createEffect, createMemo, createRoot, createSignal, getOwner, onCleanup, onRootDispose, onUncaughtError, provideContext } from 'azerothjs';
 import type { Owner } from 'azerothjs';
 import { subscriberCount } from 'azerothjs/internal';
 import { messages } from '../support/panels.ts';
@@ -158,6 +158,31 @@ describe.each(['effect', 'memo'])('%s', (kind) =>
             // runs an effect under no scope at all, so nobody keeps the nested cleanup.
             expect({ before, after: log }).toEqual(how === 'disposal' ? { before: ['nested'], after: ['nested'] } : { before: [], after: kind === 'memo' ? ['nested'] : [] });
         });
+
+        it('leaves the run around it tracking, and collecting cleanups of its own', () =>
+        {
+            const [read, write] = createSignal(0);
+            const [go, setGo] = createSignal(false);
+            const log: string[] = [];
+            const { undo } = computation(kind, how, () => onCleanup(() => undefined));
+            let runs = 0;
+            createRoot(() => createEffect(() =>
+            {
+                runs++;
+                if (go() && runs === 2)
+                {
+                    undo();
+                    onCleanup(() => void log.push('cleanup'));
+                    onRootDispose(() => void log.push('owned'));
+                    read();
+                }
+            }));
+            setGo(true);
+            write(1);
+            expect(runs).toBe(3);
+            // One that went to the scope instead would still run, but not before the work the run owned.
+            expect(log).toEqual(['cleanup', 'owned']);
+        });
     });
 
     it('hands its creator the error of a first run that failed, reports its cleanup and stays on nothing', async () =>
@@ -198,6 +223,48 @@ describe.each(['effect', 'memo'])('%s', (kind) =>
         await Promise.resolve();
         expect(messages(heard).at(-1)).toBe('cleanup');
         expect(reported).toEqual([]);
+    });
+
+    it('names itself when nobody handles what undoing its failed first run throws', async () =>
+    {
+        const reported: unknown[] = [];
+        uninstall = onUncaughtError((error, { source, name }) =>
+        {
+            if ((error as Error).message === 'body')
+            {
+                throw error;
+            }
+            reported.push([(error as Error).message, source, name]);
+        });
+        const body = (): never =>
+        {
+            onCleanup(() =>
+            {
+                throw new Error('cleanup');
+            });
+            throw new Error('body');
+        };
+        expect(() => createRoot(() => void (kind === 'effect' ? createEffect(body, { name: 'clock' }) : createMemo(body, { name: 'clock' })))).toThrow('body');
+        await Promise.resolve();
+        expect(reported).toEqual([['cleanup', kind, 'clock']]);
+    });
+
+    it('frees its context when it ends, although a cleanup throws', () =>
+    {
+        const Theme = createContext('light');
+        let owner!: Owner;
+        const { undo } = computation(kind, 'disposal', () =>
+        {
+            owner = getOwner() as Owner;
+            provideContext(Theme, 'dark');
+            onCleanup(() =>
+            {
+                throw new Error('cleanup');
+            });
+        });
+        expect(owner.context).not.toBeNull();
+        expect(undo).toThrow('cleanup');
+        expect(owner.context).toBeNull();
     });
 
     it('is not run again by a cleanup that disposed it', () =>

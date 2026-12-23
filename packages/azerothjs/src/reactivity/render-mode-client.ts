@@ -36,6 +36,12 @@ export function isHydrating(): boolean
     return false;
 }
 
+/** Client-only build: nothing is ever adopted. */
+export function adoptionEnded(): boolean
+{
+    return false;
+}
+
 /** Client-only build: markers are an SSR concern that never arises. */
 export function ssrMarkersActive(): boolean
 {

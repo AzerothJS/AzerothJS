@@ -660,6 +660,16 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 ### Fixed
 
+- A component that mounts something else in its own container while it is being built, such as the login
+  page for an expired session, keeps that mount. `render()` put the old component beside it. `hydrate()`
+  took it down and rendered the old component again when the served markup did not match, and could leave
+  the old component's handlers or one of its values on it when it did. `render()` called from a component
+  that hydrates also wrote `[object Object]`. Islands follow the same rule. A lazy route inside an island
+  now comes alive once it has loaded, and so does a second lazy route on a page that leaves the first one
+  while it hydrates. `render()` and `hydrate()` mount the new component although a cleanup of the old one
+  throws, and throw after that. What a cleanup of the old component mounts in the container is taken down
+  before the new one mounts, and its own cleanups run, which they never did.
+
 - A cleanup that throws no longer leaves the wrong content on the page. The removed row of a `<For>` or a
   `<TransitionGroup>`, the content of a closed `<Portal>`, the last value of a `{ expr }` and the page
   `<Routes>` was leaving stayed visible, what should replace them did not show, and the cleanups after the
@@ -673,8 +683,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - An `<ErrorBoundary>` shows its fallback although a cleanup of the failed child throws; inside another
   boundary that error then reaches the outer one. A `<Transition>` opens again after a leave that failed.
   A `transition` function of `<Routes>` that throws swaps the page at once, where the old page stayed.
-  An effect that its own cleanup stops no longer runs once more, and a list, a `<Transition>` or a page
-  that goes away builds nothing again when one of its cleanups changes what it shows.
+  Content that fails while it is built in a `<For>`, `<TransitionGroup>`, `<Dynamic>`, `<Portal>` or
+  `<Transition>` is undone: its cleanups never ran and its effects went on. An effect that its own cleanup
+  stops no longer runs once more, and a list, a `<Transition>` or a page that goes away builds nothing
+  again when one of its cleanups changes what it shows.
 
 - The build's type check now reports a misspelled prop name or literal value that TypeScript offers
   a correction for, such as `<Card cuont={1} />` for `count` or `size="smal"` for `"small"`.

@@ -34,7 +34,8 @@ import { withHydrationRoots } from './adopt-roots.ts';
 import { createHydrationEffect } from '../reactivity/create-effect.ts';
 import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
-import { createRoot, onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
+import { onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
+import { createBranchRoot } from '../reactivity/create-root.ts';
 import { refuseSlotHandle } from '../reactivity/slot-handle.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
 import { type CoTarget, type MountNode, createCoMarkers, appendToCo, adoptCoRange } from '../component/index.ts';
@@ -218,7 +219,7 @@ function driveTransition(props: TransitionProps, target: CoTarget, hydrateFirstR
     {
         let el!: HTMLElement;
         let dispose!: DisposeFn;
-        createRoot((d) =>
+        createBranchRoot((d) =>
         {
             dispose = d;
             const built = props.children();

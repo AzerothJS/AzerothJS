@@ -64,7 +64,9 @@ const frames: ModeFrame[] = [];
  * are ordinary DOM swaps.
  *
  * `pending` is what keeps an open pass from closing at the end of the synchronous window:
- * any site that must finish adopting later takes a {@link deferHydration} ticket first.
+ * any site that must finish adopting later takes a {@link deferHydration} ticket first. The
+ * window holds one itself, so a ticket given back while the page is still being adopted does
+ * not close the pass under the rest of the walk.
  *
  * @internal
  */
@@ -73,7 +75,7 @@ export interface HydrationPass
     /** False once adoption is finished or has failed; a closed pass is never re-entered. */
     open: boolean;
 
-    /** Outstanding {@link deferHydration} tickets. The pass cannot close above zero. */
+    /** Outstanding tickets, the entry window's included. The pass cannot close above zero. */
     pending: number;
 
     /**
@@ -100,15 +102,15 @@ function currentHydrationPass(): HydrationPass | null
 }
 
 /**
- * Opens a pass. The caller drives it with {@link runInPass} and ends it with
- * {@link settleHydrationPass}.
+ * Opens a pass, with one ticket for the entry window. The caller drives it with
+ * {@link runInPass} and gives that ticket back with {@link settleHydrationPass}.
  *
  * @internal
  * @param onMismatch - Handles a failure during deferred adoption.
  */
 export function beginHydrationPass(onMismatch: (error: unknown) => void): HydrationPass
 {
-    return { open: true, pending: 0, onMismatch };
+    return { open: true, pending: 1, onMismatch };
 }
 
 /**
@@ -148,6 +150,17 @@ export function runInPass<T>(pass: HydrationPass, fn: () => T): T | undefined
 }
 
 /**
+ * Whether the pass that is adopting right now has been closed under it: something else was
+ * mounted in the container, and the nodes ahead are not this pass's to claim.
+ *
+ * @internal
+ */
+export function adoptionEnded(): boolean
+{
+    return activePass !== null && !activePass.open;
+}
+
+/**
  * Takes a ticket saying "this region still owes adoption", keeping the pass open past the
  * end of the synchronous window and handing back the pass to resume under.
  *
@@ -183,20 +196,21 @@ export function deferHydration(): { pass: HydrationPass; release: () => void } |
                 return;
             }
             released = true;
-            pass.pending -= 1;
             settleHydrationPass(pass);
         }
     };
 }
 
 /**
- * Closes the pass if nothing is outstanding. Called at the end of the entry window and
- * again as each ticket is released, so whichever finishes last is the one that closes it.
+ * Gives a ticket back and closes the pass if nothing is outstanding. Called at the end of the
+ * entry window and as each ticket is released, so whichever finishes last is the one that
+ * closes it.
  *
  * @internal
  */
 export function settleHydrationPass(pass: HydrationPass): void
 {
+    pass.pending -= 1;
     if (pass.open && pass.pending === 0)
     {
         pass.open = false;

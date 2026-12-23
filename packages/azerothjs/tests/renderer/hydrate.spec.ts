@@ -65,6 +65,24 @@ describe('hydrate - adoption', () =>
         container.remove();
     });
 
+    it.each([['', 'ann'], [null, 'ann'], ['guest', 'ann'], ['guest', null]])('keeps the element when the server wrote %j in a text hole and the client has %j', (served, known) =>
+    {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const [name, setName] = createSignal<string | null>(served);
+        const App = (): HTMLElement => h('p', {}, 'Hi ', () => name());
+        const container = ssrInto(App);
+        const paragraph = container.querySelector('p')!;
+
+        setName(known);
+        hydrate(App, container);
+        expect(container.querySelector('p')).toBe(paragraph);
+        expect(paragraph.textContent).toBe(`Hi ${ known ?? '' }`);
+        expect(warn).not.toHaveBeenCalled();
+        setName('bob');
+        expect(paragraph.textContent).toBe('Hi bob');
+        container.remove();
+    });
+
     it('adopts a Show control-flow branch and keeps it reactive', () =>
     {
         const [on, setOn] = createSignal(true);

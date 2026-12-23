@@ -25,9 +25,10 @@
 
 import { withHydrationRoots } from './adopt-roots.ts';
 import { createHydrationEffect } from '../reactivity/create-effect.ts';
+import { createBranchRoot } from '../reactivity/create-root.ts';
 import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
-import { createRoot, createSignal, getOwner, onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
+import { createSignal, getOwner, onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
 import { DEV } from '../reactivity/dev.ts';
 import { describeArg } from '../reactivity/validate.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
@@ -384,7 +385,7 @@ function driveFor<T>(props: ForProps<T>, renderItem: ForProps<T>['children'], ta
                 const index = createRowCell(i);
                 const cell = createRowCell(item);
 
-                createRoot((d) =>
+                createBranchRoot((d) =>
                 {
                     dispose = d;
                     el = renderItem(cell.get, index.get);

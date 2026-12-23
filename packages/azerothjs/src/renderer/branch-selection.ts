@@ -7,6 +7,7 @@
 
 import { createMemo, getOwner, onRootDispose, type DisposeFn } from '../reactivity/index.ts';
 import { currentErrorHandler, routeAsyncError } from '../reactivity/catch-error.ts';
+import { adoptionEnded } from '../reactivity/render-mode.ts';
 import type { HydrationCursor } from '../reactivity/internal.ts';
 import { appendToCo, clearCo, type CoTarget } from '../component/index.ts';
 import { reportTeardownErrors } from '../component/destroy-component.ts';
@@ -158,9 +159,14 @@ export function createBranchMount(target: CoTarget, cursor: HydrationCursor | un
         }
         catch (error)
         {
-            // The root transaction has already disposed the unfinished build. Discard
-            // partial or served nodes so a handled failure can retry in the fresh path.
+            // The root transaction has already disposed the unfinished build.
             dispose = null;
+            if (adoptionEnded())
+            {
+                // The range is another mount's by now.
+                throw error;
+            }
+            // Discard partial or served nodes so a handled failure can retry in the fresh path.
             try
             {
                 clearCo(target);

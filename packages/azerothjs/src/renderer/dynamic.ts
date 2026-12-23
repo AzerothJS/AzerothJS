@@ -56,7 +56,8 @@ import { withHydrationRoots } from './adopt-roots.ts';
 import { createContentEffect } from '../reactivity/create-effect.ts';
 import type { AsWritten, DisposeFn } from '../reactivity/index.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
-import { createMemo, createRoot, untrack, isStringMode, isHydrating } from '../reactivity/index.ts';
+import { createMemo, untrack, isStringMode, isHydrating } from '../reactivity/index.ts';
+import { createBranchRoot } from '../reactivity/create-root.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
 import { type CoTarget, type MountNode, createCoMarkers, appendToCo, clearCo, adoptCoRange } from '../component/index.ts';
 import { hydrateChild, materializeChild, h } from './h.ts';
@@ -285,7 +286,7 @@ function driveDynamic(dynamicProps: DynamicProps, target: CoTarget, hydrateFirst
                 return teardownBranch;
             }
 
-            createRoot((d) =>
+            createBranchRoot((d) =>
             {
                 branchDispose = d;
                 // untrack: only the `component` signal drives this effect; a signal read in

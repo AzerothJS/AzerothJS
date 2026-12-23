@@ -23,6 +23,7 @@
  */
 
 import { getOwner, runWithOwner } from './create-root.ts';
+import { adoptionEnded } from './render-mode.ts';
 
 /**
  * A hydration descriptor returned by h()/control-flow components while 'hydrate' mode is
@@ -89,6 +90,18 @@ export class HydrationMismatchError extends Error
         const location = host ? ` (parent ${ describe(host) }, stopped at ${ describe(stoppedAt) })` : '';
         super(`[azeroth hydrate] ${ message }${ location }`);
         this.name = 'HydrationMismatchError';
+    }
+}
+
+/**
+ * Ends the walk once something else was mounted in the container: the nodes ahead are that
+ * mount's. The pass's own recovery sees that it no longer owns the container and leaves it alone.
+ */
+export function assertAdopting(parent: Node, at: Node | null): void
+{
+    if (adoptionEnded())
+    {
+        throw new HydrationMismatchError('another mount took the container over', parent, at);
     }
 }
 

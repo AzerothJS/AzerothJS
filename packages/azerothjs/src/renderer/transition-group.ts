@@ -26,9 +26,10 @@
 
 import { withHydrationRoots } from './adopt-roots.ts';
 import { createHydrationEffect } from '../reactivity/create-effect.ts';
+import { createBranchRoot } from '../reactivity/create-root.ts';
 import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
-import { createRoot, createSignal, getOwner, onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
+import { createSignal, getOwner, onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode } from '../reactivity/internal.ts';
 import { type CoTarget, type MountNode, createCoMarkers, adoptCoRange } from '../component/index.ts';
 import { attempt, releaseNode, reportTeardownErrors } from '../component/destroy-component.ts';
@@ -312,7 +313,7 @@ function driveGroup<T>(props: TransitionGroupProps<T>, target: CoTarget, hydrate
             const index = createRowIndex(i);
             let el!: HTMLElement;
             let dispose!: DisposeFn;
-            createRoot((d) =>
+            createBranchRoot((d) =>
             {
                 dispose = d;
                 el = props.children(item, index.get);

@@ -31,7 +31,8 @@
 
 import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
-import { createEffect, createMemo, createRoot, createSignal, getOwner, isStringMode, isHydrating, onRootDispose, runInMode, untrack } from '../reactivity/index.ts';
+import { createEffect, createMemo, createSignal, getOwner, isStringMode, isHydrating, onRootDispose, runInMode, untrack } from '../reactivity/index.ts';
+import { createBranchRoot } from '../reactivity/create-root.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode, deferHydration, runInPass, HydrationMismatchError } from '../reactivity/internal.ts';
 import { createSlotHandle, claimSlotPlacement, releaseSlotPlacement, type SlotHandle } from '../reactivity/slot-handle.ts';
 import { type CoTarget, type MountNode, createCoMarkers, appendToCo, clearCo, adoptCoRange, resolveMountNode } from '../component/index.ts';
@@ -343,7 +344,7 @@ function driveRoutes(props: RoutesProps, router: Router, target: CoTarget, hydra
     /** Mounts the chain from level 0 into the routes range. */
     const mountChain = (present = false): void =>
     {
-        createRoot((dispose) =>
+        createBranchRoot((dispose) =>
         {
             shownDispose = dispose;
             mountSegmentSlot(shared, 0, target, null, present);
@@ -358,7 +359,7 @@ function driveRoutes(props: RoutesProps, router: Router, target: CoTarget, hydra
         {
             return;
         }
-        createRoot((dispose) =>
+        createBranchRoot((dispose) =>
         {
             shownDispose = dispose;
             const scope = placementFor(router, untrack(presented), -1, shared);
@@ -417,7 +418,7 @@ function driveRoutes(props: RoutesProps, router: Router, target: CoTarget, hydra
                         setAdopting(selection);
                         try
                         {
-                            createRoot((dispose) =>
+                            createBranchRoot((dispose) =>
                             {
                                 shownDispose = dispose;
                                 adoptSegmentSlot(shared, selection, 0, target, null, cursor);
@@ -840,7 +841,7 @@ function driveSegmentSlot(shared: RoutesShared, level: number, target: CoTarget,
         {
             return;
         }
-        createRoot((dispose) =>
+        createBranchRoot((dispose) =>
         {
             branchDispose = dispose;
             branch = placementFor(router, selection, level, shared, parent);

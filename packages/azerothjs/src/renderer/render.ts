@@ -12,10 +12,12 @@
  * effects on every remount.
  */
 
-import { createRoot } from '../reactivity/index.ts';
-import { destroyComponent, type MountNode } from '../component/index.ts';
-import { containerDisposers } from './container-disposers.ts';
+import { createRoot, runInMode } from '../reactivity/index.ts';
+import type { MountNode } from '../component/index.ts';
+import { attempt, drainDestroyHooks, reportTeardownErrors, snapshotDestroyTargets } from '../component/destroy-component.ts';
+import { containerDisposers, vacate } from './container-disposers.ts';
 import { appendChild } from './h.ts';
+import type { Child } from './types.ts';
 import { discardStreamChildren } from './stream-swap.ts';
 
 /**
@@ -31,7 +33,8 @@ import { discardStreamChildren } from './stream-swap.ts';
  * removals.
  *
  * render() takes ownership of the container's content; do not mutate it from outside as
- * well.
+ * well. A component that renders something else into the same container while it is being
+ * built gives the container up, and the later mount stays.
  *
  * @param component - A thunk returning the root node, or an array of nodes for a
  *                    fragment-rooted component.
@@ -43,11 +46,10 @@ import { discardStreamChildren } from './stream-swap.ts';
  */
 export function render(component: () => MountNode, container: HTMLElement): void
 {
-    const previousDispose = containerDisposers.get(container);
-    if (previousDispose)
+    const errors: unknown[] = [];
+    if (!vacate(container, errors))
     {
-        previousDispose();
-        containerDisposers.delete(container);
+        return;
     }
 
     // Node by node, so destroy hooks run on the way out.
@@ -56,13 +58,12 @@ export function render(component: () => MountNode, container: HTMLElement): void
     {
         const node = container.firstChild;
         container.removeChild(node);
-        if (node instanceof HTMLElement)
-        {
-            destroyComponent(node);
-        }
+        drainDestroyHooks(snapshotDestroyTargets(node), errors);
     }
 
-    createRoot((dispose) =>
+    // In dom mode whatever the caller is doing: a component that is being hydrated can mount a
+    // toast, or a login page over itself, and those have no server markup to adopt.
+    attempt(() => runInMode('dom', () => createRoot((dispose) =>
     {
         containerDisposers.set(container, dispose);
         // Through the renderer's ONE child-append routine, not a root-only reimplementation of
@@ -71,6 +72,19 @@ export function render(component: () => MountNode, container: HTMLElement): void
         // crashed on `<> hello <b>x</b> </>`, a shape the compiler's own diagnostic recommends.
         // appendChild already resolves arrays, getters, nodes, slot handles and primitives, and
         // is what every non-root child in the framework goes through.
-        appendChild(container, component());
-    });
+        const place = (child: Child): void =>
+        {
+            if (Array.isArray(child))
+            {
+                child.forEach(place);
+            }
+            else if (containerDisposers.get(container) === dispose)
+            {
+                appendChild(container, child);
+            }
+            // Otherwise the component, or a hole at its root, has mounted something else here.
+        };
+        place(component());
+    })), errors);
+    reportTeardownErrors(errors);
 }

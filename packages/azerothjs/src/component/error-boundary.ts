@@ -25,9 +25,10 @@
 
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
 import type { MountNode } from './types.ts';
-import { createSignal, createRoot, catchError, isStringMode, isHydrating, runInMode, untrack } from '../reactivity/index.ts';
+import { createSignal, catchError, isStringMode, isHydrating, runInMode, untrack } from '../reactivity/index.ts';
 import { createContentEffect } from '../reactivity/create-effect.ts';
-import { serializeChild, wrapContentsAnchored, hydrationNode, resolveThunks } from '../reactivity/internal.ts';
+import { createBranchRoot } from '../reactivity/create-root.ts';
+import { serializeChild, wrapContentsAnchored, hydrationNode, assertAdopting, resolveThunks } from '../reactivity/internal.ts';
 import { materializeChild } from '../renderer/h.ts';
 import { createCoMarkers, appendToCo, endCo } from './co-range.ts';
 import { reportTeardownErrors } from './destroy-component.ts';
@@ -137,6 +138,7 @@ export function ErrorBoundary(props: ErrorBoundaryProps): MountNode
             // ARRAY form of a fragment-rooted USER component. This is the boundary itself, not its
             // children, so the narrowing is a statement about this function.
             const real = runInMode('dom', () => ErrorBoundary(props)) as DocumentFragment;
+            assertAdopting(parent, start);
             parent.insertBefore(real, start);
             for (const node of content)
             {
@@ -170,7 +172,7 @@ export function ErrorBoundary(props: ErrorBoundaryProps): MountNode
         const captured = error();
         // Only the captured error selects a branch. Its setup, including any returned
         // thunks, can sample signals without subscribing this swap effect.
-        return untrack(() => createRoot((dispose) =>
+        return untrack(() => createBranchRoot((dispose) =>
         {
             function teardownBranch(): void
             {
