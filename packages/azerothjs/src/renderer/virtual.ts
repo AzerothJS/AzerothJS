@@ -115,7 +115,7 @@ export function createVirtualizer(options: VirtualizerOptions): Virtualizer
 export interface VirtualListProps<T>
 {
     /** The full item array - a getter for reactivity; only the window renders. */
-    each: () => T[];
+    each: () => readonly T[];
 
     /** Unique, stable key per item (identity across updates, as in `<For>`). */
     key: (item: T, index: number) => string | number;

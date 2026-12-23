@@ -1468,8 +1468,8 @@ function finalize(builder: Builder, source: string, usedRuntime: Set<string>, us
         // Types `<For let= index=>`: item infers from `each`, index is a plain number -
         // matching the language's bare-read semantics for both.
         parts.push(
-            'declare function __azForNames<T, R>(each: () => readonly T[], row: (item: T, index: number) => R): R;\n'
-            + 'declare function __azForNames<T, R>(each: readonly T[] | undefined, row: (item: T, index: number) => R): R;'
+            'declare function __azForNames<T, R>(each: () => readonly T[] | null | undefined, row: (item: T, index: number) => R): R;\n'
+            + 'declare function __azForNames<T, R>(each: readonly T[] | null | undefined, row: (item: T, index: number) => R): R;'
         );
     }
     if (usedAny)

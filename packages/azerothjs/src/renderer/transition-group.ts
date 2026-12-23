@@ -40,7 +40,7 @@ import { LEAVING_ATTR, ensureLeavingStyle } from './transition.ts';
 export interface TransitionGroupProps<T>
 {
     /** The items to render: an array, or a getter (thunk/signal) for reactivity. */
-    each: T[] | (() => T[]);
+    each: readonly T[] | (() => readonly T[]);
 
     /** Unique, stable key per item - identity across updates, exactly as in `<For>`. */
     key: (item: T, index: number) => string | number;

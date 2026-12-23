@@ -47,7 +47,7 @@ export interface ForProps<T>
      * The items: an array, or a getter for reactivity. A nullish value renders nothing, so
      * `each={data()}` is safe before the data has loaded.
      */
-    each: T[] | (() => T[]);
+    each: readonly T[] | null | undefined | (() => readonly T[] | null | undefined);
 
     /**
      * Returns a unique key per item, which is what identity tracking across updates is built

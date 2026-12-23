@@ -47,7 +47,7 @@ export interface SuspenseProps
      * is captured at construction. Keep the same resources in the same order on the server
      * and client so each streamed outcome reaches its owner. An empty list renders the children.
      */
-    on: Resource<unknown>[];
+    on: readonly Resource<unknown>[];
 
     /** The subtree revealed once every watched resource has settled. */
     children: () => MountNode;

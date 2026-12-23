@@ -438,13 +438,13 @@
  {
   "id": "probe:builtin-for-key-wrong",
   "kind": "compiler",
-  "reason": "A render callback is reported as the children prop it is, over the callback.",
+  "reason": "A render callback is reported as the children prop it is, over the callback. The list of a <For> may be readonly or missing, as its type now says.",
   "row": [
    [
     "azeroth/prop-type",
     57,
     61,
-    "Component prop type mismatch: Type '{ id: number; }[]' is not assignable to type '{ id: string; }[] | (() => { id: string; }[])'.   Type '{ id: number; }[]' is not assignable to type '{ id: string; }[]'.     Type '{ id: number; }' is not assignable to type '{ id: string; }'.       Types of property 'id' are incompatible.         Type 'number' is not assignable to type 'string'."
+    "Component prop type mismatch: Type '{ id: number; }[]' is not assignable to type 'readonly { id: string; }[] | (() => readonly { id: string; }[] | null | undefined) | null | undefined'.   Type '{ id: number; }[]' is not assignable to type 'readonly { id: string; }[]'.     Type '{ id: number; }' is not assignable to type '{ id: string; }'.       Types of property 'id' are incompatible.         Type 'number' is not assignable to type 'string'."
    ],
    [
     "azeroth/prop-type",
@@ -926,13 +926,13 @@
  {
   "id": "children:for-each-wrong-six",
   "kind": "reviewed",
-  "reason": "TypeScript 7 prints the members of a union of an object and an array type in another order.",
+  "reason": "TypeScript 7 prints the members of a union of an object and an array type in another order. The list of a <For> may be readonly or missing, as its type now says.",
   "row": [
    [
     "azeroth/prop-type",
     212,
     216,
-    "Component prop type mismatch: Type 'Six[] | {}' is not assignable to type 'Six[] | (() => Six[])'.   Type '{}' is not assignable to type 'Six[] | (() => Six[])'."
+    "Component prop type mismatch: Type 'Six[] | {}' is not assignable to type 'readonly Six[] | (() => readonly Six[] | null | undefined) | null | undefined'.   Type '{}' is not assignable to type 'readonly Six[] | (() => readonly Six[] | null | undefined) | null | undefined'."
    ]
   ]
  },
@@ -2984,13 +2984,13 @@
  {
   "id": "children:for-long-rows-of-two-lists",
   "kind": "reviewed",
-  "reason": "TypeScript 7 cuts the print of a long union after its first member, so that both types print alike, and says so.",
+  "reason": "TypeScript 7 cuts the print of a long union after its first member, so that both types print alike, and says so. The list of a <For> may be readonly or missing, as its type now says.",
   "row": [
    [
     "azeroth/prop-type",
     594,
     598,
-    "Component prop type mismatch: Type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | ...' is not assignable to type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | ...'. Two different types with this name exist, but they are unrelated.   Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }[]' is not assignable to type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | ...'.     Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }[]' is not assignable to type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[]'.       Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }' is missing the following properties from type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }': name, country, rating, games, and 8 more."
+    "Component prop type mismatch: Type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | ...' is not assignable to type 'readonly { id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | ... | null | undefined'.   Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }[]' is not assignable to type 'readonly { id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[] | ... | null | undefined'.     Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }[]' is not assignable to type 'readonly { id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }[]'.       Type '{ id: string; title: string; members: string[]; points: number; rank: number; founded: string; region: string; captain: string; sponsor: string; website: string; homeGround: string; stadium: string; budget: number; }' is missing the following properties from type '{ id: string; name: string; country: string; rating: number; games: number; wins: number; draws: number; losses: number; streak: number; joinedAt: string; lastSeenAt: string; bestRating: number; favourite: string; }': name, country, rating, games, and 8 more."
    ]
   ]
  },
@@ -3161,6 +3161,70 @@
     18,
     23,
     "Component is missing a required prop: Property 'when' is missing in type '{ fallback: (() => Child) | undefined; children: any; }' but required in type 'ShowProps<unknown>'."
+   ]
+  ]
+ },
+ {
+  "id": "probe:builtin-for-each-number",
+  "kind": "reviewed",
+  "reason": "The list of a <For> may be readonly or missing, as its type now says.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    27,
+    31,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'readonly number[] | (() => readonly number[] | null | undefined) | null | undefined'."
+   ]
+  ]
+ },
+ {
+  "id": "spec:52",
+  "kind": "reviewed",
+  "reason": "The list of a <For> may be readonly or missing, as its type now says.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    27,
+    31,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'readonly number[] | (() => readonly number[] | null | undefined) | null | undefined'."
+   ]
+  ]
+ },
+ {
+  "id": "virtual:nul-imports-package",
+  "kind": "reviewed",
+  "reason": "The list of a <For> may be readonly or missing, as its type now says.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    56,
+    60,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'readonly unknown[] | (() => readonly unknown[] | null | undefined) | null | undefined'."
+   ],
+   [
+    "azeroth/prop-type",
+    80,
+    81,
+    "Component prop type mismatch: Type 'unknown' is not assignable to type 'string | number'."
+   ]
+  ]
+ },
+ {
+  "id": "virtual:scheme-imports-package",
+  "kind": "reviewed",
+  "reason": "The list of a <For> may be readonly or missing, as its type now says.",
+  "row": [
+   [
+    "azeroth/prop-type",
+    56,
+    60,
+    "Component prop type mismatch: Type 'number' is not assignable to type 'readonly unknown[] | (() => readonly unknown[] | null | undefined) | null | undefined'."
+   ],
+   [
+    "azeroth/prop-type",
+    80,
+    81,
+    "Component prop type mismatch: Type 'unknown' is not assignable to type 'string | number'."
    ]
   ]
  }
