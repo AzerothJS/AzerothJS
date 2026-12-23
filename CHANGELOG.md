@@ -1201,6 +1201,12 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   down signs the user in as it is set up, and for markup kept in a constant that is first shown later, as in
   `const menu = <Menu />; <main>{ open ? menu : null }</main>`. A page the browser rendered was right.
 
+- **Markup kept in a name answers as its element on a served page.** With `const box = <input />`, `box.focus()` in
+  `onMount` or in a click threw "box.focus is not a function" on a page the browser took over. Its methods and properties
+  work now, also for markup in a list, an object or a state, and what the setup writes on it, as in `box.title = 'a'`, is
+  there once the page is taken over. It is still not the element itself: to compare it with `event.target`, or to hand it
+  to a function of the browser or a library, take the element with a `ref`.
+
 - **A hole that holds a literal no longer breaks what follows it.** `<p>x{ 1 }y{ name }</p>` threw "Cannot read properties
   of null" as the browser rendered it, `<p>x { 1 } y { name } z</p>` put the name behind the z, and in
   `<p>x{ 1 }<i>{ name }</i>y</p>` the `<i>` stayed empty. A served page was right.
@@ -1222,9 +1228,9 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   still built again as a whole. A boundary whose children failed on the server says so in the comment that opens it, and
   builds them in the browser: re-prerender a cached page that shows such a fallback.
 
-  As on the rest of a hydrated page, a name that holds markup is no element for the code of a component in a boundary.
-  Instead of `const box = <input />; onMount(() => box.focus())` write `const box = createRef()`, `<input ref={ box } />` and
-  `onMount(() => box.current?.focus())`.
+  As on the rest of a served page, a name that holds markup stands for its element there and is not that element itself
+  (see the entry on kept markup below). Where the setup of a component already calls its methods, the browser builds the
+  content of the boundary.
 
 - **A lazy route that fails on a hydrated page leaves the others alone.** A second `<Routes>` that still waited for its
   code kept the served page with dead buttons.

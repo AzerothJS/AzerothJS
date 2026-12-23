@@ -97,6 +97,11 @@ makes belongs to that run. It is in one place at a time, the last one it was put
 from the server shows it in every place it was written in, until one of them changes. A `Portal` is the
 exception: taking its placeholder off the page closes it for good.
 
+Such a constant answers as an element in `onMount`, in handlers and in effects that run later:
+`menu.focus()`, `menu.hidden = true`. On a page from the server it stands for the element the server
+wrote and is not that element itself. To compare it with `event.target`, or to hand it to a function
+of the browser or a library, take the element with a `ref`.
+
 In the browser, each `For` row, `Transition` child, and `Portal` child must
 produce one `HTMLElement`. Static server rendering can serialize text and
 `ssr(html)` in these positions. Raw HTML from `ssr(html)` is server-only.

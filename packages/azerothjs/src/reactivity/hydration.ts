@@ -32,10 +32,35 @@ import { adoptionEnded, runInMode } from './render-mode.ts';
  * active (cast to HTMLElement so it composes like a real element). Its hydrate() method
  * adopts the matching server node(s) from a cursor. Markup kept in a constant is placed again,
  * or for the first time, on a page that has been taken over: its node() is then the real one.
+ * A component's code takes it for an element, so once there is a node that answers for it.
  * Only {@link hydrationNode} makes one.
  */
 export class HydrationNode
 {
+    static
+    {
+        // Symbols are the runtime's own marks, and are asked of this itself.
+        Object.setPrototypeOf(this.prototype, new Proxy(Object.prototype, {
+            get(base, key, self: unknown): unknown
+            {
+                const node = typeof key === 'string' && HydrationNode.is(self) ? self.#node : null;
+                if (node === null)
+                {
+                    return Reflect.get(base, key, self);
+                }
+                const member: unknown = Reflect.get(node, key);
+                return typeof member === 'function' ? member.bind(node) as unknown : member;
+            },
+            set(_base, key, value, self: unknown): boolean
+            {
+                const node = typeof key === 'string' && HydrationNode.is(self) ? self.#node : null;
+                return node === null
+                    ? Reflect.defineProperty(self as object, key, { value, writable: true, enumerable: true, configurable: true })
+                    : Reflect.set(node, key, value);
+            }
+        }));
+    }
+
     // The brand: data cannot hold a private field, and transferCarriedSymbols never copies one.
     readonly #brand = true;
 
@@ -54,13 +79,25 @@ export class HydrationNode
     public hydrate(cursor: HydrationCursor): void
     {
         const start = cursor.peek();
-        this.#node = this.#adopt(cursor) ?? rangeFragment(start);
+        this.#standFor(this.#adopt(cursor) ?? rangeFragment(start));
     }
 
     /** The one node this stands for: what it adopted, or what it builds now. A range has its fragment. */
     public node(): Node
     {
-        return this.#node ??= this.#build();
+        return this.#node ?? this.#standFor(this.#build());
+    }
+
+    /** What the component's setup has written on this belongs to the node. */
+    #standFor(node: Node): Node
+    {
+        this.#node = node;
+        for (const [key, value] of Object.entries(this))
+        {
+            Reflect.deleteProperty(this, key);
+            Reflect.set(node, key, value);
+        }
+        return node;
     }
 
     /** Whether `x` was built by this class. */
