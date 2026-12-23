@@ -168,7 +168,23 @@ function identifierRead(sourceFile: ts.SourceFile, id: ts.Identifier, value: str
         const key = id.text === '__proto__' ? '["__proto__"]' : nodeText(id, sourceFile);
         text = `${ key }: ${ value }`;
     }
+    else if (startsConstructor(id))
+    {
+        text = `(${ value })`;
+    }
     return { start: nodeStart(id, sourceFile), end: id.getEnd(), text };
+}
+
+/** Whether a name starts what `new` constructs, which would take the call of its getter for the arguments. */
+function startsConstructor(id: ts.Identifier): boolean
+{
+    let node: ts.Node = id;
+    while ((ts.isPropertyAccessExpression(node.parent) || ts.isElementAccessExpression(node.parent) || ts.isNonNullExpression(node.parent))
+        && node.parent.expression === node)
+    {
+        node = node.parent;
+    }
+    return ts.isNewExpression(node.parent) && node.parent.expression === node;
 }
 
 /** Parameter initializers are authored TypeScript. Only reads of their lexical prop aliases are rewritten. */
