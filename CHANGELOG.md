@@ -795,6 +795,9 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   `const kept = component` before `done()`, the build and `azeroth check` took the two for a component without
   a body.
 
+- A component can destructure a prop under a string or a number, such as `{ 'data-id': id }`, and under a name
+  with an accented letter. The first render threw "is not defined" for the name.
+
 - A `state` with options and no value compiles inside a function too, as in
   `state draft with { name: 'draft' };`. It became invalid JavaScript, which the bundler refused.
 

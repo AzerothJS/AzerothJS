@@ -134,7 +134,8 @@ StyleSection    := `style` `{` ... CSS-aware balanced ... `}`
   `p`. Reads of `p.title` in markup track that field. A nested JavaScript
   binding of the same name takes precedence in its own scope. This also applies
   to nested bindings that shadow a `let=` or `index=` row getter.
-- A destructured prop is a live read. If its value is `null` or `undefined`,
+- A destructured prop is a live read, under a name, a string or a number, such as
+  `{ 'data-id': id }`. If its value is `null` or `undefined`,
   a read evaluates its default in parameter scope. For example,
   `{ station: name, caption = name }` tracks `station` whenever `caption`
   falls back. A supplied empty string, zero or false is preserved. Defaults

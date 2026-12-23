@@ -119,6 +119,30 @@ describe.each(modes)('component props receivers in %s', mode =>
         expect([node.title, node.textContent]).toEqual(['saved', 'saved']);
     });
 
+    it.each([
+        ['an accented name', '{ pr\u00e9nom }', 'pr\u00e9nom', 'pr\u00e9nom'],
+        ['a name with an escape', '{ \\u0061b }', 'ab', 'ab'],
+        ['an accented key', '{ pr\u00e9nom: name }', 'pr\u00e9nom', 'name'],
+        ['a quoted key', "{ 'data-id': id }", 'data-id', 'id'],
+        ['a key that holds a quote', '{ "it\'s \\"it\\"": id }', 'it\'s "it"', 'id'],
+        ['a number', '{ 7: id }', '7', 'id']
+    ])('reads a destructured prop live under %s', (_what, pattern, key, name) =>
+    {
+        const [value, set] = createSignal('first');
+        const props = Object.defineProperty({}, key, { get: value, enumerable: true });
+        const node = mount(`component Probe(${ pattern }) { <b title={ ${ name } }>{ ${ name } }</b> }`, mode, props).querySelector('b')!;
+        expect([node.title, node.textContent]).toEqual(['first', 'first']);
+        set('second');
+        expect([node.title, node.textContent]).toEqual(['second', 'second']);
+    });
+
+    it('takes a default and a nested pattern under such a key', () =>
+    {
+        const source = `component Probe({ 'data-id': id = 'none', 'a-b': { 'c-d': deep }, pr\u00e9nom = deep }) { <b title={ id }>{ deep + pr\u00e9nom }</b> }`;
+        const node = mount(source, mode, { 'a-b': { 'c-d': 'v' } }).querySelector('b')!;
+        expect([node.title, node.textContent]).toEqual(['none', 'vv']);
+    });
+
     it('keeps a DOM attribute reactive when its bare reference is a getter outside the binding', () =>
     {
         const [value, set] = createSignal('first');

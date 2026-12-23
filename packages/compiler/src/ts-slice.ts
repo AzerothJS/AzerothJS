@@ -582,6 +582,12 @@ export function parseComponentParam(paramText: string, base: number): ComponentP
     return { typeSpan, patternSpan, identName, hasRest };
 }
 
+/** Member access for a key: `.name` for an ASCII identifier, else `["..."]`. */
+export function memberAccess(key: string): string
+{
+    return /^[A-Za-z_$][\w$]*$/.test(key) ? `.${ key }` : `[${ JSON.stringify(key) }]`;
+}
+
 /**
  * Parses a `component Name({ ... }: P)` destructuring pattern into the reactive PROP ALIASES it
  * introduces: each local binding name maps to the expression a bare read of it lowers to - `props.<prop>`,
@@ -609,8 +615,7 @@ export function parsePropsPattern(patternText: string, receiver = 'props',
 
     // Walk the pattern, threading the accessor prefix so a NESTED binding (`{ pos: { x } }`) aliases
     // `x` to `props.pos.x`. Each level's key read still goes through the prop getter, so reads stay
-    // fine-grained. Rest/computed/non-identifier keys are skipped (they degrade to unbound reads, which
-    // codegen rejects with a diagnostic rather than emit silently).
+    // fine-grained. A rest element, which has a diagnostic, and a computed key are skipped.
     const walk = (pattern: ts.ObjectBindingPattern, prefix: string): void =>
     {
         for (const element of pattern.elements)
@@ -637,11 +642,11 @@ export function parsePropsPattern(patternText: string, receiver = 'props',
             {
                 prop = name.text;
             }
-            if (prop === null || !/^[A-Za-z_$][\w$]*$/.test(prop))
+            if (prop === null)
             {
                 continue;
             }
-            let read = `${ prefix }.${ prop }`;
+            let read = prefix + memberAccess(prop);
             if (element.initializer !== undefined)
             {
                 const expr = element.initializer;

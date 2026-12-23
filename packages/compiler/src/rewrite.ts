@@ -30,7 +30,7 @@ import { nodeStart, nodeText, sourceTextOf } from './ts-parser.ts';
 
 import type { ReactiveSources } from './dep.ts';
 
-import { parseExpressionSlice, parseStatementsSlice } from './ts-slice.ts';
+import { memberAccess, parseExpressionSlice, parseStatementsSlice } from './ts-slice.ts';
 import { traverseReactive } from './walk.ts';
 import { CompileError } from './markup-parser.ts';
 
@@ -93,12 +93,6 @@ export function assignToDerivedMessage(name: string, kind = 'derived'): string
 export function setterName(name: string): string
 {
     return `set${ name.charAt(0).toUpperCase() }${ name.slice(1) }`;
-}
-
-/** Member access for a (possibly non-identifier) key: `.name` for an identifier, else `["..."]`. */
-function memberAccess(key: string): string
-{
-    return /^[A-Za-z_$][\w$]*$/.test(key) ? `.${ key }` : `[${ JSON.stringify(key) }]`;
 }
 
 /**
