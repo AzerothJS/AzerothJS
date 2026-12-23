@@ -201,7 +201,7 @@ export function clearCo(target: CoTarget, dispose?: DisposeFn | null): void
         attempt(dispose, errors);
     }
     remove(outgoing, errors);
-    if (dispose && target.end.nextSibling === next)
+    if (dispose && target.end.nextSibling === next && target.start.nextSibling !== target.end)
     {
         // What a cleanup added on the way out. With the end marker moved, others' nodes could be in the range.
         remove(contentOf(target), errors);

@@ -1235,6 +1235,9 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   back to a place between the tags of a component, or out of a `<Portal>`, a `<Transition>` or a `<TransitionGroup>`,
   and after a leave with a `name` it was shown again with the classes of that leave, deaf to the pointer.
 
+- **A hole puts the list it shows in place at once.** The nodes of a list were added at the end of the element and then
+  moved, so Chromium requested a frame among them twice. An update of such a list takes about a fifth less time.
+
 - **A page inside a layout can aim the focus when both arrive.** After a navigation into a layout the focus went to the
   layout, although the page in it marks an element with `data-route-focus`. An element that the page focuses itself
   in `onMount` keeps the focus.

@@ -581,32 +581,20 @@ function hasRenderableChildren(children: readonly Child[]): boolean
  *
  * @param parent - The DOM element to append to
  * @param children - The children to append (may contain arrays)
+ * @param before - Where they go; null for the end
  *
  * @internal
  */
-function appendChildren(parent: HTMLElement | DocumentFragment, children: Child[]): void
+function appendChildren(parent: HTMLElement | DocumentFragment, children: Child[], before: ChildNode | null = null): void
 {
     for (const child of children)
     {
-        appendChild(parent, child);
+        appendChild(parent, child, before);
     }
 }
 
 /**
- * Appends a single child to a parent DOM element, handling all child types:
- *   - null/undefined/false -> skip (conditional rendering)
- *   - Child[] -> flatten and process each item
- *   - HTMLElement -> append directly
- *   - string/number -> create Text node
- *   - function -> reactive child, wrapped in effect
- *
- * @param parent - The DOM element to append to
- * @param child - The child to render
- *
- * @internal
- */
-/**
- * Appends ONE child, normalising every shape the renderer can produce: an array (a
+ * Appends ONE child, or puts it in front of `before`, normalising every shape the renderer can produce: an array (a
  * fragment), a getter (a reactive text node), any DOM node, a slot handle, or a primitive
  * (a text node). Exported because the ROOT append in `render` must use this same routine -
  * a fragment-rooted component returns the array form, whose static text children are plain
@@ -614,7 +602,7 @@ function appendChildren(parent: HTMLElement | DocumentFragment, children: Child[
  *
  * @internal
  */
-export function appendChild(parent: HTMLElement | DocumentFragment, child: Child): void
+export function appendChild(parent: HTMLElement | DocumentFragment, child: Child, before: ChildNode | null = null): void
 {
     if (child === null || child === undefined || child === false)
     {
@@ -623,14 +611,14 @@ export function appendChild(parent: HTMLElement | DocumentFragment, child: Child
 
     if (Array.isArray(child))
     {
-        appendChildren(parent, child);
+        appendChildren(parent, child, before);
         return;
     }
 
     if (typeof child === 'function')
     {
         const textNode = document.createTextNode('');
-        parent.appendChild(textNode);
+        parent.insertBefore(textNode, before);
         driveReactiveChild(textNode, child);
         return;
     }
@@ -645,7 +633,7 @@ export function appendChild(parent: HTMLElement | DocumentFragment, child: Child
     if (type !== undefined)
     {
         const node = child as unknown as Node;
-        parent.appendChild(type === 11 ? filled(node as DocumentFragment) : node);
+        parent.insertBefore(type === 11 ? filled(node as DocumentFragment) : node, before);
         return;
     }
 
@@ -653,78 +641,61 @@ export function appendChild(parent: HTMLElement | DocumentFragment, child: Child
     // and effect. Checked before the coercion fallback, which would stringify it.
     if (isSlotHandle(child))
     {
-        slotDriverOf(child).place(parent, null);
+        slotDriverOf(child).place(parent, before);
         return;
     }
 
     if (isHydrationNode(child))
     {
-        appendChild(parent, child.node() as unknown as Child);
+        appendChild(parent, child.node() as unknown as Child, before);
         return;
     }
 
     // Last-resort child coercion: primitives stringify correctly; a plain object is caller error surfaced visibly rather than thrown mid-render.
-    parent.appendChild(document.createTextNode(String(child)));
+    parent.insertBefore(document.createTextNode(String(child)), before);
 }
 
 /**
- * Materialises a MULTI-NODE reactive value - an array (`{ items().map(...) }`) or a
- * DocumentFragment (a `<For>`, or a branch's node group) - as DIRECT siblings in front of `anchor`,
- * never inside a wrapper element. A `display:contents` wrapper would be ignored by `<select>`'s
- * option model, break `<table>` row parsing, and be invalid inside `<ul>`/`<svg>`, so the value's
- * nodes must be direct children of the real parent. The items of an array are built into the live parent
- * first (so any reactive binding inside an item anchors to that real parent, not a throwaway fragment),
- * then moved into place. A `null` anchor appends, for a static value that fills its element
- * ({@link placeStatic}). The ONE multi-node materialiser every reactive-hole driver shares.
+ * Puts the nodes of a reactive value - a node, an array (`{ items().map(...) }`) or a DocumentFragment
+ * (a `<For>`, or a branch's node group) - as DIRECT siblings in front of `anchor`, never inside a
+ * wrapper element. A `display:contents` wrapper would be ignored by `<select>`'s option model, break
+ * `<table>` row parsing, and be invalid inside `<ul>`/`<svg>`, so the value's nodes must be direct
+ * children of the real parent, which any reactive binding inside an item anchors to. A `null` anchor
+ * appends, for a static value that fills its element ({@link placeStatic}). The ONE multi-node
+ * materialiser every reactive-hole driver shares.
  *
  * @internal
  */
 function spliceMultiNode(parent: Node, value: unknown[] | Node, anchor: ChildNode | null): void
 {
-    if (!Array.isArray(value))
+    if (Array.isArray(value))
     {
-        // A fragment empties into the parent, so its children become direct children with no
-        // wrapper - the same guarantee the array branch gives, for a `<For>`/branch node group.
-        parent.insertBefore(isFragment(value) ? filled(value) : value, anchor);
-        return;
+        // A LITERAL handle among a reactive array's members would place, but the hole
+        // then owns the slot's markers as plain disposable nodes: the next swap strands
+        // the segment's root and leaves the handle claimed forever. Refused (DEV throw,
+        // prod warn); a getter member resolving to a handle is fine - it gets its own
+        // binding with full slot support.
+        refuseArraySlotMembers(value);
     }
-    // A LITERAL handle among a reactive array's members would place, but the hole
-    // then owns the slot's markers as plain disposable nodes: the next swap strands
-    // the segment's root and leaves the handle claimed forever. Refused (DEV throw,
-    // prod warn); a getter member resolving to a handle is fine - it gets its own
-    // binding with full slot support.
-    refuseArraySlotMembers(value);
-    if (anchor === null)
-    {
-        appendChildren(parent as HTMLElement, value as Child[]);
-        return;
-    }
-    // Kept markup can come from this very parent, so a mark tells what was added, not a count.
-    const mark = parent.appendChild(document.createTextNode(''));
-    try
-    {
-        appendChildren(parent as HTMLElement, value as Child[]);
-    }
-    finally
-    {
-        // Half a value goes into the range too, which is emptied before the next one.
-        while (mark.nextSibling !== null)
-        {
-            parent.insertBefore(mark.nextSibling, anchor);
-        }
-        parent.removeChild(mark);
-    }
+    appendChild(parent as HTMLElement, value as Child, anchor);
+    // Options that arrive after the value was written, which its observer would settle a microtask later.
+    settleSelectValue(parent);
 }
 
 /** Whether all there is from `first` up to `close` is this value already: the nodes, or the range a fragment stands for. @internal */
 function stands(value: unknown, first: ChildNode, close: ChildNode): boolean
 {
-    if (isFragment(value))
+    if (first === close || value === null || typeof value !== 'object')
     {
-        return holdsRange(value, first, close);
+        return false;
+    }
+    // A list is told apart first: the brand read of a value that is no node throws, which costs more than the update.
+    if (!Array.isArray(value))
+    {
+        return value === first ? first.nextSibling === close : isFragment(value) && holdsRange(value, first, close);
     }
     let at: ChildNode | null = first;
-    for (const item of Array.isArray(value) ? value as unknown[] : [value])
+    for (const item of value as unknown[])
     {
         if (at === null || at === close || placed(item) !== at)
         {
@@ -761,6 +732,12 @@ function refuseArraySlotMembers(children: readonly unknown[]): void
 function clearRange(parent: Node, open: ChildNode, close: ChildNode): void
 {
     let node = open.nextSibling;
+    if (node !== null && node !== close && node.nextSibling === close)
+    {
+        // The common case. A control-flow range has two nodes at least.
+        parent.removeChild(node);
+        return;
+    }
     let range: DocumentFragment | null = null;
     while (node !== null && node !== close)
     {
@@ -810,21 +787,19 @@ function placeSlot(handle: SlotHandle, parent: Node, before: ChildNode): PlacedS
 }
 
 /**
- * Wires the reactive-child effect onto an existing node: evaluates `child`
- * per run inside a per-run root and patches `initialNode` (or its
- * replacement) in place. The parent is read from the current node on every
- * run, because a branch builds into a DocumentFragment that then moves, and
- * after the value is built, because that can take the node out of the page.
+ * Wires the reactive-child effect onto a text node: evaluates `child` per run inside a per-run root
+ * and shows its value there. The parent is read from the node on every run, because a branch builds
+ * into a DocumentFragment that then moves, and after the value is built, because that can take the
+ * node out of the page.
  *
  * @internal
  */
-function driveReactiveChild(initialNode: ChildNode, child: () => unknown): void
+function driveReactiveChild(start: Text, child: () => unknown): void
 {
-    let currentNode: ChildNode = initialNode;
-    // Set while the value is an array or a node: currentNode is then an empty text node opening the
-    // range and this closes it. So a swap clears what the value's holes and Fors put between, and a
-    // node that is shown elsewhere by then has left its place behind.
-    let end: ChildNode | null = null;
+    // Closes the range that `start` opens, from the first value on that is an array or a node. A swap
+    // clears what the holes and Fors of such a value put between, and a node that is shown elsewhere
+    // by then has left its place behind.
+    let end: Text | null = null;
 
     // A route slot handle this binding currently has PLACED (a hand-written conditional
     // outlet, `() => cond() ? props.children : <span/>`). Held OUTSIDE the per-run roots:
@@ -856,7 +831,7 @@ function driveReactiveChild(initialNode: ChildNode, child: () => unknown): void
                 localDispose = d;
                 return placed(resolveReactive(child));
             });
-            const place = currentNode.parentNode;
+            const place = start.parentNode;
             if (place === null && isRetired(getOwner()))
             {
                 // Building the value closed the page this hole was on.
@@ -871,12 +846,24 @@ function driveReactiveChild(initialNode: ChildNode, child: () => unknown): void
                 attempt(placedSlot.dispose, errors);
                 placedSlot = null;
             }
-            const nodes = Array.isArray(value) || domNodeType(value) !== undefined;
-            if (end !== null && !nodes)
+
+            // Nodes stand between the bounds as direct siblings, so a reactive list or `<For>` stays
+            // valid inside `<select>`, `<table>`, `<ul>` and `<svg>`.
+            if (Array.isArray(value) || domNodeType(value) !== undefined)
             {
-                clearRange(parent, currentNode, end);
-                parent.removeChild(end);
-                end = null;
+                const close = end ??= parent.insertBefore(document.createTextNode(''), start.nextSibling);
+                if (!stands(value, start.nextSibling as ChildNode, close))
+                {
+                    clearRange(parent, start, close);
+                    start.data = '';
+                    spliceMultiNode(parent, value as unknown[] | Node, close);
+                }
+                onCleanup(() => endRange(start, close, localDispose));
+                return;
+            }
+            if (end !== null)
+            {
+                clearRange(parent, start, end);
             }
 
             // Route slot handle resolved by a hand-written reactive child - the appendChild
@@ -884,20 +871,11 @@ function driveReactiveChild(initialNode: ChildNode, child: () => unknown): void
             // the dispatch; without this the coercion below renders '[object Object]').
             if (isSlotHandle(value))
             {
-                if (placedSlot !== null)
+                if (placedSlot === null)
                 {
-                    localDispose();
-                    return;
+                    start.data = '';
+                    placedSlot = placeSlot(value, parent, start);
                 }
-                // Reset the binding's anchor to an empty text node; the slot places its
-                // marker pair (and content) immediately in front of it.
-                if (currentNode.nodeType !== 3 || (currentNode as Text).data !== '')
-                {
-                    const placeholder = document.createTextNode('');
-                    parent.replaceChild(placeholder, currentNode);
-                    currentNode = placeholder;
-                }
-                placedSlot = placeSlot(value, parent, currentNode);
                 localDispose();
                 // NO per-run cleanup: it would run before every re-run and tear the
                 // placement down under a same-handle re-resolution. Final teardown is the
@@ -905,59 +883,12 @@ function driveReactiveChild(initialNode: ChildNode, child: () => unknown): void
                 return;
             }
 
-            // Fast path: primitive into the existing text node. The common
-            // reactive child is a string or number (`() => `Count: ${ count() }``).
-            // Update the live text node in place rather than building a
-            // replacement and swapping it - no DOM node churn per tick, matching
-            // fine-grained renderers like Solid. A primitive owns nothing, so
-            // dispose this run's (empty) root now and register no cleanup.
-            //
-            // Only taken when the current node is already a text node, so
-            // element/text transitions still take the full rebuild path below
-            // (which tears down the old subtree).
-            if (currentNode.nodeType === 3 /* Node.TEXT_NODE */ && isPrimitiveValue(value))
-            {
-                (currentNode as Text).data = primitiveToText(value);
-                localDispose();
-                return;
-            }
-
-            // Nodes stand between the bounds as direct siblings, so a reactive list or `<For>` stays
-            // valid inside `<select>`, `<table>`, `<ul>` and `<svg>`.
-            if (nodes)
-            {
-                if (end === null)
-                {
-                    const start = document.createTextNode('');
-                    end = document.createTextNode('');
-                    parent.insertBefore(start, currentNode);
-                    parent.replaceChild(end, currentNode);
-                    currentNode = start;
-                }
-                const first = currentNode.nextSibling as ChildNode;
-                if (!stands(value, first, end))
-                {
-                    clearRange(parent, currentNode, end);
-                    spliceMultiNode(parent, value as unknown[] | Node, end);
-                }
-                const open = currentNode;
-                const close = end;
-                onCleanup(() => endRange(open, close, localDispose));
-                return;
-            }
-
-            // Full path: materialise the value and swap it in. The root stays
-            // alive - it owns the new subtree's effects until the next run or
-            // dispose, when the cleanup below tears it (and the node's
-            // components) down.
-            const nextNode = buildNode(value);
-            if (nextNode !== currentNode)
-            {
-                parent.replaceChild(nextNode, currentNode);
-                currentNode = nextNode;
-            }
-
-            onCleanup(() => endNode(currentNode, localDispose));
+            // The common reactive child is a string or number (`() => `Count: ${ count() }``),
+            // patched in place - no DOM node churn per tick, matching fine-grained renderers
+            // like Solid. It owns nothing, so its (empty) root ends now. What else is no node,
+            // such as a plain object, is caller error surfaced visibly.
+            start.data = isPrimitiveValue(value) ? primitiveToText(value) : String(value);
+            localDispose();
         }
         catch (error)
         {
@@ -1337,7 +1268,9 @@ export function bindSlot(marker: ChildNode, made: unknown): void
     }
     else if (typeof result === 'function')
     {
-        driveReactiveChild(marker, result as () => unknown);
+        const start = document.createTextNode('');
+        parent.replaceChild(start, marker);
+        driveReactiveChild(start, result as () => unknown);
         return;
     }
     else if (Array.isArray(result) || isFragment(result))

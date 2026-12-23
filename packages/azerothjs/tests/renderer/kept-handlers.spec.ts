@@ -133,6 +133,27 @@ describe('the handlers of an element that is kept', () =>
         expect(click(loose)).toBe(0);
     });
 
+    it('run in the page below a layout whose hole takes turns between it and text', () =>
+    {
+        const layout = (props: { children?: MountNode | undefined }): MountNode =>
+        {
+            const slot = Outlet({ children: props.children });
+            return h('main', {}, () => (on() ? 'text' : slot), h('hr', {}));
+        };
+        const router = createRouter({
+            history: createMemoryHistory('/a'), routes: [{ path: '/', component: layout, children: [{ path: 'a', component: button }] }]
+        });
+        render(() => Routes({ router }), root);
+        for (let i = 0; i < 2; i++)
+        {
+            expect(shown()).toBe('<main>text<hr></main>');
+            setOn(false);
+            expect(shown()).toBe('<main><button>go</button><hr></main>');
+            expect(click(root.querySelector('button')!)).toBe(1);
+            setOn(true);
+        }
+    });
+
     it('run beside a route that takes turns with it', async () =>
     {
         const layout = (props: { children?: MountNode | undefined }): MountNode =>

@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { createMemo, getOwner, onRootDispose, runInMode, untrack, type DisposeFn } from '../reactivity/index.ts';
+import { createMemo, getOwner, isHydrating, onRootDispose, runInMode, untrack, type DisposeFn } from '../reactivity/index.ts';
 import { currentErrorHandler, routeAsyncError } from '../reactivity/catch-error.ts';
 import { adoptionEnded } from '../reactivity/render-mode.ts';
 import { resolveThunks, type HydrationCursor } from '../reactivity/internal.ts';
@@ -137,7 +137,7 @@ export function createBranchMount(target: CoTarget, cursor: HydrationCursor | un
         const adoption = cursor;
         cursor = undefined;
         // A page can still be being taken over around what is built here.
-        return adoption === undefined ? runInMode('dom', () => fill(choose, guard)) : fill(choose, guard, adoption);
+        return adoption === undefined && isHydrating() ? runInMode('dom', () => fill(choose, guard)) : fill(choose, guard, adoption);
     };
 
     function fill(choose: () => BranchBuild, guard: (place: () => void) => void, adoption?: HydrationCursor): DisposeFn

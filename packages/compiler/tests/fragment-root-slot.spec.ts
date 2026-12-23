@@ -110,6 +110,8 @@ describe('a component value in a compiled slot', () =>
         const host = mount(Parent);
         const siblings = [...host.querySelectorAll('i')];
         expect(host.textContent).toBe('LstartR');
+        // Nothing is left of the placeholder that marked its place in the template.
+        expect(host.innerHTML).not.toContain('<!--');
         setStep(1);
         expect(host.textContent).toBe('L0elementR');
         expect(host.querySelector('b')).toBe(el);
