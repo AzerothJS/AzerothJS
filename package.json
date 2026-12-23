@@ -2,7 +2,7 @@
     "name": "azerothjs-monorepo",
     "version": "2.1.1",
     "engines": {
-        "node": ">=22"
+        "node": ">=26"
     },
     "packageManager": "npm@11.18.0",
     "private": true,

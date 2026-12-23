@@ -2,7 +2,7 @@
     "name": "@azerothjs/schema",
     "version": "2.1.1",
     "engines": {
-        "node": ">=22"
+        "node": ">=26"
     },
     "description": "AzerothJS validation schema core - zero-dependency validators that infer their TypeScript types",
     "keywords": [

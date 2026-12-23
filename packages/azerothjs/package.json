@@ -2,7 +2,7 @@
     "name": "azerothjs",
     "version": "2.1.1",
     "engines": {
-        "node": ">=22"
+        "node": ">=26"
     },
     "description": "The AzerothJS frontend framework: fine-grained reactivity, compiled .azeroth components, control flow, SSR + islands, router, and forms - one package.",
     "type": "module",

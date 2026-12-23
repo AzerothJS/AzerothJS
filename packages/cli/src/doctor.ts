@@ -36,23 +36,13 @@ export interface DoctorResult
 }
 
 const DECORATOR_PACKAGES = ['typeorm', '@mikro-orm/core'];
-const SUPPORTED_VITE_MAJORS = [7, 8];
-// The one-process dev session is written and measured against vite 8, and refuses any other
-// major at startup - so here the mismatch is a warning, not a surprise at the first request.
-const DEV_SESSION_VITE_MAJOR = 8;
+// The compiler's peer range, and the one the one-process dev session accepts: it refuses any other at startup,
+// so here the mismatch is a warning, not a surprise at the first request.
+const VITE_RANGE = '^8.0.5';
+const supportsVite = (version: string): boolean => /^8\.(?!0\.[0-4](?!\d))/.test(version);
 const KIT_DEV_MODULE = '@azerothjs/kit/dev';
-// The zero-build backend runs TypeScript source directly (`node src/main.ts`), which needs
-// unflagged native type-stripping: Node 22.18+ (backported), 23.6+, or 24+. The published
-// packages themselves run on Node 22+ as compiled JS; this floor is the DEV-run requirement.
-const NATIVE_TS_NODE = { major: 22, minor: 18 };
-
-/** True when `version` (e.g. "22.18.0") can run `node file.ts` without a flag. */
-function runsTypeScriptNatively(version: string): boolean
-{
-    const [major, minor] = version.split('.').map((part) => Number(part) || 0);
-    return (major ?? 0) > NATIVE_TS_NODE.major
-        || ((major ?? 0) === NATIVE_TS_NODE.major && (minor ?? 0) >= NATIVE_TS_NODE.minor);
-}
+// `engines` of every published package.
+const NODE_FLOOR = 26;
 
 function tsconfigText(dir: string): string
 {
@@ -86,17 +76,11 @@ function installedVersion(fromDir: string, packageName: string): string | null
     return packageJson === null ? null : versionAt(packageJson);
 }
 
-function checkNodeVersion(needsBackendNode: boolean): DoctorResult
+/** Whether the packages support a Node version, such as "26.1.0". */
+export function checkNodeVersion(version: string): DoctorResult
 {
-    if (runsTypeScriptNatively(process.versions.node))
-    {
-        return { name: 'node version', status: 'ok', detail: `v${ process.versions.node }` };
-    }
-    return {
-        name: 'node version',
-        status: needsBackendNode ? 'fail' : 'warn',
-        detail: `v${ process.versions.node } - the zero-build backend runs TypeScript directly, which needs Node ${ NATIVE_TS_NODE.major }.${ NATIVE_TS_NODE.minor }+ (or 23.6+/24). The packages themselves run on Node 22+.`
-    };
+    const supported = Number.parseInt(version, 10) >= NODE_FLOOR;
+    return { name: 'node version', status: supported ? 'ok' : 'fail', detail: supported ? `v${ version }` : `v${ version } - AzerothJS needs Node ${ NODE_FLOOR } or newer` };
 }
 
 function checkStripOnlyTrap(server: BackendProject): DoctorResult
@@ -183,15 +167,14 @@ function checkViteRange(app: FrontendProject): DoctorResult
     {
         return { name: 'vite version', status: 'skip', detail: 'vite is not installed' };
     }
-    const major = Number(version.split('.')[0] ?? '0');
-    if (SUPPORTED_VITE_MAJORS.includes(major))
+    if (supportsVite(version))
     {
         return { name: 'vite version', status: 'ok', detail: `v${ version }` };
     }
     return {
         name: 'vite version',
         status: 'warn',
-        detail: `v${ version } is outside the supported range (majors ${ SUPPORTED_VITE_MAJORS.join(', ') }) - probably fine, not verified`
+        detail: `v${ version } is outside ${ VITE_RANGE }, which the compiler is written for`
     };
 }
 
@@ -308,9 +291,9 @@ function checkDevVite(project: Project): DoctorResult
         + ` (declared: app ${ appRange ?? 'none' }, server ${ serverRange ?? 'none' })`;
 
     const problems: string[] = [];
-    if (Number(version?.split('.')[0] ?? '0') !== DEV_SESSION_VITE_MAJOR)
+    if (!supportsVite(version ?? ''))
     {
-        problems.push(`the dev session is written against vite ${ DEV_SESSION_VITE_MAJOR } and refuses any other major at startup`);
+        problems.push(`the dev session needs vite ${ VITE_RANGE } and refuses any other at startup`);
     }
     if (appRange !== null && serverRange !== null && appRange !== serverRange)
     {
@@ -411,7 +394,7 @@ export function runDoctor(project: Project): DoctorResult[]
         apps.push(project.app);
     }
 
-    results.push(checkNodeVersion(servers.length > 0));
+    results.push(checkNodeVersion(process.versions.node));
     for (const server of servers)
     {
         results.push(checkStripOnlyTrap(server));

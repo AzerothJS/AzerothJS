@@ -7,8 +7,8 @@ that review holds you to, so they are worth knowing up front.
 
 ## Prerequisites
 
-- **Node.js >= 24** (see `.nvmrc`; run `nvm use` if you use nvm). CI tests
-  Node 24 on Linux and Windows.
+- **Node.js >= 26** (see `.nvmrc`; run `nvm use` if you use nvm). CI tests
+  Node 26 on Linux and Windows.
 - **npm 11+** (the repo pins `packageManager` in `package.json`).
 
 ## Setup
@@ -149,7 +149,7 @@ put the detail in the body after a blank line.
 Common types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`,
 `chore`, `ci`. Mark a breaking change with `!` after the scope and a
 `BREAKING CHANGE:` footer, e.g.
-`build(packages)!: raise the Node engines floor to >=24 in every published package`.
+`build(packages)!: raise the Node engines floor to >=26 in every published package`.
 
 The convention is a readability and history aid: it is **not** wired into
 automated versioning (see Releases below), which stays a deliberate, hand-cut

@@ -349,7 +349,7 @@ export function planCheck(project: FrontendProject | BackendProject | FullstackP
 
 /**
  * Deployable artifacts in dependency order (server before client). A NATIVE backend
- * deliberately produces zero steps - Node >= 22 runs the TypeScript source, and the
+ * deliberately produces zero steps - node runs the TypeScript source, and the
  * plan's note says so rather than inventing a build to look busy.
  *
  * @throws PlanError when a required tool is not installed in the project.
@@ -414,7 +414,7 @@ function buildServerPlan(server: BackendProject): Plan
         return {
             command: 'build',
             steps: [],
-            notes: [{ level: 'info', text: 'api: no build step - Node >= 24 runs the TypeScript source natively; deploy src/ as-is' }]
+            notes: [{ level: 'info', text: 'api: no build step - node runs the TypeScript source directly; deploy src/ as-is' }]
         };
     }
     const tsc = need(server.dir, TSC, 'typescript');

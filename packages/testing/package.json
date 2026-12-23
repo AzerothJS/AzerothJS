@@ -2,7 +2,7 @@
     "name": "@azerothjs/testing",
     "version": "2.1.1",
     "engines": {
-        "node": ">=22"
+        "node": ">=26"
     },
     "description": "AzerothJS testing utilities - auto-disposing mounts, subscriber leak guards, event helpers",
     "keywords": [

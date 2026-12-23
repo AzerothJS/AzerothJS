@@ -8,7 +8,7 @@
 
 [![npm](https://img.shields.io/npm/v/%40azerothjs%2Fcli?color=2ea44f)](https://www.npmjs.com/package/@azerothjs/cli)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/AzerothJS/AzerothJS/blob/main/LICENSE)
-[![Node >= 22](https://img.shields.io/badge/node-%3E%3D22-brightgreen)](https://nodejs.org)
+[![Node >= 26](https://img.shields.io/badge/node-%3E%3D26-brightgreen)](https://nodejs.org)
 
 </div>
 
@@ -105,7 +105,7 @@ There is no config file. The CLI detects your project's shape from what already 
 - **frontend** - a vite config plus `azerothjs` (or `@azerothjs/compiler`).
 - **backend** - an `@azerothjs/http` / `ws` / `cron` dependency, no vite config.
   Subdivides by how it must run: a decorator ORM (TypeORM etc.) means `tsc` must emit
-  first (**built**); otherwise Node >= 22 runs the TypeScript source directly (**native**).
+  first (**built**); otherwise node runs the TypeScript source directly (**native**).
 - **fullstack** - a directory whose children are exactly one frontend and one backend
   (`application/` + `server/`, `website/` + `api/`, ...). Ambiguity fails loud, and
   `--app <dir> --server <dir>` disambiguates. A child that is a link out of the directory does not
@@ -180,11 +180,11 @@ read, and the plan's notes say that too.
 
 ## `azeroth doctor`
 
-Each check is a distilled real-world failure: an unsupported Node version for the backend
-stack, a decorator ORM without `emitDecoratorMetadata` (strip-only Node cannot run it), a
-missing `@types/node` (the TS2591 flood), an override that replaces the compiler's TypeScript, `@azerothjs/*` version skew across a fullstack
-app's halves, and `shell: true` spawns in project scripts (the Windows argument-splitting
-trap). Diagnosis only - doctor never mutates anything.
+Each check is a distilled real-world failure: an unsupported Node version, a decorator ORM
+without `emitDecoratorMetadata` (strip-only Node cannot run it), a missing `@types/node` (the
+TS2591 flood), an override that replaces the compiler's TypeScript, `@azerothjs/*` version skew
+across a fullstack app's halves, and `shell: true` spawns in project scripts (the Windows
+argument-splitting trap). Diagnosis only - doctor never mutates anything.
 
 Two more cover the one-process dev session above:
 
@@ -193,7 +193,7 @@ Two more cover the one-process dev session above:
   factored out into a module the entry imports is fine, which is why it warns rather than fails).
 - **dev vite** - the copy of vite the session will actually load, resolved the way node resolves
   it for `@azerothjs/kit` rather than by walking up from a half, reported by path and version
-  beside both halves' declared ranges. It warns on a major other than 8, on ranges that disagree
+  beside both halves' declared ranges. It warns on a vite outside ^8.0.5, on ranges that disagree
   between the halves, and on a server half that declares no vite while the root declares the
   capability.
 

@@ -8,20 +8,20 @@
 
 [![npm](https://img.shields.io/npm/v/%40azerothjs%2Fcron?color=2ea44f)](https://www.npmjs.com/package/@azerothjs/cron)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/AzerothJS/AzerothJS/blob/main/LICENSE)
-[![Node >= 22](https://img.shields.io/badge/node-%3E%3D22-brightgreen)](https://nodejs.org)
+[![Node >= 26](https://img.shields.io/badge/node-%3E%3D26-brightgreen)](https://nodejs.org)
 
 </div>
 
 ---
 
-Part of [AzerothJS](https://github.com/AzerothJS/AzerothJS) - the fine-grained fullstack framework. A zero-dependency job scheduler for Node >= 22: real cron expressions with honest timezone/DST semantics, built to fix everything a hand-rolled `setInterval` quietly gets wrong.
+Part of [AzerothJS](https://github.com/AzerothJS/AzerothJS) - the fine-grained fullstack framework. A zero-dependency job scheduler for Node >= 26: real cron expressions with honest timezone/DST semantics, built to fix everything a hand-rolled `setInterval` quietly gets wrong.
 
 ---
 
 ## Install
 
 > [!NOTE]
-> ESM-only, Node >= 22:
+> ESM-only, Node >= 26:
 
 ```sh
 npm install @azerothjs/cron

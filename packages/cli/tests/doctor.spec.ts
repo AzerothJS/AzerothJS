@@ -5,10 +5,11 @@
 // warns, fullstack version skew warns, and clean setups pass.
 
 import { describe, it, expect, afterEach } from 'vitest';
-import { rmSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, toNamespacedPath } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { detectProject } from '../src/detect.ts';
-import { runDoctor } from '../src/doctor.ts';
+import { checkNodeVersion, runDoctor } from '../src/doctor.ts';
 import { makeRoot, write, cleanup, packageJson } from './fixtures.ts';
 
 const roots: string[] = [];
@@ -220,12 +221,33 @@ describe('spawn hazards', () =>
 
 describe('general behavior', () =>
 {
-    it('the node version check passes on the running node (>= 22.18 native-TS floor)', () =>
+    it('the node version check passes on the running node and names the floor under it', () =>
     {
         const dir = root();
         write(dir, 'package.json', packageJson({ '@azerothjs/http': '^0.9.0' }));
         write(dir, 'src/main.ts', '');
-        expect(resultFor(runDoctor(detectProject(dir)), 'node version')?.status).toBe('ok');
+        expect(resultFor(runDoctor(detectProject(dir)), 'node version')).toEqual(checkNodeVersion(process.versions.node));
+        expect(checkNodeVersion('26.0.0')).toEqual({ name: 'node version', status: 'ok', detail: 'v26.0.0' });
+        expect(checkNodeVersion('100.1.0').status).toBe('ok');
+        expect(checkNodeVersion('25.9.9')).toEqual({ name: 'node version', status: 'fail', detail: 'v25.9.9 - AzerothJS needs Node 26 or newer' });
+    });
+
+    it('the floor is the one every published package states', () =>
+    {
+        const packages = fileURLToPath(new URL('../../', import.meta.url));
+        const stated = readdirSync(packages).filter((name) => existsSync(join(packages, name, 'package.json')))
+            .map((name) => [name, (JSON.parse(readFileSync(join(packages, name, 'package.json'), 'utf8')) as { engines?: { node?: string } }).engines?.node]);
+        expect(stated.length).toBeGreaterThan(10);
+        expect(stated.filter(([, node]) => node !== '>=26')).toEqual([]);
+    });
+
+    it.each([['7.3.0', 'warn'], ['8.0.4', 'warn'], ['8.0.5', 'ok'], ['8.0.40', 'ok'], ['8.4.5', 'ok'], ['9.0.0', 'warn'], ['18.0.0', 'warn']])('vite %s is %s', (version, status) =>
+    {
+        const dir = root();
+        write(dir, 'package.json', packageJson({ azerothjs: '^3.0.0' }));
+        write(dir, 'vite.config.ts', 'export default {}');
+        write(dir, 'node_modules/vite/package.json', JSON.stringify({ name: 'vite', version }));
+        expect(resultFor(runDoctor(detectProject(dir)), 'vite version')?.status).toBe(status);
     });
 
     it('the compiler finds the typescript it asks for, or an override has replaced it', () =>
@@ -359,7 +381,7 @@ describe('the one-process dev session', () =>
         devTree(dir, { capability: true, appVite: '^7.0.0', serverVite: '^7.0.0', installedVite: '7.9.0', entry: WIRED });
         const result = resultFor(runDoctor(detectProject(dir)), 'dev vite');
         expect(result?.status).toBe('warn');
-        expect(result?.detail).toContain('vite 8');
+        expect(result?.detail).toContain('vite ^8.0.5');
     });
 
     it('no vite above the kit at all is a skip that says so', () =>

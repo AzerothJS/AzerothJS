@@ -17,11 +17,9 @@ concurrency:
     group: ci-${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: true
 
-# The published floor is Node >= 22 (root package.json `engines`), but CI runs 24: the
-# repo's own tooling (the native TypeScript runner) needs a newer Node than
-# the packages themselves require, and testing above the floor catches forward breakage.
+# The published floor (root package.json `engines`).
 env:
-    NODE_VERSION: 24
+    NODE_VERSION: 26
 
 # Job layout note: the full 11-package build is deliberately DUPLICATED in the test
 # and build jobs instead of shared via artifacts. Measured locally: the build takes
@@ -58,14 +56,13 @@ jobs:
             # full cross-OS picture from a single run.
             fail-fast: false
             matrix:
-                # Node 24, one above the published floor (engines: ">=22"). Linux plus a Windows
-                # cell: Windows is the maintainer's primary dev platform, and the compiler
-                # does path / line-ending work where POSIX-vs-Windows differences surface.
+                # Linux plus a Windows cell: Windows is the maintainer's primary dev platform, and
+                # the compiler does path / line-ending work where POSIX-vs-Windows differences surface.
                 os: [ ubuntu-latest ]
-                node: [ 24 ]
+                node: [ 26 ]
                 include:
                     -   os: windows-latest
-                        node: 24
+                        node: 26
         steps:
             -   uses: actions/checkout@v7
             -   uses: actions/setup-node@v6

@@ -8,7 +8,7 @@
 
 [![npm](https://img.shields.io/npm/v/%40azerothjs%2Fcompiler?color=2ea44f)](https://www.npmjs.com/package/@azerothjs/compiler)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/AzerothJS/AzerothJS/blob/main/LICENSE)
-[![Node >= 22](https://img.shields.io/badge/node-%3E%3D22-brightgreen)](https://nodejs.org)
+[![Node >= 26](https://img.shields.io/badge/node-%3E%3D26-brightgreen)](https://nodejs.org)
 
 </div>
 
@@ -29,9 +29,9 @@ artifact and copies everything outside a component (imports, types, helpers) thr
 ## Install
 
 > [!NOTE]
-> ESM-only, Node >= 22.3. Component code is parsed and type-checked, by the Vite plugin and by
+> ESM-only, Node >= 26. Component code is parsed and type-checked, by the Vite plugin and by
 > `azeroth-tsc` alike, with the TypeScript 7.1 the compiler depends on; a project needs no `typescript` of
-> its own for it. `vite` (`>=8`) is an optional peer, loaded only at transform time; install it to use the
+> its own for it. `vite` (`>=8.0.5`) is an optional peer, loaded only at transform time; install it to use the
 > `azeroth()` plugin (a Vite project already has it):
 
 ```sh

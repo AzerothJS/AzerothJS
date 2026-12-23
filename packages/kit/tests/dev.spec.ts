@@ -838,12 +838,10 @@ describe('startup refusals, each naming its setting', () =>
         }
     });
 
-    it('supportsVite accepts the measured major and refuses its neighbours', () =>
+    it('supportsVite accepts the measured major from its floor on and refuses its neighbours', () =>
     {
-        expect(supportsVite('8.1.5')).toBe(true);
-        expect(supportsVite('8.0.0-beta.1')).toBe(true);
-        expect(supportsVite('7.9.0')).toBe(false);
-        expect(supportsVite('9.0.0')).toBe(false);
+        expect(['8.0.5', '8.0.12', '8.1.5', '8.10.0', 'v8.4.5', '8.5.0-beta.1'].filter((version) => !supportsVite(version))).toEqual([]);
+        expect(['8.0.4', '8.0.0', '8.0.0-beta.1', '7.9.0', '9.0.0', '80.1.0', ''].filter(supportsVite)).toEqual([]);
     });
 });
 

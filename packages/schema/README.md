@@ -8,7 +8,7 @@
 
 [![npm](https://img.shields.io/npm/v/%40azerothjs%2Fschema?color=2ea44f)](https://www.npmjs.com/package/@azerothjs/schema)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/AzerothJS/AzerothJS/blob/main/LICENSE)
-[![Node >= 22](https://img.shields.io/badge/node-%3E%3D22-brightgreen)](https://nodejs.org)
+[![Node >= 26](https://img.shields.io/badge/node-%3E%3D26-brightgreen)](https://nodejs.org)
 
 </div>
 
@@ -19,7 +19,7 @@ Part of [AzerothJS](https://github.com/AzerothJS/AzerothJS) - the fine-grained f
 - Declare a schema once and get all three from one source: runtime validation, the inferred static type (`Infer<typeof schema>`), and stable error codes clients switch on.
 - Combinators (`object`, `string`, `number`, `array`, `union`, ...) and single-argument field validators (`required`, `email`, `phone`, ...) share one rule set, so the browser form and the server boundary agree by construction.
 - Failures collect into a flat field-path map (`{ 'items.0.email': '...' }`) that drops straight into a form's `setError` or an HTTP 422 body.
-- ESM-only, Node >= 22, no dependencies.
+- ESM-only, Node >= 26, no dependencies.
 
 ---
 

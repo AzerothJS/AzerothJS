@@ -145,10 +145,9 @@ describe('an over-limit upload names the right fault', () =>
 
 // A body short of its DECLARED Content-Length is a truncated message, and handing it to a handler
 // as a successful read is silent wrong data - the handler acts on a partial upload believing it is
-// whole. Completeness used to be inferred from Node emitting 'aborted', which varies by transport
-// AND by Node version: an h2c STREAM RESET was measured pushing EOF with no 'aborted' at all
-// (resolving 16384 of 100000 bytes) while a session destroy on the same transport rejected. This
-// package supports node >=22, so that made a data-integrity guarantee depend on the runtime.
+// whole. Completeness used to be inferred from Node emitting 'aborted', which varies by transport:
+// an h2c STREAM RESET was measured pushing EOF with no 'aborted' at all (resolving 16384 of 100000
+// bytes) while a session destroy on the same transport rejected.
 //
 // The declared length is now VERIFIED. These arms pin the invariant on both transports; removing
 // the 'aborted' listener entirely leaves them green, which is the point - the check, not the

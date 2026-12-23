@@ -8,20 +8,20 @@
 
 [![npm](https://img.shields.io/npm/v/%40azerothjs%2Fhttp?color=2ea44f)](https://www.npmjs.com/package/@azerothjs/http)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/AzerothJS/AzerothJS/blob/main/LICENSE)
-[![Node >= 22](https://img.shields.io/badge/node-%3E%3D22-brightgreen)](https://nodejs.org)
+[![Node >= 26](https://img.shields.io/badge/node-%3E%3D26-brightgreen)](https://nodejs.org)
 
 </div>
 
 ---
 
-Part of [AzerothJS](https://github.com/AzerothJS/AzerothJS) - the fine-grained fullstack framework. This is the server half: a web-standard HTTP stack for Node >= 22, written from scratch with no third-party dependencies (it builds only on sibling `@azerothjs/*` packages - the reactive request root, schema validation, and the logger).
+Part of [AzerothJS](https://github.com/AzerothJS/AzerothJS) - the fine-grained fullstack framework. This is the server half: a web-standard HTTP stack for Node >= 26, written from scratch with no third-party dependencies (it builds only on sibling `@azerothjs/*` packages - the reactive request root, schema validation, and the logger).
 
 ---
 
 ## Install
 
 > [!NOTE]
-> ESM-only, Node >= 22. `azerothjs` is a REQUIRED peer: the kernel wires per-request
+> ESM-only, Node >= 26. `azerothjs` is a REQUIRED peer: the kernel wires per-request
 > reactive-root isolation into the `azerothjs` runtime, and both halves must share one copy of
 > it, so it is installed alongside rather than bundled.
 
@@ -73,7 +73,7 @@ guard, and graceful shutdown, in one file with no build step - with
 
 ## Development
 
-There is no build step in the dev loop. Node >= 22 runs TypeScript directly, so
+There is no build step in the dev loop. Node runs TypeScript directly, so
 the whole story is one command:
 
 ```sh
@@ -96,8 +96,8 @@ reference):
         "typecheck": "tsc --noEmit"
     },
     "devDependencies": {
-        "typescript": "^5.7.0",
-        "@types/node": "^24.0.0"
+        "typescript": "^7.0.0",
+        "@types/node": "^26.0.0"
     }
 }
 ```

@@ -10,7 +10,7 @@
   <a href="https://www.npmjs.com/package/azerothjs"><img src="https://img.shields.io/npm/v/azerothjs?color=2ea44f&label=azerothjs" alt="npm" /></a>
   <a href="https://github.com/AzerothJS/AzerothJS/actions/workflows/ci.yml"><img src="https://github.com/AzerothJS/AzerothJS/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT" /></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/node-%3E%3D22-brightgreen" alt="Node >= 22" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/node-%3E%3D26-brightgreen" alt="Node >= 26" /></a>
 </p>
 
 <p>

@@ -8,7 +8,7 @@
 
 [![npm](https://img.shields.io/npm/v/azerothjs?color=2ea44f)](https://www.npmjs.com/package/azerothjs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/AzerothJS/AzerothJS/blob/main/LICENSE)
-[![Node >= 22](https://img.shields.io/badge/node-%3E%3D22-brightgreen)](https://nodejs.org)
+[![Node >= 26](https://img.shields.io/badge/node-%3E%3D26-brightgreen)](https://nodejs.org)
 
 </div>
 
@@ -22,7 +22,7 @@ Author `.azeroth` single-file components (compiled by `@azerothjs/compiler`) wit
 `state`/`derived`/`effect` keywords, or use the primitives (`createSignal`, `createMemo`,
 `createEffect`) directly from `.ts`. One install carries the whole frontend - reactivity, the
 `h()` renderer, control flow, stores, resources, router, forms, and SSR + hydration - with zero
-third-party runtime dependencies. ESM-only, Node >= 22.
+third-party runtime dependencies. ESM-only, Node >= 26.
 
 ```azeroth
 // counter.azeroth

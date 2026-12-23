@@ -88,7 +88,7 @@ body:
         attributes:
             label: Environment
             description: Node version, OS, and bundler/Vite version if relevant.
-            placeholder: "e.g. Node 24.2 / Windows 11 / Vite 8.1"
+            placeholder: "e.g. Node 26.2 / Windows 11 / Vite 8.4"
         validations:
             required: true
 

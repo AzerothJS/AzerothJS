@@ -198,7 +198,6 @@ describe('a rule reaches every value as JSON writes it', () =>
             }
             return deep;
         };
-        // The record is read, not the line: JSON.stringify on Node 22 stops near 1700 levels.
         const fields = recorded({ redact: ['password'] }, (log) => log.info('m', { tree: chain(4000), keep: 1 }));
         let node = fields.tree as Record<string, unknown>;
         let walked = 0;

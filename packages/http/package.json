@@ -2,7 +2,7 @@
     "name": "@azerothjs/http",
     "version": "2.1.1",
     "engines": {
-        "node": ">=22"
+        "node": ">=26"
     },
     "description": "AzerothJS server kernel - web-standard Request/Response HTTP stack (no third-party dependencies) where every request is a reactive root",
     "keywords": [

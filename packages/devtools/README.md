@@ -8,7 +8,7 @@
 
 [![npm](https://img.shields.io/npm/v/%40azerothjs%2Fdevtools?color=2ea44f)](https://www.npmjs.com/package/@azerothjs/devtools)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/AzerothJS/AzerothJS/blob/main/LICENSE)
-[![Node >= 22](https://img.shields.io/badge/node-%3E%3D22-brightgreen)](https://nodejs.org)
+[![Node >= 26](https://img.shields.io/badge/node-%3E%3D26-brightgreen)](https://nodejs.org)
 
 </div>
 
@@ -33,7 +33,7 @@ re-run answers the question that matters: WHAT triggered it.
 ## Install
 
 > [!NOTE]
-> ESM-only, Node >= 22; `azerothjs` is a peer dependency:
+> ESM-only, Node >= 26; `azerothjs` is a peer dependency:
 
 ```sh
 npm install --save-dev @azerothjs/devtools

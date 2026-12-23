@@ -8,7 +8,7 @@
 
 [![npm](https://img.shields.io/npm/v/%40azerothjs%2Ftesting?color=2ea44f)](https://www.npmjs.com/package/@azerothjs/testing)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/AzerothJS/AzerothJS/blob/main/LICENSE)
-[![Node >= 22](https://img.shields.io/badge/node-%3E%3D22-brightgreen)](https://nodejs.org)
+[![Node >= 26](https://img.shields.io/badge/node-%3E%3D26-brightgreen)](https://nodejs.org)
 
 </div>
 
@@ -53,7 +53,7 @@ it('updates and tears down cleanly', () =>
 ## Install
 
 > [!NOTE]
-> ESM-only, Node >= 22. `azerothjs` is a required peer - the helpers mount and inspect its reactive trees:
+> ESM-only, Node >= 26. `azerothjs` is a required peer - the helpers mount and inspect its reactive trees:
 
 ```sh
 npm install -D @azerothjs/testing azerothjs

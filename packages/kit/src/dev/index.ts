@@ -44,7 +44,7 @@ import type { PageRenderer } from '../ssr.ts';
 import { SSR_SOURCE_ENTRY } from './entry.ts';
 
 /** The vite range this session is written and measured against. */
-const VITE_RANGE = '^8.0.0';
+const VITE_RANGE = '^8.0.5';
 
 /** The url prefixes vite owns outright; everything else is the application's. */
 const VITE_PREFIXES = ['/@vite/', '/@id/', '/@fs/', '/node_modules/'];
@@ -103,12 +103,13 @@ export interface DevSession
 }
 
 /**
- * Whether this vite is the one the session is written against. Major 8 only: the seam reads the
- * resolved config, the ws relay and the ssr module graph, none of which is stable across majors.
+ * Whether this vite is one the session is written against. Major 8 only: the seam reads the resolved
+ * config, the ws relay and the ssr module graph, none of which is stable across majors. From 8.0.5: the
+ * dev server of the ones before it has published security advisories.
  */
 export function supportsVite(version: string): boolean
 {
-    return /^\s*v?(\d+)\./.exec(version)?.[1] === '8';
+    return /^\s*v?8\.(?!0\.[0-4](?!\d))/.test(version);
 }
 
 /**
