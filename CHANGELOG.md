@@ -78,7 +78,7 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   MathML styles and inert scripts retain their namespace and text across rendering
   modes. SVG titles and descriptions accept HTML children with correctly typed refs.
   Rebuild precompiled components and deploy matching client and server bundles with
-  compiler/runtime contract 7.
+  compiler/runtime contract 8.
 
 - A component inside a reactive hole keeps its input, selection and focus when a prop
   sampled during setup changes. An `ErrorBoundary` also keeps the active child or
@@ -132,7 +132,8 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   compiler and runtime.
 
 - **`azerothjs/semantics` no longer exports `DOM_PROPERTIES` and `isAriaStateAttribute`.** Ask
-  `attributeText(name, value, tag)` what a value is written as; it is null for no attribute. `ATTRIBUTES`
+  `attributeText(name, value, tag)` what a value is written as; it is null for no attribute. An element within an
+  `<svg>` or a `<math>` needs its namespace too, as in `attributeText('translate', false, 'g', 'svg')`. `ATTRIBUTES`
   holds what HTML and ARIA make of each name, and on which elements a property holds the state. An earlier 2.x
   `@azerothjs/compiler` imports a removed name and fails to load beside this `azerothjs`: install both from
   one version.
@@ -703,16 +704,16 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   out and `draggable={ true }` written empty, which HTML reads as neither, so an image or a link could always
   be dragged and anything else never. `false` was left out on `spellcheck`, `contenteditable`,
   `writingsuggestions`, `translate` and `autocorrect` too, and they stayed on. It is `"false"`, `"no"` and
-  `"off"` now, in every render, for a literal, a variable, a spread and an update. `true` is `"true"`, `"yes"`
-  and `"on"` on `spellcheck`, `translate` and `autocorrect`, where Firefox takes an empty one for what the
-  element around it says, and a bare `draggable` is `draggable="true"`.
+  `"off"` now, in every render, for a literal, a variable, a spread and an update. `true` is a word too,
+  `"true"`, `"yes"` or `"on"`, on `draggable`, `spellcheck`, `translate` and `autocorrect`: Firefox takes an
+  empty `spellcheck` or `translate` for what the element around it says. A bare one is written as `true` is.
 
   `false` no longer means "no attribute" on these six. `translate={ code && 'no' }` turns translation off when
   `code` is false too: write `code ? 'no' : undefined`. The compiler warns of it (`azeroth/off-either-way`)
-  where the condition is a comparison, a negation, or a boolean by its declaration in the component. A selector
-  for the attribute alone, `[contenteditable]` or `[draggable]`, also matches an element that says false: write
-  `[contenteditable=""]`, or `:not([contenteditable="false"])`. `[draggable=""]` no longer matches
-  `draggable={ true }`.
+  where the condition is a comparison, a negation, or a prop, a state or a derived value declared as a boolean. A
+  selector for the attribute alone, `[contenteditable]` or `[draggable]`, also matches an element that says false:
+  write `[contenteditable=""]`, or `[contenteditable]:not([contenteditable="false"])`. One for the empty text, such as `[draggable=""]`
+  or `[translate=""]`, no longer matches an element given `true`: write `[draggable="true"]`.
 
 - **An ARIA attribute is given "true" or "false" only where ARIA has those words.** Every `aria-*` attribute
   was, so `<button aria-label={ icon && 'Close' }>` was named "false" when `icon` was. The 17 that take them,
@@ -725,8 +726,9 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   served disabled and then enabled by hydration, and `checked=""` and `selected=""` were turned off the same
   way. A text in quotes is HTML's own, so they stay on. A value in braces counts by its truth, as it did in the
   browser: `0`, `NaN` and `''` are off, where the server and a literal in a template had them on. So
-  `disabled={ locked ? '' : null }` is never on: write `disabled={ locked }`. That holds for a text handed on
-  by a component as well, as in `<Field disabled="">`. On an element without such a property, as in
+  `disabled={ locked ? '' : null }` is never on: write `disabled={ locked }`. Nor is `<Field disabled="">`, where
+  a component hands the text on as a value: write a bare `disabled` there. A text such as `disabled="disabled"`
+  stays as it is, where hydration emptied it. On an element without such a property, as in
   `<a disabled={ busy }>`, they are attributes in the browser too, so `a[disabled]` matches there as on a served
   page, and an update reaches the attribute the server wrote.
 
@@ -734,22 +736,25 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   0 for `done`, and `required={ 0 }` was required, in every render. That holds for every boolean attribute of
   HTML. `''` is on, as in HTML, except on `disabled`, `checked` and `selected`.
 
-- **`value` is the same on the server and in the browser.** `undefined` showed the text "undefined" in an input
-  or a textarea, and was the value "undefined" of an option, a button or a hidden field. No value is no
-  attribute and an empty field now; an option without one is its text, and a checkbox posts "on". `true` and
-  `false` are the texts "true" and "false" in a served page and as a literal too, and a bare `value` is empty,
-  as in HTML. On a `<progress>` or a `<meter>`, `undefined` and `NaN` threw in every client render, and `null`
-  turned a bar without a number into 0%: all three leave the attribute out, as they do on an `<li>`. On an
-  element without a value of its own, such as a `<div>`, `value` is an attribute in the browser too and no
-  longer a property: read it with `getAttribute('value')`. `innerHTML={ undefined }` shows nothing in the
-  browser either.
+- **`value` is the same on the server and in the browser.** `undefined` showed the text "undefined" in an
+  input, a textarea or an `<output>`, and `null` and `undefined` were the values "null" and "undefined" of an
+  option or a button. No value is no attribute and an empty field now; an option without one is its text, and a
+  checkbox posts "on". `true` and `false` are the texts "true" and "false" in a served page and as a literal
+  too, and a bare `value` is empty, as in HTML. On a `<progress>`, a `<meter>` and an `<li>` no value, `false`,
+  `NaN` and `Infinity` leave the attribute out, and a `<progress>` without it runs without an end: `undefined`
+  and a number that is not finite threw in every client render, and `null` and `false` made it 0%. So write
+  `started ? part : 0`, not `started && part`, for a bar that is empty at first, and a number for a full one:
+  `true`, which was 1, is written empty. Anything else is written there as its text, as on the server, not as the
+  number the property makes of it. On an element without a value of its own, such as a `<div>`, `value` is an attribute in
+  the browser too and no longer a property: read it with `getAttribute('value')`. `innerHTML={ undefined }`
+  shows nothing in the browser either.
 
 - **`muted` mutes a video or an audio element built in the browser.** Only the attribute was written, which
   Chromium reads as it creates the element. A muted video in a `<Show>` branch, among a component's children or
   with a bound `muted` played with sound after a client navigation, and a change of the bound value did nothing
   in Chromium and WebKit. The property is written beside the attribute now. Where that changes the sound, it
-  fires a `volumechange`. Hydration leaves the sound alone where the server wrote the right attribute, so it
-  stays as the person has switched it by then.
+  fires a `volumechange`. Hydration leaves the sound alone where the server wrote the right attribute, and an
+  update where `muted` keeps its value, so it stays as the person has switched it.
 
 - **Hydration no longer loads a frame, a video or an audio element twice.** It wrote every attribute again over
   the served element, so a frame was requested again and lost its state, and a playing video went back to its
@@ -757,13 +762,16 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   before: an element with a `ref` or a handler of its own, such as `onLoad` or `onMouseEnter`, because it may
   have loaded before hydration and the write makes it tell once more; a custom element, whose attribute need
   not be its state; and a frame on a page the person came back to, where the browser shows the document it had
-  then. A listener for `load` that is added from elsewhere, on a parent or by a selector, hears no second load.
+  then. A listener for `load` that is added from elsewhere, on a parent or by a selector, hears no second load,
+  and one on `window` hears no second `message` from a frame that posts as it loads. Give the element a `ref`,
+  and it loads again as before, or have the page ask the frame.
   Nor does hydration start a muted `<audio autoplay>` that Chromium leaves paused on a served page.
 
 - **An update that gives `src` the text it has loads nothing again.** With `<iframe src={ '/frame?' + user.id }>`,
   a new `user` object with the same id made the frame start over, and so did a sound, a video or an image. To
-  load the same address again, change its text, or tell the element: `load()` on a sound or a video,
-  `contentWindow.location.reload()` on a frame. A custom element is still given every text.
+  load the same address again, such as an image that failed, change its text, or write `el.src = el.src`. That is
+  also how a new `sandbox`, `allow` or `referrerpolicy` reaches a frame that keeps its address: they count when it
+  loads. A custom element is still given every text.
 
 - `<select multiple="multiple">` is served with every option of its array value selected, as it is in the
   browser. Only `multiple` and `multiple=""` were.

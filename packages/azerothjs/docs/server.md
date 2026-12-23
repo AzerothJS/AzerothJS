@@ -107,9 +107,10 @@ frame, a video or a sound therefore goes on as it is.
 
 An element with a `ref` or a handler of its own, such as `onLoad` or `onPlay`, is
 written in any case and loads again. It may have loaded before hydration, and that is
-how its handler still hears of it. A custom element is written too, and so is an
-`<iframe>` on a page the person came back to, because the browser shows the document it
-had then. Whether a video or a sound is muted is left as the person has switched it,
+how its handler still hears of it. A page that hears an element another way, such as by
+a `message` from a frame, gives it a `ref` for that, or asks the frame. A custom element
+is written too, and so is an `<iframe>`, an `<object>` or an `<embed>` on a page the
+person came back to, because the browser shows the document it had then. Whether a video or a sound is muted is left as the person has switched it,
 unless the server wrote another value than the client has.
 
 ### Hydration mismatch

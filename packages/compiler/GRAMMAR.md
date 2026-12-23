@@ -435,7 +435,8 @@ says otherwise. A boolean is:
   `contenteditable` and `writingsuggestions` the empty text says true and is what `true`
   writes. `false` is never "no attribute" on any of these: give `undefined` for that.
   `translate={ code && 'no' }` is therefore `no` for either value of a boolean `code`, and
-  the compiler warns of it (`azeroth/off-either-way`);
+  the compiler warns of it (`azeroth/off-either-way`) where `code` is a prop, a state or a
+  derived value declared as a boolean;
 - on every other attribute, `aria-label` and the rest of ARIA included, the empty text
   for `true` and no attribute for `false`.
 
@@ -448,8 +449,8 @@ client writes its property as well.
 `value` is data on an `<input>`, `<textarea>`, `<select>`, `<option>`, `<button>`,
 `<data>` and `<output>`: a boolean is its text there. No value is an empty field, a
 checkbox that posts `on`, and an option that is its text. On an `<li>`, a `<progress>` and
-a `<meter>` it is a number, and `NaN` is no attribute either, so a bar without a number
-shows no progress yet. `null` and `undefined` in `innerHTML` and `textContent` are no
+a `<meter>` it is a number, and a boolean `false`, `NaN` and `Infinity` are no attribute
+either, so a bar without a number shows no progress yet. `null` and `undefined` in `innerHTML` and `textContent` are no
 content.
 
 A bare attribute is `true`, except that a bare `value` is empty where it is data. A
@@ -463,11 +464,14 @@ Hydration leaves an attribute alone that holds its text already. It writes them 
 an element the component has a `ref` to or gave a handler of its own, which is one for
 an event outside `DELEGATED_EVENTS` such as `onLoad`: the element may have loaded before
 hydration, and writing `src` again makes it tell once more. It does so too on a custom
-element, whose attribute need not be its state, and on an `<iframe>` of a page reached by
-going back or forward, where the browser shows the document it had then.
+element, whose attribute need not be its state, and on an `<iframe>`, an `<object>` or an
+`<embed>` of a page reached by going back or forward, where the browser shows the document
+it had then.
 
 An update writes its text whether it changed or not. Only `src` is left alone where it
-has the text already, except on a custom element, so that nothing loads again.
+has the text already, except on a custom element, so that nothing loads again, and `muted`
+on a `<video>` or an `<audio>`, so that the sound stays as the person has switched it. A
+frame takes a new `sandbox`, `allow` or `referrerpolicy` when it loads next.
 
 **Content ownership.** `innerHTML` and `textContent` OWN an element's content:
 combining either with children is a rejected program

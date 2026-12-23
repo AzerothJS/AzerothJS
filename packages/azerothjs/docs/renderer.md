@@ -56,7 +56,7 @@ it with a hydration cursor instead of creating new nodes.
 
 A value is written as the same attribute by `h()`, by the compiled templates and by the
 server. `attributeText(name, value, tag)` from `azerothjs/semantics` gives that text, or
-`null` for no attribute.
+`null` for no attribute. For an element within an `<svg>` or a `<math>`, give its namespace too.
 
 | Value | Attribute | Written |
 | --- | --- | --- |
@@ -70,13 +70,13 @@ server. `attributeText(name, value, tag)` from `azerothjs/semantics` gives that 
 | `true`, `false` | any other | `""`, no attribute |
 | `0`, `NaN` | the boolean attributes of HTML, such as `hidden` and `required` | no attribute |
 | `0`, `NaN`, `''` | `disabled`, `checked`, `selected` | no attribute |
-| `NaN` | `value` of an `<li>`, a `<progress>` or a `<meter>` | no attribute |
+| `NaN`, `Infinity` | `value` of an `<li>`, a `<progress>` or a `<meter>` | no attribute |
 | anything else | any | its text |
 
 The state of a control, `value`, `checked` and `selected`, is a property in the browser, and
 that is what gets assigned there. `muted` on a `<video>` or an `<audio>` is written as both.
 An update that gives `src` the text it has writes nothing, so a frame or a sound does not load
-again.
+again, and one that leaves `muted` as it is leaves the sound as the person has switched it.
 
 In markup a text in quotes is HTML's own, so `disabled=""` is disabled. A custom element
 and an SVG or MathML element define their own attributes, so of these rows only the ones
