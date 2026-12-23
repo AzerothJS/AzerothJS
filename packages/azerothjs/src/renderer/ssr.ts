@@ -790,7 +790,7 @@ export function serializeElement(tag: string, props: Props, children: Child[], n
             // the server painted NOTHING while the client selected both, and the two writers
             // disagreed by construction. A single-entry array happened to work, which is why it
             // went unnoticed.
-            const multiple = resolveValue(props.multiple) === true || props.multiple === '';
+            const multiple = attributeText('multiple', resolveValue(props.multiple), tagName, namespace) !== null;
 
             // Options that are not here yet: a pending Suspense boundary inside this select emits
             // its real options in a continuation chunk, long after this tag is flushed. The value

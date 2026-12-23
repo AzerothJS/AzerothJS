@@ -126,9 +126,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   persist in a loader after rollback. Use a subscribed resource to display pending guesses.
   Aborting a direct call rejects that reader with its signal's reason.
 
-- **The runtime contract moves to v8.** A boolean writes other attributes than it did (see Fixed), and the
-  compiler writes them into its templates. Rebuild precompiled components with the matching compiler and
-  runtime.
+- **The runtime contract moves to v8.** A boolean, `0` and `''` write other attributes than they did (see
+  Fixed), and the compiler writes them into its templates. A component compiled earlier would also hand the
+  text of `disabled=""` to the runtime as if it were a value. Rebuild precompiled components with the matching
+  compiler and runtime.
 
 - **`azerothjs/semantics` no longer exports `isAriaStateAttribute`.** Ask `attributeText(name, value, tag)`
   what a value is written as; it is null for no attribute. `ATTRIBUTES` holds what HTML and ARIA make of each
@@ -716,6 +717,22 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   template was empty in a client render and is `"true"` there too. On the others, such as `aria-label` and
   `aria-valuetext`, `false` is no attribute, and `true` or a bare one is empty. Write the text where "true" or
   "false" is to be read out.
+
+- **`disabled`, `checked` and `selected` are the same on the server and in the browser.** `disabled=""` was
+  served disabled and then enabled by hydration, and `checked=""` and `selected=""` were turned off the same
+  way. A text in quotes is HTML's own, so they stay on. A value in braces counts by its truth, as it did in the
+  browser: `0`, `NaN` and `''` are off, where the server and a literal in a template had them on. So
+  `disabled={ locked ? '' : null }` is never on: write `disabled={ locked }`. That holds for a text handed on
+  by a component as well, as in `<Field disabled="">`. On an element without such a property, as in
+  `<a disabled={ busy }>`, they are attributes in the browser too, so `a[disabled]` matches there as on a served
+  page, and an update reaches the attribute the server wrote.
+
+- **`0` and `NaN` leave a boolean attribute off.** `hidden={ row.done }` hid the element where a database gives
+  0 for `done`, and `required={ 0 }` was required, in every render. That holds for every boolean attribute of
+  HTML. `''` is on, as in HTML, except on `disabled`, `checked` and `selected`.
+
+- `<select multiple="multiple">` is served with every option of its array value selected, as it is in the
+  browser. Only `multiple` and `multiple=""` were.
 
 - The check that refuses a URL the browser would run judges the text that is written. A value was turned into
   text twice, so an object that gives another text the second time passed as one URL and was written as the

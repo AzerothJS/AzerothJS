@@ -44,6 +44,7 @@ import {
     isTextValueProperty,
     contentModel,
     textValue,
+    valueText,
     normalizeLineBreaks,
     hostEventType,
     isReservedHostAttribute,
@@ -53,11 +54,12 @@ import {
     contentChildrenMessage,
     textValueOwnerMessage,
     voidChildrenMessage,
+    ATTRIBUTES,
     CONTENT_PROPERTIES,
     DOM_PROPERTIES,
     VOID_ELEMENTS
 } from '../semantics.ts';
-import type { HostNamespace } from '../semantics.ts';
+import type { AttributeRow, HostNamespace } from '../semantics.ts';
 import { createElementByTag, NAMESPACE_URIS } from './namespace.ts';
 
 /**
@@ -418,6 +420,11 @@ function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAtt
     }
 
     const tag = el.localName;
+    const row = ATTRIBUTES.get(key);
+    if (row?.property !== undefined && assignState(el, key, value, tag, row.property, row.value))
+    {
+        return;
+    }
     const text = attributeText(key, value, tag, el);
     assertSafeAttribute(key, value, text, tag, peer);
     if (text === null)
@@ -428,6 +435,38 @@ function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAtt
     {
         el.setAttribute(key, text);
     }
+}
+
+/**
+ * Assigns the property that holds a state, and says whether that is all there is to write.
+ *
+ * @param states - The HTML elements on which it does.
+ * @param meaning - How a value is read there.
+ *
+ * @internal
+ */
+function assignState(el: HTMLElement, key: string, value: unknown, tag: string, states: ReadonlySet<string>, meaning: AttributeRow['value']): boolean
+{
+    const target = el as unknown as Record<string, unknown>;
+    if (!states.has(tag))
+    {
+        // A custom or a foreign element defines what its property takes. On any other this is an attribute.
+        const own = tag.includes('-') || el.namespaceURI !== NAMESPACE_URIS.html;
+        if (own)
+        {
+            target[key] = value;
+        }
+        return own;
+    }
+    const text = valueText(value, meaning);
+    // `disabled` is its attribute, so a text such as `disabled="disabled"` is written there, as it is served.
+    // Of a <style> it is the property alone.
+    if (text && key === 'disabled' && tag !== 'style')
+    {
+        return false;
+    }
+    target[key] = text !== null;
+    return true;
 }
 
 /**

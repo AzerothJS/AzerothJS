@@ -22,8 +22,16 @@ const ARIA_TEXTS = [
     'relevant', 'roledescription', 'rowcount', 'rowindex', 'rowspan', 'setsize', 'sort', 'valuemax', 'valuemin', 'valuenow', 'valuetext'
 ].map(name => `aria-${ name }`);
 
+/** The boolean attributes of the HTML standard that are written as attributes, and `hidden`, whose property takes a boolean. */
+const PRESENT = [
+    'allowfullscreen', 'alpha', 'async', 'autofocus', 'autoplay', 'controls', 'customelementregistry', 'default', 'defer', 'formnovalidate',
+    'headingreset', 'hidden', 'inert', 'ismap', 'itemscope', 'loop', 'multiple', 'muted', 'nomodule', 'novalidate', 'open', 'playsinline',
+    'readonly', 'required', 'reversed', 'shadowrootclonable', 'shadowrootcustomelementregistry', 'shadowrootdelegatesfocus',
+    'shadowrootserializable', 'switch'
+];
+
 const ROWS: Row[] = [
-    ...['draggable', 'translate', 'aria-pressed', 'aria-label', 'hidden', 'title']
+    ...['draggable', 'translate', 'aria-pressed', 'aria-label', 'hidden', 'title', 'disabled']
         .flatMap((name): Row[] => [['div', name, null, null], ['div', name, undefined, null]]),
 
     // The words of HTML. Firefox reads an empty spellcheck or translate as "what the parent says", so true is written out there.
@@ -47,8 +55,21 @@ const ROWS: Row[] = [
     ...ARIA_TEXTS.map((name): Row => ['div', name, false, null]),
     ['button', 'aria-label', true, ''], ['button', 'aria-label', 'false', 'false'], ['div', 'aria-valuenow', 0, '0'],
 
-    // Every other attribute is there or not. "false" would hide the element, open a popover, or stand for no autofill.
-    ['div', 'hidden', true, ''], ['div', 'hidden', false, null], ['div', 'popover', false, null], ['input', 'autocomplete', false, null],
+    // A boolean attribute is on while it is there. No number that is false switches it on, as in `hidden={ row.done }`.
+    ...PRESENT.flatMap((name): Row[] => [['div', name, true, ''], ['div', name, false, null], ['div', name, 0, null], ['div', name, NaN, null], ['div', name, '', '']]),
+    ['div', 'hidden', 0n, null], ['div', 'hidden', 1, '1'], ['div', 'hidden', 'until-found', 'until-found'], ['input', 'readOnly', 0, null],
+    ['x-card', 'hidden', 0, '0'], ['svg', 'hidden', 0, '0'],
+
+    // The three the browser takes as properties count a value by its truth, so the empty text is off as well.
+    ...[['input', 'disabled'], ['input', 'checked'], ['option', 'selected'], ['a', 'disabled'], ['div', 'checked']].flatMap(([tag, name]): Row[] => [
+        [tag as string, name as string, true, ''], [tag as string, name as string, false, null], [tag as string, name as string, 0, null],
+        [tag as string, name as string, NaN, null], [tag as string, name as string, '', null], [tag as string, name as string, null, null]
+    ]),
+    ['input', 'disabled', ['a', 'b'], ''], ['input', 'checked', { a: 1 }, ''], ['a', 'disabled', ['a', 'b'], ''],
+    ['input', 'disabled', 'disabled', 'disabled'], ['input', 'disabled', 1, '1'], ['a', 'disabled', 'false', 'false'], ['input', 'checked', 'false', 'false'],
+
+    // Every other attribute is there or not. "false" would open a popover, or stand for no autofill.
+    ['div', 'popover', false, null], ['input', 'autocomplete', false, null], ['div', 'tabindex', 0, '0'],
     ['img', 'crossorigin', false, null], ['div', 'data-x', false, null], ['div', 'data-x', true, ''], ['div', 'data-x', NaN, 'NaN'],
     ['div', 'title', { toString: () => 'text' }, 'text'], ['div', 'title', ['a', 'b'], 'a,b'],
 
@@ -59,13 +80,27 @@ const ROWS: Row[] = [
 const label = ([tag, name, value, text]: Row): string =>
     `<${ tag } ${ name }={ ${ typeof value === 'string' ? `'${ value }'` : String(value) } }> is ${ text === null ? 'no attribute' : `"${ text }"` }`;
 
+/** Whether the element holds the state in a property, which a client render assigns without the attribute. */
+const live = (tag: string, name: string): boolean => (tag === 'input' && name === 'checked') || (tag === 'option' && name === 'selected');
+
+/** What the element says: the attribute, or the state its property holds. */
+function said(el: Element, name: string): string | null
+{
+    if (live(el.localName, name))
+    {
+        return (el as unknown as Record<string, unknown>)[name] === true ? 'on' : null;
+    }
+    return el.getAttribute(name);
+}
+
 describe('a value is written as the same text by every writer', () =>
 {
     it.each(ROWS.map((row): [string, Row] => [label(row), row]))('%s', (_label, [tag, name, value, text]) =>
     {
         expect(attributeText(name, value, tag)).toBe(text);
 
-        expect(h(tag, { [name]: value }).getAttribute(name), 'h()').toBe(text);
+        const state = live(tag, name) && text !== null ? 'on' : text;
+        expect(said(h(tag, { [name]: value }), name), 'h()').toBe(state);
 
         const html = renderToString(() => h(tag, { [name]: value }));
         expect(html, 'the string').toBe(html.replace(/^<[^>]*>/, text === null ? `<${ tag }>` : `<${ tag } ${ name }="${ text }">`));
@@ -75,7 +110,7 @@ describe('a value is written as the same text by every writer', () =>
         const node = served.firstElementChild as Element;
         hydrate(() => h(tag, { [name]: value }), served);
         expect(served.firstElementChild, 'the served node is kept').toBe(node);
-        expect(node.getAttribute(name), 'hydrated').toBe(text);
+        expect(said(node, name), 'hydrated').toBe(state);
 
         for (const mount of [render, hydrate])
         {
@@ -85,7 +120,43 @@ describe('a value is written as the same text by every writer', () =>
             host.innerHTML = mount === hydrate ? renderToString(app) : '';
             mount(app, host);
             set(() => value);
-            expect((host.firstElementChild as Element).getAttribute(name), 'updated').toBe(text);
+            expect(said(host.firstElementChild as Element, name), 'updated').toBe(state);
         }
+    });
+});
+
+describe('an object that has no text', () =>
+{
+    it.each([['button', 'disabled'], ['input', 'checked'], ['option', 'selected']])('counts by its truth on <%s %s>', (tag, name) =>
+    {
+        const groups: unknown = Object.create(null);
+        expect((h(tag, { [name]: groups }) as unknown as Record<string, unknown>)[name]).toBe(true);
+        expect(renderToString(() => h(tag, { [name]: groups }))).toContain(`${ name }=""`);
+    });
+});
+
+describe('an element that defines its own properties', () =>
+{
+    it.each(['checked', 'selected', 'disabled'])('gets %s as it was given, and no attribute', (name) =>
+    {
+        for (const tag of ['x-field', 'svg'])
+        {
+            const given = { some: 'object' };
+            const el = h(tag, { [name]: given });
+            expect((el as unknown as Record<string, unknown>)[name]).toBe(given);
+            expect(el.hasAttribute(name)).toBe(false);
+        }
+    });
+});
+
+describe('a multiple select', () =>
+{
+    const served = (multiple: unknown): number => (renderToString(() => h('select', { multiple, value: ['a', 'c'] },
+        h('option', {}, 'a'), h('option', {}, 'b'), h('option', {}, 'c'))).match(/selected=""/g) ?? []).length;
+
+    it('is served with every wanted option selected, however the attribute says so', () =>
+    {
+        expect([true, '', 'multiple', 1].map(served)).toEqual([2, 2, 2, 2]);
+        expect([false, null, 0].map(served)).toEqual([0, 0, 0]);
     });
 });

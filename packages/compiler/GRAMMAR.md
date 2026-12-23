@@ -424,8 +424,8 @@ rule.
 
 **Attribute values.** What a value writes depends on the attribute and its element, and
 is the same in every mode: `attributeText` in `azerothjs/semantics` is the rule.
-`null` and `undefined` are no attribute, and a value that is no boolean is its text. A
-boolean is:
+`null` and `undefined` are no attribute, and a value is its text unless one of these
+says otherwise. A boolean is:
 
 - on an attribute that has words for true and false, the word: `true` and `false` on
   `draggable`, `contenteditable`, `spellcheck` and `writingsuggestions`, `yes` and `no`
@@ -436,9 +436,16 @@ boolean is:
 - on every other attribute, `aria-label` and the rest of ARIA included, the empty text
   for `true` and no attribute for `false`.
 
-A bare attribute is `true`. A text in quotes is HTML's own and is written as it stands.
-A custom element and an SVG or MathML element define their own attributes: there only
-the words of ARIA hold, and the last rule for everything else.
+A boolean attribute of HTML, such as `hidden`, `required` or `open`, is on while it is
+there. `0` and `NaN` leave it off, and `''` is on. `disabled`, `checked` and `selected`
+count a value by its truth, as their properties do, so `''` leaves them off too.
+
+A bare attribute is `true`. A text in quotes is HTML's own and is written as it stands,
+so `disabled=""` is on. On a component it is a value like any other: `<Field disabled="">`
+hands on `''`. A custom element and an SVG or MathML element define their own attributes:
+there only the words of ARIA hold, and the last rule of the list for any other boolean.
+The client gives them `checked`, `selected`, `disabled` and `value` as properties, as they
+are.
 
 **Content ownership.** `innerHTML` and `textContent` OWN an element's content:
 combining either with children is a rejected program

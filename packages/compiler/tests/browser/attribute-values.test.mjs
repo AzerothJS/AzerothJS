@@ -15,7 +15,7 @@ const [bundle] = await build({
     build: { write: false, lib: { entry: fileURLToPath(new URL('./Gallery.azeroth', import.meta.url)), name: 'gallery', formats: ['iife'] } }
 });
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
-const PROPS = { Words: { off: false, on: true } };
+const PROPS = { Words: { off: false, on: true }, Switches: { zero: 0, empty: '' } };
 
 /** One origin for the pages, the script and what they load. */
 async function serve(t)
@@ -92,6 +92,25 @@ test('attributes do what their values say in Chromium', async t =>
             assert.deepEqual(await page.evaluate(() => [document.querySelector('p').isContentEditable, document.getElementById('chip').isContentEditable]), [true, false]);
             assert.match(await page.locator('#pressed').ariaSnapshot(), /button "pressed" \[pressed\]/);
             assert.match(await page.locator('#named').ariaSnapshot(), /button "Save"/);
+        });
+
+        await t.test(`a boolean attribute is as its value says, ${ how }`, async scenario =>
+        {
+            const page = await browser.newPage();
+            scenario.after(() => page.close());
+            await open(page, site, 'Switches', how);
+            assert.deepEqual(await page.evaluate(() => ['quoted', 'zero', 'empty'].map(id => document.getElementById(id).disabled)), [true, false, false]);
+            assert.deepEqual(await page.evaluate(() => ['checked', 'unchecked'].map(id => document.getElementById(id).checked)), [true, false]);
+            assert.equal(await page.locator('#shown').isVisible(), true);
+            // A stylesheet is switched by its property: the element has no such attribute.
+            const styled = () => page.locator('#shown').evaluate(el => getComputedStyle(el).color === 'rgb(1, 2, 3)');
+            const seen = [await styled()];
+            for (let i = 0; i < 2; i++)
+            {
+                await page.locator('#switch').click();
+                seen.push(await styled());
+            }
+            assert.deepEqual(seen, [true, false, true]);
         });
     }
 });

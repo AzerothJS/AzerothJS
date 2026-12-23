@@ -194,7 +194,7 @@ describe('azerothjs/semantics', () =>
             'neutralizeRawText', 'normalizeLineBreaks', 'rawTextParsedMessage', 'rawTextParsedRefusal', 'refValueMessage', 'refreshRefusal',
             'refreshTarget', 'refusedTagMessage', 'rendersAsImage', 'reservedHostAttributeMessage',
             'resolveMarkupContext', 'scopeSelectors', 'scriptTypeExecutes', 'srcdocMessage', 'textHoleValueMessage',
-            'textOnlyChildMessage', 'textValue', 'textValueOwnerMessage', 'titleValueMessage', 'voidChildrenMessage'
+            'textOnlyChildMessage', 'textValue', 'textValueOwnerMessage', 'titleValueMessage', 'valueText', 'voidChildrenMessage'
         ]);
     });
 });

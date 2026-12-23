@@ -128,13 +128,17 @@ describe('what a value is written as', () =>
                 return 'http://www.w3.org/1999/xhtml';
             }
         };
-        const all: [string, unknown][] = [['title', 'x'], ['draggable', 'false'], ['draggable', null], ['tabindex', 0], ['hidden', true], ['hidden', false], ['aria-busy', true]];
-        expect(all.map(([name, value]) => attributeText(name, value, 'div', place))).toEqual(['x', 'false', null, '0', '', null, 'true']);
+        const all: [string, unknown][] = [
+            ['title', 'x'], ['draggable', 'false'], ['draggable', null], ['tabindex', 0], ['hidden', true], ['hidden', false], ['disabled', true], ['disabled', 1], ['aria-busy', true]
+        ];
+        expect(all.map(([name, value]) => attributeText(name, value, 'div', place))).toEqual(['x', 'false', null, '0', '', null, '', '1', 'true']);
         expect(asked).toBe(0);
         expect(attributeText('draggable', false, 'x-card', place)).toBeNull();
         expect(asked).toBe(0);
         expect(attributeText('draggable', false, 'div', place)).toBe('false');
         expect(asked).toBe(1);
+        expect(attributeText('hidden', 0, 'div', place)).toBeNull();
+        expect(asked).toBe(2);
     });
 
     it('leaves the words of HTML to HTML elements', () =>
@@ -149,6 +153,9 @@ describe('what a value is written as', () =>
             .toEqual(['true', 'yes', true, true, 'true', true]);
         expect(markupValue('draggable', true, 'g', 'svg')).toBe(true);
         expect(['', 'no', 'x'].map(written => markupValue('translate', written, 'p'))).toEqual(['', 'no', 'x']);
+        // In quotes the empty text is HTML's own, where a value of '' is off.
+        expect(['disabled', 'checked', 'selected', 'hidden'].map(name => markupValue(name, '', 'input'))).toEqual([true, true, true, '']);
+        expect([markupValue('disabled', 'disabled', 'input'), markupValue('disabled', '', 'x-field')]).toEqual(['disabled', '']);
     });
 });
 
@@ -160,7 +167,7 @@ describe('write-back, content, and property facts', () =>
         expect(bindWriteBack('value')).toEqual({ event: 'input', callback: 'onInput' });
     });
 
-    it('content properties are a subset of the DOM property set', () =>
+    it('content properties are among the properties the client assigns', () =>
     {
         for (const prop of CONTENT_PROPERTIES)
         {

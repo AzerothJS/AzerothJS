@@ -154,8 +154,17 @@ const TRUE_FALSE: Words = ['true', 'false'];
 /** What a value says on one attribute, where that is more than its text. */
 export interface AttributeRow
 {
-    /** The words of the attribute: a boolean is written as the word for it. */
-    readonly value: Words;
+    /**
+     * How a value is read:
+     *
+     *  - words: a boolean is the word for it;
+     *  - `presence`: a boolean attribute, on while it is there. `0` and `NaN` are off, `''` is on;
+     *  - `truth`: a boolean attribute the browser has as a property, for which `''` is off too.
+     */
+    readonly value: 'presence' | 'truth' | Words;
+
+    /** The HTML elements on which the property of this name holds the state, so the client assigns it. */
+    readonly property?: ReadonlySet<string>;
 }
 
 /** The same row for each name of a list. */
@@ -177,20 +186,44 @@ export const ATTRIBUTES: ReadonlyMap<string, AttributeRow> = new Map<string, Att
     ['autocorrect', { value: ['on', 'off'] }],
     // The other attributes of ARIA are texts, numbers and ids, which no boolean is.
     ...rows('aria-atomic aria-busy aria-checked aria-current aria-disabled aria-expanded aria-grabbed aria-haspopup aria-hidden '
-        + 'aria-invalid aria-modal aria-multiline aria-multiselectable aria-pressed aria-readonly aria-required aria-selected', { value: TRUE_FALSE })
+        + 'aria-invalid aria-modal aria-multiline aria-multiselectable aria-pressed aria-readonly aria-required aria-selected', { value: TRUE_FALSE }),
+    // The boolean attributes of HTML, and hidden, whose property takes 0 and NaN for off as well.
+    ['checked', { value: 'truth', property: new Set(['input']) }],
+    ['selected', { value: 'truth', property: new Set(['option']) }],
+    ['disabled', { value: 'truth', property: new Set(['button', 'fieldset', 'input', 'link', 'optgroup', 'option', 'select', 'style', 'textarea']) }],
+    ...rows('allowfullscreen alpha async autofocus autoplay controls customelementregistry default defer formnovalidate headingreset hidden '
+        + 'inert ismap itemscope loop multiple muted nomodule novalidate open playsinline readonly required reversed shadowrootclonable '
+        + 'shadowrootcustomelementregistry shadowrootdelegatesfocus shadowrootserializable switch', { value: 'presence' })
 ]);
 
-/** What a value says on this element. A custom or a foreign element defines its own attributes, ARIA's apart. */
-function meaningOf(name: string, tag: string, place: HostPlace): AttributeRow['value'] | undefined
+/** How a value is read on this element. A custom or a foreign element defines its own attributes, ARIA's apart. */
+function meaningOf(name: string, value: unknown, tag: string, place: HostPlace): AttributeRow['value'] | undefined
 {
     const key = name.toLowerCase();
     const row = ATTRIBUTES.get(key);
-    if (row === undefined || key.startsWith('aria-'))
+    // A boolean is the same text on a boolean attribute as on one without a row, so the element is not asked.
+    if (row === undefined || key.startsWith('aria-') || (typeof value === 'boolean' && typeof row.value === 'string'))
     {
         return row?.value;
     }
     const own = tag.includes('-') || (typeof place === 'string' ? place !== 'html' : place.namespaceURI !== HTML_NAMESPACE);
     return own ? undefined : row.value;
+}
+
+/** The text of a value that is read this way, or null for none. */
+export function valueText(value: unknown, meaning: AttributeRow['value'] | undefined): string | null
+{
+    if (value === null || value === undefined)
+    {
+        return null;
+    }
+    if (typeof value === 'boolean')
+    {
+        return typeof meaning === 'object' ? meaning[value ? 0 : 1] : value ? '' : null;
+    }
+    const off = !value && (meaning === 'truth' || (meaning === 'presence' && value !== ''));
+    // An object counts by its truth as well, and not every one has a text.
+    return off ? null : meaning === 'truth' && typeof value === 'object' ? '' : String(value);
 }
 
 /**
@@ -206,25 +239,28 @@ function meaningOf(name: string, tag: string, place: HostPlace): AttributeRow['v
  * attributeText('hidden', false, 'div');      // null
  * attributeText('draggable', false, 'img');   // 'false'
  * attributeText('translate', false, 'p');     // 'no'
+ * attributeText('disabled', 0, 'button');     // null
  * ```
  */
 export function attributeText(name: string, value: unknown, tag: string, place: HostPlace = hostNamespaceForTag(tag)): string | null
 {
-    if (value === null || value === undefined)
-    {
-        return null;
-    }
-    if (typeof value !== 'boolean')
-    {
-        return String(value);
-    }
-    const words = meaningOf(name, tag, place);
-    return words === undefined ? (value ? '' : null) : words[value ? 0 : 1];
+    // Any other text or number is itself on every attribute, so only these are looked up.
+    const read = typeof value === 'string' ? value === ''
+        : typeof value === 'number' ? value === 0 || !Number.isFinite(value)
+            : value !== null && value !== undefined;
+    return valueText(value, read ? meaningOf(name, value, tag, place) : undefined);
 }
 
-/** The value an attribute written without braces hands on: a bare one is `true`, or the word for it. */
-export function markupValue(name: string, written: string | true, tag: string, namespace?: HostNamespace): string | true
+/**
+ * The value an attribute written without braces hands on. A bare one is `true`, or the word for it.
+ * A text is HTML's own, so `disabled=""` is on, where a value of `''` is off.
+ */
+export function markupValue(name: string, written: string | true, tag: string, namespace: HostNamespace = 'html'): string | true
 {
+    if (written === '')
+    {
+        return meaningOf(name, written, tag, namespace) === 'truth' ? true : written;
+    }
     return written === true ? attributeText(name, true, tag, namespace) || true : written;
 }
 
@@ -237,9 +273,7 @@ export function markupValue(name: string, written: string | true, tag: string, n
  * Two exceptions have no attribute form: `value` on `<select>` (see
  * {@link isChildResolvedProperty}) and `value` on `<textarea>` (see {@link isTextValueProperty}).
  */
-export const DOM_PROPERTIES: ReadonlySet<string> = new Set([
-    'value', 'checked', 'selected', 'disabled', 'innerHTML', 'textContent'
-]);
+export const DOM_PROPERTIES: ReadonlySet<string> = new Set(['value', 'innerHTML', 'textContent']);
 
 /**
  * Whether a property's value is resolved by the element's CHILDREN rather than by the element

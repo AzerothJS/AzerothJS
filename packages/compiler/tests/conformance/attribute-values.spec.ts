@@ -30,7 +30,18 @@ const CASES: Case[] = [
     ['p', 'contenteditable', 'contenteditable', ''], ['p', 'contenteditable={ false }', 'contenteditable', 'false'],
     ['button', 'aria-pressed', 'aria-pressed', 'true'], ['button', 'aria-pressed={ false }', 'aria-pressed', 'false'],
     ['button', 'aria-label', 'aria-label', ''], ['button', 'aria-label={ false }', 'aria-label', null], ['button', 'aria-label={ props.v }', 'aria-label', null, false],
-    ['p', 'hidden', 'hidden', ''], ['p', 'hidden={ true }', 'hidden', ''], ['p', 'hidden={ false }', 'hidden', null],
+
+    // A boolean attribute is on while it is there, and off for a number that is false.
+    ['p', 'hidden', 'hidden', ''], ['p', 'hidden=""', 'hidden', ''], ['p', 'hidden={ true }', 'hidden', ''], ['p', 'hidden={ "" }', 'hidden', ''],
+    ['p', 'hidden={ false }', 'hidden', null], ['p', 'hidden={ 0 }', 'hidden', null], ['p', 'hidden={ props.v }', 'hidden', null, 0],
+
+    // disabled, checked and selected count a value by its truth. In quotes the empty text is HTML's, and on.
+    ['button', 'disabled', 'disabled', ''], ['button', 'disabled=""', 'disabled', ''], ['button', 'disabled="disabled"', 'disabled', 'disabled'],
+    ['button', 'disabled={ 0 }', 'disabled', null], ['button', 'disabled={ props.v }', 'disabled', null, 0],
+    ['button', 'disabled={ "" }', 'disabled', null], ['button', 'disabled={ props.v }', 'disabled', null, ''],
+    ['input', 'type="checkbox" checked=""', 'checked', 'on'], ['input', 'type="checkbox" checked={ props.v }', 'checked', null, 0],
+    ['option', 'selected=""', 'selected', 'on'], ['option', 'selected={ 0 }', 'selected', null],
+    ['a', 'disabled={ props.v }', 'disabled', '', true], ['a', 'disabled={ 0 }', 'disabled', null],
 
     // A custom or a foreign element defines its own attributes, ARIA's apart.
     ['x-card', 'draggable={ false }', 'draggable', null], ['x-card', 'draggable', 'draggable', ''], ['x-card', 'aria-busy', 'aria-busy', 'true'],
@@ -39,7 +50,18 @@ const CASES: Case[] = [
 
 function element([tag, given]: Case): string
 {
-    return `<${ tag } id="it" ${ given }${ tag === 'img' ? ' />' : `>x</${ tag }>` }`;
+    return `<${ tag } id="it" ${ given }${ tag === 'img' || tag === 'input' ? ' />' : `>x</${ tag }>` }`;
+}
+
+/** What the element says: the attribute, or the state of a control, which a client render gives no attribute. */
+function said(root: ParentNode, name: string): string | null
+{
+    const el = root.querySelector('#it') as Element;
+    if (name !== 'checked' && name !== 'selected')
+    {
+        return el.getAttribute(name);
+    }
+    return (el as unknown as Record<string, unknown>)[name] === true ? 'on' : null;
 }
 
 const label = (row: Case): string => `<${ row[0] } ${ row[1] }>${ row.length > 4 ? ` with ${ JSON.stringify(row[4]) }` : '' }`;
@@ -67,7 +89,7 @@ describe('a value in markup is the same attribute in every place and mode', () =
             const [, , name, text, value] = row;
             const component = compileComponent(`${ BOX }\ncomponent Case(props) { ${ around.replace('@', () => element(row)) } }`, 'Case');
             const app = (): HTMLElement => component({ yes: true, v: value }) as HTMLElement;
-            expect(everyMode(app, root => (root.querySelector('#it') as Element).getAttribute(name))).toEqual({ client: text, served: text, hydrated: text });
+            expect(everyMode(app, root => said(root, name))).toEqual({ client: text, served: text, hydrated: text });
         });
     });
 

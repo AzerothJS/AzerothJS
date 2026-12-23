@@ -67,10 +67,13 @@ server. `attributeText(name, value, tag)` from `azerothjs/semantics` gives that 
 | `true`, `false` | `autocorrect` | `"on"`, `"off"` |
 | `true`, `false` | the ARIA attributes with those values, such as `aria-pressed` | `"true"`, `"false"` |
 | `true`, `false` | any other | `""`, no attribute |
+| `0`, `NaN` | the boolean attributes of HTML, such as `hidden` and `required` | no attribute |
+| `0`, `NaN`, `''` | `disabled`, `checked`, `selected` | no attribute |
 | anything else | any | its text |
 
-A custom element and an SVG or MathML element define their own attributes, so of the
-words only ARIA's hold there.
+In markup a text in quotes is HTML's own, so `disabled=""` is disabled. A custom element
+and an SVG or MathML element define their own attributes, so of these rows only the ones
+for ARIA and for any other attribute hold there.
 
 A component used inside markup can return text, a number, a DOM node, an array,
 or a fragment. Arrays and fragments insert their children in order at the component's

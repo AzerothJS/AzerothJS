@@ -19,3 +19,19 @@ export component Words(props: { off: boolean; on: boolean })
         <button id="named" aria-label={ props.off && 'Close' }>Save</button>
     </main>
 }
+
+/** Boolean attributes given a value that says off, and a text in quotes that HTML takes for on. */
+export component Switches(props: { zero: number; empty: string })
+{
+    state plain = false;
+    <main>
+        <button id="quoted" disabled="">x</button>
+        <button id="zero" disabled={ props.zero }>x</button>
+        <button id="empty" disabled={ props.empty }>x</button>
+        <input id="checked" type="checkbox" checked="" />
+        <input id="unchecked" type="checkbox" checked={ props.zero } />
+        <p id="shown" hidden={ props.zero }>shown</p>
+        <style disabled={ plain }>#shown { color: rgb(1, 2, 3) }</style>
+        <button id="switch" onClick={ () => { plain = !plain; } }>switch</button>
+    </main>
+}
