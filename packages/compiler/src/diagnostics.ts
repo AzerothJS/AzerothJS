@@ -3436,19 +3436,24 @@ function forRowRule(el: MarkupElement, source: string, out: AzerothDiagnostic[],
     // Any other expression child is not a row: a function reference renders on the server but
     // throws on the client, and a bare hole beside let= reads a name that only a row element binds.
     const offender = solo ?? el;
+    const component = real.length === 1 && solo?.kind === 'element' && !BUILTIN_SET.has(solo.tag) ? solo : null;
     const what = real.length === 0
         ? 'has no element to render'
         : real.length > 1
             ? `renders ${ real.length } children`
-            : solo !== undefined && solo.kind === 'element'
-                ? `is rooted at <${ solo.tag }>, which renders a fragment rather than one element`
-                : 'is not an element';
+            : component !== null
+                ? `is <${ component.tag }>, and a component may render any number of nodes`
+                : solo?.kind === 'element'
+                    ? `is rooted at <${ solo.tag }>, which renders a fragment rather than one element`
+                    : 'is not an element';
+    const written = component === null ? '' : source.slice(component.start, component.end);
+    const shown = written.length > 60 || /[\r\n]/.test(written) ? `<${ component?.tag } ... />` : written;
     out.push({
         code: 'azeroth/for-row-shape',
         severity: 'error',
         message: `A <For> row must be exactly one host element - this row ${ what }. `
             + 'The list reconciler moves rows by element identity, so wrap the row in an element '
-            + '(`<li>`, `<div>`, `<g>` inside SVG) and put the control flow inside it.',
+            + `(\`<li>\`, \`<div>\`, \`<g>\` inside SVG)${ component === null ? ' and put the control flow inside it.' : `: \`<li>${ shown }</li>\`.` }`,
         start: offender.start,
         end: offender.end
     });

@@ -379,6 +379,17 @@ describe('azeroth/for-row-shape - a For row is exactly one host element', () =>
         expect(codes(row('<li>a</li><li>b</li>'))).toContain('azeroth/for-row-shape');
     });
 
+    it.each([
+        ['as it is written', '<Card item={ row } />', '<li><Card item={ row } /></li>'],
+        ['short, when it is long', `<Card item={ row } title={ '${ 'x'.repeat(60) }' } />`, '<li><Card ... /></li>'],
+        ['short, over several lines', '<Card\n    item={ row } />', '<li><Card ... /></li>']
+    ])('shows a row that is a component inside an element, %s', (_how, body, wrapped) =>
+    {
+        const { message } = find(row(body), 'azeroth/for-row-shape')!;
+        expect(message).toContain('a component may render any number of nodes');
+        expect(message).toContain(`\`${ wrapped }\``);
+    });
+
     it('accepts one host element, including the wrapper that fixes the rejected shapes', () =>
     {
         expect(codes(row('<li>{ row.name }</li>'))).not.toContain('azeroth/for-row-shape');
