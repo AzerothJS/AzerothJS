@@ -31,7 +31,8 @@ import {
     isIdentPart,
     isWhitespace,
     skipBalanced,
-    skipString
+    skipString,
+    skipTrivia
 } from './scanner.ts';
 import { rethrowParseServerError } from './ts-parser.ts';
 import {
@@ -122,6 +123,13 @@ export function markupDepthError(offset: number): CompileError
 export function annotationEncoding(node: MarkupElement): MarkupAttribute | undefined
 {
     return node.attributes.findLast(attr => attr.spread || attr.name?.toLowerCase() === 'encoding' || attr.name?.toLowerCase() === 'bind:encoding');
+}
+
+/** Where the argument of a spread starts in braces that open before `start`: after the dots, which a comment may precede. */
+export function spreadArgument(source: string, start: number): number
+{
+    const dots = skipTrivia(source, start);
+    return source.startsWith('...', dots) ? dots + 3 : start;
 }
 
 class MarkupParser
@@ -422,9 +430,8 @@ class MarkupParser
                     this.committed = true;
                 }
                 const end = this.#expressionEnd(attributeParsingContext(isComponent, null, context));
-                const inner = this.#src.slice(this.pos + 1, end - 1).trim();
+                const code = this.#src.slice(spreadArgument(this.#src, this.pos + 1), end - 1).trim();
                 this.pos = end;
-                const code = inner.startsWith('...') ? inner.slice(3).trim() : inner;
                 attrs.push({
                     kind: 'attribute',
                     name: null,
@@ -565,7 +572,7 @@ class MarkupParser
                 const code = this.#src.slice(this.pos + 1, end - 1);
                 this.pos = end;
                 // Drop comment-only / empty holes (e.g. `{/* note */}`).
-                if (!MarkupParser.#isEmptyExpression(code))
+                if (skipTrivia(code, 0) < code.length)
                 {
                     children.push({ kind: 'expression', code, start, end, ...(parent !== undefined && { namespace: parent }) });
                 }
@@ -642,16 +649,6 @@ class MarkupParser
         // 160000 spaces: 4.6s for the pattern form, 0.2ms for this one. It matters because lintSource
         // and generateVirtualCode re-normalise the region on every edit.
         return decodeEntities(raw.replace(/\s+/g, run => run.includes('\n') ? ' ' : run));
-    }
-
-    /** True when a `{ ... }` hole has no actual expression (only comments/space). */
-    static #isEmptyExpression(code: string): boolean
-    {
-        const stripped = code
-            .replace(/\/\*[\s\S]*?\*\//g, '')
-            .replace(/\/\/[^\n]*/g, '')
-            .trim();
-        return stripped === '';
     }
 
     /**

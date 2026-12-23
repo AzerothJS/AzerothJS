@@ -146,6 +146,21 @@ describe('diagnostics: a type error over an expression that holds markup', () =>
     });
 });
 
+describe('diagnostics: a value that cannot be rendered', () =>
+{
+    const page = (value: string): string => `declare const thing: { a: number };\ndeclare const box: { thing: { a: number }; donn\u00e9es: { a: number } };\nconst donn\u00e9es = thing;\nvoid donn\u00e9es;\nexport component App\n{\n    <p>{ ${ value } }</p>\n}\n`;
+
+    it.each(['thing', 'box.thing', '[thing]', '{ thing }', 'donn\u00e9es', 'box.donn\u00e9es'])('is reported with a comment beside it too: %s', (value) =>
+    {
+        const found = (text: string): unknown[] => diagnose('Unrendered.azeroth', page(text)).filter(({ severity }) => severity === 1).map(({ code }) => code);
+        expect(found(value)).toHaveLength(1);
+        for (const noted of [`${ value } /* note */`, `/* note */ ${ value }`, `// note\n        ${ value }`, `${ value } // note\n    `])
+        {
+            expect(found(noted), noted).toEqual(found(value));
+        }
+    });
+});
+
 describe('diagnostics: content the parser reads as text', () =>
 {
     const source = [

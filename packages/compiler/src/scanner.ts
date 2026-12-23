@@ -177,6 +177,30 @@ export function skipBlockComment(src: string, i: number): number
     return Math.min(i + 2, src.length);
 }
 
+/** Skips whitespace and comments from `i`, returning the next significant index. */
+export function skipTrivia(source: string, i: number): number
+{
+    for (;;)
+    {
+        while (i < source.length && isCodeWhitespace(source[i]))
+        {
+            i++;
+        }
+        if (source[i] === '/' && source[i + 1] === '/')
+        {
+            i = skipLineComment(source, i);
+            continue;
+        }
+        if (source[i] === '/' && source[i + 1] === '*')
+        {
+            i = skipBlockComment(source, i);
+            continue;
+        }
+        break;
+    }
+    return i;
+}
+
 /**
  * Skips a quoted string (`'` or `"`); `i` points at the opening quote.
  * Returns the index just after the closing quote.

@@ -31,11 +31,11 @@
  * @internal The compiler's codegen stage; not re-exported from the package's public index.
  */
 
-import { createMarkupSearch } from './scanner.ts';
+import { createMarkupSearch, skipTrivia } from './scanner.ts';
 import { parseMarkup, CompileError, MAX_MARKUP_DEPTH, markupDepthError } from './markup-parser.ts';
 import { isFactoryProp, isBranchPosition, bindWriteBack, canonicalHandlerName, contentModel, hostNamespaceForTag, neutralizeRawText, leadingNewlinePad, escapeCarriageReturns, VOID_ELEMENTS } from 'azerothjs/semantics';
 import { isSetupHandler, setupHandlerMessage } from './handler.ts';
-import { quoteString, wrapDynamic, isFunctionLiteral, isBareReference, isMemberAccess, isLiteralValue, objectKey, alreadyImports } from './markup-util.ts';
+import { quoteString, wrapDynamic, isFunctionLiteral, isBareReference, isMemberAccess, isLiteralValue, objectKey, alreadyImports, barePath } from './markup-util.ts';
 import { buildLineStarts, locationFor, encodeMappings, type SourceMapV3, type RawSegment } from './sourcemap.ts';
 import type { MarkupContext, MarkupElement, MarkupFragment, Span } from './types.ts';
 import { parseModule } from './parser.ts';
@@ -1038,7 +1038,7 @@ function emitComponentCall(source: string, binding: ComponentBinding, sources: R
                 // the arguments. A bare markup value (`fallback={<p/>}`) is wrapped so it stays lazy.
                 const raw = source.slice(prop.expr.span.start, prop.expr.span.end).trim();
                 // A branch fallback that is neither an arrow nor plain markup is a hole in the branch.
-                const factory = !emit.shadowed.has(binding.tag) && isBranchPosition(binding.tag, prop.name) && !raw.startsWith('<')
+                const factory = !emit.shadowed.has(binding.tag) && isBranchPosition(binding.tag, prop.name) && raw[skipTrivia(raw, 0)] !== '<'
                     ? `() => [${ exprValue(source, prop.expr, sources, emit) }]`
                     : `() => (${ value })`;
                 parts.push(`${ objectKey(prop.name) }: ${ isFunctionLiteral(raw) ? value : factory }`);
@@ -1398,11 +1398,12 @@ function authoredCall(source: string, span: Span, sources: ReactiveSources, emit
     {
         return `(${ handler })($event)`;
     }
-    const dot = raw.lastIndexOf('.');
-    if (dot !== -1 && isBareReference(raw))
+    const path = raw.includes('/') ? barePath(raw) ?? '' : raw;
+    const dot = path.lastIndexOf('.');
+    if (dot !== -1 && isBareReference(path))
     {
         // A prop may hold false, which no call allows for. It is read once: a getter may be behind it.
-        const object = markupRewrite(emit, raw.slice(0, dot), sources, span.start);
+        const object = markupRewrite(emit, path.slice(0, dot), sources, span.start);
         return `{ const $handler = ${ handler }; if ($handler) { $handler.call(${ object }, $event); } }`;
     }
     return isMemberAccess(raw) ? `(${ handler })?.($event)` : `((${ handler }) || (() => {}))($event)`;

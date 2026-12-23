@@ -44,8 +44,7 @@ import {
     markupWalker,
     isIdentStart,
     isIdentPart,
-    skipLineComment,
-    skipBlockComment,
+    skipTrivia,
     skipBalanced,
     scanTypeParams
 } from './scanner.ts';
@@ -836,28 +835,4 @@ function tryConsumeMarkup(source: string, at: number): number
 function isTagOrFragmentStart(ch: string | undefined): boolean
 {
     return ch === '>' || (ch !== undefined && isIdentStart(ch));
-}
-
-/** Skips whitespace and comments from `i`, returning the next significant index. */
-export function skipTrivia(source: string, i: number): number
-{
-    for (;;)
-    {
-        while (i < source.length && isCodeWhitespace(source[i]))
-        {
-            i++;
-        }
-        if (source[i] === '/' && source[i + 1] === '/')
-        {
-            i = skipLineComment(source, i);
-            continue;
-        }
-        if (source[i] === '/' && source[i + 1] === '*')
-        {
-            i = skipBlockComment(source, i);
-            continue;
-        }
-        break;
-    }
-    return i;
 }

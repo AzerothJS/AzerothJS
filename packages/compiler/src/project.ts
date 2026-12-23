@@ -34,15 +34,15 @@ import * as ts from 'typescript/ast';
 import type { ComponentDecl, BodyItem } from './ast.ts';
 import type { MarkupElement, MarkupFragment, MarkupChild, MarkupAttribute, Span } from './types.ts';
 
-import { createMarkupSearch } from './scanner.ts';
-import { CompileError, parseMarkup, MAX_MARKUP_DEPTH, markupDepthError } from './markup-parser.ts';
+import { createMarkupSearch, skipTrivia } from './scanner.ts';
+import { CompileError, parseMarkup, spreadArgument, MAX_MARKUP_DEPTH, markupDepthError } from './markup-parser.ts';
 import {
+    barePath,
     expressionSpan,
     attributeMarkupContext,
     walkComponentTags,
     isFunctionLiteral,
-    isBareReference,
-    isLiteralValue,
+    isUncomputed,
     isRenderCallback,
     objectKey,
     quoteString,
@@ -383,15 +383,11 @@ export function generateVirtualCode(source: string): VirtualCode
         }
     };
 
-    /** Emits a dynamic `{expr}`, mirroring the codegen's getter-wrapping. */
+    /** Emits a dynamic `{expr}`, mirroring the codegen's getter-wrapping of a computed value. */
     const emitDynamic = (span: Span, isEventHandler: boolean): void =>
     {
         const code = source.slice(span.start, span.end).trim();
-        if (
-            isEventHandler ||
-            isBareReference(code) ||
-            isLiteralValue(code)
-        )
+        if (isEventHandler || isUncomputed(code))
         {
             // A spread must stay bare (`(...x)` is not an expression). Everything else is emitted in
             // GENERATED parens; computed-literal-bindings.spec.ts pins that shape.
@@ -417,14 +413,13 @@ export function generateVirtualCode(source: string): VirtualCode
     const emitWriteBack = (bind: MarkupAttribute): void =>
     {
         const target = attrExprSpan(source, bind);
-        // A comment may follow it.
-        const name = /^([\p{ID_Continue}$.]+)\s*(?:\/\/.*\s*)?$/u.exec(source.slice(target.start, target.end))?.[1];
+        const name = barePath(source.slice(target.start, target.end));
         builder.emit('($event): any => ((');
         emitCode(target.start, target.end, 'attribute');
         builder.emit(') = ');
         // The only member a `bind:` may name is a form's field.
         const field = name?.includes('.') === true;
-        if (name === undefined || (!field && startsUntyped(source, name)))
+        if (name === null || (!field && startsUntyped(source, name)))
         {
             // Nothing else can be bound, which has a finding of its own; and an untyped state may hold any value.
             builder.emit('$event)');
@@ -555,7 +550,7 @@ export function generateVirtualCode(source: string): VirtualCode
             const written = source.slice(span.start, span.end);
             const literal = isFunctionLiteral(written);
             // Any other fallback but markup may be the function itself, by name, or what it would answer.
-            const shown = name === 'fallback' && !literal && !written.startsWith('<');
+            const shown = name === 'fallback' && !literal && written[skipTrivia(written, 0)] !== '<';
             usedShown ||= shown;
             builder.emit(literal ? '(' : shown ? '__azShown(' : '() => (');
             emitCode(span.start, span.end, 'attribute');
@@ -1496,7 +1491,5 @@ function attrExprSpan(source: string, attr: MarkupAttribute): Span
 /** Trimmed span of the argument of a `{...spread}` attribute. */
 function spreadSpan(source: string, attr: MarkupAttribute): Span
 {
-    const inner = expressionSpan(source, attr.start + 1, attr.end - 1);
-    // Skip a leading `...` so the mapped span covers just the expression.
-    return source.startsWith('...', inner.start) ? expressionSpan(source, inner.start + 3, attr.end - 1) : inner;
+    return expressionSpan(source, spreadArgument(source, attr.start + 1), attr.end - 1);
 }

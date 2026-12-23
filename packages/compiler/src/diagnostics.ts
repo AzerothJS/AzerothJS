@@ -68,9 +68,9 @@ import type { BodyItem, ComponentDecl, ModuleItem } from './ast.ts';
 import type { ReactiveAnalysis } from './analyze.ts';
 import type { ReactiveSources } from './dep.ts';
 
-import { parseModule, createCodeWalker, skipTrivia, declaredName, isAsciiName } from './parser.ts';
+import { parseModule, createCodeWalker, declaredName, isAsciiName } from './parser.ts';
 import { identifierEnd } from './code-walker.ts';
-import { annotationEncoding, blankMarkupRegions, CompileError, parseMarkup } from './markup-parser.ts';
+import { annotationEncoding, blankMarkupRegions, CompileError, parseMarkup, spreadArgument } from './markup-parser.ts';
 import { findConstructs } from './lower-reactive.ts';
 import { evalConstant } from './optimize.ts';
 import { arrayFormEachName } from './analyze.ts';
@@ -108,10 +108,10 @@ import {
     BUILTIN_SET,
     ONE_ELEMENT_COMPONENTS
 } from 'azerothjs/semantics';
-import { attributeMarkupContext, isRenderCallback, loneFunctionChild, markupBindingName, withoutSpacing } from './markup-util.ts';
+import { attributeMarkupContext, barePath, isRenderCallback, loneFunctionChild, markupBindingName, withoutSpacing } from './markup-util.ts';
 import { analyzeComponent } from './analyze.ts';
 import { parseStatementsSlice, parseExpressionSlice, parseDeclarationSlice, declarationTail, optionNames } from './ts-slice.ts';
-import { createMarkupSearch, findMarkupStart, isIdentStart, isWhitespace, scanTypeParams, skipBalanced } from './scanner.ts';
+import { createMarkupSearch, findMarkupStart, isIdentStart, isWhitespace, scanTypeParams, skipBalanced, skipTrivia } from './scanner.ts';
 import { traverseReactive } from './walk.ts';
 import { isSetupHandler, setupHandlerMessage } from './handler.ts';
 import { assignToDerivedMessage } from './rewrite.ts';
@@ -2184,11 +2184,6 @@ function diagnoseReusedMarkupValues(source: string, component: ComponentDecl, ou
     // in a hole is not seen), and undercounting is the safe direction: silence, never a false
     // build failure.
     const uses = new Map<string, { start: number; end: number }[]>();
-    const placementName = (code: string): string | null =>
-    {
-        const text = code.trim();
-        return /^[A-Za-z_$][\w$]*$/.test(text) && markupLocals.has(text) ? text : null;
-    };
     const countPlacements = (node: MarkupElement | MarkupFragment, shadowed: ReadonlySet<string>): void =>
     {
         // A `let=`/`index=` row name shadows a markup local of the same spelling for the whole
@@ -2214,13 +2209,12 @@ function diagnoseReusedMarkupValues(source: string, component: ComponentDecl, ou
             {
                 continue;
             }
-            const name = placementName(child.code);
-            if (name === null || inner.has(name))
+            const name = barePath(child.code);
+            if (name === null || !markupLocals.has(name) || inner.has(name))
             {
                 continue;
             }
-            // The hole spans `{` .. `}`; the name sits at the first non-space inside it.
-            const at = child.start + 1 + (child.code.length - child.code.trimStart().length);
+            const at = skipTrivia(source, child.start + 1);
             const list = uses.get(name) ?? [];
             list.push({ start: at, end: at + name.length });
             uses.set(name, list);
@@ -2720,8 +2714,8 @@ function* collectMarkupExpressions(source: string, node: MarkupElement | MarkupF
             {
                 // The value is trimmed (a spread has its `...` cut too), so its offset is where
                 // that text sits inside the braces.
-                const brace = source.indexOf('{', attr.start) + 1;
-                yield { code: attr.value.code, codeStart: source.indexOf(attr.value.code, brace) };
+                const inner = source.indexOf('{', attr.start) + 1;
+                yield { code: attr.value.code, codeStart: source.indexOf(attr.value.code, attr.spread ? spreadArgument(source, inner) : inner) };
             }
         }
     }

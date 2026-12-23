@@ -798,6 +798,19 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - A component can destructure a prop under a string or a number, such as `{ 'data-id': id }`, and under a name
   with an accented letter. The first render threw "is not defined" for the name.
 
+- A comment beside a name changes nothing in a hole or an attribute, as in
+  `<p>{ title /* from the route */ }</p>`. The compiler took the pair for a computed value and wrote a getter
+  and hydration markers for it. A path with a comment beside or in it, and a list or an object after a
+  comment, keep the getter they have always had: what stands behind them can change. `azeroth check` now
+  reports a name, a path, a list or an object that cannot be rendered whether or not a comment stands beside
+  it, and one whose name holds a letter outside ASCII. The warning for an element that is placed twice reads
+  names the same way.
+
+- A comment may stand before the dots of a spread, as in `<p { /* the rest */ ...rest }>`, which failed the
+  build. A hole that starts with a line comment is no longer dropped in a file whose lines end in CR alone.
+  A handler such as `onInput={ props.onPick /* optional */ }` beside a `bind:` may be false, as it may
+  without the comment: it threw.
+
 - A `state` with options and no value compiles inside a function too, as in
   `state draft with { name: 'draft' };`. It became invalid JavaScript, which the bundler refused.
 

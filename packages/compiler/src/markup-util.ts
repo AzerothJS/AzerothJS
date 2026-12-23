@@ -13,8 +13,9 @@
  *   - wrapDynamic   - the reactivity-shape heuristic (wrap a computed expression in a getter; leave a
  *                     bare getter / fn-literal / collection verbatim);
  *   - isFunctionLiteral / isBareReference / isLiteralValue - the expression-shape predicates the
- *                     reactive-wrapping heuristic is built from (shared by codegen, the IR lowerer, and
- *                     the type projection so all three classify `{expr}` identically);
+ *                     reactive-wrapping heuristic is built from (shared by codegen and the IR lowerer);
+ *   - isUncomputed  - the same question as the type projection asks it, whatever comments stand beside the
+ *                     expression;
  *   - loneFunctionChild - the child the IR lowerer passes through as a tag's children function
  *                     (shared with the diagnostics so the refusal matches the lowering);
  *   - withoutSpacing - the children of a one-element builtin once the same-line spacing beside its
@@ -32,7 +33,8 @@
 import * as ts from 'typescript/ast';
 import { isBindingAttr, type MarkupContext } from 'azerothjs/semantics';
 import { blankMarkupRegions } from './markup-parser.ts';
-import { attributeParsingContext, isWhitespace } from './scanner.ts';
+import { identifierEnd } from './code-walker.ts';
+import { attributeParsingContext, isWhitespace, skipTrivia } from './scanner.ts';
 import { parseExpressionSlice } from './ts-slice.ts';
 import type {
     MarkupAttribute,
@@ -93,8 +95,9 @@ export function isMemberAccess(code: string): boolean
 function literalKind(code: string): 'callback' | 'thunk' | 'collection' | undefined
 {
     const text = code.trim();
+    const first = text.slice(skipTrivia(text, 0));
     // Most expressions are simple reads or calls. Avoid parsing those a second time.
-    if (!/^[([{</]/.test(text) && !/^(?:async|function)\b/.test(text) && !text.includes('=>'))
+    if (!/^[([{<]/.test(first) && !/^(?:async|function)\b/.test(first) && !text.includes('=>'))
     {
         return undefined;
     }
@@ -109,8 +112,8 @@ function literalKind(code: string): 'callback' | 'thunk' | 'collection' | undefi
     }
     // Grouped collections have always requested a computed binding. Preserve that
     // spelling, including on an expression with an erased TypeScript assertion.
-    if ((text.startsWith('[') && ts.isArrayLiteralExpression(expr))
-        || (text.startsWith('{') && ts.isObjectLiteralExpression(expr)))
+    if ((first.startsWith('[') && ts.isArrayLiteralExpression(expr))
+        || (first.startsWith('{') && ts.isObjectLiteralExpression(expr)))
     {
         return 'collection';
     }
@@ -160,10 +163,20 @@ export function isDirectFunctionChild(code: string): boolean
     return /^\s*\/(?:\*|\/)/.test(code) ? isRenderCallback(code) : isFunctionLiteral(code);
 }
 
-/** Whole function and bare collection values pass through to the runtime. */
+/** Whole function and bare collection values pass through to the runtime. One after a comment keeps its getter, see {@link isBareReference}. */
 export function isLiteralValue(code: string): boolean
 {
-    return literalKind(code) !== undefined;
+    const kind = literalKind(code);
+    return kind !== undefined && (kind !== 'collection' || /^\s*[[{]/.test(code));
+}
+
+/**
+ * Whether an expression computes nothing: a name, a dotted path, a function, a list or an object, with or without
+ * comments. TypeScript is shown such a value itself, since a getter would hide what cannot be rendered.
+ */
+export function isUncomputed(code: string): boolean
+{
+    return barePath(code) !== null || literalKind(code) !== undefined;
 }
 
 /**
@@ -196,18 +209,41 @@ export function withoutSpacing(children: MarkupChild[]): MarkupChild[]
     return children.filter(child => !(child.kind === 'text' && child.spacing === true));
 }
 
+/** The name or dotted path an expression is, without the space and the comments in it; null for any other expression. */
+export function barePath(code: string): string | null
+{
+    let path = '';
+    for (let i = skipTrivia(code, 0); ; i = skipTrivia(code, i + 1))
+    {
+        const end = identifierEnd(code, i);
+        if (end === i)
+        {
+            return null;
+        }
+        path += code.slice(i, end);
+        i = skipTrivia(code, end);
+        if (code[i] !== '.')
+        {
+            return i < code.length ? null : path;
+        }
+        path += '.';
+    }
+}
+
 /**
- * True when `code` is a single bare identifier or dotted path (e.g. `draft`, `props.x`).
+ * True when `code` is a single bare identifier or dotted path (e.g. `draft`, `props.x`). A comment may stand beside a
+ * name. One beside a path makes a computed value of it, which a getter behind the path keeps live.
  *
  * @example
  * ```ts
- * isBareReference('props.value'); // true
- * isBareReference('a + b');       // false
+ * isBareReference('props.value');  // true
+ * isBareReference('draft // own'); // true
+ * isBareReference('a + b');        // false
  * ```
  */
 export function isBareReference(code: string): boolean
 {
-    return /^[A-Za-z_$][\w$]*(\s*\.\s*[A-Za-z_$][\w$]*)*$/.test(code.trim());
+    return /^[A-Za-z_$][\w$]*(\s*\.\s*[A-Za-z_$][\w$]*)*$/.test(code.trim()) || /^[\w$]+$/.test(barePath(code) ?? '');
 }
 
 /**

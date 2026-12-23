@@ -37,7 +37,7 @@
  */
 
 import { findMarkupStart } from './scanner.ts';
-import { parseMarkup, CompileError } from './markup-parser.ts';
+import { parseMarkup, spreadArgument, CompileError } from './markup-parser.ts';
 import { hostEventType, bindWriteBack, isBindingAttr, isBranchPosition, isChildResolvedProperty, isTextValueProperty, normalizeLineBreaks, CONTENT_PROPERTIES, BUILTIN_SET as BUILTINS, ONE_ELEMENT_COMPONENTS } from 'azerothjs/semantics';
 import { attributeMarkupContext, expressionSpan, loneFunctionChild, withoutSpacing } from './markup-util.ts';
 import type { MarkupContext, MarkupElement, MarkupFragment, MarkupChild, MarkupAttribute, Span } from './types.ts';
@@ -615,6 +615,6 @@ export function renderClone(source: string, span: Span, namespace?: MarkupContex
 /** The inner expression span of an attribute's `{ ... }` value (or spread arg). */
 function attrInnerSpan(source: string, attr: MarkupAttribute): Span
 {
-    const inner = expressionSpan(source, source.indexOf('{', attr.start) + 1, attr.end - 1);
-    return attr.spread && source.startsWith('...', inner.start) ? expressionSpan(source, inner.start + 3, attr.end - 1) : inner;
+    const start = source.indexOf('{', attr.start) + 1;
+    return expressionSpan(source, attr.spread ? spreadArgument(source, start) : start, attr.end - 1);
 }

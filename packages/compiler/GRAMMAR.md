@@ -328,7 +328,9 @@ Spread          := `{` `...` TS expression `}`
   when that child is a host element, the text beside it follows the same rule.
 - **Holes** capture their interior as a RAW TypeScript span; nested markup inside a
   hole is compiled recursively. A hole containing only comments/whitespace is
-  dropped.
+  dropped. A comment may stand beside the expression of a hole, an attribute or a
+  spread, before the dots of the spread included. The name that a `let=` or an
+  `index=` declares stands alone.
 - **Directive attribute names** are contextual, resolved by the markup layer (they
   are NOT keywords): `class:name={cond}`, `style:prop={value}`, `bind:value={ref}`,
   and `on*` event handlers. A bare attribute (`disabled`) is boolean-true.

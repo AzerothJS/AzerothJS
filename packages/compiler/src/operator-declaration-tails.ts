@@ -9,7 +9,8 @@ import * as ts from 'typescript/ast';
 import type { AzerothDiagnostic } from './diagnostics.ts';
 import { DECLARATION_KEYWORDS, SOURCE_KINDS } from './keyword-spec.ts';
 import { visitStatementListExpressions } from './lower-reactive.ts';
-import { declaredName, skipTrivia } from './parser.ts';
+import { declaredName } from './parser.ts';
+import { skipTrivia } from './scanner.ts';
 import { nodeStart, nodeText, parseErrorPositions } from './ts-parser.ts';
 
 const SOURCE_WORDS: ReadonlySet<string> = SOURCE_KINDS;

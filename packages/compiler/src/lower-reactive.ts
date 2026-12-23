@@ -35,7 +35,8 @@ import type { ReactiveSources } from './dep.ts';
 import type { BodyItem, StateDecl, DerivedDecl, DeferredDecl, EffectBlock, WatchBlock, WrapperBlock } from './ast.ts';
 
 import { CompileError } from './markup-parser.ts';
-import { createCodeWalker, maskMarkupOperands, tryParseConstruct, skipTrivia } from './parser.ts';
+import { createCodeWalker, maskMarkupOperands, tryParseConstruct } from './parser.ts';
+import { skipTrivia } from './scanner.ts';
 import { parseDeclarationSlice, parseExpressionSlice, parseStatementsSlice, type ParsedSlice } from './ts-slice.ts';
 import { rewriteStatements, rewriteReactive, setterName } from './rewrite.ts';
 import { MARKER_MEMO, MARKER_SIGNAL, MARKER_DEFERRED } from './markers.ts';

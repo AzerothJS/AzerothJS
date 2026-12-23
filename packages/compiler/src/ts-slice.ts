@@ -30,7 +30,8 @@ import type { StateDecl, DerivedDecl, DeferredDecl, ResourceDecl, StreamDecl, St
 import type { Span } from './types.ts';
 
 import { RUNTIME_FN, type FactoryKind } from './keyword-spec.ts';
-import { createCodeWalker, maskMarkupOperands, skipTrivia } from './parser.ts';
+import { createCodeWalker, maskMarkupOperands } from './parser.ts';
+import { skipTrivia } from './scanner.ts';
 
 /** A parsed slice plus the map from slice positions back to source offsets. */
 export interface ParsedSlice
