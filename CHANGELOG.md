@@ -1201,6 +1201,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   down signs the user in as it is set up, and for markup kept in a constant that is first shown later, as in
   `const menu = <Menu />; <main>{ open ? menu : null }</main>`. A page the browser rendered was right.
 
+- **A getter that a fallback returns is read once on a served page too.** The `fallback` of a `<Switch>` or a `<Routes>` and
+  the content of a `<Match>` followed such a getter (`fallback={ () => named }`) after hydration, but not on a page the
+  browser rendered. The guide has it read once. For text that follows, put it in an
+  element: `fallback={ () => <p>{ named() }</p> }`.
+
 - **Markup kept in a name answers as its element on a served page.** With `const box = <input />`, `box.focus()` in
   `onMount` or in a click threw "box.focus is not a function" on a page the browser took over. Its methods and properties
   work now, also for markup in a list, an object or a state, and what the setup writes on it, as in `box.title = 'a'`, is

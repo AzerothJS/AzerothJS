@@ -335,8 +335,9 @@ describe.each(EVERY)('a fallback of %s', (tag, around) =>
 });
 
 const READS: Array<[string, (arrow: string) => string]> = [
-    ...EVERY.filter(([tag]) => ['Show', 'Suspense', 'ErrorBoundary'].includes(tag)).map(([tag, around]): [string, (arrow: string) => string] => [`the fallback of ${ tag }`, around]),
+    ...EVERY.map(([tag, around]): [string, (arrow: string) => string] => [`the fallback of ${ tag }`, around]),
     ['Show', (arrow) => `<Show when={ true }>{ ${ arrow } }</Show>`],
+    ['Match', (arrow) => `<Switch><Match when={ true }>{ ${ arrow } }</Match></Switch>`],
     ...AROUND.slice(0, 2).map(([tag, around]): [string, (arrow: string) => string] => [tag, (arrow) => around(`{ ${ arrow } }`)])
 ];
 

@@ -14,7 +14,7 @@
  * while no higher case wins.
  */
 
-import { createBranchMount, createSelectionMemo, FailedSelection, ownBranchWork } from './branch-selection.ts';
+import { createBranchMount, createSelectionMemo, FailedSelection, ownBranchWork, readOnce } from './branch-selection.ts';
 import { renderBranchValue } from './branch-value.ts';
 import { createContentEffect } from '../reactivity/create-effect.ts';
 import type { HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
@@ -262,7 +262,7 @@ function driveSwitch(props: SwitchProps, cases: MatchCase[], target: CoTarget, h
             return winner;
         }
         const factory = winner ? buildWinner(winner) : untrack(() => props.fallback);
-        return factory ? adopting => untrack(() => adopting ? factory() : resolveReactive(factory)) as Child : undefined;
+        return factory ? adopting => untrack(() => adopting ? readOnce(factory()) : resolveReactive(factory)) as Child : undefined;
     }));
 
     function buildWinner(winner: Winner): MatchCase['render']

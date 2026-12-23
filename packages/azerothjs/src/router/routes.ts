@@ -41,6 +41,7 @@ import { playTransitionClasses } from '../renderer/transition-classes.ts';
 import { adoptStyleSheet } from '../renderer/adopt-style.ts';
 import { hydrateChild, materializeChild } from '../renderer/h.ts';
 import { withHydrationRoots } from '../renderer/adopt-roots.ts';
+import { readOnce } from '../renderer/branch-selection.ts';
 import type { Child } from '../renderer/types.ts';
 import type { Params, RouteMatch } from './types.ts';
 import type { NavigationKind, Router } from './router.ts';
@@ -451,7 +452,7 @@ function driveRoutes(props: RoutesProps, router: Router, target: CoTarget, hydra
                                 {
                                     shownDispose = dispose;
                                     const scope = placementFor(router, untrack(presented), -1, shared);
-                                    withRouteFrame(scope.frame, () => hydrateChild(untrack(settled), cursor));
+                                    withRouteFrame(scope.frame, () => hydrateChild(readOnce(untrack(settled)) as Child, cursor));
                                 });
                             }
                             cursor.assertExhausted('<Routes> content');
