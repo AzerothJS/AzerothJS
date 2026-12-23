@@ -166,7 +166,10 @@ export interface AttributeRow
      */
     readonly value: 'presence' | 'truth' | 'text' | 'number' | 'content' | Words;
 
-    /** The HTML elements on which the property of this name holds the state, so the client assigns it. */
+    /**
+     * The HTML elements on which the property of this name holds the state, so the client assigns it. With
+     * `presence` the attribute only starts that state, and both are written.
+     */
     readonly property?: ReadonlySet<string>;
 
     /** Where a `text` is a `number`. On an element of neither set it is an attribute like any other. */
@@ -202,9 +205,10 @@ export const ATTRIBUTES: ReadonlyMap<string, AttributeRow> = new Map<string, Att
     ['disabled', { value: 'truth', property: new Set(['button', 'fieldset', 'input', 'link', 'optgroup', 'option', 'select', 'style', 'textarea']) }],
     ...rows([
         'allowfullscreen', 'alpha', 'async', 'autofocus', 'autoplay', 'controls', 'customelementregistry', 'default', 'defer', 'formnovalidate',
-        'headingreset', 'hidden', 'inert', 'ismap', 'itemscope', 'loop', 'multiple', 'muted', 'nomodule', 'novalidate', 'open', 'playsinline', 'readonly',
+        'headingreset', 'hidden', 'inert', 'ismap', 'itemscope', 'loop', 'multiple', 'nomodule', 'novalidate', 'open', 'playsinline', 'readonly',
         'required', 'reversed', 'shadowrootclonable', 'shadowrootcustomelementregistry', 'shadowrootdelegatesfocus', 'shadowrootserializable', 'switch'
     ], { value: 'presence' }),
+    ['muted', { value: 'presence', property: new Set(['audio', 'video']) }],
     // A select and a textarea take a value, too, but have no such attribute (see isChildResolvedProperty and isTextValueProperty).
     ['value', {
         value: 'text',

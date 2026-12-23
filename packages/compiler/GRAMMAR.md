@@ -439,7 +439,9 @@ says otherwise. A boolean is:
 
 A boolean attribute of HTML, such as `hidden`, `required` or `open`, is on while it is
 there. `0` and `NaN` leave it off, and `''` is on. `disabled`, `checked` and `selected`
-count a value by its truth, as their properties do, so `''` leaves them off too.
+count a value by its truth, as their properties do, so `''` leaves them off too. The
+`muted` attribute of a `<video>` or an `<audio>` only says how the element starts, so the
+client writes its property as well.
 
 `value` is data on an `<input>`, `<textarea>`, `<select>`, `<option>`, `<button>`,
 `<data>` and `<output>`: a boolean is its text there. No value is an empty field, a

@@ -742,6 +742,13 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   longer a property: read it with `getAttribute('value')`. `innerHTML={ undefined }` shows nothing in the
   browser either.
 
+- **`muted` mutes a video or an audio element built in the browser.** Only the attribute was written, which
+  Chromium reads as it creates the element. A muted video in a `<Show>` branch, among a component's children or
+  with a bound `muted` played with sound after a client navigation, and a change of the bound value did nothing
+  in Chromium and WebKit. The property is written beside the attribute now. Where that changes the sound, it
+  fires a `volumechange`. Hydration leaves the sound alone where the server wrote the right attribute, so it
+  stays as the person has switched it by then.
+
 - `<select multiple="multiple">` is served with every option of its array value selected, as it is in the
   browser. Only `multiple` and `multiple=""` were.
 

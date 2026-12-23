@@ -15,7 +15,7 @@ const [bundle] = await build({
     build: { write: false, lib: { entry: fileURLToPath(new URL('./Gallery.azeroth', import.meta.url)), name: 'gallery', formats: ['iife'] } }
 });
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
-const PROPS = { Words: { off: false, on: true }, Switches: { zero: 0, empty: '' }, Fields: { none: undefined, off: false, nan: NaN } };
+const PROPS = { Words: { off: false, on: true }, Switches: { zero: 0, empty: '' }, Fields: { none: undefined, off: false, nan: NaN }, Sounds: { quiet: true, box: { current: null } } };
 
 /** One origin for the pages, the script and what they load. */
 async function serve(t)
@@ -35,8 +35,8 @@ async function serve(t)
     return { origin: `http://127.0.0.1:${ server.address().port }`, pages };
 }
 
-/** Opens a page with the component on it: rendered in the browser, only served, or hydrated once everything has loaded. */
-async function open(page, site, name, how)
+/** Opens a page with the component on it: rendered in the browser, only served, or hydrated once everything has loaded and `before` has run. */
+async function open(page, site, name, how, before = () => undefined)
 {
     if (how !== 'rendered')
     {
@@ -49,6 +49,7 @@ async function open(page, site, name, how)
     {
         return;
     }
+    await page.evaluate(before);
     await page.evaluate(([mount, component, props]) =>
     {
         window.gallery[mount](() => window.gallery[component](props), document.getElementById('app'));
@@ -134,4 +135,34 @@ test('attributes do what their values say in Chromium', async t =>
             assert.deepEqual(errors, []);
         });
     }
+
+    const muted = page => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('video, audio')].map(el => [el.id, el.muted])));
+    const QUIET = { literal: true, bound: true, branch: true, child: true, kept: true, loud: false };
+    for (const how of ['rendered', 'hydrated'])
+    {
+        await t.test(`a sound is muted wherever it is built, and follows its value, ${ how }`, async scenario =>
+        {
+            const page = await browser.newPage();
+            scenario.after(() => page.close());
+            await open(page, site, 'Sounds', how);
+            assert.deepEqual(await muted(page), QUIET);
+            await page.locator('#switch').click();
+            assert.deepEqual(await muted(page), { ...QUIET, bound: false });
+            await page.locator('#switch').click();
+            assert.deepEqual(await muted(page), QUIET);
+        });
+    }
+    await t.test('hydration leaves the sound as the person has switched it', async scenario =>
+    {
+        const page = await browser.newPage();
+        scenario.after(() => page.close());
+        await open(page, site, 'Sounds', 'hydrated', () =>
+        {
+            for (const el of document.querySelectorAll('video, audio'))
+            {
+                el.muted = !el.muted;
+            }
+        });
+        assert.deepEqual(await muted(page), { literal: false, bound: false, branch: false, child: false, kept: false, loud: true });
+    });
 });

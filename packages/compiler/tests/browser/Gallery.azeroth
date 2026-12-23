@@ -1,5 +1,10 @@
 export { hydrate, render, renderToString } from 'azerothjs';
 
+component Frame(props: { children?: unknown })
+{
+    <section>{ props.children }</section>
+}
+
 /** Elements whose attributes have words for true and false, and one of each kind that says nothing. */
 export component Words(props: { off: boolean; on: boolean })
 {
@@ -52,4 +57,19 @@ export component Fields(props: { none: undefined; off: boolean; nan: number })
         <progress value={ 0 }></progress>
         <ol start="5"><li value={ props.none }>five</li></ol>
     </form>
+}
+
+/** Sounds muted in each place where an element is built another way. */
+export component Sounds(props: { quiet: boolean; box: { current: HTMLVideoElement | null } })
+{
+    state quiet = props.quiet;
+    <main>
+        <video id="literal" muted></video>
+        <video id="bound" muted={ quiet }></video>
+        <Show when={ true }><video id="branch" muted></video></Show>
+        <Frame><audio id="child" muted={ true }></audio></Frame>
+        <video id="kept" muted ref={ props.box }></video>
+        <audio id="loud" muted={ false }></audio>
+        <button id="switch" onClick={ () => { quiet = !quiet; } }>switch</button>
+    </main>
 }

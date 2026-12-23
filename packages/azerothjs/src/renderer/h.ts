@@ -297,12 +297,14 @@ function bindProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAt
                 // The getter can have mounted something else over the page.
                 assertAdopting(el, el);
             }
-            setProperty(el, key, resolved, peer);
+            setProperty(el, key, resolved, peer, adopting);
+            // An update writes as on an element that was built here.
+            adopting = false;
         });
     }
     else
     {
-        setProperty(el, key, value, peer);
+        setProperty(el, key, value, peer, adopting);
     }
 }
 
@@ -370,10 +372,11 @@ function applyRef(el: HTMLElement, ref: unknown): void
  * @param el - The DOM element
  * @param key - The property/attribute name
  * @param value - The value to set
+ * @param adopting - Whether this is hydration's write over what the server wrote
  *
  * @internal
  */
-function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAttr): void
+function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAttr, adopting = false): void
 {
     const tag = el.localName;
     const row = ATTRIBUTES.get(key);
@@ -383,6 +386,7 @@ function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAtt
     }
     const text = attributeText(key, value, tag, el);
     assertSafeAttribute(key, value, text, tag, peer);
+    const right = adopting && el.getAttribute(key) === text;
     if (text === null)
     {
         el.removeAttribute(key);
@@ -390,6 +394,13 @@ function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAtt
     else
     {
         el.setAttribute(key, text);
+    }
+
+    // The `muted` attribute mutes an element only until its property is set, and in Chromium only as the
+    // element is created. A served element is as its attribute says, or as the person left it since.
+    if (!right && row?.value === 'presence' && row.property?.has(tag))
+    {
+        (el as unknown as Record<string, unknown>)[key] = text !== null;
     }
 }
 
@@ -411,7 +422,7 @@ function assignProperty(el: HTMLElement, key: string, value: unknown, tag: strin
             : content;
         return true;
     }
-    if (row.property === undefined)
+    if (row.property === undefined || row.value === 'presence')
     {
         return false;
     }

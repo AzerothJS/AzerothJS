@@ -74,7 +74,7 @@ server. `attributeText(name, value, tag)` from `azerothjs/semantics` gives that 
 | anything else | any | its text |
 
 The state of a control, `value`, `checked` and `selected`, is a property in the browser, and
-that is what gets assigned there.
+that is what gets assigned there. `muted` on a `<video>` or an `<audio>` is written as both.
 
 In markup a text in quotes is HTML's own, so `disabled=""` is disabled. A custom element
 and an SVG or MathML element define their own attributes, so of these rows only the ones
