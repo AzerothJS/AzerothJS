@@ -1201,6 +1201,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   down signs the user in as it is set up, and for markup kept in a constant that is first shown later, as in
   `const menu = <Menu />; <main>{ open ? menu : null }</main>`. A page the browser rendered was right.
 
+- **A cleanup that throws no longer leaves half a served page dead.** Where a `<Suspense>` had to put the content the server
+  wrote away again, because the browser did not have its data yet, an error in a cleanup of that content left `hydrate()`
+  at once, and what came after it in the page never answered. It is reported as an uncaught error now, as it is when data
+  arrives later, and the rest of the page is taken over.
+
 - **A getter that a fallback returns is read once on a served page too.** The `fallback` of a `<Switch>` or a `<Routes>` and
   the content of a `<Match>` followed such a getter (`fallback={ () => named }`) after hydration, but not on a page the
   browser rendered. The guide has it read once. For text that follows, put it in an

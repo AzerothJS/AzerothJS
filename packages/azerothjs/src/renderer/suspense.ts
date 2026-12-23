@@ -23,6 +23,7 @@
  */
 
 import type { Resource } from '../reactivity/index.ts';
+import { currentErrorHandler, routeAsyncError } from '../reactivity/catch-error.ts';
 import { isBufferedResourcePending } from '../reactivity/create-resource.ts';
 import { batch, createEffect, createMemo, createSignal, getOwner, isHydrating, isStringMode, runInMode, runWithOwner, untrack } from '../reactivity/index.ts';
 import {
@@ -170,10 +171,18 @@ export function Suspense(props: SuspenseProps): MountNode
             }
             if (served !== undefined)
             {
-                createEffect(() => runInMode('dom', () =>
+                createEffect(() =>
                 {
-                    setInitial(undefined);
-                }));
+                    try
+                    {
+                        runInMode('dom', () => setInitial(undefined));
+                    }
+                    catch (error)
+                    {
+                        // A cleanup of the served branch. The rest of the page is still to be taken over.
+                        routeAsyncError(error, currentErrorHandler, undefined);
+                    }
+                });
             }
         }, () => Suspense(props)) as unknown as MountNode;
     }
