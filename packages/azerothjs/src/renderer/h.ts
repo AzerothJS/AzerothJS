@@ -26,7 +26,6 @@ import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationNode, HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
 import { createEffect, getOwner, isStringMode, isHydrating, onCleanup, onRootDispose, untrack } from '../reactivity/index.ts';
 import { hydrationNode, isHydrationNode, placed, HydrationCursor, HydrationMismatchError, assertAdopting, transferCarriedSymbols, resolveThunks, isImpliedTbody } from '../reactivity/internal.ts';
-import { destroyComponent } from '../component/index.ts';
 import { attempt, drainDestroyHooks, endNode, reportTeardownErrors, snapshotDestroyTargets } from '../component/destroy-component.ts';
 import { isSlotHandle, slotDriverOf, refuseSlotHandle } from '../reactivity/slot-handle.ts';
 import type { SlotHandle } from '../reactivity/slot-handle.ts';
@@ -867,10 +866,6 @@ function driveReactiveChild(initialNode: ChildNode, child: () => unknown): void
                 {
                     const placeholder = document.createTextNode('');
                     parent.replaceChild(placeholder, currentNode);
-                    if (currentNode instanceof HTMLElement)
-                    {
-                        destroyComponent(currentNode);
-                    }
                     currentNode = placeholder;
                 }
                 placedSlot = placeSlot(value, parent, currentNode);

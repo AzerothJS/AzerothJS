@@ -1222,6 +1222,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - **A lazy route that fails on a hydrated page leaves the others alone.** A second `<Routes>` that still waited for its
   code kept the served page with dead buttons.
 
+- **Markup kept in a constant still answers when it is shown again.** With `const menu = <Menu />;` and
+  `{ open ? menu : null }`, the `onClick`, `onInput` and other delegated handlers in the menu were dead from the
+  second opening on, without a word. They now live as long as the component that made the markup, or the element where
+  none did. `destroyComponent(element)` still ends them at once.
+
 - **`<Dynamic>` hands its children on.** `<Dynamic component={ Card }>text</Dynamic>` dropped what stands between the
   tags, without a word. A component gets it as `children`, as it does under its own name and before any `children` in
   `props`, and an element shows it.

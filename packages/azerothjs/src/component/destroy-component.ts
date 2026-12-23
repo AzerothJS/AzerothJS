@@ -17,6 +17,7 @@
 import { getDestroyHooks, setDestroyHooks, hasAnyDestroyHooks } from './destroy-hooks.ts';
 import { currentErrorHandler, routeAsyncError } from '../reactivity/catch-error.ts';
 import type { DisposeFn } from '../reactivity/types.ts';
+import { dropHandlers } from '../renderer/delegate.ts';
 
 /**
  * Runs and drains every teardown hook attached to `element` and its descendants.
@@ -28,10 +29,10 @@ import type { DisposeFn } from '../reactivity/types.ts';
  * Hooks run in attachment order and are drained afterwards, so a second call on the same
  * subtree is a no-op rather than an error. Mutating the subtree from inside a hook is
  * supported. The walk identifies the elements with hooks before calling any of them, so a hook
- * that detaches a descendant cannot skip its teardown.
+ * that detaches a descendant cannot skip its teardown. The event handlers in the subtree end too.
  *
- * The built-in removers already call it; reach for it directly only when removing a subtree
- * outside those paths.
+ * The built-in removers run the hooks themselves; reach for it directly only when removing a
+ * subtree outside those paths.
  *
  * @param element - The root of the subtree. An element with no hooks is fine.
  * @see {@link createRoot} for reactive teardown.
@@ -39,10 +40,7 @@ import type { DisposeFn } from '../reactivity/types.ts';
 export function destroyComponent(element: HTMLElement): void
 {
     const targets = snapshotDestroyTargets(element);
-    if (targets.length === 0)
-    {
-        return;
-    }
+    dropHandlers(element);
     const errors: unknown[] = [];
     drainDestroyHooks(targets, errors);
     reportTeardownErrors(errors);

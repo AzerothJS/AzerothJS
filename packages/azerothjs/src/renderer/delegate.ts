@@ -20,7 +20,7 @@
  */
 
 import { isDelegatedEvent, canonicalHandlerName, handlerValueMessage } from '../semantics.ts';
-import { getDestroyHooks, setDestroyHooks } from '../component/destroy-hooks.ts';
+import { getOwner, isRetired, type Owner } from '../reactivity/create-root.ts';
 
 /**
  * Per-event-type Symbol keys: a delegated handler is stored DIRECTLY on the element under its
@@ -47,16 +47,16 @@ function typeKey(type: string): symbol
 /** Event types with a document listener installed. @internal */
 const installed = new Set<string>();
 
-/** @internal */
-interface DelegatedStore { [key: symbol]: EventListener | boolean | undefined }
-
 /**
- * Marks an element whose delegated-handler teardown hook is registered, so re-binding a
- * second event type (or re-running bindProps) does not stack duplicate hooks.
+ * On an element with delegated handlers: the scope that gave them, or null for none. They run until it
+ * ends, on the page or back on it, so markup that a component keeps answers whenever it is shown.
  *
  * @internal
  */
-const CLEANUP_KEY = Symbol('azeroth_delegate_cleanup');
+const SCOPE_KEY = Symbol('azeroth_delegate_scope');
+
+/** @internal */
+interface DelegatedStore { [key: symbol]: unknown }
 
 /**
  * Wires one handler for `type` on `el` under the language's single attachment model:
@@ -92,32 +92,32 @@ export function attachEvent(el: HTMLElement, type: string, handler: unknown): vo
 }
 
 /**
- * Removes every delegated handler (and the teardown marker) from one element. Runs as the
- * element's destroy hook: without it, a torn-down element that application code re-inserts
- * still carries its type Symbols, so the document listener would fire the OLD handler with
- * its stale captured scope. Registered types are bounded by TYPE_KEYS (one entry per event
- * type ever delegated), so the sweep is a handful of property reads.
+ * Takes the delegated handlers from an element and what is in it: every one, or those that no scope
+ * ends. Registered types are bounded by TYPE_KEYS (one entry per event type ever delegated), so the
+ * sweep is a handful of property writes for each element that has any.
  *
  * @internal
  */
-function clearDelegatedHandlers(el: HTMLElement): void
+export function dropHandlers(el: Element, loose = false): void
 {
     const store = el as unknown as DelegatedStore;
-    for (const key of TYPE_KEYS.values())
+    if (loose ? store[SCOPE_KEY] === null : store[SCOPE_KEY] !== undefined)
     {
-        // Assign undefined rather than delete: dispatch already gates on
-        // `typeof handler !== 'function'`, so a cleared slot is inert, and the
-        // CLEANUP_KEY reset lets a later re-bind re-register the hook.
-        store[key] = undefined;
+        for (const key of TYPE_KEYS.values())
+        {
+            store[key] = undefined;
+        }
+        store[SCOPE_KEY] = undefined;
     }
-    store[CLEANUP_KEY] = undefined;
+    for (const child of el.children)
+    {
+        dropHandlers(child, loose);
+    }
 }
 
 /**
  * Registers a delegated handler for `type` on `el`, installing the shared
- * document listener for that type on first use. The element's first delegated
- * handler also attaches ONE destroy hook so destroyComponent() unregisters the
- * handlers with the rest of the subtree's node-bound teardown.
+ * document listener for that type on first use.
  *
  * @internal
  */
@@ -125,20 +125,7 @@ export function delegateEvent(el: HTMLElement, type: string, handler: EventListe
 {
     const store = el as unknown as DelegatedStore;
     store[typeKey(type)] = handler;
-
-    if (store[CLEANUP_KEY] === undefined)
-    {
-        store[CLEANUP_KEY] = true;
-        const existing = getDestroyHooks(el);
-        if (existing !== undefined && existing.length > 0)
-        {
-            existing.push(() => clearDelegatedHandlers(el));
-        }
-        else
-        {
-            setDestroyHooks(el, [() => clearDelegatedHandlers(el)]);
-        }
-    }
+    store[SCOPE_KEY] = getOwner();
 
     if (!installed.has(type))
     {
@@ -201,8 +188,9 @@ function dispatchDelegated(event: Event): void
     {
         for (const node of path)
         {
-            const handler = (node as unknown as DelegatedStore)[key];
-            if (typeof handler !== 'function')
+            const store = node as unknown as DelegatedStore;
+            const handler = store[key];
+            if (typeof handler !== 'function' || isRetired(store[SCOPE_KEY] as Owner | null))
             {
                 continue;
             }

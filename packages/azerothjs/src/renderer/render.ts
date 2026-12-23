@@ -16,6 +16,7 @@ import { createRoot, runInMode } from '../reactivity/index.ts';
 import type { MountNode } from '../component/index.ts';
 import { attempt, drainDestroyHooks, reportTeardownErrors, snapshotDestroyTargets } from '../component/destroy-component.ts';
 import { containerDisposers, vacate } from './container-disposers.ts';
+import { dropHandlers } from './delegate.ts';
 import { appendChild } from './h.ts';
 import type { Child } from './types.ts';
 import { discardStreamChildren } from './stream-swap.ts';
@@ -59,6 +60,11 @@ export function render(component: () => MountNode, container: HTMLElement): void
         const node = container.firstChild;
         container.removeChild(node);
         drainDestroyHooks(snapshotDestroyTargets(node), errors);
+        if (node instanceof Element)
+        {
+            // What the application had put here by hand ends with it.
+            dropHandlers(node, true);
+        }
     }
 
     // In dom mode whatever the caller is doing: a component that is being hydrated can mount a
