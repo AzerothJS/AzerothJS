@@ -3072,7 +3072,7 @@ interface MarkupVisitor
  * finding inside `{cond ? <a/> : <b/>}` carries its absolute span. One walker for every
  * markup-level rule, so no rule can quietly cover less markup than another.
  */
-function walkMarkupDeep(source: string, node: MarkupElement | MarkupFragment, visit: MarkupVisitor): void
+export function walkMarkupDeep(source: string, node: MarkupElement | MarkupFragment, visit: MarkupVisitor): void
 {
     if (node.kind === 'element')
     {

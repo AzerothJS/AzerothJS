@@ -62,8 +62,19 @@ export function markupBindingName(tag: string, attr: MarkupAttribute): string | 
     return /^[A-Za-z_$][\w$]*$/.test(name) ? name : undefined;
 }
 
+/** An expression without the parentheses and casts around it. */
+export function bareExpression(expr: ts.Expression): ts.Expression
+{
+    while (ts.isParenthesizedExpression(expr) || ts.isAsExpression(expr) || ts.isSatisfiesExpression(expr)
+        || ts.isNonNullExpression(expr) || ts.isTypeAssertion(expr))
+    {
+        expr = expr.expression;
+    }
+    return expr;
+}
+
 /** The whole of an expression without the parentheses and casts around it; undefined where it is not one expression. */
-function wholeExpression(text: string): ts.Expression | undefined
+export function wholeExpression(text: string): ts.Expression | undefined
 {
     const input = text.includes('<') ? blankMarkupRegions(text, 0, text.length) : text;
     const { sourceFile } = parseExpressionSlice(input, 0);
@@ -73,13 +84,7 @@ function wholeExpression(text: string): ts.Expression | undefined
     {
         return undefined;
     }
-    let expr = statement.expression.expression;
-    while (ts.isParenthesizedExpression(expr) || ts.isAsExpression(expr) || ts.isSatisfiesExpression(expr)
-        || ts.isNonNullExpression(expr) || ts.isTypeAssertion(expr))
-    {
-        expr = expr.expression;
-    }
-    return expr;
+    return bareExpression(statement.expression.expression);
 }
 
 /** Whether a value is a member of an object, such as `book?.write` or `book[key]`: a method, called as such, keeps its object. */

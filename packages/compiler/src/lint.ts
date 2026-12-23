@@ -22,7 +22,9 @@
  *     is erased at compile time, so it gives no runtime protection. `let={ value }` exists
  *     precisely for this: the name is bound to the value Show checked and only updates while
  *     that stays truthy, so it cannot yield null while the branch is mounted - not "usually
- *     doesn't," structurally cannot.
+ *     doesn't," structurally cannot;
+ *   - azeroth/off-either-way - `translate={ code && 'no' }`, which is `no` for a false `code` as
+ *     well, because `false` is written as that word (see ./off-word.ts).
  *
  * Rules walk the parsed element tree of each top-level markup region. Warnings carry source spans, so
  * the Vite plugin can print file:line:col (and any tooling can squiggle them).
@@ -36,6 +38,7 @@ import { createMarkupSearch } from './scanner.ts';
 import { parseMarkup } from './markup-parser.ts';
 import { isBindingAttr } from 'azerothjs/semantics';
 import { loneFunctionChild } from './markup-util.ts';
+import { lintOffWords } from './off-word.ts';
 import { rethrowParseServerError } from './ts-parser.ts';
 
 /** One lint finding. Warning severity - lint never fails a build. */
@@ -91,6 +94,7 @@ export function lintMarkup(node: MarkupElement | MarkupFragment, source: string,
     const warnings: LintWarning[] = [];
     const spacing = options?.interpolationSpacing ?? 'always';
     visit(node, warnings, source, spacing);
+    lintOffWords(node, source, warnings);
     const step = options?.markupIndent ?? 0;
     if (step > 0)
     {

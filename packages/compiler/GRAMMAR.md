@@ -433,7 +433,9 @@ says otherwise. A boolean is:
   on `translate`, `on` and `off` on `autocorrect`, and `true` and `false` on the ARIA
   attributes that take them, such as `aria-pressed` and `aria-expanded`. On
   `contenteditable` and `writingsuggestions` the empty text says true and is what `true`
-  writes. `false` is never "no attribute" on any of these: give `undefined` for that;
+  writes. `false` is never "no attribute" on any of these: give `undefined` for that.
+  `translate={ code && 'no' }` is therefore `no` for either value of a boolean `code`, and
+  the compiler warns of it (`azeroth/off-either-way`);
 - on every other attribute, `aria-label` and the rest of ARIA included, the empty text
   for `true` and no attribute for `false`.
 

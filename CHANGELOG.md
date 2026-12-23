@@ -708,9 +708,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   element around it says, and a bare `draggable` is `draggable="true"`.
 
   `false` no longer means "no attribute" on these six. `translate={ code && 'no' }` turns translation off when
-  `code` is false too: write `code ? 'no' : undefined`. A selector for the attribute alone, `[contenteditable]`
-  or `[draggable]`, also matches an element that says false: write `[contenteditable=""]`, or
-  `:not([contenteditable="false"])`. `[draggable=""]` no longer matches `draggable={ true }`.
+  `code` is false too: write `code ? 'no' : undefined`. The compiler warns of it (`azeroth/off-either-way`)
+  where the condition is a comparison, a negation, or a boolean by its declaration in the component. A selector
+  for the attribute alone, `[contenteditable]` or `[draggable]`, also matches an element that says false: write
+  `[contenteditable=""]`, or `:not([contenteditable="false"])`. `[draggable=""]` no longer matches
+  `draggable={ true }`.
 
 - **An ARIA attribute is given "true" or "false" only where ARIA has those words.** Every `aria-*` attribute
   was, so `<button aria-label={ icon && 'Close' }>` was named "false" when `icon` was. The 17 that take them,

@@ -338,9 +338,10 @@ Three independent layers run during a build, in increasing depth.
 
 **Lint** (`lintSource`) - markup nits that need no type knowledge, reported as warnings: the spacing
 inside the braces of `{ expression }` (`azeroth/interpolation-spacing`), a second read of what a
-`<Show>` checked, as `user()!` (`azeroth/unsafe-narrow-in-show`), and the indent of a tag that opens a
-line (`azeroth/markup-indent`: 4 spaces a level, or what the Vite option `markupIndent` says; `0` turns
-it off).
+`<Show>` checked, as `user()!` (`azeroth/unsafe-narrow-in-show`), a condition that gives an attribute its
+word for off either way, as `translate={ code && 'no' }` with a boolean `code`
+(`azeroth/off-either-way`), and the indent of a tag that opens a line (`azeroth/markup-indent`: 4 spaces a
+level, or what the Vite option `markupIndent` says; `0` turns it off).
 
 **Semantic diagnostics** (`diagnoseModule`) - mistakes the parser can see but the type system cannot:
 an `effect` or `derived` with no reactive dependency (warning), a repeated attribute or prop, a lowercase
