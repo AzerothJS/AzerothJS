@@ -196,9 +196,9 @@ describe('createMutation: failure and concurrency', () =>
             await wait(10);
             return { count: state.cart.count };
         });
-        const add = createMutation(async (input: { ok: boolean; ms: number }) =>
+        const add = createMutation(async (input: { ok: boolean; answered: Promise<void> }) =>
         {
-            await wait(input.ms);
+            await input.answered;
             if (!input.ok)
             {
                 throw new Error('refused');
@@ -214,22 +214,26 @@ describe('createMutation: failure and concurrency', () =>
         await createRoot(async (dispose) =>
         {
             const cart = createResource(getCart);
-            await wait(40);
+            await vi.waitFor(() => expect(cart.data()?.count).toBe(0));
 
-            const slowGood = add.run({ ok: true, ms: 60 });
-            const fastBad = add.run({ ok: false, ms: 15 });
+            const [good, bad] = [Promise.withResolvers<void>(), Promise.withResolvers<void>()];
+            const slowGood = add.run({ ok: true, answered: good.promise });
+            const fastBad = add.run({ ok: false, answered: bad.promise });
             await flush();
             // Both guesses stack.
             expect(cart.data()?.count).toBe(2);
 
+            bad.resolve();
             await fastBad;
             await flush();
             // The failure removed ITS OWN layer and left the other's alone.
             expect(cart.data()?.count).toBe(1);
             expect(add.pending()).toBe(true);
 
+            good.resolve();
             await slowGood;
-            await wait(60);
+            await vi.waitFor(() => expect(state.loads).toBe(2));
+            await wait(20);
             expect(cart.data()?.count).toBe(1);
             expect(state.cart.count).toBe(1);
             expect(add.pending()).toBe(false);
