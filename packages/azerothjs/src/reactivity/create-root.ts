@@ -21,6 +21,7 @@ import { currentCleanups, currentTrackingFrame, setCurrentCleanups, setTrackingF
 import { withTrackingFrame } from './untrack.ts';
 import { currentErrorHandler, setCurrentErrorHandler, undoApart } from './catch-error.ts';
 import { dtRegister, dtDispose, dtEnterOwner, dtExitOwner, dtEnabled } from './devtools.ts';
+import { createSlotHandle, isSlotHandle, slotDriverOf, type SlotHandle } from './slot-handle.ts';
 
 /**
  * A reactive ownership scope, the node behind every {@link createRoot}. Owners form a tree:
@@ -241,7 +242,29 @@ export function isRetired(scope: Owner | null): boolean
  */
 export function componentScope<T>(fn: () => T): T
 {
-    const owner: Owner = { disposers: [], parent: currentOwner, attached: true, context: null, errorHandler: currentErrorHandler, disposed: false };
+    const owner = attachScope(null);
+    const previousOwner = currentOwner;
+    const previousCleanups = currentCleanups;
+    currentOwner = owner;
+    // Same reasoning as createRoot: an `onCleanup` in a component body means "when this component
+    // goes away", not "before the next run of whatever effect happened to render me".
+    setCurrentCleanups(null);
+    try
+    {
+        const made = withTrackingFrame(null, fn);
+        return owner.context === null ? made : withContext(made, owner.context) as T;
+    }
+    finally
+    {
+        currentOwner = previousOwner;
+        setCurrentCleanups(previousCleanups);
+    }
+}
+
+/** A scope that ends with the active one. A given `context` can still be read in it then. */
+function attachScope(context: Owner['context']): Owner
+{
+    const owner: Owner = { disposers: [], parent: currentOwner, attached: true, context, errorHandler: currentErrorHandler, disposed: false };
 
     // Attach BEFORE switching, so this registers with the PARENT. Idempotent: the parent may drain
     // it (a re-run) and something may dispose it again, and a second pass must be a no-op rather
@@ -254,24 +277,69 @@ export function componentScope<T>(fn: () => T): T
         }
         owner.disposed = true;
         drainOwner(owner);
-        owner.context = null;
+        owner.context = context;
     });
+    return owner;
+}
 
+/**
+ * What a component hands back, for whoever places it: a hole in it runs later and is owned there,
+ * and still finds the context the component provides.
+ */
+function withContext(made: unknown, context: ReadonlyMap<symbol, unknown>): unknown
+{
+    if (Array.isArray(made))
+    {
+        return made.map((item: unknown) => withContext(item, context));
+    }
+    if (isSlotHandle(made))
+    {
+        return slotInContext(made, context);
+    }
+    if (typeof made !== 'function')
+    {
+        return made;
+    }
+    return (...given: unknown[]): unknown => inContext(context, () => withContext((made as (...given: unknown[]) => unknown)(...given), context));
+}
+
+function inContext<T>(context: ReadonlyMap<symbol, unknown>, work: () => T): T
+{
+    const owner = attachScope(new Map(context));
     const previousOwner = currentOwner;
-    const previousCleanups = currentCleanups;
     currentOwner = owner;
-    // Same reasoning as createRoot: an `onCleanup` in a component body means "when this component
-    // goes away", not "before the next run of whatever effect happened to render me".
-    setCurrentCleanups(null);
     try
     {
-        return withTrackingFrame(null, fn);
+        return work();
     }
     finally
     {
         currentOwner = previousOwner;
-        setCurrentCleanups(previousCleanups);
     }
+}
+
+/** The handles made for a context. A hole that answers its page again has to answer the same handle. */
+const slotsOf = new WeakMap<ReadonlyMap<symbol, unknown>, WeakMap<SlotHandle, SlotHandle>>();
+
+/** The page of a layout, placed where the layout is, in the layout's context. */
+function slotInContext(slot: SlotHandle, context: ReadonlyMap<symbol, unknown>): SlotHandle
+{
+    let made = slotsOf.get(context);
+    if (made === undefined)
+    {
+        slotsOf.set(context, made = new WeakMap());
+    }
+    let placed = made.get(slot);
+    if (placed === undefined)
+    {
+        const driver = slotDriverOf(slot);
+        made.set(slot, placed = createSlotHandle({
+            place: (parent, before) => inContext(context, () => driver.place(parent, before)),
+            serialize: () => inContext(context, () => driver.serialize()),
+            adopt: (cursor) => inContext(context, () => driver.adopt(cursor))
+        }));
+    }
+    return placed;
 }
 
 /**
