@@ -30,6 +30,7 @@ import { onRootDispose, isStringMode, isHydrating, runInMode } from '../reactivi
 import { refuseSlotHandle } from '../reactivity/slot-handle.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode, placed, assertAdopting } from '../reactivity/internal.ts';
 import { attempt, releaseNode, reportTeardownErrors } from '../component/destroy-component.ts';
+import { containerDisposers } from './container-disposers.ts';
 
 /** Symbol-keyed so user code cannot stomp on the cleanup hook. */
 const PORTAL_CLEANUP = Symbol('azeroth_portal_cleanup');
@@ -45,6 +46,23 @@ function getPortalCleanup(el: HTMLElement): (() => void) | undefined
 function setPortalCleanup(el: HTMLElement, cleanup: () => void): void
 {
     (el as unknown as SymbolStore)[PORTAL_CLEANUP] = cleanup;
+}
+
+/** The placeholder of the portal that showed a node last: two with one target can take turns with it. */
+const shownBy = new WeakMap<Node, HTMLElement>();
+
+/**
+ * Whether a portal still shows its content. The application can have moved that inside the target, and
+ * kept markup can be shown by a page that stands in the target, as every page stands in the body.
+ */
+function shows(placeholder: HTMLElement, content: Node, target: Node): boolean
+{
+    let at = content.parentNode;
+    while (at !== null && at !== target && !containerDisposers.has(at as HTMLElement))
+    {
+        at = at.parentNode;
+    }
+    return at === target && shownBy.get(content) === placeholder;
 }
 
 /** The refusal hint every Portal mode shares. */
@@ -248,6 +266,7 @@ export function Portal(props: PortalProps): HTMLElement
     const placeholder = document.createElement('span');
     placeholder.style.display = 'none';
     placeholder.setAttribute('data-azeroth-portal', '');
+    shownBy.set(content, placeholder);
 
     let cleaned = false;
 
@@ -262,10 +281,15 @@ export function Portal(props: PortalProps): HTMLElement
 
         unwatchPlaceholder(placeholder);
         const errors: unknown[] = [];
-        releaseNode(content, contentDispose, errors);
-        if (target.contains(content))
+        if (shows(placeholder, content, target))
         {
+            releaseNode(content, contentDispose, errors);
             content.remove();
+        }
+        else
+        {
+            // Kept markup that is shown elsewhere by now.
+            attempt(contentDispose, errors);
         }
         reportTeardownErrors(errors);
     }

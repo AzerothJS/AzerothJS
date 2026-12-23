@@ -26,6 +26,7 @@ import type { DisposeFn } from '../reactivity/index.ts';
 import type { HydrationNode, HydrationCursor as HydrationCursorType } from '../reactivity/internal.ts';
 import { createEffect, getOwner, isStringMode, isHydrating, onCleanup, onRootDispose, untrack } from '../reactivity/index.ts';
 import { hydrationNode, isHydrationNode, placed, HydrationCursor, HydrationMismatchError, assertAdopting, transferCarriedSymbols, resolveThunks, isImpliedTbody } from '../reactivity/internal.ts';
+import { filled, holdsRange, takeOff } from '../reactivity/range-fragment.ts';
 import { attempt, drainDestroyHooks, endNode, reportTeardownErrors, snapshotDestroyTargets } from '../component/destroy-component.ts';
 import { isSlotHandle, slotDriverOf, refuseSlotHandle } from '../reactivity/slot-handle.ts';
 import type { SlotHandle } from '../reactivity/slot-handle.ts';
@@ -640,9 +641,11 @@ export function appendChild(parent: HTMLElement | DocumentFragment, child: Child
     // DocumentFragment (how <For> mounts its rows with no wrapper: appending the
     // fragment moves its markers + rows directly into `parent`). <For> reaches here via
     // its `as unknown as HTMLElement` return, so `child` isn't statically a Node.
-    if (domNodeType(child) !== undefined)
+    const type = domNodeType(child);
+    if (type !== undefined)
     {
-        parent.appendChild(child as unknown as Node);
+        const node = child as unknown as Node;
+        parent.appendChild(type === 11 ? filled(node as DocumentFragment) : node);
         return;
     }
 
@@ -656,7 +659,7 @@ export function appendChild(parent: HTMLElement | DocumentFragment, child: Child
 
     if (isHydrationNode(child))
     {
-        parent.appendChild(child.node());
+        appendChild(parent, child.node() as unknown as Child);
         return;
     }
 
@@ -669,43 +672,67 @@ export function appendChild(parent: HTMLElement | DocumentFragment, child: Child
  * DocumentFragment (a `<For>`, or a branch's node group) - as DIRECT siblings in front of `anchor`,
  * never inside a wrapper element. A `display:contents` wrapper would be ignored by `<select>`'s
  * option model, break `<table>` row parsing, and be invalid inside `<ul>`/`<svg>`, so the value's
- * nodes must be direct children of the real parent. The items are built into the live parent first
- * (so any reactive binding inside an item anchors to that real parent, not a throwaway fragment),
+ * nodes must be direct children of the real parent. The items of an array are built into the live parent
+ * first (so any reactive binding inside an item anchors to that real parent, not a throwaway fragment),
  * then moved into place. A `null` anchor appends, for a static value that fills its element
  * ({@link placeStatic}). The ONE multi-node materialiser every reactive-hole driver shares.
  *
  * @internal
  */
-function spliceMultiNode(parent: Node, value: unknown[] | DocumentFragment, anchor: ChildNode | null): void
+function spliceMultiNode(parent: Node, value: unknown[] | Node, anchor: ChildNode | null): void
 {
-    const start = parent.childNodes.length;
     if (!Array.isArray(value))
     {
-        // A fragment empties into the parent on append, so its children become direct children with
-        // no wrapper - the same guarantee the array branch gives, for a `<For>`/branch node group.
-        parent.appendChild(value);
+        // A fragment empties into the parent, so its children become direct children with no
+        // wrapper - the same guarantee the array branch gives, for a `<For>`/branch node group.
+        parent.insertBefore(isFragment(value) ? filled(value) : value, anchor);
+        return;
     }
-    else
+    // A LITERAL handle among a reactive array's members would place, but the hole
+    // then owns the slot's markers as plain disposable nodes: the next swap strands
+    // the segment's root and leaves the handle claimed forever. Refused (DEV throw,
+    // prod warn); a getter member resolving to a handle is fine - it gets its own
+    // binding with full slot support.
+    refuseArraySlotMembers(value);
+    if (anchor === null)
     {
-        // A LITERAL handle among a reactive array's members would place, but the hole
-        // then owns the slot's markers as plain disposable nodes: the next swap strands
-        // the segment's root and leaves the handle claimed forever. Refused (DEV throw,
-        // prod warn); a getter member resolving to a handle is fine - it gets its own
-        // binding with full slot support.
-        refuseArraySlotMembers(value);
+        appendChildren(parent as HTMLElement, value as Child[]);
+        return;
+    }
+    // Kept markup can come from this very parent, so a mark tells what was added, not a count.
+    const mark = parent.appendChild(document.createTextNode(''));
+    try
+    {
         appendChildren(parent as HTMLElement, value as Child[]);
     }
-    // Anchor-free (append) case: appendChildren already left the nodes in order at the parent's tail,
-    // which IS where an anchor-free hole wants them - so skip the reposition loop, which would otherwise
-    // re-append each node (N redundant insertBefore calls) for no change in order. A real anchor needs
-    // the nodes moved into the range before it.
-    if (anchor !== null)
+    finally
     {
-        for (const node of Array.prototype.slice.call(parent.childNodes, start) as ChildNode[])
+        // Half a value goes into the range too, which is emptied before the next one.
+        while (mark.nextSibling !== null)
         {
-            parent.insertBefore(node, anchor);
+            parent.insertBefore(mark.nextSibling, anchor);
         }
+        parent.removeChild(mark);
     }
+}
+
+/** Whether all there is from `first` up to `close` is this value already: the nodes, or the range a fragment stands for. @internal */
+function stands(value: unknown, first: ChildNode, close: ChildNode): boolean
+{
+    if (isFragment(value))
+    {
+        return holdsRange(value, first, close);
+    }
+    let at: ChildNode | null = first;
+    for (const item of Array.isArray(value) ? value as unknown[] : [value])
+    {
+        if (at === null || at === close || placed(item) !== at)
+        {
+            return false;
+        }
+        at = at.nextSibling;
+    }
+    return at === close;
 }
 
 /** Refuses LITERAL slot handles among a reactive array's members, recursively. @internal */
@@ -734,10 +761,11 @@ function refuseArraySlotMembers(children: readonly unknown[]): void
 function clearRange(parent: Node, open: ChildNode, close: ChildNode): void
 {
     let node = open.nextSibling;
+    let range: DocumentFragment | null = null;
     while (node !== null && node !== close)
     {
         const next = node.nextSibling;
-        parent.removeChild(node);
+        range = takeOff(node, parent, range);
         node = next;
     }
 }
@@ -793,8 +821,9 @@ function placeSlot(handle: SlotHandle, parent: Node, before: ChildNode): PlacedS
 function driveReactiveChild(initialNode: ChildNode, child: () => unknown): void
 {
     let currentNode: ChildNode = initialNode;
-    // Set while the value is an array or fragment: currentNode is then an empty text node opening
-    // the range and this closes it, so a swap clears what the value's holes and Fors put between.
+    // Set while the value is an array or a node: currentNode is then an empty text node opening the
+    // range and this closes it. So a swap clears what the value's holes and Fors put between, and a
+    // node that is shown elsewhere by then has left its place behind.
     let end: ChildNode | null = null;
 
     // A route slot handle this binding currently has PLACED (a hand-written conditional
@@ -842,8 +871,8 @@ function driveReactiveChild(initialNode: ChildNode, child: () => unknown): void
                 attempt(placedSlot.dispose, errors);
                 placedSlot = null;
             }
-            const multi = Array.isArray(value) || isFragment(value);
-            if (end !== null && !multi)
+            const nodes = Array.isArray(value) || domNodeType(value) !== undefined;
+            if (end !== null && !nodes)
             {
                 clearRange(parent, currentNode, end);
                 parent.removeChild(end);
@@ -893,9 +922,9 @@ function driveReactiveChild(initialNode: ChildNode, child: () => unknown): void
                 return;
             }
 
-            // An array or fragment puts its nodes between the bounds as direct siblings, so a reactive
-            // list or `<For>` stays valid inside `<select>`, `<table>`, `<ul>` and `<svg>`.
-            if (multi)
+            // Nodes stand between the bounds as direct siblings, so a reactive list or `<For>` stays
+            // valid inside `<select>`, `<table>`, `<ul>` and `<svg>`.
+            if (nodes)
             {
                 if (end === null)
                 {
@@ -905,11 +934,12 @@ function driveReactiveChild(initialNode: ChildNode, child: () => unknown): void
                     parent.replaceChild(end, currentNode);
                     currentNode = start;
                 }
-                else
+                const first = currentNode.nextSibling as ChildNode;
+                if (!stands(value, first, end))
                 {
                     clearRange(parent, currentNode, end);
+                    spliceMultiNode(parent, value as unknown[] | Node, end);
                 }
-                spliceMultiNode(parent, value, end);
                 const open = currentNode;
                 const close = end;
                 onCleanup(() => endRange(open, close, localDispose));
@@ -1064,7 +1094,7 @@ export function materializeChild(value: unknown): Node | null
     }
     if (isHydrationNode(value))
     {
-        return value.node();
+        return materializeChild(value.node());
     }
 
     // A route slot handle passes THROUGH: this function has no position data (one value
@@ -1089,7 +1119,7 @@ export function materializeChild(value: unknown): Node | null
     // rows become the co-range's own children - no wrapper element.
     if (isFragment(value))
     {
-        return value;
+        return filled(value);
     }
 
     return buildNode(value);
@@ -1558,9 +1588,9 @@ function driveHoleRange(parent: Node, openAnchor: ChildNode | null, closeAnchor:
             }
 
             // Materialise and swap: the range is cleared and refilled, unless it holds exactly the
-            // node the value returned again.
+            // node, or the control-flow range, that the value returned again.
             const first = openAnchor.nextSibling;
-            const kept = first !== null && value === first && first.nextSibling === closeAnchor;
+            const kept = first !== null && stands(value, first, closeAnchor);
             if (!kept)
             {
                 clearRange(host, openAnchor, closeAnchor);
@@ -1574,7 +1604,10 @@ function driveHoleRange(parent: Node, openAnchor: ChildNode | null, closeAnchor:
             // A multi-node value renders its nodes as direct children before the close anchor.
             if (Array.isArray(value) || isFragment(value))
             {
-                spliceMultiNode(host, value, closeAnchor);
+                if (!kept)
+                {
+                    spliceMultiNode(host, value, closeAnchor);
+                }
                 const open = openAnchor;
                 const close = closeAnchor;
                 dropEmptyBounds();
@@ -1900,7 +1933,7 @@ function holdsSection(value: unknown): boolean
     }
     if (isFragment(value))
     {
-        return Array.from(value.childNodes).some(holdsSection);
+        return Array.from(filled(value).childNodes).some(holdsSection);
     }
     return domNodeType(value) === 1 && TABLE_SECTIONS.has((value as Element).tagName);
 }

@@ -24,6 +24,7 @@
 
 import { currentErrorHandler, setCurrentErrorHandler } from './catch-error.ts';
 import { getOwner, runWithOwner } from './create-root.ts';
+import { rangeFragment } from './range-fragment.ts';
 import { adoptionEnded, runInMode } from './render-mode.ts';
 
 /**
@@ -52,11 +53,11 @@ export class HydrationNode
     /** Adopts this node's DOM from `cursor`, advancing it past the consumed nodes. */
     public hydrate(cursor: HydrationCursor): void
     {
-        // A range that is on the page is what its fragment is after it was appended: empty.
-        this.#node = this.#adopt(cursor) ?? document.createDocumentFragment();
+        const start = cursor.peek();
+        this.#node = this.#adopt(cursor) ?? rangeFragment(start);
     }
 
-    /** The one node this stands for: what it adopted, or what it builds now. */
+    /** The one node this stands for: what it adopted, or what it builds now. A range has its fragment. */
     public node(): Node
     {
         return this.#node ??= this.#build();

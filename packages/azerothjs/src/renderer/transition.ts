@@ -100,6 +100,16 @@ export function ensureLeavingStyle(): void
     adoptStyleSheet(LEAVING_ATTR, `[${ LEAVING_ATTR }]{pointer-events:none}`, LEAVING_ATTR);
 }
 
+/** Takes from an element what a leave put on it. One that is kept can be shown again. @internal */
+export function clearLeaving(el: HTMLElement, cls: { from: string; active: string; to: string } | null): void
+{
+    if (cls !== null)
+    {
+        el.removeAttribute(LEAVING_ATTR);
+        el.classList.remove(cls.from, cls.active, cls.to);
+    }
+}
+
 /**
  * Renders one element while `when` is truthy, animating it in and out through the class
  * family derived from `name`, and deferring removal until the leave animation completes.
@@ -304,10 +314,22 @@ function driveTransition(props: TransitionProps, target: CoTarget, hydrateFirstR
         currentEl = null;
         currentDispose = null;
         phase = 'idle';
-        // el is the single child between the markers; remove it from whatever
-        // parent the markers currently live in.
-        el.parentNode?.removeChild(el);
-        endNode(el, dispose ?? ((): void => undefined));
+        const end = dispose ?? ((): void => undefined);
+        // el is the single child between the markers, unless it is kept and shown elsewhere by now.
+        const here = target.start.nextSibling === el;
+        if (here)
+        {
+            target.parent().removeChild(el);
+        }
+        clearLeaving(el, classFamily('leave'));
+        if (here)
+        {
+            endNode(el, end);
+        }
+        else
+        {
+            end();
+        }
     }
 
     /**

@@ -32,9 +32,10 @@ import type { HydrationCursor as HydrationCursorType } from '../reactivity/inter
 import { createSignal, getOwner, onRootDispose, isStringMode, isHydrating, untrack } from '../reactivity/index.ts';
 import { serializeChild, wrapContentsAnchored, hydrationNode, placed } from '../reactivity/internal.ts';
 import { type CoTarget, type MountNode, createCoMarkers, adoptCoRange } from '../component/index.ts';
+import { holds } from '../component/co-range.ts';
 import { attempt, releaseNode, reportTeardownErrors } from '../component/destroy-component.ts';
 import { hydrateChild, resolveReactive } from './h.ts';
-import { LEAVING_ATTR, ensureLeavingStyle } from './transition.ts';
+import { LEAVING_ATTR, clearLeaving, ensureLeavingStyle } from './transition.ts';
 
 /** Props for the `<TransitionGroup>` component. */
 export interface TransitionGroupProps<T>
@@ -223,11 +224,23 @@ function driveGroup<T>(props: TransitionGroupProps<T>, target: CoTarget, hydrate
         });
     }
 
-    /** Takes a row out, then ends it: its cleanups see an element that is gone from the page. */
+    /** Takes a row out, then ends it: its cleanups see an element that is gone from the page, or shown elsewhere. */
     function removeRow(entry: GroupEntry, errors: unknown[]): void
     {
-        entry.el.parentNode?.removeChild(entry.el);
-        releaseNode(entry.el, entry.dispose, errors);
+        const here = holds(target, entry.el);
+        if (here)
+        {
+            target.parent().removeChild(entry.el);
+        }
+        clearLeaving(entry.el, family('leave'));
+        if (here)
+        {
+            releaseNode(entry.el, entry.dispose, errors);
+        }
+        else
+        {
+            attempt(entry.dispose, errors);
+        }
     }
 
     function playLeave(entry: GroupEntry, errors: unknown[]): void

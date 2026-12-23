@@ -24,7 +24,7 @@
  * @see {@link leakGuard}
  */
 
-import { createRoot, type Getter, destroyComponent } from 'azerothjs';
+import { createRoot, render, type Getter } from 'azerothjs';
 import { subscriberCount } from 'azerothjs/internal';
 import type { MountNode } from 'azerothjs';
 import { appendChild } from 'azerothjs/internal';
@@ -101,18 +101,9 @@ export function renderTest(component: () => MountNode): RenderResult
 
             dispose();
 
-            // Per-node removal (not innerHTML = '') so MutationObserver-based
-            // teardown - Portal auto-cleanup - still fires, and destroy hooks
-            // run per element. Same contract as render()'s remount path.
-            while (container.firstChild)
-            {
-                const node = container.firstChild;
-                container.removeChild(node);
-                if (node instanceof HTMLElement)
-                {
-                    destroyComponent(node);
-                }
-            }
+            // The way render() empties a container: node by node, so a MutationObserver sees it and
+            // destroy hooks run, and markup a test has kept can be shown again.
+            render(() => [], container);
             container.remove();
         }
     };

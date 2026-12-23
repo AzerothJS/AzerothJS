@@ -198,6 +198,21 @@ describe('clearCo', () =>
         const nodes = Array.from(container.childNodes);
         expect(nodes).toEqual([before, target.start, target.end, after]);
     });
+
+    it('leaves what a cleanup moved elsewhere, and what follows a range that was taken apart', () =>
+    {
+        const { fragment, target } = createCoMarkers('show');
+        const [container, other] = [document.createElement('div'), document.createElement('div')];
+        container.append(fragment, 'after');
+        const kept = document.createElement('p');
+        appendToCo(target, kept);
+        clearCo(target, () => other.appendChild(kept));
+        expect([kept.parentNode, container.textContent]).toEqual([other, 'after']);
+
+        other.appendChild(target.end);
+        clearCo(target);
+        expect([kept.parentNode, container.textContent]).toEqual([other, 'after']);
+    });
 });
 
 describe('adoptCoRange', () =>

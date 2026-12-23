@@ -406,6 +406,15 @@ function driveRoutes(props: RoutesProps, router: Router, target: CoTarget, hydra
             {
                 ticket?.release();
                 deferred = null;
+                if (!owner?.disposed && target.end.parentNode !== null && target.start.parentNode === target.end.parentNode)
+                {
+                    // Kept in a constant, it was put elsewhere while its page was on the way.
+                    runInMode('dom', () =>
+                    {
+                        clearCo(target);
+                        (k === 'chain' ? mountChain : mountFallback)();
+                    });
+                }
                 return;
             }
             const adopt = (): void =>

@@ -13,6 +13,7 @@
  */
 
 import { createRoot, runInMode } from '../reactivity/index.ts';
+import { takeOff } from '../reactivity/range-fragment.ts';
 import type { MountNode } from '../component/index.ts';
 import { attempt, drainDestroyHooks, reportTeardownErrors, snapshotDestroyTargets } from '../component/destroy-component.ts';
 import { containerDisposers, vacate } from './container-disposers.ts';
@@ -55,10 +56,11 @@ export function render(component: () => MountNode, container: HTMLElement): void
 
     // Node by node, so destroy hooks run on the way out.
     discardStreamChildren(container);
+    let range: DocumentFragment | null = null;
     while (container.firstChild)
     {
         const node = container.firstChild;
-        container.removeChild(node);
+        range = takeOff(node, container, range);
         drainDestroyHooks(snapshotDestroyTargets(node), errors);
         if (node instanceof Element)
         {

@@ -90,6 +90,13 @@ display multiple siblings in both its protected content and its fallback. A
 `fallback` of any component, and the `blocked` of `Routes`, may return the same; a
 getter they return is read once.
 
+Markup can be kept in a constant and shown later, more than once: `const menu = <Menu />;` with
+`{ open() ? menu : null }`. It belongs to the component that made it, so it goes on while it is off
+the page and comes back as it then is. Make it in the component's body: what a hole or a `derived`
+makes belongs to that run. It is in one place at a time, the last one it was put in. A page
+from the server shows it in every place it was written in, until one of them changes. A `Portal` is the
+exception: taking its placeholder off the page closes it for good.
+
 In the browser, each `For` row, `Transition` child, and `Portal` child must
 produce one `HTMLElement`. Static server rendering can serialize text and
 `ssr(html)` in these positions. Raw HTML from `ssr(html)` is server-only.

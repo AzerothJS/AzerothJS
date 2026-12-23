@@ -95,6 +95,32 @@ describe('markup made while the page is taken over', () =>
         expect(shown()).toBe(`<main>${ html }</main>`);
     });
 
+    it.each(['differs', 'fails'])('goes on with all its parts in an ErrorBoundary that builds its content because one of them %s', (how) =>
+    {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const [n, setN] = createSignal(0);
+        let left = 0;
+        const last = (): HTMLElement =>
+        {
+            if (how === 'fails' && left-- > 0)
+            {
+                throw new Error('now');
+            }
+            return h(how === 'differs' && left > 0 ? 'i' : 'u', {});
+        };
+        const shown = takeOver(() =>
+        {
+            const view = h('section', { title: () => n() }, h('b', {}, () => n()), Show({ when: () => n() > 0, children: () => h('s', {}) }), () => last());
+            return h('main', {}, ErrorBoundary({ fallback: () => 'failed', children: () => h('div', {}, view) }));
+        }, () => left = 1);
+        const html = (value: number): string => `<main><div><section title="${ value }"><b>${ value }</b>${ value > 0 ? '<s></s>' : '' }<${ how === 'differs' ? 'i' : 'u' }></${ how === 'differs' ? 'i' : 'u' }></section></div></main>`;
+        expect(shown()).toBe(html(0));
+        setN(1);
+        expect(shown()).toBe(html(1));
+        expect(warn.mock.calls.length).toBe(1);
+        warn.mockRestore();
+    });
+
     it('lives on where another part of the page fails and nothing builds it anew', () =>
     {
         const [n, setN] = createSignal(0);

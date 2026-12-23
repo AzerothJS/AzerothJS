@@ -1227,6 +1227,14 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   second opening on, without a word. They now live as long as the component that made the markup, or the element where
   none did. `destroyComponent(element)` still ends them at once.
 
+- **Control flow kept in a constant is shown again.** `const rows = <For ... />;` in `{ open ? rows : null }`, and any
+  component whose root is a `<Show>`, a `<For>` or the like, was shown once and never again, and the second place in
+  the page that used it stayed empty. It now goes on while it is off the page, comes back up to date and moves to where
+  it is used next, like an element. Kept markup with several roots, or a list of kept elements, that moved between two
+  places in one element went to the end of that element and stayed there. A kept element was lost for good when it moved
+  back to a place between the tags of a component, or out of a `<Portal>`, a `<Transition>` or a `<TransitionGroup>`,
+  and after a leave with a `name` it was shown again with the classes of that leave, deaf to the pointer.
+
 - **`<Dynamic>` hands its children on.** `<Dynamic component={ Card }>text</Dynamic>` dropped what stands between the
   tags, without a word. A component gets it as `children`, as it does under its own name and before any `children` in
   `props`, and an element shows it.

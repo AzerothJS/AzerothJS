@@ -25,6 +25,7 @@
  */
 
 import { HydrationCursor, HydrationMismatchError, resolveThunks } from '../reactivity/internal.ts';
+import { markRange, rangeFragment, takeOff } from '../reactivity/range-fragment.ts';
 import { attempt, drainDestroyHooks, reportTeardownErrors, snapshotDestroyTargets } from './destroy-component.ts';
 import { getOwner, isRetired } from '../reactivity/create-root.ts';
 import type { DisposeFn } from '../reactivity/types.ts';
@@ -81,6 +82,7 @@ export function adoptCoRange(cursor: HydrationCursor, expected?: string): { targ
             `expected an 'azc:${ expected }' range (possible server/runtime version skew)`, cursor.parent, start);
     }
     const { content, end } = cursor.takeCoBalanced();
+    markRange(start, end);
 
     return {
         target: coMarkerTarget(start, end),
@@ -103,7 +105,8 @@ export function createCoMarkers(coType: string): { fragment: DocumentFragment; t
 {
     const start = document.createComment(coType);
     const end = document.createComment(`/${ coType }`);
-    const fragment = document.createDocumentFragment();
+    markRange(start, end);
+    const fragment = rangeFragment(start);
     fragment.appendChild(start);
     fragment.appendChild(end);
 
@@ -167,6 +170,19 @@ export function appendToCo(target: CoTarget, node: Node | null | undefined): voi
 }
 
 /**
+ * Whether `node` still stands in the range. Markup that a component keeps can be shown elsewhere by now.
+ *
+ * @internal
+ */
+export function holds(target: CoTarget, node: Node): boolean
+{
+    const { start, end } = target;
+    return node.parentNode !== null && node.parentNode === end.parentNode && node.parentNode === start.parentNode
+        && (start.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+        && (end.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING) !== 0;
+}
+
+/**
  * Removes every content node currently in the range, running component destroy hooks on each.
  * Removal is front-to-back, one node at a time, so a MutationObserver sees each removal (Portal
  * auto-cleanup relies on this); the markers themselves are never touched.
@@ -220,11 +236,12 @@ function contentOf(target: CoTarget): Outgoing[]
 
 function remove(content: readonly Outgoing[], errors: unknown[]): void
 {
+    let range: DocumentFragment | null = null;
     for (const { node, parent, hooks } of content)
     {
         if (node.parentNode === parent)
         {
-            parent.removeChild(node);
+            range = takeOff(node, parent, range);
         }
         drainDestroyHooks(hooks, errors);
     }
