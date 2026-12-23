@@ -369,10 +369,12 @@ export function unsafeTag(name: string): string
  *   - an `on*` prop whose VALUE is not a function would be written as a LIVE inline
  *     event handler (`onerror="fetch(...)"` executes) - the classic string-handler XSS.
  *     null/undefined/false pass so a conditional handler can be omitted;
- *   - a URL attribute whose VALUE carries an executable scheme, and `srcdoc`
+ *   - a URL attribute whose TEXT carries an executable scheme, and `srcdoc`
  *     (see {@link assertSafeUrl}).
  *
  * Emitting any of them raw is the XSS. Fail loud, identically on server and client.
+ *
+ * @param text - What is written for the value, or null for no attribute.
  *
  * @internal
  */
@@ -384,7 +386,7 @@ export function unsafeTag(name: string): string
  */
 export type PeerAttr = (attr: string) => unknown;
 
-export function assertSafeAttribute(key: string, value: unknown, tag?: string, peer?: PeerAttr): void
+export function assertSafeAttribute(key: string, value: unknown, text: string | null, tag: string, peer: PeerAttr): void
 {
     if (key === '' || INVALID_ATTR_NAME.test(key))
     {
@@ -401,85 +403,52 @@ export function assertSafeAttribute(key: string, value: unknown, tag?: string, p
         throw new Error(`azeroth: ${ JSON.stringify(key) } is in the on* event namespace and is never written as an attribute.`);
     }
 
-    assertSafeUrl(key, value, tag, peer);
+    // No attribute is no URL, and one the author vouched for is written as it is.
+    if (text !== null && unbrand(value, 'url') === null)
+    {
+        assertSafeUrl(key, text, tag, peer);
+    }
 }
 
 /**
- * Rejects a URL-bearing attribute whose value the browser would run instead of fetch, and
+ * Rejects a URL-bearing attribute whose text the browser would run instead of fetch, and
  * `srcdoc` in every form - an inline document, not a URL, and the one attribute whose value IS
- * markup. The value is normalized before its scheme is read (see {@link URL_CONTROL_CHARS}).
+ * markup. The text is normalized before its scheme is read (see {@link URL_CONTROL_CHARS}).
  * {@link unsafeUrl} opts a single value out.
+ *
+ * It is the text that gets written, whatever the value was: an array carries a URL as a string
+ * does (a repeated query parameter yields one from every mainstream parser), and an object can
+ * give another text when it is asked again.
  *
  * @internal
  */
-function assertSafeUrl(key: string, value: unknown, tag?: string, peer?: PeerAttr): void
+function assertSafeUrl(key: string, text: string, tag: string, peer: PeerAttr): void
 {
-    if (value === false || value === null || value === undefined || unbrand(value, 'url') !== null)
-    {
-        return;
-    }
-
     const name = key.toLowerCase();
-    // A tag marker is not a url marker: an opt-in authorizes exactly the one thing it names, so
-    // the wrong brand is judged as the string it would be written as.
-    const candidate: unknown = unbrand(value, 'tag') ?? value;
 
     if (name === 'srcdoc')
     {
         throw new Error(`azeroth: ${ srcdocMessage(key) }`);
     }
 
-    // Judged on the COERCED value, because that is what both writers put in the document:
-    // serializeAttrs and setProperty each end in String(value). Testing `typeof === 'string'`
-    // let every other carrier of the same text through - an array most realistically, since a
-    // repeated query parameter yields one from every mainstream parser.
-    if (URL_ATTRIBUTES.has(name))
+    if (URL_ATTRIBUTES.has(name) && isExecutableUrl(text, rendersAsImage(tag, name)))
     {
-        const written = asWritten(candidate);
-        if (written !== null && isExecutableUrl(written, rendersAsImage(tag, name)))
-        {
-            throw new Error(`azeroth: ${ executableUrlMessage(key, written) }`);
-        }
+        throw new Error(`azeroth: ${ executableUrlMessage(key, text) }`);
     }
 
     // `content` is a URL sink on exactly one element: under `http-equiv="refresh"` it is a
     // navigation directive. Judged on the CONTENT write rather than on the pragma, because
     // that is the half that carries the value - and its `unsafeUrl` opt-out, honoured by the
-    // early return above. Every writer has the pragma in hand by then: two of them hold the
+    // caller. Every writer has the pragma in hand by then: two of them hold the
     // whole props object, and the compiled path bakes a static `http-equiv` into the template
     // before any setProp runs.
-    if (name === 'content' && peer !== undefined)
+    if (name === 'content')
     {
-        const written = asWritten(candidate);
-        const refusal = written === null ? null : refreshRefusal(tag, peer('http-equiv'), written);
+        const refusal = refreshRefusal(tag, peer('http-equiv'), text);
         if (refusal !== null)
         {
             throw new Error(`azeroth: ${ refusal }`);
         }
-    }
-}
-
-/**
- * The text a value becomes in the document, or null when it has no string form. An
- * unconvertible value (a null-prototype object, a Symbol under template coercion) is left to
- * the writer, which throws on it for its own reasons - the gate must not turn that into a
- * different error.
- *
- * @internal
- */
-function asWritten(value: unknown): string | null
-{
-    if (value === true)
-    {
-        return null; // a boolean attribute is written as "", never as a URL
-    }
-    try
-    {
-        return String(value);
-    }
-    catch
-    {
-        return null;
     }
 }
 
@@ -650,11 +619,6 @@ function serializeAttrs(props: Props, tag: string, namespace: HostNamespace): st
 
         const value = resolveValue(rawValue);
 
-        // Gated on the RESOLVED value, exactly as the DOM path gates the value its effect
-        // resolved: a reactive `href={() => url()}` must meet the same policy as a literal one,
-        // and checking the raw thunk here would see a function and wave every reactive prop past.
-        assertSafeAttribute(key, value, tag, (attr) => resolveValue(props[attr]));
-
         // `<select value>` and `<textarea value>` have no attribute form (see serializeElement), so
         // emitting one would be inert markup the pre-hydration paint disagrees with.
         if (isChildResolvedProperty(key, tag) || isTextValueProperty(key, tag))
@@ -663,6 +627,12 @@ function serializeAttrs(props: Props, tag: string, namespace: HostNamespace): st
         }
 
         const text = attributeText(key, value, tag, namespace);
+
+        // Gated on the RESOLVED value, exactly as the DOM path gates the value its effect
+        // resolved: a reactive `href={() => url()}` must meet the same policy as a literal one,
+        // and checking the raw thunk here would see a function and wave every reactive prop past.
+        assertSafeAttribute(key, value, text, tag, (attr) => resolveValue(props[attr]));
+
         if (text !== null)
         {
             // The words of a boolean hold nothing to escape.

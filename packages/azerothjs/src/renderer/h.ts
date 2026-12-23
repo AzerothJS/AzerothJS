@@ -417,9 +417,9 @@ function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAtt
         return;
     }
 
-    assertSafeAttribute(key, value, el.tagName, peer);
-
-    const text = attributeText(key, value, el.localName, el);
+    const tag = el.localName;
+    const text = attributeText(key, value, tag, el);
+    assertSafeAttribute(key, value, text, tag, peer);
     if (text === null)
     {
         el.removeAttribute(key);

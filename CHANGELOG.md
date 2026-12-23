@@ -717,6 +717,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   `aria-valuetext`, `false` is no attribute, and `true` or a bare one is empty. Write the text where "true" or
   "false" is to be read out.
 
+- The check that refuses a URL the browser would run judges the text that is written. A value was turned into
+  text twice, so an object that gives another text the second time passed as one URL and was written as the
+  other.
+
 - A literal in braces after a spread wins over it, as a variable does. `<button {...rest} disabled={ false }>`
   was disabled when `rest` said so.
 
