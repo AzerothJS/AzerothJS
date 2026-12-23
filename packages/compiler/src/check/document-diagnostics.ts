@@ -27,6 +27,7 @@ import { diagnoseModule } from '../diagnostics.ts';
 import { asWritten, failedContract, generateVirtualCode, type VirtualCode } from '../project.ts';
 import { projectionFailure } from '../native-check.ts';
 import { rethrowParseServerError } from '../ts-parser.ts';
+import type { Span } from '../types.ts';
 import { DiagnosticSeverity, type Diagnostic, type Said } from './types.ts';
 import { LineIndex } from './text.ts';
 
@@ -63,6 +64,8 @@ interface OwnFindings
 {
     mistakes: readonly Diagnostic[];
     others: readonly Diagnostic[];
+    /** The markup that a mistake among the others makes TypeScript misread. */
+    unreadable: readonly Span[];
 }
 
 const ownFindings = new WeakMap<Component, OwnFindings>();
@@ -78,21 +81,29 @@ export function componentDiagnostics(component: Component, said: readonly Said[]
         {
             errors.push(markupError(component, component.mistake));
         }
-        own = { mistakes: errors, others: errors.length > 0 ? [] : [...warnings, ...semanticDiagnostics(component)] };
+        const { found, unreadable } = errors.length > 0 ? { found: [], unreadable: [] } : semanticDiagnostics(component);
+        own = { mistakes: errors, others: errors.length > 0 ? [] : [...warnings, ...found], unreadable };
         ownFindings.set(component, own);
     }
     // A hard markup parse error means the virtual module is incomplete; what TypeScript
     // says of it would be noise, so report only the markup error. Lint
     // warnings are NOT errors and must never suppress type checking.
-    return own.mistakes.length > 0 ? [...own.mistakes] : [...own.others, ...placed(component, said)];
+    if (own.mistakes.length > 0)
+    {
+        return [...own.mistakes];
+    }
+    // What TypeScript says of markup it misreads names the mistake again, and in a module that does not parse all it says may.
+    const readable = own.unreadable.length > 0 && said.some(({ syntax }) => syntax) ? [] : said;
+    return [...own.others, ...placed(component, readable, own.unreadable)];
 }
 
 /**
  * The compiler's own semantic rules (diagnoseModule) - the SAME findings, codes, and spans
  * the build gate enforces, so the checker can never bless a program `generateModule` rejects
- * (duplicate attrs/props, reserved on* names, content-property/children, setup handlers, ...).
+ * (duplicate attrs/props, reserved on* names, content-property/children, setup handlers, ...),
+ * and the markup that a mistake among them makes TypeScript misread.
  */
-function semanticDiagnostics(component: Component): Diagnostic[]
+function semanticDiagnostics(component: Component): { found: Diagnostic[]; unreadable: Span[] }
 {
     const { source, lineIndex } = component;
     let findings: ReturnType<typeof diagnoseModule>;
@@ -106,14 +117,15 @@ function semanticDiagnostics(component: Component): Diagnostic[]
         // A mid-edit source that trips the analyzer must not take the whole diagnostics
         // pass down with it; the parse/type layers still report their own findings. Markup
         // in the options of a state is read by no other layer.
-        return error instanceof CompileError ? [markupError(component, error)] : [];
+        return { found: error instanceof CompileError ? [markupError(component, error)] : [], unreadable: [] };
     }
-    return findings.map((finding) => ({
+    const found = findings.map((finding) => ({
         range: lineIndex.rangeAt(finding.start, Math.min(finding.end, source.length)),
         severity: finding.severity === 'error' ? DiagnosticSeverity.Error : DiagnosticSeverity.Warning,
         message: finding.message,
         code: finding.code
     }));
+    return { found, unreadable: findings.flatMap(({ unreadable }) => unreadable ?? []) };
 }
 
 /** A mistake the markup parser found, at its offset. */
@@ -175,15 +187,18 @@ function markupDiagnostics(component: Component): { errors: Diagnostic[]; warnin
     return { errors, warnings };
 }
 
-/** What TypeScript says of a component's projection, where the author wrote it. */
-export function placed({ mapping, lineIndex, source }: Component, said: readonly Said[]): Diagnostic[]
+/** What TypeScript says of a component's projection, where the author wrote it, apart from what it says of `unreadable` markup. */
+export function placed({ mapping, lineIndex, source }: Component, said: readonly Said[], unreadable: readonly Span[] = []): Diagnostic[]
 {
     const out: Diagnostic[] = [];
     for (const { start, length, severity, message, code, syntax } of said)
     {
         const report = (from: number, to: number, text = message): void =>
         {
-            out.push({ range: lineIndex.rangeAt(from, Math.min(to, source.length)), severity, message: text, code });
+            if (!unreadable.some((markup) => markup.start <= from && to <= markup.end))
+            {
+                out.push({ range: lineIndex.rangeAt(from, Math.min(to, source.length)), severity, message: text, code });
+            }
         };
         // A `satisfies` failure (TS 1360) of one of the projection's two contracts - the event
         // handler or the element ref - is reported on the generated `satisfies` keyword, which is

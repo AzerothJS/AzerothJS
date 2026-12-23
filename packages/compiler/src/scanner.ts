@@ -26,6 +26,7 @@
  */
 
 import { codeWalker, type Step } from './code-walker.ts';
+import { isTriviaSpace } from './ts-parser.ts';
 import { VOID_ELEMENTS, contentModel, elementNamespace, hostChildContext, hostEventType, hostNamespaceForTag, isComponentTag, resolveMarkupContext, type MarkupContext } from 'azerothjs/semantics';
 
 /** Component prop values and spreads can supply renderable children in the incoming namespace. */
@@ -100,13 +101,21 @@ export function isWhitespace(ch: string | undefined): boolean
     return ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === '\f' || ch === '\v';
 }
 
-const codeWhitespace = /\s/u;
 const lineEnd = /[\r\n\u2028\u2029]/;
 
-/** JavaScript trivia, including Unicode separators. HTML keeps its own whitespace rules. */
+/** What TypeScript takes for space between tokens, line breaks included. HTML keeps its own whitespace rules. */
 export function isCodeWhitespace(ch: string | undefined): boolean
 {
-    return ch !== undefined && codeWhitespace.test(ch);
+    return ch !== undefined && isTriviaSpace(ch.charCodeAt(0));
+}
+
+/** The two characters TypeScript takes for space and JavaScript does not. `azeroth/invisible-character` refuses them in code. */
+export const INVISIBLE: RegExp = /[\u0085\u200b]/;
+
+/** A name as its author sees it, without the characters that are refused where they stand. */
+export function withoutInvisible(name: string): string
+{
+    return name.split(INVISIBLE).join('');
 }
 
 /**

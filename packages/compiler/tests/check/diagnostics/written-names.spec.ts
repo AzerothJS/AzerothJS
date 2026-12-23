@@ -57,7 +57,8 @@ describe('a declared name', () =>
         'a component': (n) => `export component ${ n } { <i>x</i> }\nexport component App { <p>x</p> }\n`,
         'the name of a list\'s item': (n, r) => page(`console.log('${ n }');`, `<ul><For each={ [1] } key={ (k) => k } let={ ${ n } }><li>{ ${ r } }</li></For></ul>`),
         'the name of a list\'s index': (n, r) => page('', `<ul><For each={ [1] } key={ (k) => k } let={ k } index={ ${ n } }><li>{ k + ${ r } }</li></For></ul>`),
-        'the name of a shown value': (n, r) => page('const user = { id: 1 };', `<Show when={ user } let={ ${ n } }><b>{ ${ r }.id }</b></Show>`)
+        'the name of a shown value': (n, r) => page('const user = { id: 1 };', `<Show when={ user } let={ ${ n } }><b>{ ${ r }.id }</b></Show>`),
+        'the name of a form\'s row': (n, r) => page('form people[] = { a: \'\' };', `<For each={ people.rows() } key={ (row) => row.key } let={ ${ n } }><input bind:value={ ${ r }.a } /></For>`)
     };
 
     it.each(Object.keys(PLACES))('that is not written in ASCII is refused, as that of %s', (where) =>
@@ -71,6 +72,57 @@ describe('a declared name', () =>
             expect(found(PLACES[where]!(name, name)), name).toEqual([]);
         }
     }, 60_000);
+
+    it.each(Object.keys(PLACES))('that an invisible character stands in or beside is told by the character alone, as that of %s', (where) =>
+    {
+        for (const name of ['\u200bcount', '\u0085count', 'co\u200bunt', 'co\u0085\u200bun\u200bt', 'count\u200b'])
+        {
+            expect(found(PLACES[where]!(name, 'count')), JSON.stringify(name)).toEqual((name.match(/[\u0085\u200b]+/g) ?? []).map((characters) => ['azeroth/invisible-character', characters]));
+        }
+    }, 60_000);
+
+    it('that is used with an invisible character in it is told by the character alone', () =>
+    {
+        const USES: Record<string, (name: string) => string> = {
+            'a hole': (n) => page('const count = 1;', `<p>{ ${ n } }</p>`),
+            'an attribute': (n) => page('const count = \'a\';', `<p title={ ${ n } }>x</p>`),
+            'an argument': (n) => page('const count = 1;', `<p>{ String(${ n }) }</p>`),
+            'a member': (n) => page('const row = { count: 1 };', `<p>{ row.${ n } }</p>`),
+            'a target of bind:': (n) => page('state count = \'a\';', `<input bind:value={ ${ n } } />`),
+            'the value of a derived': (n) => page(`state count = 1;\n    derived twice = ${ n } * 2;`, '<p>{ twice }</p>'),
+            'an option': (n) => page(`state kept = 1 with { ${ n.replace('co', 'na').replace('unt', 'me') }: 'kept' };`, '<p>{ kept }</p>'),
+            'an effect': (n) => page(`state count = 1;\n    effect (count) { console.log(${ n }); }`),
+            'a declaration of TypeScript': (n) => page(`const ${ n } = 1;`, '<p>{ count }</p>')
+        };
+        for (const [where, use] of Object.entries(USES))
+        {
+            for (const characters of ['\u0085', '\u200b', '\u200b\u0085'])
+            {
+                expect(found(use(`co${ characters }unt`)), where).toEqual([['azeroth/invisible-character', characters]]);
+            }
+        }
+    });
+
+    it('leaves another mistake beside an invisible character to its rule', () =>
+    {
+        const own = (source: string): string[] => diagnoseModule(source).map(({ code, start, end }) => `${ code.slice('azeroth/'.length) } ${ source.slice(start, end) }`);
+        expect(own(page('state\u200bcount = ;'))).toEqual(['invisible-character \u200b', 'malformed-declaration state\u200bcount = ;']);
+        expect(own(page('state\u200bcaf\u00e9 = 1;'))).toEqual(['invisible-character \u200b', 'non-ascii-name caf\u00e9']);
+        expect(own('component\u200bApp\n<p>x</p>\n')).toEqual(['invisible-character \u200b', 'malformed-component component']);
+        expect(own(page('', '<ul><For each={ [1] } key={ (k) => k } let={ caf\u200b\u00e9 }><li>x</li></For></ul>'))).toEqual(['invisible-character \u200b', 'non-ascii-name caf\u200b\u00e9']);
+        expect(own(page('state on = true;', '<Show when={ on } let={ \u200bvalue }>{ () => <b>x</b> }</Show>'))).toEqual(['invisible-character \u200b', 'callback-children-removed { () => <b>x</b> }']);
+        // One between two tokens keeps TypeScript from nothing.
+        expect(checked('const n = ;\nexport component App { <p>{ 1 +\u200b1 }</p> }\n').map(([code]) => code)).toEqual(['azeroth/invisible-character', '1109']);
+    });
+
+    it('of a component is read through an invisible character where no component may stand, too', () =>
+    {
+        for (const around of [(c: string) => `export function make(): void { ${ c } }\n`, (c: string) => page(`const make = () => { ${ c } };\n    make();`)])
+        {
+            const source = around('component Ap\u200bp { <p>x</p> }');
+            expect(diagnoseModule(source).map(({ code }) => code), source).toEqual(['azeroth/invisible-character']);
+        }
+    });
 
     it('is the one finding of its declaration', () =>
     {

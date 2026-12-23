@@ -18,6 +18,12 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   a block, a handler and at module scope. An option only the other kind of `form` takes is reported too:
   `onSubmit` or `schema` on `form rows[]`, `validateArray` on a flat form. The message names the keyword
   as it is written, where an effect with dependencies was called `watch`.
+- **BREAKING: U+0085 and U+200B in code fail the build and `azeroth check`.** They come in with pasted code
+  and cannot be seen. TypeScript takes them for space and JavaScript does not: `azeroth check` passed, and a
+  build stopped at a line of generated code wherever one was left in it, as the newest Vite stops at one in a
+  `.ts` file. An older Vite 8 built such a module, which no longer builds on any. Each character is reported
+  where it stands: delete it. Text, strings, templates, comments, regular expressions and the rules of a
+  `style` section may hold them.
 - `resource` takes `initialValue` and `initialError` in its `with { }` clause. The runtime already took
   them; `azeroth check` refused them.
 - `azeroth check` now fails when a frontend has `.azeroth` files and `azeroth-tsc` is not

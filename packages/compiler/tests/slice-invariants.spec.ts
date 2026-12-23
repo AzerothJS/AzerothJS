@@ -41,12 +41,21 @@ const outcome = (source: string): Outcome => ({
     diag: attempt(() => JSON.stringify(diagnoseModule(source).map((d) => [d.code, d.start, d.end])))
 });
 
-/** The odd text's outcome equals the twin's with the twin mapped back; both are one code unit per character. */
-const expectTwin = (make: (c: string) => string, odd: string, twin: string): void =>
+/**
+ * The odd text's outcome equals the twin's with the twin mapped back; both are one code unit per character. A character
+ * that is no space to JavaScript is read the same way and refused.
+ */
+const expectTwin = (make: (c: string) => string, odd: string, twin: string, refused = false): void =>
 {
     const back = (text: string): string => text.split(twin).join(odd);
     const twinOutcome = outcome(make(twin));
-    expect(outcome(make(odd))).toEqual({ gen: back(twinOutcome.gen), virt: back(twinOutcome.virt), diag: twinOutcome.diag });
+    const at = make(odd).indexOf(odd);
+    const own = refused ? [['azeroth/invisible-character', at, at + 1]] : [];
+    expect(outcome(make(odd))).toEqual({
+        gen: refused ? expect.stringMatching(/^throws azeroth\/invisible-character: /) as string : back(twinOutcome.gen),
+        virt: back(twinOutcome.virt),
+        diag: JSON.stringify([...own, ...JSON.parse(twinOutcome.diag) as unknown[]])
+    });
 };
 
 const LETTER_SHAPES: [string, (p: string) => string][] = [
@@ -87,9 +96,7 @@ const SPACES: [string, number][] = [
     ['NNBSP', 0x202F], ['MMSP', 0x205F], ['IDEOGRAPHIC SPACE', 0x3000], ['BOM', 0xFEFF], ['LS', 0x2028], ['PS', 0x2029]
 ];
 
-// NEL and ZWSP are trivia to TypeScript only, not to ECMAScript or to the compiler's own statement scanner, which reads
-// these positions before any slice does.
-const SCANNER_POSITIONS: ReadonlySet<string> = new Set(['a statement in the component body', 'the name after state', 'the name after derived']);
+// NEL and ZWSP are trivia to TypeScript only, not to ECMAScript.
 const TYPESCRIPT_ONLY_SPACES: ReadonlySet<number> = new Set([0x85, 0x200B]);
 
 const SURROGATE_SHAPES: [string, (s: string) => string][] = [
@@ -113,10 +120,9 @@ describe('every space TypeScript reads as trivia compiles as U+2000', () =>
 {
     for (const [name, code] of SPACES)
     {
-        const shapes = SPACE_SHAPES.filter(([shape]) => !(TYPESCRIPT_ONLY_SPACES.has(code) && SCANNER_POSITIONS.has(shape)));
-        it.each(shapes)(`${ name } before %s`, (_shape, make) =>
+        it.each(SPACE_SHAPES)(`${ name } before %s`, (_shape, make) =>
         {
-            expectTwin(make, ch(code), SPACE_TWIN);
+            expectTwin(make, ch(code), SPACE_TWIN, TYPESCRIPT_ONLY_SPACES.has(code));
         });
     }
 });

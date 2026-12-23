@@ -245,7 +245,8 @@ export function codeWalker(source: string, from: number, limit: number, expressi
         }
         let token: SyntaxKind = SyntaxKind.Unknown;
         next = i + 1;
-        if (ch === ' ' || ch === '\n' || ch === '\t' || ch === '\r' || ch === '\u2028' || ch === '\u2029')
+        // The scanner joins U+0085 to the token after it.
+        if (ch === ' ' || ch === '\n' || ch === '\t' || ch === '\r' || ch === '\u2028' || ch === '\u2029' || ch === '\u0085')
         {
             token = SyntaxKind.WhitespaceTrivia;
         }

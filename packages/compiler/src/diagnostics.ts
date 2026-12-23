@@ -29,6 +29,8 @@
  *                                    (the swallowed binding would silently vanish);
  *   - azeroth/non-ascii-name       - a letter outside ASCII or an escape in the name of a component, a
  *                                    declaration, a let= or an index= (every later stage reads ASCII names);
+ *   - azeroth/invisible-character  - U+0085 or U+200B in code, which TypeScript takes for space and JavaScript
+ *                                    does not;
  *   - azeroth/style-section        - a `style { ... }` section that is unterminated, repeated, or
  *                                    written where it is not a section (inside a component body,
  *                                    or after a line with no `;`, where it would reach TypeScript
@@ -63,12 +65,12 @@
 
 import * as ts from 'typescript/ast';
 
-import type { MarkupAttribute, MarkupElement, MarkupFragment } from './types.ts';
+import type { MarkupAttribute, MarkupElement, MarkupFragment, Span } from './types.ts';
 import type { BodyItem, ComponentDecl, ModuleItem } from './ast.ts';
 import type { ReactiveAnalysis } from './analyze.ts';
 import type { ReactiveSources } from './dep.ts';
 
-import { parseModule, createCodeWalker, declaredName, isAsciiName } from './parser.ts';
+import { parseModule, createCodeWalker, declaredName, isAsciiName, readName } from './parser.ts';
 import { identifierEnd } from './code-walker.ts';
 import { annotationEncoding, blankMarkupRegions, CompileError, parseMarkup, spreadArgument } from './markup-parser.ts';
 import { findConstructs } from './lower-reactive.ts';
@@ -111,7 +113,7 @@ import {
 import { attributeMarkupContext, barePath, isRenderCallback, loneFunctionChild, markupBindingName, withoutSpacing } from './markup-util.ts';
 import { analyzeComponent } from './analyze.ts';
 import { parseStatementsSlice, parseExpressionSlice, parseDeclarationSlice, declarationTail, optionNames } from './ts-slice.ts';
-import { createMarkupSearch, findMarkupStart, isIdentStart, isWhitespace, scanTypeParams, skipBalanced, skipTrivia } from './scanner.ts';
+import { createMarkupSearch, findMarkupStart, INVISIBLE, isIdentStart, isWhitespace, scanTypeParams, skipBalanced, skipTrivia, withoutInvisible } from './scanner.ts';
 import { traverseReactive } from './walk.ts';
 import { isSetupHandler, setupHandlerMessage } from './handler.ts';
 import { assignToDerivedMessage } from './rewrite.ts';
@@ -127,6 +129,8 @@ export interface AzerothDiagnostic
     /** Source span. */
     start: number;
     end: number;
+    /** What this mistake makes TypeScript misread, such as the markup it is in: what is reported there is the mistake again. */
+    unreadable?: Span;
 }
 
 /**
@@ -162,6 +166,7 @@ export function diagnoseModule(source: string): AzerothDiagnostic[]
     const moduleScope = moduleBindScope(source, items, diagnostics);
     const shadowed = moduleScope.shadowed;
     diagnoseStyleSections(source, items, diagnostics);
+    diagnoseInvisibleCharacters(source, items, diagnostics);
     for (const item of items)
     {
         if (item.kind === 'style')
@@ -199,8 +204,12 @@ export function diagnoseModule(source: string): AzerothDiagnostic[]
             );
         }
     }
-    return diagnostics;
+    // The rest of a word that an invisible character splits stands where no word may, which was told with the character.
+    return diagnostics.filter(({ code, start }) => !LEFT_OVER.has(code) || !goesOn(source, start));
 }
+
+/** The rules that find text where none may stand. */
+const LEFT_OVER: ReadonlySet<string> = new Set(['azeroth/malformed-declaration', 'azeroth/syntax']);
 
 /**
  * The parser is TOTAL: a `component` header that fails its shape check (no name, an
@@ -253,7 +262,7 @@ function malformedComponentReason(source: string, keywordEnd: number): string | 
     {
         return 'the component name is missing (write `component Name { ... }`)';
     }
-    const nameEnd = identifierEnd(source, nameStart);
+    const nameEnd = readName(source, nameStart);
     // `component = x`, `component: T`, `component,` ... - an ordinary identifier, and so is one that ends its line.
     if (nameEnd === nameStart || /[\r\n\u2028\u2029]/.test(source.slice(keywordEnd, nameStart)))
     {
@@ -629,6 +638,131 @@ function diagnoseMisplacedStyle(source: string, start: number, end: number, inCo
     }
 }
 
+/** Whether an invisible character stands before `at` with a word on either side of it. */
+function goesOn(source: string, at: number): boolean
+{
+    let end = at;
+    while (INVISIBLE.test(source[end - 1] ?? ''))
+    {
+        end--;
+    }
+    return end < at && /[\p{ID_Continue}$]$/u.test(source.slice(Math.max(0, end - 2), end)) && /^[\p{ID_Continue}$\\]/u.test(source.slice(at, at + 2));
+}
+
+/**
+ * Refuses U+0085 and U+200B in code: they come in with pasted code and cannot be seen. Every character is looked at but
+ * those of text, strings, templates, comments, regular expressions and CSS, which may hold them. One in the middle of a
+ * word makes two words of it, so a syntax error that TypeScript finds may be its doing.
+ *
+ * @internal `azeroth/invisible-character`
+ */
+function diagnoseInvisibleCharacters(source: string, items: readonly ModuleItem[], out: AzerothDiagnostic[]): void
+{
+    const report = (i: number): void =>
+    {
+        const last = out.at(-1);
+        if (last?.code === 'azeroth/invisible-character' && last.end === i)
+        {
+            last.end++;
+            return;
+        }
+        out.push({
+            code: 'azeroth/invisible-character',
+            severity: 'error',
+            message: `An invisible character, ${ codePoint(source[i] as string) }, stands in the code. TypeScript reads it as a space and JavaScript does not: delete it.`,
+            start: i,
+            end: i + 1
+        });
+    };
+    const readCode = (start: number, end: number, expression: boolean): void =>
+    {
+        if (!INVISIBLE.test(source.slice(start, end)))
+        {
+            return;
+        }
+        const walk = createCodeWalker(source, start, end, expression, expression);
+        for (let i = start; i < end;)
+        {
+            const { kind, next } = walk(i);
+            if (kind === 'markup')
+            {
+                readMarkup(parseMarkup(source, i).node);
+            }
+            else if (kind === 'trivia' && source[i] !== '/')
+            {
+                for (let at = i; at < next; at++)
+                {
+                    if (INVISIBLE.test(source[at] as string))
+                    {
+                        report(at);
+                    }
+                }
+            }
+            else if (kind === 'punct' && next > i + 1)
+            {
+                // The type parameters of an arrow in markup are one step.
+                readCode(i + 1, next - 1, true);
+            }
+            else if (kind === 'literal' && source[i] === '`')
+            {
+                for (let at = i + 1; at < next; at++)
+                {
+                    if (source[at] === '\\')
+                    {
+                        at++;
+                    }
+                    else if (source.startsWith('${', at))
+                    {
+                        const close = skipBalanced(source, at + 1);
+                        readCode(at + 2, close - 1, true);
+                        at = close - 1;
+                    }
+                }
+            }
+            i = next;
+        }
+    };
+    const readMarkup = (node: MarkupElement | MarkupFragment): void =>
+    {
+        let at = node.start;
+        for (const attr of node.kind === 'element' ? node.attributes : [])
+        {
+            if (attr.value.kind === 'expression')
+            {
+                readCode(source.indexOf('{', attr.start) + 1, attr.end - 1, true);
+            }
+            at = attr.end;
+        }
+        // Between the children stand only space and the holes with nothing in them, which the parser drops.
+        at = source.indexOf('>', at) + 1;
+        for (const child of node.children)
+        {
+            readCode(at, child.start, true);
+            if (child.kind === 'expression')
+            {
+                readCode(child.start + 1, child.end - 1, true);
+            }
+            else if (child.kind !== 'text')
+            {
+                readMarkup(child);
+            }
+            at = child.end;
+        }
+        readCode(at, source.lastIndexOf('<', node.end - 1), true);
+    };
+    for (const item of items)
+    {
+        readCode(item.start, item.kind === 'style' ? item.bodyStart : item.end, false);
+    }
+    for (const found of out)
+    {
+        if (found.code === 'azeroth/invisible-character' && goesOn(source, found.end))
+        {
+            found.unreadable = { start: found.start, end: found.end };
+        }
+    }
+}
+
 /** The body-item kinds that are `<keyword> <name> = <value>` declarations (name + value spans). */
 const DECLARATION_KINDS: ReadonlySet<string> = new Set([
     'state', 'derived', 'deferred', 'resource', 'stream', 'store', 'selector', 'form'
@@ -897,6 +1031,11 @@ function diagnoseDeclarationShape(
     {
         out.push(nonAsciiName(decl, shift));
         return [decl.start + shift, decl.valueEnd + shift];
+    }
+    // TypeScript ends the name at such a character, which was told.
+    if (INVISIBLE.test(source.slice(decl.nameStart, decl.nameEnd)))
+    {
+        return [decl.start + shift, decl.end + shift];
     }
     if (decl.kind !== 'form')
     {
@@ -1987,14 +2126,10 @@ function diagnoseBindTargets(
             {
                 // A `<For>` over an array form links its `let=` row to that form, LEXICALLY;
                 // every other introduced name (an `index=`, a Show/Match `let=`) is a plain row.
-                let letName: string | null = null;
                 let link: RowFormLink | null = null;
-                const letAttr = node.attributes.find(a => !a.spread && a.name === 'let' && a.value.kind === 'expression');
-                if (letAttr !== undefined && letAttr.value.kind === 'expression')
-                {
-                    letName = letAttr.value.code.trim();
-                }
-                if (node.tag === 'For' && letName !== null)
+                const letAttr = node.attributes.find(a => a.name === 'let');
+                const letName = letAttr === undefined ? undefined : markupBindingName(node.tag, letAttr);
+                if (node.tag === 'For' && letName !== undefined)
                 {
                     const eachAttr = node.attributes.find(a => !a.spread && a.name === 'each' && a.value.kind === 'expression');
                     const formName = eachAttr !== undefined && eachAttr.value.kind === 'expression'
@@ -2846,11 +2981,12 @@ function bindingAttrRules(el: MarkupElement, source: string, out: AzerothDiagnos
             });
             continue;
         }
-        const name = attr.value.code.trim();
+        const { code } = attr.value;
+        const name = withoutInvisible(code).trim();
         if (name !== '' && identifierEnd(name, 0) === name.length && !isAsciiName(name))
         {
-            const nameStart = source.indexOf(name, attr.start);
-            out.push(nonAsciiName({ name, nameStart, nameEnd: nameStart + name.length }));
+            const nameStart = source.indexOf(code, attr.start);
+            out.push(nonAsciiName({ name, nameStart, nameEnd: nameStart + code.length }));
             continue;
         }
         if (!isBindingName(name))
@@ -2912,10 +3048,10 @@ function callbackChildRule(el: MarkupElement, out: AzerothDiagnostic[], shadowed
     const names: { name: string; attr: string }[] = [];
     for (const attr of el.attributes)
     {
-        if (!attr.spread && attr.name !== null && isBindingAttr(el.tag, attr.name)
-            && attr.value.kind === 'expression' && isBindingName(attr.value.code.trim()))
+        const name = markupBindingName(el.tag, attr);
+        if (attr.name !== null && name !== undefined && isBindingName(name))
         {
-            names.push({ name: attr.value.code.trim(), attr: attr.name });
+            names.push({ name, attr: attr.name });
         }
     }
     // A builtin <For> row is judged without the spacing beside it, as the lowerer drops it.

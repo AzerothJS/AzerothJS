@@ -34,7 +34,7 @@ import * as ts from 'typescript/ast';
 import { isBindingAttr, type MarkupContext } from 'azerothjs/semantics';
 import { blankMarkupRegions } from './markup-parser.ts';
 import { identifierEnd } from './code-walker.ts';
-import { attributeParsingContext, isWhitespace, skipTrivia } from './scanner.ts';
+import { attributeParsingContext, isWhitespace, skipTrivia, withoutInvisible } from './scanner.ts';
 import { parseExpressionSlice } from './ts-slice.ts';
 import type {
     MarkupAttribute,
@@ -50,6 +50,7 @@ export function attributeMarkupContext(node: MarkupElement, attr: MarkupAttribut
     return attributeParsingContext(node.isComponent, attr.name, node.context ?? node.namespace);
 }
 
+
 /** The accessor name a builtin's let or index attribute declares for its children. */
 export function markupBindingName(tag: string, attr: MarkupAttribute): string | undefined
 {
@@ -57,7 +58,7 @@ export function markupBindingName(tag: string, attr: MarkupAttribute): string | 
     {
         return undefined;
     }
-    const name = attr.value.code.trim();
+    const name = withoutInvisible(attr.value.code).trim();
     return /^[A-Za-z_$][\w$]*$/.test(name) ? name : undefined;
 }
 

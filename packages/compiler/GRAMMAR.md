@@ -31,8 +31,12 @@ to (§6.5).
 
 The parser advances through source one *structural unit* at a time. Units:
 
-- **Trivia** includes JavaScript whitespace and comments. A line terminator can affect
-  postfix operators and statement boundaries. Whitespace inside markup follows §6.
+- **Trivia** is whitespace and comments. Whitespace in code is what TypeScript takes for
+  it: JavaScript's, and U+0085 and U+200B, which JavaScript does not take. The compiler
+  reads those two as whitespace and refuses them where they stand
+  (`azeroth/invisible-character`); text, strings, templates, comments and regular
+  expressions may hold them. A line terminator can affect postfix operators and
+  statement boundaries. Whitespace inside markup follows section 6.
 - **String literals** - `'...'` and `"..."` with `\` escapes.
 - **Template literals** - `` `...` `` including nested `${ ... }` substitutions. A
   substitution is scanned as verbatim TypeScript (its braces, strings, and regexes are

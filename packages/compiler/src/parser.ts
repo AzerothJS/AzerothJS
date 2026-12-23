@@ -40,13 +40,15 @@
 import type { Module, ModuleItem, ComponentDecl, StyleSection, BodyItem } from './ast.ts';
 
 import {
+    INVISIBLE,
     isCodeWhitespace,
     markupWalker,
     isIdentStart,
     isIdentPart,
     skipTrivia,
     skipBalanced,
-    scanTypeParams
+    scanTypeParams,
+    withoutInvisible
 } from './scanner.ts';
 import { parseMarkup, CompileError } from './markup-parser.ts';
 import { DECLARATION_KEYWORDS, WRAPPER_FN } from './keyword-spec.ts';
@@ -192,7 +194,7 @@ export function parseModule(source: string): Module
 function tryParseComponent(source: string, keywordStart: number, keywordEnd: number): ComponentDecl | null
 {
     const k = skipTrivia(source, keywordEnd);
-    const n = identifierEnd(source, k);
+    const n = readName(source, k);
     if (n === k)
     {
         return null;
@@ -251,7 +253,7 @@ function tryParseComponent(source: string, keywordStart: number, keywordEnd: num
     const bodyEnd = end - 1;
     return {
         kind: 'component',
-        name: source.slice(k, n),
+        name: withoutInvisible(source.slice(k, n)),
         nameStart: k,
         nameEnd: n,
         typeParams,
@@ -650,7 +652,7 @@ export function tryParseConstruct(source: string, p: number, limit: number): Bod
             return null;
         }
         const [nameAt, n] = named;
-        const name = source.slice(nameAt, n);
+        const name = withoutInvisible(source.slice(nameAt, n));
         // `form NAME[] = ...` is an ARRAY-form (a list of repeated sub-forms). The `[]` sits between the
         // name and `=`; detect it and resume scanning past it. The name span itself stays `nameAt..n`.
         let isArray = false;
@@ -685,13 +687,32 @@ export function tryParseConstruct(source: string, p: number, limit: number): Bod
 }
 
 /**
+ * Where the name that is declared at `i` ends; `i` itself where none starts. A character that is refused where it stands
+ * does not end one: its author sees a single name.
+ */
+export function readName(source: string, i: number): number
+{
+    let end = identifierEnd(source, i);
+    for (let at = end; end > i && INVISIBLE.test(source[at] ?? ''); at++)
+    {
+        const next = identifierEnd(source, at + 1);
+        if (next > at + 1 && source.slice(at + 1, next) !== 'with')
+        {
+            end = next;
+            at = next - 1;
+        }
+    }
+    return end;
+}
+
+/**
  * The name a declaration keyword that ends at `j` declares, as `[start, end)`, or null where the
  * keyword is a value: no name follows it, or an operator word that continues no declaration.
  */
 export function declaredName(source: string, j: number, limit: number, form: boolean): [number, number] | null
 {
     const nameAt = skipTrivia(source, j);
-    const n = Math.min(limit, identifierEnd(source, nameAt));
+    const n = Math.min(limit, readName(source, nameAt));
     if (n <= nameAt)
     {
         return null;
