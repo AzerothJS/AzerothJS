@@ -403,8 +403,8 @@ export function assertSafeAttribute(key: string, value: unknown, text: string | 
         throw new Error(`azeroth: ${ JSON.stringify(key) } is in the on* event namespace and is never written as an attribute.`);
     }
 
-    // No attribute is no URL, and one the author vouched for is written as it is.
-    if (text !== null && unbrand(value, 'url') === null)
+    // No attribute is no URL, nor is the word for false, and one the author vouched for is written as it is.
+    if (text !== null && value !== false && unbrand(value, 'url') === null)
     {
         assertSafeUrl(key, text, tag, peer);
     }

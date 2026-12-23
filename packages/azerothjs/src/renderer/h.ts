@@ -419,7 +419,8 @@ function setProperty(el: HTMLElement, key: string, value: unknown, peer: PeerAtt
 {
     const tag = el.localName;
     const row = ATTRIBUTES.get(key);
-    if (row !== undefined && assignProperty(el, key, value, tag, row))
+    // Most rows only say how a value is read, and are written as an attribute.
+    if (row !== undefined && typeof row.value === 'string' && row.value !== 'presence' && assignProperty(el, key, value, tag, row))
     {
         return;
     }
@@ -469,11 +470,7 @@ function assignProperty(el: HTMLElement, key: string, value: unknown, tag: strin
             : content;
         return true;
     }
-    if (row.property === undefined || row.value === 'presence')
-    {
-        return false;
-    }
-    if (!row.property.has(tag))
+    if (!row.property?.has(tag))
     {
         // A custom or a foreign element defines what its property takes. On any other this is an attribute.
         const own = tag.includes('-') || el.namespaceURI !== NAMESPACE_URIS.html;

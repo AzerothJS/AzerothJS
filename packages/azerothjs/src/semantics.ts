@@ -174,6 +174,9 @@ export interface AttributeRow
 
     /** Where a `text` is a `number`. On an element of neither set it is an attribute like any other. */
     readonly number?: ReadonlySet<string>;
+
+    /** Whether every element has it. A custom or a foreign element defines its other attributes itself. */
+    readonly everywhere?: true;
 }
 
 /** The same row for each of the names. */
@@ -187,7 +190,7 @@ function rows(names: Iterable<string>, row: AttributeRow): [string, AttributeRow
  * content properties by theirs. On an attribute without a row `true` is the empty text and `false` is
  * no attribute.
  */
-export const ATTRIBUTES: ReadonlyMap<string, AttributeRow> = new Map<string, AttributeRow>([
+export const ATTRIBUTES: ReadonlyMap<string, AttributeRow> = /* @__PURE__ */ (() => new Map<string, AttributeRow>([
     // The words of HTML. The empty text says true too, except on draggable, but Firefox reads an empty
     // spellcheck or translate as none: only the first two keep it.
     ...rows(['contenteditable', 'writingsuggestions'], { value: ['', 'false'] }),
@@ -198,7 +201,7 @@ export const ATTRIBUTES: ReadonlyMap<string, AttributeRow> = new Map<string, Att
     ...rows([
         'aria-atomic', 'aria-busy', 'aria-checked', 'aria-current', 'aria-disabled', 'aria-expanded', 'aria-grabbed', 'aria-haspopup', 'aria-hidden',
         'aria-invalid', 'aria-modal', 'aria-multiline', 'aria-multiselectable', 'aria-pressed', 'aria-readonly', 'aria-required', 'aria-selected'
-    ], { value: TRUE_FALSE }),
+    ], { value: TRUE_FALSE, everywhere: true }),
     // The boolean attributes of HTML, and hidden, whose property takes 0 and NaN for off as well.
     ['checked', { value: 'truth', property: new Set(['input']) }],
     ['selected', { value: 'truth', property: new Set(['option']) }],
@@ -216,20 +219,22 @@ export const ATTRIBUTES: ReadonlyMap<string, AttributeRow> = new Map<string, Att
         number: new Set(['li', 'meter', 'progress'])
     }],
     ...rows(CONTENT_PROPERTIES, { value: 'content' })
-]);
+]))();
 
-/** How a value is read on this element. A custom or a foreign element defines its own attributes, ARIA's apart. */
+/** How a value is read on this element, or undefined where no row says so. */
 function meaningOf(name: string, value: unknown, tag: string, place: HostPlace): AttributeRow['value'] | undefined
 {
-    const key = name.toLowerCase();
-    const row = ATTRIBUTES.get(key);
-    if (row === undefined || key.startsWith('aria-'))
-    {
-        return row?.value;
-    }
+    const row = ATTRIBUTES.get(name) ?? ATTRIBUTES.get(name.toLowerCase());
     // A boolean is the same text on a boolean attribute as on one without a row, so the element is not asked.
-    const alike = typeof value === 'boolean' && (row.value === 'presence' || row.value === 'truth');
-    if (alike || tag.includes('-') || (typeof place === 'string' ? place !== 'html' : place.namespaceURI !== HTML_NAMESPACE))
+    if (row === undefined || (typeof value === 'boolean' && (row.value === 'presence' || row.value === 'truth')))
+    {
+        return undefined;
+    }
+    if (row.everywhere)
+    {
+        return row.value;
+    }
+    if (tag.includes('-') || (typeof place === 'string' ? place !== 'html' : place.namespaceURI !== HTML_NAMESPACE))
     {
         return undefined;
     }
