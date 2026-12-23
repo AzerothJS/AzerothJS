@@ -7,7 +7,7 @@
 import * as ts from 'typescript/ast';
 import { nodeStart, nodeText } from './ts-parser.ts';
 import { rewritePropDefault } from './rewrite.ts';
-import { parsePropsPattern } from './ts-slice.ts';
+import { parsePropsPattern, type UnreadProp } from './ts-slice.ts';
 import { isPropDefaultWrite } from './prop-default-write.ts';
 import type { Span } from './types.ts';
 import type { ComponentDecl } from './ast.ts';
@@ -18,6 +18,7 @@ interface PropPattern
     propAliases: Map<string, string>;
     propCaptures: Map<string, string>;
     propDefaultWrites: Array<Span & { name: string }>;
+    unreadProps: UnreadProp[];
 }
 
 /** Choose local names that cannot shadow authored spellings, including Unicode escapes. */
@@ -60,7 +61,7 @@ export function componentPropAliases(source: string, component: ComponentDecl, p
     }
 
     // First assign the spelling of every alias, without expanding its initializer into its users.
-    const propAliases = parsePropsPattern(source.slice(pattern.start, pattern.end), propReceiver, (expr, earlier, offset) =>
+    const { aliases: propAliases, unread } = parsePropsPattern(source.slice(pattern.start, pattern.end), propReceiver, (expr, earlier, offset) =>
     {
         const raw = nodeText(expr);
         if (!containsName(expr))
@@ -128,5 +129,6 @@ export function componentPropAliases(source: string, component: ComponentDecl, p
             propCaptures.set(name, `() => ${ expr }`);
         }
     }
-    return { propReceiver, propAliases, propCaptures, propDefaultWrites };
+    const unreadProps = unread.map(({ kind, start, end }) => ({ kind, start: pattern.start + start, end: pattern.start + end }));
+    return { propReceiver, propAliases, propCaptures, propDefaultWrites, unreadProps };
 }

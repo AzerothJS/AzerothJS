@@ -38,7 +38,7 @@ import { parseMarkup, CompileError, MAX_MARKUP_DEPTH, markupDepthError } from '.
 import { attrInnerSpan, lowerMarkup, renderClone, componentChildren } from './lower.ts';
 import { withCalls } from './lower-reactive.ts';
 import { attributeMarkupContext, markupBindingName } from './markup-util.ts';
-import { IN_FUNCTION, parseDeclarationSlice, parseStatementsSlice, parseExpressionSlice, parseComponentParam, formFieldKeys, wholeExpressions, type Written } from './ts-slice.ts';
+import { IN_FUNCTION, parseDeclarationSlice, parseStatementsSlice, parseExpressionSlice, parseComponentParam, formFieldKeys, wholeExpressions, type UnreadProp, type Written } from './ts-slice.ts';
 import { collectReads } from './resolve.ts';
 import { componentPropAliases } from './prop-aliases.ts';
 import { rethrowParseServerError } from './ts-parser.ts';
@@ -83,8 +83,8 @@ export interface ReactiveAnalysis
     propDefaultWrites?: ReadonlyArray<Span & { name: string }> | undefined;
     /** Lexical captures emitted before user code for destructured prop reads and defaults. */
     propCaptures?: ReadonlyMap<string, string> | undefined;
-    /** True when the props parameter destructures a rest element (`{ a, ...rest }`) - unsupported. */
-    hasRestProp?: boolean | undefined;
+    /** What the props parameter destructures without a name for it that a getter can read - unsupported. */
+    unreadProps?: readonly UnreadProp[] | undefined;
     /** Destructured-prop aliases from a `component Name({ a, b }: P)` signature (local name -> read expr). */
     propAliases?: ReadonlyMap<string, string> | undefined;
     /** `form` declarations: form name -> its field-key set (drives the `NAME.field` read/write rewrite). */
@@ -144,7 +144,7 @@ export function analyzeComponent(source: string, component: ComponentDecl, shado
     // additionally introduces reactive aliases so a bare `a` read lowers to `props.a`.
     const param = component.propsParam
         ? parseComponentParam(source.slice(component.propsParam.start, component.propsParam.end), component.propsParam.start)
-        : { typeSpan: null, patternSpan: null, identName: null, hasRest: false };
+        : { typeSpan: null, patternSpan: null, identName: null };
     const hasProps = component.propsParam !== null;
     const pattern = param.patternSpan === null ? undefined : componentPropAliases(source, component, param.patternSpan);
     const propAliases = pattern?.propAliases;
@@ -240,7 +240,7 @@ export function analyzeComponent(source: string, component: ComponentDecl, shado
             }
         }
     }
-    return { sources, hasProps, scopes, whole, paramName: param.identName, hasRestProp: param.hasRest, ...pattern, forms, openForms, arrayForms, openRows, rowForms };
+    return { sources, hasProps, scopes, whole, paramName: param.identName, ...pattern, forms, openForms, arrayForms, openRows, rowForms };
 }
 
 /**

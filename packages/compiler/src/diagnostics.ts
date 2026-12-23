@@ -29,6 +29,8 @@
  *                                    (the swallowed binding would silently vanish);
  *   - azeroth/non-ascii-name       - a letter outside ASCII or an escape in the name of a component, a
  *                                    declaration, a let= or an index= (every later stage reads ASCII names);
+ *   - azeroth/unsupported-props-pattern - a prop destructured under a computed or a bigint key, or out of a
+ *                                    list: no getter reads it, so its name would be bound to nothing;
  *   - azeroth/malformed-expression - text in the braces of a hole, an attribute or a spread that is not one
  *                                    expression: it would run beside the code it is written into;
  *   - azeroth/invisible-character  - U+0085 or U+200B in code, which TypeScript takes for space and JavaScript
@@ -1266,7 +1268,8 @@ function diagnoseMeaning(source: string, component: ComponentDecl, out: AzerothD
     // A rest element in the props parameter (`{ a, ...rest }`) cannot be lowered: props are read
     // through per-key getters to stay reactive, and there is no single getter for "the remaining
     // props". Reject it with a located error instead of emitting a body that reads an unbound `rest`.
-    if (analysis.hasRestProp && component.propsParam !== null)
+    const unread = analysis.unreadProps ?? [];
+    if (component.propsParam !== null && unread.some(({ kind }) => kind === 'rest'))
     {
         out.push({
             code: 'azeroth/unsupported-props-rest',
@@ -1276,6 +1279,16 @@ function diagnoseMeaning(source: string, component: ComponentDecl, out: AzerothD
                 + 'whole object (`component C(props: P)`) and read `props.x`.',
             start: component.propsParam.start,
             end: component.propsParam.end
+        });
+    }
+    for (const { kind, start, end } of unread.filter((each) => each.kind !== 'rest'))
+    {
+        const text = source.slice(start, end);
+        out.push({
+            code: 'azeroth/unsupported-props-pattern', severity: 'error', start, end,
+            message: kind === 'key'
+                ? `\`${ text }\` is not supported as the key of a destructured prop: props are read through getters to stay reactive, so a key is a name, a string or a number. For another, take the whole object (\`component C(props: P)\`) and read \`props[key]\`.`
+                : `\`${ text }\` is not supported in a component props parameter: props are read through getters to stay reactive, and the entries of a list have none. Name the list (\`{ rows }\`) and read its entries, as in \`rows[0]\`.`
         });
     }
     // azeroth/constant-derived and azeroth/inert-effect

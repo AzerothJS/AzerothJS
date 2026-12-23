@@ -147,7 +147,9 @@ StyleSection    := `style` `{` ... CSS-aware balanced ... `}`
   can read a later binding after its initializer finishes. Reading that
   binding while the initializer is running raises a reference error.
   Assigning to a destructured prop alias in a default produces
-  `azeroth/prop-default-write` at the assignment target.
+  `azeroth/prop-default-write` at the assignment target. A computed or a bigint key and
+  an array pattern (`azeroth/unsupported-props-pattern`), and a rest element at any depth
+  (`azeroth/unsupported-props-rest`), give a name nothing to read and are refused.
 - Object literal shorthand works with `let=` and `index=` values, including
   in event handlers. For example, `save({ item, index })` passes the current
   row and index at the time the handler runs.

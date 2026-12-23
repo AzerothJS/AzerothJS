@@ -1,9 +1,9 @@
 // @vitest-environment node
 //
-// What a declared name and a tag are written as. A declared name holds the letters a to z and A to Z, digits, `_` and
-// `$`, without escapes. A component is called by an identifier or a dotted path, and an element name is one the browser's
-// parser and the server write as a tag. Both checkers name a mistake once, where it stands, and nothing of the code that
-// uses the name.
+// What a declared name and a tag are written as, and what a prop is destructured from. A declared name holds the letters
+// a to z and A to Z, digits, `_` and `$`, without escapes. A component is called by an identifier or a dotted path, and an
+// element name is one the browser's parser and the server write as a tag. Both checkers name a mistake once, where it
+// stands, and nothing of the code that uses the name.
 import { beforeAll, describe, it, expect } from 'vitest';
 import { diagnoseModule } from '../../../src/diagnostics.ts';
 import { generateModule } from '../../../src/codegen.ts';
@@ -205,6 +205,45 @@ describe('a declared name', () =>
     it('may be any TypeScript takes where TypeScript declares it', () =>
     {
         expect(found(page('const caf\u00e9 = 1;\n    const \\u00e9cole = caf\u00e9 + 1;\n    function \u00e9t\u00e9(): number { return \u00e9cole; }', '<p>{ \u00e9t\u00e9() }</p>'))).toEqual([]);
+    });
+});
+
+describe('a destructured prop', () =>
+{
+    const card = (pattern: string): string => `const key = 'a';\nexport component Card(${ pattern }: any)\n{\n    <b>{ v }</b>\n}\nexport const keys = [key];\n`;
+
+    it.each([
+        ['a computed key', '{ [key]: v }', '[key]'],
+        ['a string in brackets', "{ ['a']: v }", "['a']"],
+        ['a computed key with a default', '{ a, [key + a]: v = a }', '[key + a]'],
+        ['a computed key of a nested pattern', '{ a: { [key]: v } }', '[key]'],
+        ['a nested pattern under a computed key', '{ [key]: { v } }', '[key]'],
+        ['a bigint key', '{ 3n: v }', '3n'],
+        ['a list', '{ rows: [v] }', '[v]'],
+        ['a list with a default', '{ rows: [, { v }] = [] }', '[, { v }]']
+    ])('that no getter reads is refused where it stands: %s', (_what, pattern, at) =>
+    {
+        expect(found(card(pattern))).toEqual([['azeroth/unsupported-props-pattern', at]]);
+    });
+
+    it.each([['{ a, ...v }'], ['{ a: { b, ...v } }']])('of a rest element is refused at any depth: %s', (pattern) =>
+    {
+        expect(found(card(pattern))).toEqual([['azeroth/unsupported-props-rest', `${ pattern }: any`]]);
+    });
+
+    it('may stand under a name, a string or a number', () =>
+    {
+        for (const pattern of ['{ v }', '{ a: v }', "{ 'data-id': v }", '{ 3: v }', '{ pr\u00e9nom: { v } = {} }'])
+        {
+            expect(found(card(pattern)), pattern).toEqual([]);
+        }
+    });
+
+    it('is told how it can be read', () =>
+    {
+        const message = (pattern: string): string => diagnoseModule(card(pattern))[0]!.message;
+        expect(message('{ [key]: v }')).toMatch(/^`\[key\]` is not supported as the key .* read `props\[key\]`\.$/);
+        expect(message('{ rows: [v] }')).toMatch(/^`\[v\]` is not supported .* read its entries, as in `rows\[0\]`\.$/);
     });
 });
 

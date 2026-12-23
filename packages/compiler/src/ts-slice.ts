@@ -585,9 +585,6 @@ export interface ComponentParam
      * `p`, not the hardcoded `props`. Null for a destructuring pattern (which lowers to `props.<name>`).
      */
     identName: string | null;
-
-    /** True when the pattern contains a rest element (`{ a, ...rest }`), which the lowering can't alias. */
-    hasRest: boolean;
 }
 
 /** Wrapper around the parameter so its node offsets are a fixed shift from the source. */
@@ -610,14 +607,14 @@ export function parseComponentParam(paramText: string, base: number): ComponentP
 {
     if (paramText.trim() === '')
     {
-        return { typeSpan: null, patternSpan: null, identName: null, hasRest: false };
+        return { typeSpan: null, patternSpan: null, identName: null };
     }
     const sf = parse(`${ PARAM_WRAPPER_PREFIX }${ paramText }){}`);
     const stmt = sf.statements[0];
     const param = stmt !== undefined && ts.isFunctionDeclaration(stmt) ? stmt.parameters[0] : undefined;
     if (param === undefined)
     {
-        return { typeSpan: null, patternSpan: null, identName: null, hasRest: false };
+        return { typeSpan: null, patternSpan: null, identName: null };
     }
     const shift = base - PARAM_WRAPPER_PREFIX.length;
     const typeSpan = param.type !== undefined
@@ -628,9 +625,7 @@ export function parseComponentParam(paramText: string, base: number): ComponentP
         ? { start: nodeStart(param.name, sf) + shift, end: param.name.getEnd() + shift }
         : null;
     const identName = ts.isIdentifier(param.name) ? param.name.text : null;
-    const hasRest = ts.isObjectBindingPattern(param.name)
-        && param.name.elements.some(e => e.dotDotDotToken !== undefined);
-    return { typeSpan, patternSpan, identName, hasRest };
+    return { typeSpan, patternSpan, identName };
 }
 
 /** Member access for a key: `.name` for an ASCII identifier, else `["..."]`. */
@@ -639,21 +634,28 @@ export function memberAccess(key: string): string
     return /^[A-Za-z_$][\w$]*$/.test(key) ? `.${ key }` : `[${ JSON.stringify(key) }]`;
 }
 
+/** What a props pattern takes apart in a way no getter can read: a rest element, a key that is computed or a bigint, a list. */
+export interface UnreadProp extends Span
+{
+    kind: 'rest' | 'key' | 'list';
+}
+
 /**
  * Parses a `component Name({ ... }: P)` destructuring pattern into the reactive PROP ALIASES it
  * introduces: each local binding name maps to the expression a bare read of it lowers to - `props.<prop>`,
  * or `(props.<prop> ?? <default>)` for a defaulted binding. A rename `{ orig: local }` maps `local` ->
  * `props.orig`. Nested object patterns extend the enclosing read, including its fallback.
- * Rest elements, array patterns and computed keys do not introduce aliases here.
+ * What introduces no alias is `unread`, counted from the start of the text: the name would be bound to nothing.
  *
  * @param patternText - The `{ ... }` object-binding-pattern text (braces included).
- * @returns A map of local binding name -> the replacement expression.
+ * @returns A map of local binding name -> the replacement expression, and what is in no such binding.
  * @internal
  */
 export function parsePropsPattern(patternText: string, receiver = 'props',
-    defaultValue: (expr: ts.Expression, earlierBindings: number, offset: number) => string = expr => nodeText(expr)): Map<string, string>
+    defaultValue: (expr: ts.Expression, earlierBindings: number, offset: number) => string = expr => nodeText(expr)): { aliases: Map<string, string>; unread: UnreadProp[] }
 {
     const aliases = new Map<string, string>();
+    const unread: UnreadProp[] = [];
     const sf = parse(`const ${ patternText } = __props;`);
     const stmt = sf.statements[0];
     const decl = stmt !== undefined && ts.isVariableStatement(stmt)
@@ -661,19 +663,24 @@ export function parsePropsPattern(patternText: string, receiver = 'props',
         : undefined;
     if (decl === undefined || !ts.isObjectBindingPattern(decl.name))
     {
-        return aliases;
+        return { aliases, unread };
     }
+    const skip = (kind: UnreadProp['kind'], node: ts.Node): void =>
+    {
+        unread.push({ kind, start: nodeStart(node, sf) - 'const '.length, end: node.getEnd() - 'const '.length });
+    };
 
     // Walk the pattern, threading the accessor prefix so a NESTED binding (`{ pos: { x } }`) aliases
     // `x` to `props.pos.x`. Each level's key read still goes through the prop getter, so reads stay
-    // fine-grained. A rest element, which has a diagnostic, and a computed key are skipped.
+    // fine-grained.
     const walk = (pattern: ts.ObjectBindingPattern, prefix: string): void =>
     {
         for (const element of pattern.elements)
         {
             if (element.dotDotDotToken !== undefined)
             {
-                continue; // rest element - handled by a codegen diagnostic
+                skip('rest', element);
+                continue;
             }
             // An object pattern element always has a name; only an array hole has none.
             const name = element.name as ts.BindingName;
@@ -695,6 +702,7 @@ export function parsePropsPattern(patternText: string, receiver = 'props',
             }
             if (prop === null)
             {
+                skip('key', element.propertyName ?? name);
                 continue;
             }
             let read = prefix + memberAccess(prop);
@@ -711,11 +719,12 @@ export function parsePropsPattern(patternText: string, receiver = 'props',
             }
             if (!ts.isIdentifier(name))
             {
-                continue; // array pattern or other - not aliased
+                skip('list', name);
+                continue;
             }
             aliases.set(name.text, read);
         }
     };
     walk(decl.name, receiver);
-    return aliases;
+    return { aliases, unread };
 }

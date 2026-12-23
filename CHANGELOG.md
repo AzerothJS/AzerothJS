@@ -813,6 +813,10 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - A component can destructure a prop under a string or a number, such as `{ 'data-id': id }`, and under a name
   with an accented letter. The first render threw "is not defined" for the name.
 
+- A destructured prop that no getter can read is refused where it stands, by the build and by `azeroth check`: one
+  under a computed or a bigint key, an entry of a list as in `{ rows: [first] }`, and a rest element inside
+  another pattern. The first render threw "is not defined" for these names too.
+
 - A comment beside a name changes nothing in a hole or an attribute, as in
   `<p>{ title /* from the route */ }</p>`. The compiler took the pair for a computed value and wrote a getter
   and hydration markers for it. A path with a comment beside or in it, and a list or an object after a
