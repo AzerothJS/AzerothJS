@@ -190,8 +190,8 @@ describe('azerothjs/semantics', () =>
             'handlerValueMessage', 'hashCss', 'hostChildContext', 'hostEventType', 'hostNamespaceForTag',
             'isAbsoluteAppPath', 'isAriaStateAttribute', 'isBindingAttr', 'isBranchPosition', 'isChildResolvedProperty',
             'isComponentTag', 'isDelegatedEvent', 'isEventNamespace', 'isExecutableUrl', 'isExternalUrl',
-            'isFactoryProp', 'isReservedHostAttribute', 'isTextValueProperty', 'leadingNewlinePad', 'neutralizeRawText',
-            'normalizeLineBreaks', 'rawTextParsedMessage', 'rawTextParsedRefusal', 'refValueMessage', 'refreshRefusal',
+            'isFactoryProp', 'isReservedHostAttribute', 'isTagName', 'isTextValueProperty', 'leadingNewlinePad',
+            'neutralizeRawText', 'normalizeLineBreaks', 'rawTextParsedMessage', 'rawTextParsedRefusal', 'refValueMessage', 'refreshRefusal',
             'refreshTarget', 'refusedTagMessage', 'rendersAsImage', 'reservedHostAttributeMessage',
             'resolveMarkupContext', 'scopeSelectors', 'scriptTypeExecutes', 'srcdocMessage', 'textHoleValueMessage',
             'textOnlyChildMessage', 'textValue', 'textValueOwnerMessage', 'titleValueMessage', 'voidChildrenMessage'

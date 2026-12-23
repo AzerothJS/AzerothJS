@@ -524,6 +524,34 @@ export function isComponentTag(tag: string): boolean
     return /[A-Z]/.test(tag[0] ?? '') || tag.includes('.');
 }
 
+/** What a component is called by: an identifier, or a dotted path of them. */
+const COMPONENT_NAME = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/;
+
+/**
+ * A legal HTML/SVG element name: a letter, then letters, digits, `-`, `_`, `.` or `:`. Covers
+ * custom elements (`my-widget`) and the camelCase SVG names (`foreignObject`, `clipPath`),
+ * and admits nothing that can carry an attribute, close a tag, or open one.
+ */
+const ELEMENT_NAME = /^[A-Za-z][A-Za-z0-9._:-]*$/;
+
+/**
+ * Whether a tag is a name of its kind.
+ *
+ * @param tag - The tag as written.
+ * @param component - Whether it stands for a component, as {@link isComponentTag} says of one in markup.
+ * @example
+ * ```ts
+ * isTagName('Ui.Widget', true);  // true
+ * isTagName('My-Widget', true);  // false, a subtraction in JavaScript
+ * isTagName('my-widget', false); // true
+ * isTagName('_x', false);        // false, text to the browser's parser
+ * ```
+ */
+export function isTagName(tag: string, component: boolean): boolean
+{
+    return (component ? COMPONENT_NAME : ELEMENT_NAME).test(tag);
+}
+
 /**
  * Component props that are lazy render factories (called when shown), not reactive
  * values: `fallback` for Show/Switch/Suspense, `component` for Dynamic.

@@ -54,7 +54,8 @@ import {
     srcdocMessage,
     refusedTagMessage,
     executableScriptMessage,
-    refreshRefusal
+    refreshRefusal,
+    isTagName
 } from '../semantics.ts';
 
 /** Bounds the arrays {@link joinText} walks, so an array that holds itself stops. */
@@ -547,15 +548,6 @@ export function assertSafeTag(tag: string, props: Props): string
 }
 
 /**
- * A legal HTML/SVG tag name: a letter, then letters, digits, `-`, `_`, `.` or `:`. Covers
- * custom elements (`my-widget`) and the camelCase SVG names (`foreignObject`, `clipPath`),
- * and admits nothing that can carry an attribute, close a tag, or open one.
- *
- * @internal
- */
-const TAG_NAME = /^[A-Za-z][A-Za-z0-9._:-]*$/;
-
-/**
  * Rejects a tag name the serializer would write into `<...>` as something other than a name.
  * The refused-name set alone is not enough: a name is not markup, and `img src=x onerror=...`
  * is not in any refused set, so without this it interpolates verbatim and reparses as
@@ -566,7 +558,7 @@ const TAG_NAME = /^[A-Za-z][A-Za-z0-9._:-]*$/;
  */
 function assertTagName(tag: string): string
 {
-    if (!TAG_NAME.test(tag))
+    if (!isTagName(tag, false))
     {
         throw new Error(`azeroth: refusing to render <${ JSON.stringify(tag) }> - a tag name must start with a letter `
             + 'and contain only letters, digits, "-", "_", "." or ":". A name carrying anything else would be written '

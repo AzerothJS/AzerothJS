@@ -4,6 +4,7 @@
 // the facts themselves carry the contracts: classifier round-trips, the pinned delegated
 // event set, and the name-domain boundaries.
 import { describe, it, expect } from 'vitest';
+import { h, renderToString } from 'azerothjs';
 import {
     DELEGATED_EVENTS,
     hostEventType,
@@ -28,6 +29,7 @@ import {
     BUILTIN_COMPONENTS,
     BUILTIN_SET,
     isComponentTag,
+    isTagName,
     isFactoryProp,
     isBindingAttr
 } from 'azerothjs/semantics';
@@ -218,6 +220,33 @@ describe('tag domain and builtins', () =>
         expect(isComponentTag('9lives')).toBe(false);
         // A dotted tag is a component whatever its first character.
         expect(isComponentTag('ns.widget')).toBe(true);
+    });
+
+    it('a component is called by an identifier or a dotted path', () =>
+    {
+        for (const tag of ['Widget', 'Ui.Widget', 'ui.Widget', 'a.b.c', '_.x', '$.x', 'My$Widget', 'My_Widget', 'X1'])
+        {
+            expect(isTagName(tag, true), tag).toBe(true);
+        }
+        for (const tag of ['', 'My-Widget', 'Ui.', '.Ui', 'Ui..x', 'Ui.1', 'ui.my-widget', 'my-ui.x', 'Svg:Rect', '1X', 'A b', 'A\n', '\u00c9cole'])
+        {
+            expect(isTagName(tag, true), tag).toBe(false);
+        }
+    });
+
+    it('an element name is one the server writes as a tag, and no other', () =>
+    {
+        const NAMES = ['div', 'h1', 'my-widget', 'x-', 'my_widget', 'MY-WIDGET', 'svg:rect', 'a.b'];
+        const REFUSED = ['', '$x', '_x', 'a$b', '1a', '-a', ':a', 'a b', 'a>', 'a/', 'a=b', 'a"', 'a\n', 'caf\u00e9'];
+        expect([...NAMES, ...REFUSED].filter((tag) => isTagName(tag, false))).toEqual(NAMES);
+        for (const tag of NAMES)
+        {
+            expect(renderToString(() => h(tag, null)), tag).toBe(`<${ tag }></${ tag }>`.toLowerCase());
+        }
+        for (const tag of REFUSED)
+        {
+            expect(() => renderToString(() => h(tag, null)), tag).toThrow('refusing to render');
+        }
     });
 
     it('the builtin list and its Set form agree, with no duplicates', () =>

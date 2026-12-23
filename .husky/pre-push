@@ -1,8 +1,5 @@
 # Mirror the CI Typecheck job, so a red build is caught HERE - before the push
 # reaches GitHub - not minutes later in Actions. Whole repo, ~seconds; a failure
 # makes the hook exit non-zero and aborts the push.
-#
-# The typecheck reads `azerothjs/semantics` through its dist export map, so run
-# `npm run build` once on a fresh clone before the first push.
 echo "pre-push: typecheck (CI gate)..."
 npm run typecheck

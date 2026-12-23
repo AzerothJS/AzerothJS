@@ -1,7 +1,9 @@
 // @vitest-environment node
 //
-// What a declared name is written as: the letters a to z and A to Z, digits, `_` and `$`, without escapes. Both checkers
-// name a mistake once, where it stands, and nothing of the code that uses the name.
+// What a declared name and a tag are written as. A declared name holds the letters a to z and A to Z, digits, `_` and
+// `$`, without escapes. A component is called by an identifier or a dotted path, and an element name is one the browser's
+// parser and the server write as a tag. Both checkers name a mistake once, where it stands, and nothing of the code that
+// uses the name.
 import { beforeAll, describe, it, expect } from 'vitest';
 import { diagnoseModule } from '../../../src/diagnostics.ts';
 import { generateModule } from '../../../src/codegen.ts';
@@ -204,4 +206,99 @@ describe('a declared name', () =>
     {
         expect(found(page('const caf\u00e9 = 1;\n    const \\u00e9cole = caf\u00e9 + 1;\n    function \u00e9t\u00e9(): number { return \u00e9cole; }', '<p>{ \u00e9t\u00e9() }</p>'))).toEqual([]);
     });
+});
+
+describe('a tag', () =>
+{
+    const NAMES = 'declare const Widget: (props?: { title?: unknown; onPick?: (row: { id: number }) => void; children?: unknown }) => HTMLElement;\n'
+        + 'const Ui = { Widget }; const ui = Ui; const _ = Ui; const $ = Ui; const My$Widget = Widget; const My_Widget = Widget;\nvoid [ui, _, $, My$Widget, My_Widget];\n';
+    const PLACES: Record<string, (tag: string) => string> = {
+        'the root of a component': (tag) => `${ NAMES }export component App\n{\n    <${ tag } title="t">x</${ tag }>\n}\n`,
+        'an element': (tag) => `${ NAMES }export component App\n{\n    <div>a<${ tag } title="t" onPick={ (row) => { void row; } } /></div>\n}\n`,
+        'a hole': (tag) => `${ NAMES }export component App({ on }: { on: boolean })\n{\n    <div>{ on ? <${ tag } title="t" /> : null }</div>\n}\n`,
+        'an attribute': (tag) => `${ NAMES }export component App\n{\n    <Widget title={ <${ tag } title="t" /> } />\n}\n`,
+        'a statement': (tag) => `${ NAMES }export component App\n{\n    effect { console.log(<${ tag } title="t" />); }\n    <p>x</p>\n}\n`,
+        'the options of a declaration': (tag) => `${ NAMES }export component App\n{\n    store page = { a: 1 } with { name: String(<${ tag } title="t" />) };\n    <p>{ String(page()) }</p>\n}\n`,
+        'a default value of the parameter': (tag) => `${ NAMES }export component App(props: { view?: unknown } = { view: <${ tag } title="t" /> })\n{\n    <p>{ String(props.view) }</p>\n}\n`,
+        'a function of the module': (tag) => `${ NAMES }export const row = (): unknown => <${ tag } title="t" />;\n`
+    };
+
+    it.each(Object.keys(PLACES))('that names nothing is refused, in %s', (where) =>
+    {
+        for (const tag of ['My-Widget', 'Ui.my-widget', 'my-lib.Widget', 'Ui..Widget', 'Ui.', 'Ui.1x', '$x', '_x', '__x', 'a$b', '$', '_'])
+        {
+            expect(found(PLACES[where]!(tag)), tag).toEqual([['azeroth/tag-name', `<${ tag }`]]);
+        }
+    }, 60_000);
+
+    it.each(Object.keys(PLACES))('that names a component or an element is taken, in %s', (where) =>
+    {
+        for (const tag of ['Widget', 'Ui.Widget', 'ui.Widget', '_.Widget', '$.Widget', 'My$Widget', 'My_Widget', 'my-widget', 'x-', 'my_widget', 'h1', 'font-face', 'section'])
+        {
+            expect(found(PLACES[where]!(tag)).filter(([code]) => code === 'azeroth/tag-name'), tag).toEqual([]);
+        }
+    }, 60_000);
+
+    it('says how a component and an element are named', () =>
+    {
+        const message = (tag: string): string => diagnoseModule(`component App { <${ tag } /> }`)[0]!.message;
+        expect(message('My-Widget')).toMatch(/^<My-Widget> names no component: .* as in <my-widget>\.$/);
+        expect(message('_x')).toMatch(/^<_x> is not a tag: .* A component starts with a capital letter\.$/);
+    });
+
+    it('that is refused hides no type error of the rest of its file', () =>
+    {
+        const errors = (tag: string, attributes = ''): string[] => checked(`const n: number = 'a';\nexport component App\n{\n    state k = 1;\n    <div>{ k.missing }<${ tag }${ attributes } />{ n.missing }</div>\n}\n`).map(([code]) => code);
+        for (const tag of ['My-Widget', 'my-lib.Widget', '_x', '$x'])
+        {
+            expect(errors(tag), tag).toEqual(['azeroth/tag-name', '2322', '2339', '2339']);
+        }
+        // What a component that cannot be found makes of its attributes is told by its name. Its children are read without it.
+        expect(errors('My-Widget', ' onPick={ (row) => { void row; } }')).toEqual(['azeroth/tag-name', '2322', '2339', '2339']);
+        expect(errors('My-Widget', '><p>{ k.lost }</p></My-Widget><b')).toEqual(['azeroth/tag-name', '2322', '2339', '2339', '2339']);
+        // TypeScript is not shown a name it cannot parse.
+        expect(errors('Ui..Widget')).toEqual(['azeroth/tag-name', '2322', '2339', '2339']);
+        // The name of an element is text to TypeScript, so a syntax error in the same file is another mistake.
+        expect(checked('const n = ;\nexport component App { <_x /> }\n').map(([code]) => code)).toEqual(['azeroth/tag-name', '1109']);
+    });
+
+    it('that is refused is told once where its result meets a type, and where nothing else uses its first name', () =>
+    {
+        const USES: Record<string, (tag: string) => string> = {
+            'a prop': (tag) => `component Row(props: { head: HTMLElement | null }) { <b>{ props.head }</b> }\nexport component App(props: { on: boolean }) { <Row head={ props.on ? <${ tag } /> : null } /> }\n`,
+            'a variable': (tag) => `const list: HTMLElement[] = [<${ tag } />, <b>x</b>];\nexport component App { <p>{ list }</p> }\n`,
+            'what a function returns': (tag) => `const view = (): HTMLElement => { return <${ tag } title="t">x</${ tag }>; };\nexport component App { <p>{ view() }</p> }\n`,
+            'satisfies': (tag) => `export component App { const view = <${ tag } /> satisfies HTMLElement; <p>{ view }</p> }\n`,
+            'a member': (tag) => `export component App { <p>{ (<${ tag } />).id }</p> }\n`,
+            'a component that is rendered elsewhere': (tag) => `component Inner { <${ tag } /> }\nexport component App { const view: HTMLElement = Inner() as HTMLElement; <p>{ view }</p> }\n`,
+            'the only use of a name': (tag) => `const Ui = { Card: 1 };\nexport component App { <p>{ <${ tag } /> }</p> }\n`
+        };
+        for (const [where, use] of Object.entries(USES))
+        {
+            for (const tag of ['Ui.my-card', 'Ui..Card'])
+            {
+                const source = `${ where === 'the only use of a name' ? '' : 'declare const Ui: { Card: unknown };\nvoid Ui;\n' }${ use(tag) }`;
+                expect(found(source), where).toEqual([['azeroth/tag-name', `<${ tag }`]]);
+            }
+        }
+    });
+
+    it('that is refused is told once with a function for a child', () =>
+    {
+        expect(found(`${ NAMES }export component App\n{\n    <My-Widget>{ (row) => <li>{ String(row) }</li> }</My-Widget>\n}\n`)).toEqual([['azeroth/tag-name', '<My-Widget']]);
+    });
+
+    it('leaves the other mistakes of its element to their rules', () =>
+    {
+        expect(diagnoseModule('component App { <_x title="a" title="b" /> }').map(({ code }) => code)).toEqual(['azeroth/tag-name', 'azeroth/duplicate-attr']);
+    });
+});
+
+it('markup in a default value of the parameter answers to the rules of all markup, and to none about names of the body', () =>
+{
+    const codes = (param: string): string[] => diagnoseModule(`let total = 1;\nexport component App(${ param }) { state k = 1; derived total = k; <p>{ total }</p> }\n`).map(({ code }) => code);
+    expect(codes('props: { view?: unknown } = { view: <p onclick="x" title="a" title="b">x</p> }')).toEqual(['azeroth/reserved-event-name', 'azeroth/duplicate-attr']);
+    expect(codes('{ view = <button onClick={ save() }>x</button> }: { view?: unknown }')).toEqual(['azeroth/handler-not-function']);
+    expect(codes('props: { view?: unknown } = { view: [<b>x</b>, total = 2] }')).toEqual([]);
+    expect(codes('{ view = 1, make = <T,>(v: T): T => v }: { view?: number; make?: <T>(v: T) => T }')).toEqual([]);
 });

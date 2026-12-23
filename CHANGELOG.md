@@ -817,6 +817,12 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   A handler such as `onInput={ props.onPick /* optional */ }` beside a `bind:` may be false, as it may
   without the comment: it threw.
 
+- A tag that names neither a component nor an element is refused where it opens, by the build and by
+  `azeroth check`. `<My-Widget />` compiled to a subtraction; `<_x>` and `<$x>` were text in the browser and
+  an error in a server render. The name of a custom element starts with a lower-case letter, as in
+  `<my-widget />`. The rules for tags, attributes, handlers and lists now read the markup in a
+  default value of a component's parameter as well; the compiler does not compile such markup yet.
+
 - A `state` with options and no value compiles inside a function too, as in
   `state draft with { name: 'draft' };`. It became invalid JavaScript, which the bundler refused.
 

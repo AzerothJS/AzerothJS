@@ -38,6 +38,8 @@
  *
  * Plus the normative markup rules of GRAMMAR 6.6, defined HERE and nowhere else (the lowerer
  * assumes validated input; azeroth-tsc surfaces the same findings):
+ *   - azeroth/tag-name             - a tag that names neither a component nor an element: `<My-Widget>` would
+ *                                    be a subtraction, `<_x>` is text to the browser;
  *   - azeroth/reserved-event-name  - a host on* attribute that is not handler-form (`onclick`,
  *                                    `once`); the namespace is reserved for event handlers;
  *   - azeroth/duplicate-attr       - a repeated host attribute CLAIM: the case-folded name,
@@ -82,6 +84,7 @@ import { diagnoseOperatorDeclarationTails } from './operator-declaration-tails.t
 import {
     hostEventType,
     isBindingAttr,
+    isTagName,
     BINDING_ATTRS,
     isReservedHostAttribute,
     reservedHostAttributeMessage,
@@ -1306,6 +1309,11 @@ function diagnoseComponent(source: string, component: ComponentDecl, out: Azerot
         }
     }
     const embeddedRules = embeddedRuleVisitor(source, out, shadowed);
+    // The default values of the parameter may hold markup too. They are outside the scope the other rules resolve names in.
+    if (component.propsParam)
+    {
+        walkEmbeddedMarkup(source, component.propsParam.start, component.propsParam.end, embeddedRules, out);
+    }
     for (const [start, end] of embeddedSpans(source, component))
     {
         walkEmbeddedMarkup(source, start, end, embeddedRules, out);
@@ -3705,6 +3713,22 @@ function markupRuleVisitor(source: string, out: AzerothDiagnostic[], shadowed: R
 {
     return (el) =>
     {
+        if (!isTagName(el.tag, el.isComponent))
+        {
+            const end = el.start + 1 + el.tag.length;
+            // TypeScript is shown a call of any value, which gives a function in an attribute or a function child no types.
+            const called = loneFunctionChild(el.children) === undefined ? el.attributes.at(-1)?.end ?? end : el.end;
+            out.push({
+                code: 'azeroth/tag-name',
+                severity: 'error',
+                message: el.isComponent
+                    ? `<${ el.tag }> names no component: one is called by an identifier or a dotted path, such as <Widget> or <Ui.Widget>. A custom element starts with a lower-case letter, as in <my-widget>.`
+                    : `<${ el.tag }> is not a tag: the name of an element starts with a letter and holds only letters, digits, \`-\` and \`_\`. A component starts with a capital letter.`,
+                start: el.start,
+                end,
+                ...(el.isComponent && { unreadable: { start: el.start, end: called } })
+            });
+        }
         bindExpressionRule(el, out);
         // Host-only: a component tag names a function, not an element the browser parses.
         if (!el.isComponent)

@@ -285,7 +285,8 @@ parenthesis), so the depth-0 rule cannot capture it.
 Markup          := Element | Fragment
 Fragment        := `<>` Children `</>`
 Element         := `<` TagName Attributes ( `/>` | `>` Children `</` TagName `>` )
-TagName         := Identifier ( `.` Identifier )* | `-`-containing HTML name
+TagName         := Identifier ( `.` Identifier )*               // a component
+                 | Letter ( Letter | Digit | `-` | `_` )*       // an element
 Children        := ( Element | Fragment | Text | Hole )*
 Hole            := `{` ... balanced TS expression ... `}`
 
@@ -298,8 +299,11 @@ Spread          := `{` `...` TS expression `}`
 
 - **Component vs element tags**: a tag whose first character is uppercase, or that
   contains a `.` (member path), is a component reference; all others are HTML/SVG
-  elements. Built-in components (`Show`, `For`, `Switch`, `Match`, `Portal`,
-  `Dynamic`, `Suspense`, `ErrorBoundary`, `Transition`, `Outlet`) are auto-imported.
+  elements. A tag that is no name of its kind, such as `<My-Widget>` or `<_x>`, is
+  refused (`azeroth/tag-name`). Tags are written in ASCII: one with another letter is
+  not read as a tag, so the markup parser, TypeScript or the bundler refuses it.
+  Built-in components (`Show`, `For`, `Switch`, `Match`, `Portal`, `Dynamic`,
+  `Suspense`, `ErrorBoundary`, `Transition`, `Outlet`) are auto-imported.
 - **Void elements** (`br`, `img`, `input`, ...) may be written self-closed
   (`<br/>`) or HTML-style (`<br>`); both are childless.
 - **Table rows** written directly inside an HTML `table` form a `tbody` around

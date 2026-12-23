@@ -43,6 +43,10 @@
             [
                 "./packages/azerothjs/src/internal.ts"
             ],
+            "azerothjs/semantics":
+            [
+                "./packages/azerothjs/src/semantics.ts"
+            ],
             "@azerothjs/schema":
             [
                 "./packages/schema/src/index.ts"

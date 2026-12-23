@@ -48,7 +48,7 @@ import {
     quoteString,
     alreadyImports
 } from './markup-util.ts';
-import { hostEventType, isBindingAttr, isFactoryProp, bindWriteBack, BUILTIN_SET, canonicalForeignTag, type MarkupContext } from 'azerothjs/semantics';
+import { hostEventType, isBindingAttr, isFactoryProp, bindWriteBack, BUILTIN_SET, canonicalForeignTag, isTagName, type MarkupContext } from 'azerothjs/semantics';
 import { parseModule } from './parser.ts';
 import { moduleBindScope } from './diagnostics.ts';
 import { findConstructs, splitTopLevelCommaSpans } from './lower-reactive.ts';
@@ -787,9 +787,19 @@ export function generateVirtualCode(source: string): VirtualCode
         if (node.isComponent)
         {
             const hasChildren = node.children.length > 0;
-            // Copy the tag identifier verbatim so TypeScript resolves the component symbol at the
-            // span the author wrote, where its diagnostics anchor.
-            const tagStart = node.start + 1;
+            const emitTag = (): void =>
+            {
+                // Copy the tag identifier verbatim so TypeScript resolves the component symbol at the
+                // span the author wrote, where its diagnostics anchor.
+                if (isTagName(node.tag, true))
+                {
+                    builder.copy(node.start + 1, node.start + 1 + node.tag.length, 'tag');
+                    return;
+                }
+                // A tag that names no component has a finding of its own. Any value stands for what it renders, and the
+                // first name in it is read, so that TypeScript does not call it unused.
+                builder.emit(`(${ /^[\w$]+/.exec(node.tag)?.[0] } as any)`);
+            };
 
             // A single render-callback child is passed as the REAL `children:` prop so TypeScript contextually
             // types its parameters from the component's declared children signature (e.g. `For`'s
@@ -812,7 +822,7 @@ export function generateVirtualCode(source: string): VirtualCode
                     : undefined;
                 const isForRow = node.tag === 'For';
                 usedRow = usedRow || isForRow;
-                builder.copy(tagStart, tagStart + node.tag.length, 'tag');
+                emitTag();
                 builder.emit('(');
                 emitProps(node.attributes, () =>
                 {
@@ -900,7 +910,7 @@ export function generateVirtualCode(source: string): VirtualCode
                 builder.emit(') => ');
                 emitChildrenValue(node.children);
                 builder.emit(start === null ? ')), ' : `));\n${ start }(`);
-                builder.copy(tagStart, tagStart + node.tag.length, 'tag');
+                emitTag();
                 builder.emit('(');
                 emitProps(propAttrs, childrenSpread, node);
                 builder.emit('))');
@@ -918,7 +928,7 @@ export function generateVirtualCode(source: string): VirtualCode
                 emitChildrenRender(node.children, narrowingGuard(node));
                 builder.emit(start === null ? '), ' : `);\n${ start }(`);
             }
-            builder.copy(tagStart, tagStart + node.tag.length, 'tag');
+            emitTag();
             // Always a `Name({ ... })` call (never `Name()`), so a component with a REQUIRED props type is
             // checked: `<Card/>` -> `Card({})` surfaces the missing prop.
             builder.emit('(');
