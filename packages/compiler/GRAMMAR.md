@@ -317,8 +317,11 @@ Spread          := `{` `...` Expression `}`
   and inside an implied `tbody` on hydration. Put row-producing expressions
   inside an explicit `tbody` when selectors or refs depend on their parent.
 - **Text** carries no expression syntax - an apostrophe in text is text - and is
-  normalized in two ways, both HTML's own, and beside a one-element child (below)
+  normalized in three ways, all HTML's own, and beside a one-element child (below)
   in one more:
+  - **Line breaks are LF**: a CR LF and a lone CR in the source are read as one LF, also
+    in a quoted attribute value and in the body of a `<style>` or `<script>`. A CR that
+    is meant is written `&#13;`, or comes from a hole.
   - **Entities are decoded**: the named set (`&amp;`, `&nbsp;`, ...) plus numeric
     decimal and hex refs (`&#65;`, `&#x42;`). An unrecognized `&foo;` stays literal.
   - **Newline whitespace collapses**: a whitespace-only run containing a newline is
@@ -329,14 +332,14 @@ Spread          := `{` `...` Expression `}`
 - **One-element children**: a row of the built-in `<For>` is ONE host element,
   because the list moves it by identity; it may instead be one function literal (the
   manual form). A same-line run of ASCII spacing (space, tab, form feed, vertical
-  tab, carriage return) beside the row is dropped, and the compiler warns that it
-  is. Any other text beside the row is refused as `azeroth/for-row-shape`: a word, a
-  character reference (`&nbsp;`, `&#32;`), or a non-ASCII space typed literally on
-  the row's own line. A whitespace-only run that holds a line break is formatting
-  and is dropped, whatever spaces it holds. A row that is a component, a fragment,
-  control flow or more than one child is refused too; wrap it in an element. The
-  built-in `<Transition>` and `<Portal>` drop same-line spacing beside their child;
-  when that child is a host element, the text beside it follows the same rule.
+  tab) beside the row is dropped, and the compiler warns that it is. Any other text
+  beside the row is refused as `azeroth/for-row-shape`: a word, a character reference
+  (`&nbsp;`, `&#32;`), or a non-ASCII space typed literally on the row's own line. A
+  whitespace-only run that holds a line break is formatting and is dropped, whatever
+  spaces it holds. A row that is a component, a fragment, control flow or more than one
+  child is refused too; wrap it in an element. The built-in `<Transition>` and `<Portal>`
+  drop same-line spacing beside their child; when that child is a host element, the text
+  beside it follows the same rule.
 - **Holes** capture their interior as a RAW TypeScript span; nested markup inside a
   hole is compiled recursively. A hole containing only comments/whitespace is
   dropped. A comment may stand beside the expression of a hole, an attribute or a
@@ -504,9 +507,9 @@ beside children, `textContent` or `innerHTML` is a rejected program
 children. `value` on a `<title>` shows nothing and is rejected
 (`azeroth/title-value`). Authored line breaks inside a `<textarea>` follow the
 markup whitespace rule, so write `&#10;` or a hole for one; a `value` attribute
-keeps its line breaks as written, except that with no spread before it each CR or
-CRLF in it, `&#13;` included, is read as LF. A component that forwards its props
-to a textarea takes `children` out first, `const { children, ...rest } = props;`
+keeps its line breaks, and with no spread before it a CR in it written `&#13;` is
+read as LF too. A component that forwards its props to a textarea takes `children`
+out first, `const { children, ...rest } = props;`
 and `<textarea {...rest}>{ children }</textarea>`, because a spread of the whole
 props object copies `children` onto the host. The rule applies to HTML tags in any case, including `<textArea>`.
 An SVG `<title>` can contain markup. HTML `<iframe>`, `<noembed>`, `<noframes>`
@@ -719,9 +722,9 @@ nothing and disposes nothing.
 - **No syntax plugins.** The grammar is closed; there is no compiler plugin API and
   no user-extensible syntax.
 - **No HTML compatibility promises** beyond §6: no doctype, no comments-in-markup
-  (`<!-- -->`) - a hole with a TS comment serves that need. Entity decoding,
-  newline-whitespace collapsing and the spacing dropped beside a one-element child
-  are in §6 and are the whole of it.
+  (`<!-- -->`) - a hole with a TS comment serves that need. The reading of line
+  breaks, entity decoding, newline-whitespace collapsing and the spacing dropped
+  beside a one-element child are in §6 and are the whole of it.
 - **No angle-bracket casts, no comma-less generic arrows in body positions** (§3.3).
 - **No new keywords without the §7 rubric** - and the current keyword set is
   settled; additions follow the syntax-stability policy, not ad-hoc need.

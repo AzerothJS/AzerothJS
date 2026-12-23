@@ -1224,6 +1224,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - **`new` works on a class that a state or a derived holds.** `new Chart(...)`, with `state Chart` for a library that is
   loaded later, threw "Chart is not a constructor", as did `new lib.Chart(...)`.
 
+- **Markup reads the same whatever the lines of its file end in.** In a checkout with CR LF, as Git makes one on Windows, a
+  component got the CR in a prop such as `text="..."` written over two lines, and hydration wrote such an attribute and the
+  text of a `<style>` again. A line break is now a line feed there, as in an HTML file, and a lone CR in text is a line break
+  like any other.
+
 - **Text the server wrote otherwise is put right at hydration.** Text between tags that is no hole was taken over
   without a look at it, so where only the browser knows who is signed in, `<p>Please sign in</p>` stayed in place of
   `<p>Welcome back</p>` for good and without a word. It now gets the text of this page in its own node, as a hole and

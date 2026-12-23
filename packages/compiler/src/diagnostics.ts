@@ -3414,7 +3414,7 @@ function forRowRule(el: MarkupElement, source: string, out: AzerothDiagnostic[],
         }
         // A line break reads as a space; only an invisible character is spelled by code point.
         const quoted = source.slice(start, end)
-            .replace(/[ \t\n\f\v\r]+/g, run => run.includes('\n') ? ' ' : run)
+            .replace(/[ \t\n\f\v\r]+/g, run => /[\n\r]/.test(run) ? ' ' : run)
             .replace(/(?! )[\p{White_Space}\p{Cc}\p{Cf}]/gu, codePoint);
         const role = el.tag === 'For' ? 'row' : 'child';
         out.push({

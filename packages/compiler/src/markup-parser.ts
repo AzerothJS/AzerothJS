@@ -37,7 +37,7 @@ import {
 import { rethrowParseServerError } from './ts-parser.ts';
 import {
     VOID_ELEMENTS, contentModel, elementNamespace, hostChildContext, hostNamespaceForTag,
-    isComponentTag, resolveMarkupContext, voidChildrenMessage, type MarkupContext
+    isComponentTag, normalizeLineBreaks, resolveMarkupContext, voidChildrenMessage, type MarkupContext
 } from 'azerothjs/semantics';
 
 /**
@@ -346,12 +346,12 @@ class MarkupParser
     }
 
     /**
-     * Reads a raw-text element's content verbatim, stopping at the matching close tag (`</tag`
-     * followed by whitespace / `/` / `>` / EOF). No hole or nested-tag parsing: `{`, `<`, `&` are
-     * literal, so CSS and JSON-LD survive intact. The tag match is case-sensitive, consistent with
-     * {@link #expectClosingTag} (a `</Style>` close on a `<style>` is a mismatch, as `</DIV>` is on a
-     * `<div>`). Returns a single text child (or none, for an empty element); `pos` is left at the `<`
-     * of the close tag for {@link #expectClosingTag}.
+     * Reads a raw-text element's content verbatim but for its line breaks, stopping at the matching
+     * close tag (`</tag` followed by whitespace / `/` / `>` / EOF). No hole or nested-tag parsing:
+     * `{`, `<`, `&` are literal, so CSS and JSON-LD survive intact. The tag match is case-sensitive,
+     * consistent with {@link #expectClosingTag} (a `</Style>` close on a `<style>` is a mismatch, as
+     * `</DIV>` is on a `<div>`). Returns a single text child (or none, for an empty element); `pos` is
+     * left at the `<` of the close tag for {@link #expectClosingTag}.
      */
     #parseRawText(tag: string, foreign: boolean): MarkupChild[]
     {
@@ -378,7 +378,7 @@ class MarkupParser
             pieces.push(value.slice(cursor));
             value = pieces.join('');
         }
-        return value === '' ? [] : [{ kind: 'text', value, start, end: this.pos }];
+        return value === '' ? [] : [{ kind: 'text', value: normalizeLineBreaks(value), start, end: this.pos }];
     }
 
     /** Reads a tag name: identifiers plus `.` (`Foo.Bar`) and `-` (custom elements). */
@@ -490,9 +490,9 @@ class MarkupParser
                 const end = skipString(this.#src, this.pos);
                 // Decoded like text content (HTML decodes references in both places), so
                 // `title="Tom &amp; Jerry"` carries the `&` the author meant instead of reaching the
-                // emitter as literal entity text and being escaped a second time. NOT normalised:
-                // whitespace collapse is text-node-specific, an attribute value keeps its spacing.
-                const value = decodeEntities(this.#src.slice(this.pos + 1, end - 1));
+                // emitter as literal entity text and being escaped a second time. Its spacing stays as
+                // written: whitespace collapses in text nodes only.
+                const value = decodeEntities(normalizeLineBreaks(this.#src.slice(this.pos + 1, end - 1)));
                 this.pos = end;
                 attrs.push({
                     kind: 'attribute',
@@ -617,13 +617,13 @@ class MarkupParser
             );
         }
 
-        const value = MarkupParser.#normalizeText(raw);
+        const value = MarkupParser.#normalizeText(normalizeLineBreaks(raw));
         if (value === '')
         {
             return null;
         }
         // Only ASCII spacing is marked: a character reference or a non-ASCII space is text.
-        return /^[ \t\f\v\r]+$/.test(raw)
+        return /^[ \t\f\v]+$/.test(raw)
             ? { kind: 'text', value, start, end: this.pos, spacing: true }
             : { kind: 'text', value, start, end: this.pos };
     }

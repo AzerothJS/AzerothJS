@@ -286,10 +286,9 @@ export function wrapDynamic(code: string, isEventHandler: boolean): string
 
 /**
  * Escape for every character that cannot appear RAW inside an emitted single-quoted literal. The four
- * line terminators are the load-bearing ones: a raw CR reaches the emitter from `<style>`/`<script>`
- * CDATA, a static attribute value, a folded constant, and `&#13;`, and a CRLF checkout puts one in
- * front of every newline - unescaped, each terminates the literal and the emitted module is a syntax
- * error attributed to the author's markup.
+ * line terminators are the load-bearing ones: a raw CR reaches the emitter from the style section of
+ * a CRLF checkout, a folded constant and `&#13;` - unescaped, each terminates the literal and the
+ * emitted module is a syntax error attributed to the author's markup.
  */
 const LITERAL_ESCAPES: Readonly<Record<string, string>> =
 {

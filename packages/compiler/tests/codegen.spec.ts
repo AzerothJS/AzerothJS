@@ -875,8 +875,9 @@ describe('generateModule - carriage returns in emitted literals', () =>
     {
         const code = gen(CRLF_STYLE);
         expect(syntaxErrorOf(code)).toBeNull();
-        // Escaped, in both the hoisted template and the h() branch.
-        expect(code).toContain('\\r\\n            .a { color: red; }');
+        // Read as a line feed, in both the hoisted template and the h() branch.
+        expect(code.split('\\n            .a { color: red; }')).toHaveLength(3);
+        expect(code).not.toContain('\\r');
         expect(code).not.toMatch(/'[^'\n]*\r/);
     });
 
