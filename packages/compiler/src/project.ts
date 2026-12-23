@@ -34,6 +34,7 @@ import * as ts from 'typescript/ast';
 import type { ComponentDecl, BodyItem } from './ast.ts';
 import type { MarkupElement, MarkupFragment, MarkupChild, MarkupAttribute, Span } from './types.ts';
 
+import { isReservedWord } from './code-walker.ts';
 import { createMarkupSearch, skipTrivia } from './scanner.ts';
 import { CompileError, parseMarkup, spreadArgument, MAX_MARKUP_DEPTH, markupDepthError } from './markup-parser.ts';
 import {
@@ -101,6 +102,15 @@ const AZEROTH_REF_DECL: string =
     + ' ((element: AzerothRefElement<T, NS>) => unknown)'
     + ' | { current: AzerothRefElement<T, NS> | null }'
     + ' | null | undefined | false;';
+
+/**
+ * `AzerothBox<'button', 'html', typeof box>` is the box when a `<button>` fits in it, as in one for any
+ * HTML element, and never when not, or not in each of several. TypeScript compares a property only the
+ * other way round.
+ */
+const AZEROTH_BOX_DECL: string =
+    'type AzerothBox<T extends string, NS, Box> = false extends (Box extends { current: infer C } ? AzerothRefElement<T, NS> extends C ? true : false : true)'
+    + ' ? never : Extract<Box, { current: unknown }>;';
 
 /**
  * Which of the two contracts the projection writes with `satisfies` a TS 1360 reports, by the
@@ -269,6 +279,7 @@ export function generateVirtualCode(source: string): VirtualCode
     const usedRuntime = new Set<string>();
     let usedHandler = false;
     let usedRef = false;
+    let usedBox = false;
     let usedChildren = false;
     let usedRender = false;
     let usedRow = false;
@@ -512,6 +523,12 @@ export function generateVirtualCode(source: string): VirtualCode
             const ns = namespace === 'html' ? '' : ", '" + namespace + "'";
             const localName = namespace === 'html' ? tag : canonicalForeignTag(tag, namespace);
             builder.emit(`) satisfies ${ REF_TYPE_NAME }<'${ localName }'${ ns }>`);
+            const box = barePath(source.slice(span.start, span.end));
+            if (box !== null && !isReservedWord(box.split('.')[0]!))
+            {
+                usedBox = true;
+                builder.emit(` | AzerothBox<'${ localName }', '${ namespace }', typeof ${ box }>`);
+            }
             return;
         }
         if (isHost && hostEventType(name) !== null)
@@ -1353,7 +1370,7 @@ export function generateVirtualCode(source: string): VirtualCode
             usedRuntime.delete('Show');
         }
     }
-    return finalize(builder, source, usedRuntime, usedHandler, usedRef, usedChildren, usedRender, usedRow, usedNarrow, usedForNames, usedAny, usedGiven, usedField, usedReturned, usedShown);
+    return finalize(builder, source, usedRuntime, usedHandler, usedRef, usedBox, usedChildren, usedRender, usedRow, usedNarrow, usedForNames, usedAny, usedGiven, usedField, usedReturned, usedShown);
 }
 
 /** Re-bases every offset field of a {@link BodyItem} returned by a sub-region scan onto the full source. */
@@ -1376,7 +1393,7 @@ function shiftConstruct(c: BodyItem, delta: number): BodyItem
  * markup used - so the virtual module type-checks in any `ts.Program`. They are APPENDED (after all user
  * code) and ambient/module-scoped, so user offsets are unchanged and the segments map 1:1 with no shift.
  */
-function finalize(builder: Builder, source: string, usedRuntime: Set<string>, usedHandler: boolean, usedRef: boolean, usedChildren: boolean, usedRender: boolean, usedRow: boolean, usedNarrow: boolean, usedForNames: boolean, usedAny: boolean, usedGiven: boolean, usedField: boolean, usedReturned: boolean, usedShown: boolean): VirtualCode
+function finalize(builder: Builder, source: string, usedRuntime: Set<string>, usedHandler: boolean, usedRef: boolean, usedBox: boolean, usedChildren: boolean, usedRender: boolean, usedRow: boolean, usedNarrow: boolean, usedForNames: boolean, usedAny: boolean, usedGiven: boolean, usedField: boolean, usedReturned: boolean, usedShown: boolean): VirtualCode
 {
     const parts: string[] = [];
     if (usedHandler)
@@ -1386,6 +1403,10 @@ function finalize(builder: Builder, source: string, usedRuntime: Set<string>, us
     if (usedRef)
     {
         parts.push(AZEROTH_REF_DECL);
+    }
+    if (usedBox)
+    {
+        parts.push(AZEROTH_BOX_DECL);
     }
     if (usedChildren)
     {
