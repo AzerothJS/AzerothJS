@@ -45,7 +45,7 @@ for (const ssr of [true, false])
                         return [...table.childNodes].map(node =>
                             node.nodeType === Node.TEXT_NODE ? node.data : node.localName);
                     });
-                    assert.deepEqual(children, ['tbody', '', '3', 'aside']);
+                    assert.deepEqual(children, ['tbody', '3', 'aside']);
                     assert.equal(await page.locator('template').evaluate(template =>
                         template.content.querySelector('aside > input').defaultValue), 'stock');
                 }
