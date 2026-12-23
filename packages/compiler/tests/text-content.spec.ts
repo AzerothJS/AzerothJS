@@ -97,9 +97,11 @@ describe('textarea and title compile to one text binding', () =>
         expect(lead).toContain('h(\'textarea\', {  }, \'\\rx\')');
     });
 
-    it('keeps a CR raw in every other element\'s template text (control)', () =>
+    it('writes a CR in every other element\'s template text and in an attribute as a reference too', () =>
     {
-        expect(emitted('<pre>a&#13;b</pre>')).toContain('tmpl(\'<pre>a\\rb</pre>\')');
+        const code = emitted('<pre title="a&#13;b">c&#13;d</pre>');
+        expect(code).toContain('tmpl(\'<pre title="a&#13;b">c&#13;d</pre>\')');
+        expect(code).toContain('h(\'pre\', { title: \'a\\rb\' }, \'c\\rd\')');
     });
 
     it('normalizes the line breaks of a static value as the parser does', () =>

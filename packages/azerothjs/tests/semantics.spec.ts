@@ -22,7 +22,8 @@ import {
     hostChildContext,
     resolveMarkupContext,
     leadingNewlinePad,
-    escapeCarriageReturns,
+    escapeText,
+    escapeAttr,
     normalizeLineBreaks,
     textValue,
     isTextValueProperty,
@@ -232,10 +233,13 @@ describe('write-back, content, and property facts', () =>
         expect(leadingNewlinePad('pre', '\nx')).toBe('');
     });
 
-    it('escapeCarriageReturns writes each CR as a reference and leaves line feeds, so a leading CR gets the pad', () =>
+    it('escapeText and escapeAttr write each CR as a reference and leave line feeds, so a leading CR gets the pad', () =>
     {
-        expect(['a\rb', 'a\r\nb', '\r\r', 'a\nb', ''].map(escapeCarriageReturns)).toEqual(['a&#13;b', 'a&#13;\nb', '&#13;&#13;', 'a\nb', '']);
-        expect(leadingNewlinePad('textarea', escapeCarriageReturns('\rx'))).toBe('\n');
+        for (const escape of [escapeText, escapeAttr])
+        {
+            expect(['a\rb', 'a\r\nb', '\r\r', 'a\nb', ''].map(escape)).toEqual(['a&#13;b', 'a&#13;\nb', '&#13;&#13;', 'a\nb', '']);
+        }
+        expect(leadingNewlinePad('textarea', escapeText('\rx'))).toBe('\n');
     });
 
     it('normalizeLineBreaks reads each CRLF and each lone CR as LF and leaves everything else', () =>

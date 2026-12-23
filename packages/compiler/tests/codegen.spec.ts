@@ -885,7 +885,7 @@ describe('generateModule - carriage returns in emitted literals', () =>
     {
         const code = gen('component C { <div title="a&#13;b">x</div> }');
         expect(syntaxErrorOf(code)).toBeNull();
-        expect(code).toContain('title="a\\rb"');
+        expect(code).toContain('title="a&#13;b"');
         expect(code).toContain('title: \'a\\rb\'');
     });
 

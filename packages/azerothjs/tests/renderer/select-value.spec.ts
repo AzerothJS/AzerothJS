@@ -175,6 +175,21 @@ describe('the server expresses the selection on the option, not the select', () 
         expect(html).toContain('<option selected="">de</option>');
     });
 
+    it('finds an option whose value or text holds a CR', () =>
+    {
+        const options = (value: unknown, multiple = false): string => renderToString(() => h('select', { value, multiple }, h('option', { value: 'a' }), h('option', { value: 'a\rb' }), h('option', {}, 'c\rd')))
+            .replace(/^<select[^>]*>|<\/select>$/g, '');
+        const [first, value, text] = ['<option value="a"></option>', '<option value="a&#13;b"></option>', '<option>c&#13;d</option>'];
+        const marked = (option: string): string => option.replace('>', ' selected="">');
+        expect(options('a\rb')).toBe(first + marked(value) + text);
+        // An option's text is its value with every run of white space as one space.
+        expect(options('c d')).toBe(first + value + marked(text));
+        expect(options(['a\rb', 'c d'], true)).toBe(first + marked(value) + marked(text));
+        // The characters of its reference are no CR.
+        expect(renderToString(() => h('select', { value: '&#13;' }, h('option', { value: '\r' }), h('option', { value: '&#13;' }))))
+            .toBe('<select><option value="&#13;"></option><option value="&amp;#13;" selected=""></option></select>');
+    });
+
     it('the select value overrides an authored selected, in one direction only', () =>
     {
         // Two options marked selected would let the browser take the LAST, so the server paint

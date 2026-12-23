@@ -1236,6 +1236,11 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   in the browser and is dropped too, as no text can stand there. In a component of your own that is named `For`, `&nbsp;` beside
   a row with `let=` is no longer dropped.
 
+- **A carriage return is the same on every page.** The browser reads a raw one as a line feed, so a `<pre>` whose text held
+  one was served with a line more than hydration left it, and text and attributes with CR LF data were written again at
+  hydration. The server and the compiled templates write it as `&#13;` now, as `escapeText` and `escapeAttr` do for
+  markup of your own.
+
 - **Text the server wrote otherwise is put right at hydration.** Text between tags that is no hole was taken over
   without a look at it, so where only the browser knows who is signed in, `<p>Please sign in</p>` stayed in place of
   `<p>Welcome back</p>` for good and without a word. It now gets the text of this page in its own node, as a hole and

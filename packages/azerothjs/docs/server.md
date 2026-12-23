@@ -84,7 +84,8 @@ What renders on the server, and how it behaves:
 Text content and attribute values are always escaped (`escapeText` /
 `escapeAttr`), including the resolved output of reactive props, `classList`, and
 `styleMap`, and the `renderToDocument` `title`/`lang`. Attacker-controlled signal
-values therefore cannot break out of an attribute or open a tag.
+values therefore cannot break out of an attribute or open a tag. A carriage return
+is written as `&#13;`, because the browser's parser turns a raw one into a line feed.
 
 The deliberate escape hatches are **not** escaped and must be sanitized by the
 caller: the `innerHTML` prop (like `el.innerHTML = x`), the raw `head` /

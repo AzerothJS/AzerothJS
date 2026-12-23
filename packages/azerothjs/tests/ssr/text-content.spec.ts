@@ -175,9 +175,9 @@ describe('textarea and title content is one escaped text', () =>
     });
 });
 
-describe('a CR in textarea or title text', () =>
+describe('a CR in text', () =>
 {
-    it('is written as a reference from children, a hole, a value and textContent, markers on or off and streamed', async () =>
+    it('is written as a reference in a textarea and a title, from children, a hole, a value and textContent, markers on or off and streamed', async () =>
     {
         expect(quiet(() => h('textarea', {}, 'a\rb'))).toBe('<textarea>a&#13;b</textarea>');
         expect(quiet(() => h('textarea', {}, () => 'a\r\nb'))).toBe('<textarea>a&#13;\nb</textarea>');
@@ -189,10 +189,18 @@ describe('a CR in textarea or title text', () =>
         expect(await streamed(view)).toBe(renderToString(view));
     });
 
-    it('stays raw in innerHTML and in every other element (control)', () =>
+    it('is written so in every other element and in an attribute', async () =>
+    {
+        const view = (): HTMLElement => h('pre', { title: 'a\rb', class: () => 'c\r\nd' }, 'e\rf', () => '\r\ng', h('b', { textContent: '\rh' }));
+        expect(quiet(view)).toBe('<pre title="a&#13;b" class="c&#13;\nd">e&#13;f&#13;\ng<b>&#13;h</b></pre>');
+        expect(renderToString(view)).toBe('<pre title="a&#13;b" class="c&#13;\nd">e&#13;f<!--[-->&#13;\ng<!--]--><b>&#13;h</b></pre>');
+        expect(await streamed(view)).toBe(renderToString(view));
+    });
+
+    it('stays raw in innerHTML, which is written as it is given (control)', () =>
     {
         expect(quiet(() => h('textarea', { innerHTML: 'a\rb' }))).toBe('<textarea>a\rb</textarea>');
-        expect(quiet(() => h('pre', {}, 'a\rb'))).toBe('<pre>a\rb</pre>');
+        expect(quiet(() => h('pre', { innerHTML: 'a\rb' }))).toBe('<pre>a\rb</pre>');
     });
 });
 

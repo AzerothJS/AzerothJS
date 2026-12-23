@@ -25,6 +25,7 @@ import { untrack } from './untrack.ts';
 import { resolveThunks } from './resolve-thunks.ts';
 import { ssrMarkersActive } from './render-mode.ts';
 import { isSlotHandle, slotDriverOf } from './slot-handle.ts';
+import { escapeText } from '../semantics.ts';
 
 /** Cycle bound for the child graph; see serializeChild. */
 const MAX_CHILD_DEPTH = 512;
@@ -76,34 +77,6 @@ export function isSSRNode(x: unknown): x is SSRNode
 export function ssr(html: string): SSRNode
 {
     return new SSRNode(html);
-}
-
-/**
- * Escapes `&`, `<` and `>` for HTML text content between tags.
- *
- * Not sufficient for an attribute value, which also needs the quote escaped: use
- * {@link escapeAttr} there.
- */
-export function escapeText(value: string): string
-{
-    return value
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-}
-
-/**
- * Escapes `&`, `"`, `<` and `>` for a DOUBLE-QUOTED attribute value. Single-quoted or
- * unquoted attributes are not covered, and neither is a URL context, where a
- * `javascript:` scheme survives escaping intact.
- */
-export function escapeAttr(value: string): string
-{
-    return value
-        .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
 }
 
 /**

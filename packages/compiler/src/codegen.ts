@@ -33,7 +33,7 @@
 
 import { createMarkupSearch, skipTrivia } from './scanner.ts';
 import { parseMarkup, CompileError, MAX_MARKUP_DEPTH, markupDepthError } from './markup-parser.ts';
-import { isFactoryProp, isBranchPosition, bindWriteBack, canonicalHandlerName, contentModel, hostNamespaceForTag, neutralizeRawText, leadingNewlinePad, escapeCarriageReturns, VOID_ELEMENTS } from 'azerothjs/semantics';
+import { isFactoryProp, isBranchPosition, bindWriteBack, canonicalHandlerName, contentModel, hostNamespaceForTag, neutralizeRawText, leadingNewlinePad, escapeText, escapeAttr, VOID_ELEMENTS } from 'azerothjs/semantics';
 import { isSetupHandler, setupHandlerMessage } from './handler.ts';
 import { quoteString, wrapDynamic, isFunctionLiteral, isBareReference, isMemberAccess, isLiteralValue, objectKey, alreadyImports, barePath } from './markup-util.ts';
 import { buildLineStarts, locationFor, encodeMappings, type SourceMapV3, type RawSegment } from './sourcemap.ts';
@@ -1670,7 +1670,7 @@ function serialize(node: TemplateNode, displaced: TemplateNode[]): string
     {
         const value = staticChildText(node);
         const text = model === 'foreign-text'
-            ? escapeCarriageReturns(escapeText(value))
+            ? escapeText(value)
             : neutralizeRawText(node.tag, value);
         return `${ html }${ text }</${ node.tag }>`;
     }
@@ -1682,7 +1682,7 @@ function serialize(node: TemplateNode, displaced: TemplateNode[]): string
         {
             return `${ html }</${ node.tag }>`;
         }
-        const text = escapeCarriageReturns(escapeText(staticChildText(node)));
+        const text = escapeText(staticChildText(node));
         return `${ html }${ leadingNewlinePad(node.tag, text) }${ text }</${ node.tag }>`;
     }
     if (model === 'server-only')
@@ -1850,30 +1850,6 @@ function buildImport(source: string, emit: Emit): string
     // execute a component's real emitted code to test it. `assertRuntimeContract` takes the URL
     // as an optional argument for callers that can supply one.
     return `${ importLine }assertRuntimeContract(${ EMITTED_CONTRACT_VERSION });\n`;
-}
-
-/** Escapes text-node content for template HTML. */
-function escapeText(text: string): string
-{
-    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-/**
- * Escapes an attribute value for template HTML.
- *
- * Escapes the same four characters as the runtime's `escapeAttr` in reactivity/ssr.ts. Only `"`
- * can close a double-quoted value, so `<` and `>` are not strictly required here and this sees
- * author-written static markup rather than user data - but two functions with one name and
- * different escape sets is a trap waiting for whoever first routes dynamic content through this
- * one. Matching costs nothing: over-escaping inside a quoted value is always safe.
- */
-function escapeAttr(value: string): string
-{
-    return value
-        .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
 }
 
 /** Finds the piece containing an output offset (binary search). */

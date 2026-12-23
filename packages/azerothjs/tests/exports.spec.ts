@@ -185,7 +185,7 @@ describe('azerothjs/semantics', () =>
             'ATTRIBUTES', 'BINDING_ATTRS', 'BUILTIN_COMPONENTS', 'BUILTIN_SET', 'CONTENT_PROPERTIES', 'DELEGATED_EVENTS',
             'FACTORY_ATTRS', 'FACTORY_COMPONENTS', 'HTML_NAMESPACE', 'ONE_ELEMENT_COMPONENTS', 'REFUSED_TAGS',
             'URL_ATTRIBUTES', 'VOID_ELEMENTS', 'attributeText', 'bindWriteBack', 'canonicalForeignTag', 'canonicalHandlerName',
-            'contentChildrenMessage', 'contentModel', 'elementNamespace', 'escapeCarriageReturns',
+            'contentChildrenMessage', 'contentModel', 'elementNamespace', 'escapeAttr', 'escapeText',
             'executableScriptMessage', 'executableUrlMessage', 'externalRedirectMessage', 'fetcherReadMessage',
             'handlerValueMessage', 'hashCss', 'hostChildContext', 'hostEventType', 'hostNamespaceForTag',
             'isAbsoluteAppPath', 'isBindingAttr', 'isBranchPosition', 'isChildResolvedProperty',

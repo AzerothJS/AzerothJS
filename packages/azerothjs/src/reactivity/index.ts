@@ -59,7 +59,8 @@ export type { StoreOptions } from './create-store.ts';
 
 // SSR string emission: the raw-HTML brand and the escapes. The framework's own serializers
 // live in ./internal, being plumbing rather than application API.
-export { isSSRNode, ssr, escapeText, escapeAttr } from './ssr.ts';
+export { isSSRNode, ssr } from './ssr.ts';
+export { escapeText, escapeAttr } from '../semantics.ts';
 export type { SSRNode } from './ssr.ts';
 
 // Async/streaming resource types.

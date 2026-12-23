@@ -27,6 +27,11 @@ describe('escapeText', () =>
     {
         expect(escapeText('say "hi"')).toBe('say "hi"');
     });
+
+    it('writes a CR as a reference, as the parser reads a raw one as a line feed', () =>
+    {
+        expect(escapeText('a\rb\r\nc\n&#13;')).toBe('a&#13;b&#13;\nc\n&amp;#13;');
+    });
 });
 
 describe('escapeAttr', () =>
@@ -35,6 +40,11 @@ describe('escapeAttr', () =>
     {
         expect(escapeAttr('x" onload="evil')).toBe('x&quot; onload=&quot;evil');
         expect(escapeAttr('a & <b>')).toBe('a &amp; &lt;b&gt;');
+    });
+
+    it('writes a CR as a reference', () =>
+    {
+        expect(escapeAttr('a\r"b"\r\n')).toBe('a&#13;&quot;b&quot;&#13;\n');
     });
 });
 

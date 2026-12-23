@@ -35,7 +35,6 @@ import {
     contentModel,
     textValue,
     leadingNewlinePad,
-    escapeCarriageReturns,
     hostEventType,
     isReservedHostAttribute,
     isEventNamespace,
@@ -214,15 +213,15 @@ function escapableContent(tagName: 'textarea' | 'title', props: Props, children:
     }
     else if (owner === 'textContent')
     {
-        html = escapeCarriageReturns(escapeText(String(body ?? '')));
+        html = escapeText(String(body ?? ''));
     }
     else if (Object.hasOwn(props, 'value') && isTextValueProperty('value', tagName))
     {
-        html = escapeCarriageReturns(escapeText(textValue(resolveValue(props.value))));
+        html = escapeText(textValue(resolveValue(props.value)));
     }
     else
     {
-        html = escapeCarriageReturns(escapeText(untrack(() => joinText(tagName, children))));
+        html = escapeText(untrack(() => joinText(tagName, children)));
     }
     return `${ leadingNewlinePad(tagName, html) }${ html }`;
 }
@@ -746,7 +745,7 @@ export function serializeElement(tag: string, props: Props, children: Child[], n
         }
         else if (owner !== 'innerHTML')
         {
-            raw = escapeCarriageReturns(escapeText(raw));
+            raw = escapeText(raw);
         }
         return ssr(`<${ tagName }${ attrs }>${ raw }</${ tagName }>`);
     }
@@ -1131,6 +1130,7 @@ function decodeAttr(value: string): string
         .replace(/&#39;/g, "'")
         .replace(/&lt;/g, '<')
         .replace(/&gt;/g, '>')
+        .replace(/&#13;/g, '\r')
         .replace(/&amp;/g, '&');
 }
 

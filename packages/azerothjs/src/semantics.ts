@@ -574,13 +574,29 @@ export function leadingNewlinePad(tag: string, html: string): string
     return tag.toLowerCase() === 'textarea' && /^[\n\r&]/.test(html) ? '\n' : '';
 }
 
+/** What the HTML parser would read as markup, or a CR as a line feed, by the reference that stands for it. */
+const REFERENCES: Readonly<Record<string, string>> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\r': '&#13;' };
+
 /**
- * Writes each CR in escaped textarea or title text as `&#13;`: the parser reads a raw CR as a
- * line feed, while h() and hydration keep it.
+ * Escapes `&`, `<`, `>` and a CR for HTML text content between tags. The parser would read a raw CR
+ * as a line feed.
+ *
+ * Not sufficient for an attribute value, which also needs the quote escaped: use
+ * {@link escapeAttr} there.
  */
-export function escapeCarriageReturns(html: string): string
+export function escapeText(value: string): string
 {
-    return html.replace(/\r/g, '&#13;');
+    return value.replace(/[&<>\r]/g, ch => REFERENCES[ch] ?? ch);
+}
+
+/**
+ * Escapes `&`, `"`, `<`, `>` and a CR for a DOUBLE-QUOTED attribute value. Single-quoted or
+ * unquoted attributes are not covered, and neither is a URL context, where a `javascript:` scheme
+ * survives escaping intact.
+ */
+export function escapeAttr(value: string): string
+{
+    return value.replace(/[&<>"\r]/g, ch => REFERENCES[ch] ?? ch);
 }
 
 /**

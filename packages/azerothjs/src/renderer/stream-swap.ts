@@ -20,7 +20,7 @@
  * function, so the code browsers run is the code under test.
  */
 
-import { escapeAttr } from '../reactivity/ssr.ts';
+import { escapeAttr } from '../semantics.ts';
 
 /** @internal The window shape the runtime installs onto. */
 interface AzsWindow

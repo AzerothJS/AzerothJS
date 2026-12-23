@@ -31,8 +31,8 @@ import { createEffect, createSignal, onRootDispose, isStringMode, untrack } from
 import { DEV } from '../reactivity/dev.ts';
 import { currentFrame, resetAllFrames, strayWriteFrame, takeSlotHead } from './frame.ts';
 import type { RenderFrame } from './frame.ts';
-import { escapeText, escapeAttr, inertJson } from '../reactivity/ssr.ts';
-import { refreshRefusal } from '../semantics.ts';
+import { inertJson } from '../reactivity/ssr.ts';
+import { escapeAttr, escapeText, refreshRefusal } from '../semantics.ts';
 import { unbrandUrl } from './ssr.ts';
 import { serializeElement } from './ssr.ts';
 import type { Props } from './types.ts';

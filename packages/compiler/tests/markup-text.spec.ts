@@ -3,6 +3,7 @@
 // Text in markup says what the same text says in an HTML file. What only a browser's own parser shows is in
 // browser/markup-text.test.mjs.
 import { afterEach, describe, expect, it } from 'vitest';
+import { generateModule } from '../src/codegen.ts';
 import { diagnoseModule } from '../src/diagnostics.ts';
 import { parseMarkup } from '../src/markup-parser.ts';
 import { generateVirtualCode } from '../src/project.ts';
@@ -59,6 +60,22 @@ describe.each([['CR LF', '\r\n'], ['CR', '\r']])('a source whose lines end in %s
         const messages = (from: string): string[] => diagnoseModule(from).map((d) => d.message);
         expect(messages(source)[0]).toContain('`&nbsp; &nbsp;`');
         expect(messages(source.replaceAll('\n', lineBreak))).toEqual(messages(source));
+    });
+});
+
+describe('a CR that is meant', () =>
+{
+    const source = app('<pre title="a&#13;b">c&#13;d<i>{ "\\re" }</i></pre>');
+
+    it.each(MODES)('is the same in every page: %s', (mode) =>
+    {
+        const { host, served } = open(compile(source), mode);
+        const pre = host.querySelector('pre');
+        expect([pre?.title, pre?.textContent]).toEqual(['a\rb', 'c\rd\re']);
+        // The parser reads a raw CR as a line feed, in the served page as in the template.
+        const written = '<pre title="a&#13;b">c&#13;d<i>&#13;e</i></pre>';
+        expect(served).toContain(written);
+        expect(generateModule(source).code).toContain(`tmpl('<main>${ written }</main>')`);
     });
 });
 
