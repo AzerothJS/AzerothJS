@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { azeroth } from '@azerothjs/compiler';
 import { chromium } from 'playwright-core';
 import { build } from 'vite';
+import { NAMED_REFERENCES } from '../../src/named-references.ts';
 
 // What a page shows of the text in markup, however the text got there. Only a browser's own parser drops, changes and
 // decodes characters as a page sees them.
@@ -31,13 +32,19 @@ const CASES = [
     ['two in a pre', '<pre>&#10;&#10;a</pre>', '\n\na'],
     ['code in a pre', '<pre>&lt;b&gt;&#10;</pre>', '<b>\n'],
     ['one in a textarea', '<textarea>&#10;a</textarea>', '\na'],
-    ['one in a textarea of an svg', '<svg><textarea>&#10;a</textarea></svg>', '\na']
+    ['one in a textarea of an svg', '<svg><textarea>&#10;a</textarea></svg>', '\na'],
+    ['a line feed by its name', '<pre title="a&NewLine;b">&NewLine;c</pre>', '\nc', 'a\nb'],
+    ['letters and signs by their names', '<p title="&Eacute;">&rArr;&star;&minus;</p>', '\u21d2\u2606\u2212', '\u00c9']
 ];
+// Every name, and the numbers that stand for something else or for nothing.
+const REFERENCES = [...NAMED_REFERENCES.keys(), ...Array.from({ length: 161 }, (_, code) => `#${ code }`), '#xd7ff', '#xD800', '#XDFFF', '#xe000', '#xFFFE', '#x10ffff', '#x110000', '#99999999999999999999']
+    .map(name => `&${ name };`);
 
 const STATES = 'state cr = "a\\rb"; state crlf = "a\\r\\nb"; state lead = "\\na"; state on = true;';
 const source = CASES.map(([, markup], i) => `
 export component Case${ i }() { ${ STATES } ${ markup } }
-export component Branch${ i }() { ${ STATES } <Show when={ on }>${ markup }</Show> }`).join('\n');
+export component Branch${ i }() { ${ STATES } <Show when={ on }>${ markup }</Show> }`).join('\n')
+    + `\nexport component References() { <ul>${ REFERENCES.map(written => `<li title="${ written }">${ written }</li>`).join('') }</ul> }`;
 const files = { 'cases.azeroth': source, 'entry.js': 'export * from "./cases.azeroth"; export { hydrate, render, renderToString } from "azerothjs";' };
 const [bundle] = await build({
     configFile: false,
@@ -91,4 +98,24 @@ test('text in markup is the same however a page gets it', async t =>
         });
     }
     assert.deepEqual(said, []);
+});
+
+test('a character reference gives what the browser reads', async t =>
+{
+    const browser = await chromium.launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage();
+    await page.setContent('<!doctype html><title>t</title><main></main>');
+    await page.addScriptTag({ content: bundle.output[0].code });
+    assert.deepEqual(await page.evaluate(references =>
+    {
+        window.app.render(() => window.app.References(), document.querySelector('main'));
+        const template = document.createElement('template');
+        return references.filter((written, i) =>
+        {
+            template.innerHTML = `<p title="${ written }">${ written }</p>`;
+            const [read, shown] = [template.content.firstChild, document.querySelectorAll('li')[i]];
+            return read.title !== shown.title || read.textContent !== shown.textContent;
+        });
+    }, REFERENCES), []);
 });

@@ -324,8 +324,11 @@ Spread          := `{` `...` Expression `}`
     is meant is written `&#13;`, or comes from a hole. An LF that is meant is written
     `&#10;`, or comes from a hole, and is kept at the start of a `<pre>` too, where an
     HTML file loses it.
-  - **Entities are decoded**: the named set (`&amp;`, `&nbsp;`, ...) plus numeric
-    decimal and hex refs (`&#65;`, `&#x42;`). An unrecognized `&foo;` stays literal.
+  - **Entities are decoded**, also in a quoted attribute value: every name of the HTML
+    standard (`&amp;`, `&nbsp;`, `&Eacute;`, `&rArr;`, ...) plus numeric decimal and hex
+    refs (`&#65;`, `&#x42;`), which mean what they mean in HTML: `&#150;` is an en dash
+    and `&#0;` is U+FFFD. A reference ends with its semicolon. Text without one, as in
+    `AT&T` or `?a=1&copy=2`, stays literal, and so does an unrecognized `&foo;`.
   - **Newline whitespace collapses**: whitespace is space, tab, line break, form feed
     and vertical tab. Spaces alone between two tags or holes that hold a line break are
     indentation and are dropped, whatever spaces they are, so they emit no text node.

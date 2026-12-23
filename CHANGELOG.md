@@ -1246,6 +1246,12 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   had it. With a bound element behind it, as in `<pre>&#10;<b title={ name }>text</b></pre>`, it threw "Cannot read properties
   of null". One more is written now, as for a `<textarea>`.
 
+- **Every named character of HTML works in markup.** The compiler knew 75 names, so `&Eacute;`, `&rArr;`, `&alpha;`,
+  `&minus;`, `&lrm;` and some 2,000 others showed as written, and `&star;` was a black star instead of a white one. Every name
+  of the HTML standard is read now, in text and in quoted attributes. A number means what it means in HTML: `&#150;` is an en
+  dash, `&#0;` and a number past the last character are U+FFFD, and `&#X41;` is read like `&#x41;`. A reference still needs its
+  semicolon: `AT&T` and `?a=1&copy=2` stay as they are.
+
 - **Text the server wrote otherwise is put right at hydration.** Text between tags that is no hole was taken over
   without a look at it, so where only the browser knows who is signed in, `<p>Please sign in</p>` stayed in place of
   `<p>Welcome back</p>` for good and without a word. It now gets the text of this page in its own node, as a hole and

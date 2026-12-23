@@ -26,6 +26,7 @@
  */
 
 import { codeWalker, type Step } from './code-walker.ts';
+import { NAMED_REFERENCES } from './named-references.ts';
 import { isTriviaSpace } from './ts-parser.ts';
 import { VOID_ELEMENTS, contentModel, elementNamespace, hostChildContext, hostEventType, hostNamespaceForTag, isComponentTag, resolveMarkupContext, type MarkupContext } from 'azerothjs/semantics';
 
@@ -35,55 +36,34 @@ export function attributeParsingContext(isComponent: boolean, name: string | nul
     return isComponent && (name === null || (hostEventType(name) === null && !name.startsWith('bind:'))) ? parent : undefined;
 }
 
-/**
- * The named HTML character references decoded in text content. Numeric references (`&#38;`,
- * `&#x26;`) are handled generically; this table covers the common named set (an unknown name is
- * left verbatim). The five XML built-ins plus the entities real markup routinely carries -
- * spaces, dashes, quotes, symbols, arrows, and common accents.
- */
-const NAMED_ENTITIES: Readonly<Record<string, string>> = {
-    amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'', nbsp: ' ',
-    copy: '©', reg: '®', trade: '™', hellip: '…',
-    mdash: '—', ndash: '–', lsquo: '‘', rsquo: '’',
-    ldquo: '“', rdquo: '”', laquo: '«', raquo: '»',
-    times: '×', divide: '÷', plusmn: '±', deg: '°',
-    micro: 'µ', para: '¶', sect: '§', middot: '·',
-    bull: '•', dagger: '†', Dagger: '‡', permil: '‰',
-    prime: '′', Prime: '″', euro: '€', pound: '£',
-    cent: '¢', yen: '¥', curren: '¤', frac12: '½',
-    frac14: '¼', frac34: '¾', larr: '←', uarr: '↑',
-    rarr: '→', darr: '↓', harr: '↔', hearts: '♥',
-    spades: '♠', clubs: '♣', diams: '♦', check: '✓',
-    cross: '✗', star: '★', ensp: ' ', emsp: ' ',
-    thinsp: ' ', zwnj: '‌', zwj: '‍', shy: '­',
-    iexcl: '¡', iquest: '¿', ordf: 'ª', ordm: 'º',
-    aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó',
-    uacute: 'ú', ntilde: 'ñ', uuml: 'ü', ouml: 'ö',
-    auml: 'ä', szlig: 'ß', ccedil: 'ç', agrave: 'à',
-    egrave: 'è'
-};
+/** The characters of the numbers 128 to 159, which HTML reads as Windows-1252, as old pages mean them. */
+const WINDOWS_1252 = '\u20ac\u0081\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u008d\u017d\u008f'
+    + '\u0090\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u009d\u017e\u0178';
+
+/** The character a number stands for in a reference, U+FFFD where it stands for none. */
+function numberedCharacter(code: number): string
+{
+    if (code === 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff))
+    {
+        return '\ufffd';
+    }
+    return code >= 128 && code < 160 ? WINDOWS_1252.charAt(code - 128) : String.fromCodePoint(code);
+}
 
 /**
- * Decodes numeric and supported named character references in ordinary markup text and quoted
- * attributes. Unknown names keep their original spelling. Raw element bodies bypass this step.
+ * Decodes the character references in ordinary markup text and quoted attributes, by name and by
+ * number, as HTML does. A name that HTML does not have and a reference without its semicolon stay as
+ * they are written. Raw element bodies bypass this step.
  */
 export function decodeEntities(text: string): string
 {
-    if (!text.includes('&'))
+    return text.replace(/&(?:#x([\da-f]+)|#(\d+)|([a-z][a-z\d]*));/gi, (whole, hex?: string, decimal?: string, name?: string) =>
     {
-        return text;
-    }
-    return text.replace(/&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z][a-zA-Z0-9]*);/g, (whole, body: string) =>
-    {
-        if (body.charCodeAt(0) === 35) // '#'
+        if (name !== undefined)
         {
-            const code = body[1] === 'x' || body[1] === 'X'
-                ? parseInt(body.slice(2), 16)
-                : parseInt(body.slice(1), 10);
-            return Number.isFinite(code) && code >= 0 && code <= 0x10FFFF ? String.fromCodePoint(code) : whole;
+            return NAMED_REFERENCES.get(name) ?? whole;
         }
-        const named = NAMED_ENTITIES[body];
-        return named !== undefined ? named : whole;
+        return numberedCharacter(hex === undefined ? Number(decimal) : parseInt(hex, 16));
     });
 }
 

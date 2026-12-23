@@ -2,11 +2,14 @@
 //
 // Text in markup says what the same text says in an HTML file. What only a browser's own parser shows is in
 // browser/markup-text.test.mjs.
+import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { generateModule } from '../src/codegen.ts';
 import { diagnoseModule } from '../src/diagnostics.ts';
 import { parseMarkup } from '../src/markup-parser.ts';
+import { NAMED_REFERENCES } from '../src/named-references.ts';
 import { generateVirtualCode } from '../src/project.ts';
+import { quoteString } from '../src/markup-util.ts';
 import { compile, MODES, open } from './page.ts';
 
 /** What a markup holds, without its places in the source. */
@@ -76,6 +79,61 @@ describe('a CR that is meant', () =>
         const written = '<pre title="a&#13;b">c&#13;d<i>&#13;e</i></pre>';
         expect(served).toContain(written);
         expect(generateModule(source).code).toContain(`tmpl('<main>${ written }</main>')`);
+    });
+});
+
+describe('a character reference', () =>
+{
+    it('has every name of the HTML standard that ends with a semicolon', () =>
+    {
+        const list = Array.from(NAMED_REFERENCES, ([name, text]) => `${ name } ${ text }`);
+        expect(list).toHaveLength(2125);
+        // The names and characters of https://html.spec.whatwg.org/entities.json, which the standard says will not change.
+        expect(createHash('sha256').update(list.join('\n')).digest('hex')).toBe('76cb0ee2c9022cafc1851157002ace6cd5b9aefbf245626ebc96be972beb7c71');
+    });
+
+    it.each([
+        ['letters with accents, arrows and signs', '&Eacute;&acirc;&rArr;&alpha;&minus;&le;&lrm;', '\u00c9\u00e2\u21d2\u03b1\u2212\u2264\u200e'],
+        ['stars', '&star;&starf;&check;&cross;', '\u2606\u2605\u2713\u2717'],
+        ['names with digits', '&frac12;&sup2;&there4;', '\u00bd\u00b2\u2234'],
+        ['white space', '&NewLine;&Tab;&nbsp;&ZeroWidthSpace;', '\n\t\u00a0\u200b'],
+        ['two characters by one name', '&NotEqualTilde;&fjlig;&ThickSpace;', '\u2242\u0338fj\u205f\u200a'],
+        ['characters of markup', '&AMP;&LT;&lt;&gt;&lbrace;&amp;eacute;', '&<<>{&eacute;'],
+        ['numbers', '&#65;&#x42;&#X43;&#x1F600;&#x10ffff;&#00065;', 'ABC\u{1F600}\u{10FFFF}A'],
+        ['white space by its number', '&#13;&#10;&#9;&#32;', '\r\n\t '],
+        ['the numbers of Windows-1252', '&#127;&#128;&#130;&#146;&#150;&#x9F;&#160;&#129;&#x8D;', '\u007f\u20ac\u201a\u2019\u2013\u0178\u00a0\u0081\u008d'],
+        ['numbers without a character', '&#0;&#x0;&#xD800;&#xDFFF;&#x110000;&#99999999999999999999;', '\ufffd'.repeat(6)],
+        ['nothing that is none', '&nosuch; &constructor; &toString; &; &#; &#x; &#xG; &#a; &-;', '&nosuch; &constructor; &toString; &; &#; &#x; &#xG; &#a; &-;'],
+        ['nothing without its semicolon', 'AT&T ?a=1&copy=2&lang=en &eacute &#65 &amp', 'AT&T ?a=1&copy=2&lang=en &eacute &#65 &amp']
+    ])('is read in text and in an attribute, for the page and for the type check: %s', (_what, written, read) =>
+    {
+        const { node } = parseMarkup(`<p title="${ written }">${ written }</p>`, 0);
+        expect(node).toMatchObject({ attributes: [{ value: { kind: 'static', value: read } }], children: [{ kind: 'text', value: read }] });
+        const source = app(`<Label text="${ written }" />`);
+        const label = `Label({ text: ${ quoteString(read) } })`;
+        expect(generateModule(source).code).toContain(label);
+        expect(generateVirtualCode(source).code).toContain(label);
+    });
+
+    it('is the character of Windows-1252 for each number from 128 to 159', () =>
+    {
+        const bytes = Uint8Array.from({ length: 32 }, (_, i) => 128 + i);
+        const { node } = parseMarkup(`<p>${ Array.from(bytes, (byte) => `&#${ byte };`).join('') }</p>`, 0);
+        expect(node.children).toMatchObject([{ kind: 'text', value: new TextDecoder('windows-1252').decode(bytes) }]);
+    });
+
+    it.each(MODES)('is its character in the page: %s', (mode) =>
+    {
+        const { host } = open(compile(app('<p title="&Eacute;t&eacute;">&rArr; &star; &NotEqualTilde; &#150;<b>&fjlig;</b></p>')), mode);
+        expect([host.querySelector('p')?.title, host.textContent]).toEqual(['\u00c9t\u00e9', '\u21d2 \u2606 \u2242\u0338 \u2013fj']);
+    });
+
+    it('hides no address that is refused', () =>
+    {
+        for (const address of ['javascript&colon;void(0)', 'java&Tab;script&#58;void(0)', '&NewLine;javascript:void(0)', 'data&colon;text/html,x'])
+        {
+            expect(diagnoseModule(app(`<a href="${ address }">x</a>`)).map((d) => d.code), address).toEqual(['azeroth/unsafe-url']);
+        }
     });
 });
 
