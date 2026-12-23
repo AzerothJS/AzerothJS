@@ -63,6 +63,15 @@ export function scanToken(source: string, i: number, regex: boolean): { token: S
     return { token, next };
 }
 
+const isWord = (token: SyntaxKind): boolean => token === SyntaxKind.Identifier || (token >= SyntaxKind.FirstKeyword && token <= SyntaxKind.LastKeyword);
+
+/** Where the identifier or keyword at `i` ends, letters outside ASCII and escapes included; `i` itself where none starts. */
+export function identifierEnd(source: string, i: number): number
+{
+    const { token, next } = scanToken(source, i, false);
+    return isWord(token) ? next : i;
+}
+
 /** Represent a consumed markup tree as one TS operand with the same offsets and line breaks.
  * Keeping the padding inside parentheses also keeps its newlines inside the operand for ASI. */
 export function maskMarkupOperand(source: string, start: number, end: number): string
@@ -286,7 +295,7 @@ export function codeWalker(source: string, from: number, limit: number, expressi
                 }
             }
         }
-        else if (token === SyntaxKind.Identifier || (token >= SyntaxKind.FirstKeyword && token <= SyntaxKind.LastKeyword))
+        else if (isWord(token))
         {
             kind = 'identifier';
             text = source.slice(i, next);

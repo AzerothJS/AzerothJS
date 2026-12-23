@@ -27,8 +27,8 @@
  *                                    (the STABILITY.md capture clause);
  *   - azeroth/unterminated-declaration - a missing `;` that let a declaration absorb the next one
  *                                    (the swallowed binding would silently vanish);
- *   - azeroth/non-ascii-name       - a non-ASCII character in a declaration name (the ASCII-only
- *                                    scanner would truncate it silently);
+ *   - azeroth/non-ascii-name       - a letter outside ASCII or an escape in the name of a component, a
+ *                                    declaration, a let= or an index= (every later stage reads ASCII names);
  *   - azeroth/style-section        - a `style { ... }` section that is unterminated, repeated, or
  *                                    written where it is not a section (inside a component body,
  *                                    or after a line with no `;`, where it would reach TypeScript
@@ -68,7 +68,8 @@ import type { BodyItem, ComponentDecl, ModuleItem } from './ast.ts';
 import type { ReactiveAnalysis } from './analyze.ts';
 import type { ReactiveSources } from './dep.ts';
 
-import { parseModule, createCodeWalker, skipTrivia, declaredName } from './parser.ts';
+import { parseModule, createCodeWalker, skipTrivia, declaredName, isAsciiName } from './parser.ts';
+import { identifierEnd } from './code-walker.ts';
 import { annotationEncoding, blankMarkupRegions, CompileError, parseMarkup } from './markup-parser.ts';
 import { findConstructs } from './lower-reactive.ts';
 import { evalConstant } from './optimize.ts';
@@ -110,7 +111,7 @@ import {
 import { attributeMarkupContext, isRenderCallback, loneFunctionChild, markupBindingName, withoutSpacing } from './markup-util.ts';
 import { analyzeComponent } from './analyze.ts';
 import { parseStatementsSlice, parseExpressionSlice, parseDeclarationSlice, declarationTail, optionNames } from './ts-slice.ts';
-import { createMarkupSearch, findMarkupStart, isIdentStart, isIdentPart, isWhitespace, scanTypeParams, skipBalanced } from './scanner.ts';
+import { createMarkupSearch, findMarkupStart, isIdentStart, isWhitespace, scanTypeParams, skipBalanced } from './scanner.ts';
 import { traverseReactive } from './walk.ts';
 import { isSetupHandler, setupHandlerMessage } from './handler.ts';
 import { assignToDerivedMessage } from './rewrite.ts';
@@ -171,6 +172,10 @@ export function diagnoseModule(source: string): AzerothDiagnostic[]
         }
         if (item.kind === 'component')
         {
+            if (!isAsciiName(item.name))
+            {
+                diagnostics.push(nonAsciiName(item));
+            }
             diagnoseComponent(source, item, diagnostics, moduleScope, shadowed);
         }
         else
@@ -241,26 +246,23 @@ function diagnoseMalformedComponents(source: string, start: number, end: number,
  */
 function malformedComponentReason(source: string, keywordEnd: number): string | null
 {
-    let cursor = skipTrivia(source, keywordEnd);
-    const next = source[cursor];
+    const nameStart = skipTrivia(source, keywordEnd);
 
     // Anonymous header: `component {` shows intent with no name.
-    if (next === '{')
+    if (source[nameStart] === '{')
     {
         return 'the component name is missing (write `component Name { ... }`)';
     }
-    if (next === undefined || !isIdentStart(next))
+    const nameEnd = identifierEnd(source, nameStart);
+    // `component = x`, `component: T`, `component,` ... - an ordinary identifier, and so is one that ends its line.
+    if (nameEnd === nameStart || /[\r\n\u2028\u2029]/.test(source.slice(keywordEnd, nameStart)))
     {
-        return null; // `component = x`, `component: T`, `component,` ... - an ordinary identifier
+        return null;
     }
 
-    // `component Name` - two identifiers in a row is not valid TypeScript, so the
+    // `component Name` - two identifiers on one line are not valid TypeScript, so the
     // declaration intent is unambiguous. Find which shape check fails.
-    while (cursor < source.length && isIdentPart(source[cursor]))
-    {
-        cursor++;
-    }
-    cursor = skipTrivia(source, cursor);
+    let cursor = skipTrivia(source, nameEnd);
 
     if (source[cursor] === '<')
     {
@@ -677,16 +679,14 @@ function* embeddedSpans(source: string, component: ComponentDecl): Generator<[nu
 }
 
 /**
- * @internal Two silent-corruption traps in declaration scanning, surfaced loudly:
+ * @internal Mistakes in declarations that would corrupt the module in silence:
  *
- *   - `azeroth/non-ascii-name` - the identifier scanner is ASCII-only, so `state café = 1`
- *     parses the name as `caf` and the rest silently becomes junk. Flag the truncation.
  *   - `azeroth/unterminated-declaration` - `state a = 1  state b = 2;` (no `;` after the first)
  *     parses as ONE declaration whose value ABSORBED the second, so `b` vanishes with no error.
  *     Detect a declaration keyword at depth 0 inside a value and point at it.
- *   - `azeroth/array-suffix` / `azeroth/malformed-declaration` - the shape rules
- *     ({@link diagnoseDeclarationShape}), run over top-level declarations AND every nested
- *     span that can hold one, together with the option rule ({@link diagnoseOptions}).
+ *   - `azeroth/non-ascii-name` / `azeroth/array-suffix` / `azeroth/malformed-declaration` -
+ *     the shape rules ({@link diagnoseDeclarationShape}), run over top-level declarations AND
+ *     every nested span that can hold one, together with the option rule ({@link diagnoseOptions}).
  *
  * Returns the shape-flagged declaration spans, so the caller can suppress hints (the
  * constant-derived pair) that a malformed value would otherwise mistrigger.
@@ -702,18 +702,6 @@ function diagnoseDeclarationSlips(source: string, component: ComponentDecl, out:
         }
         const decl = item as Parameters<typeof parseDeclarationSlice>[1];
         const previousCount = out.length;
-
-        const nextCp = source.codePointAt(decl.nameEnd);
-        if (nextCp !== undefined && nextCp > 0x7F && /\p{L}|\p{N}/u.test(String.fromCodePoint(nextCp)))
-        {
-            out.push({
-                code: 'azeroth/non-ascii-name',
-                severity: 'error',
-                message: `\`${ decl.kind } ${ decl.name }…\` has a non-ASCII character in its name. Declaration names are ASCII-only in 1.x - rename it (the character after \`${ decl.name }\` is not scanned as part of the name).`,
-                start: decl.nameStart,
-                end: decl.nameEnd + 1
-            });
-        }
 
         const absorbed = findAbsorbedDeclaration(source, decl.nameEnd, decl.valueEnd);
         if (absorbed !== -1)
@@ -764,7 +752,7 @@ function diagnoseDeclarationSlips(source: string, component: ComponentDecl, out:
             });
         }
 
-        // An absorbed keyword, render or truncated name already explains this declaration.
+        // An absorbed keyword or render already explains this declaration.
         const span = out.length === previousCount ? diagnoseDeclarationShape(source, decl, 0, out, true)
             : [decl.start, decl.end] as [number, number];
         if (span !== null)
@@ -880,9 +868,10 @@ function diagnoseOptions(code: string, item: BodyItem, base: number, out: Azerot
 }
 
 /**
- * @internal The two declaration SHAPE rules, applied to one declaration (top-level or
+ * @internal The declaration SHAPE rules, applied to one declaration (top-level or
  * nested; `shift` rebases slice-relative positions):
  *
+ *   - `azeroth/non-ascii-name` - a name with a letter outside ASCII or an escape.
  *   - `azeroth/array-suffix` - the `[]` suffix is form-only (GRAMMAR ArraySuffix); on any
  *     other keyword the suffix lands in the value span, TypeScript's error recovery eats
  *     the initializer, and codegen emits `undefined` - so the spelling is rejected here.
@@ -904,6 +893,11 @@ function diagnoseDeclarationShape(
     checkTail: boolean
 ): [number, number] | null
 {
+    if (!isAsciiName(decl.name))
+    {
+        out.push(nonAsciiName(decl, shift));
+        return [decl.start + shift, decl.valueEnd + shift];
+    }
     if (decl.kind !== 'form')
     {
         const bracket = skipTrivia(source, decl.nameEnd);
@@ -952,6 +946,24 @@ function diagnoseDeclarationShape(
         end: decl.valueEnd + shift
     });
     return [decl.start + shift, decl.valueEnd + shift];
+}
+
+/** A character by its code point, such as U+200D: one that cannot be seen has no other spelling in a message. */
+function codePoint(character: string): string
+{
+    return `U+${ (character.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0') }`;
+}
+
+/** A name the compiler declares, with a letter outside ASCII or an escape. */
+function nonAsciiName({ name, nameStart, nameEnd }: { name: string; nameStart: number; nameEnd: number }, shift = 0): AzerothDiagnostic
+{
+    return {
+        code: 'azeroth/non-ascii-name',
+        severity: 'error',
+        message: `The name \`${ name.replace(/\p{Default_Ignorable_Code_Point}/gu, codePoint) }\` is not written in ASCII. A component, a declaration, a \`let=\` and an \`index=\` take a name of the letters a to z and A to Z, digits, \`_\` and \`$\`, without escapes. Rename it.`,
+        start: nameStart + shift,
+        end: nameEnd + shift
+    };
 }
 
 /** Keep messages readable when a large expression follows the error. The range retains the whole tail. */
@@ -2819,7 +2831,7 @@ function isBindingName(name: string): boolean
  * declared names must be distinct, and the declaration must not compete with a
  * render-callback child, which binds the same names positionally.
  */
-function bindingAttrRules(el: MarkupElement, out: AzerothDiagnostic[]): void
+function bindingAttrRules(el: MarkupElement, source: string, out: AzerothDiagnostic[]): void
 {
     const names: { name: string; attr: MarkupAttribute }[] = [];
 
@@ -2841,6 +2853,12 @@ function bindingAttrRules(el: MarkupElement, out: AzerothDiagnostic[]): void
             continue;
         }
         const name = attr.value.code.trim();
+        if (name !== '' && identifierEnd(name, 0) === name.length && !isAsciiName(name))
+        {
+            const nameStart = source.indexOf(name, attr.start);
+            out.push(nonAsciiName({ name, nameStart, nameEnd: nameStart + name.length }));
+            continue;
+        }
         if (!isBindingName(name))
         {
             out.push({
@@ -3059,7 +3077,7 @@ function forRowRule(el: MarkupElement, source: string, out: AzerothDiagnostic[],
         // A line break reads as a space; only an invisible character is spelled by code point.
         const quoted = source.slice(start, end)
             .replace(/[ \t\n\f\v\r]+/g, run => run.includes('\n') ? ' ' : run)
-            .replace(/(?! )[\p{White_Space}\p{Cc}\p{Cf}]/gu, c => `U+${ (c.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0') }`);
+            .replace(/(?! )[\p{White_Space}\p{Cc}\p{Cf}]/gu, codePoint);
         const role = el.tag === 'For' ? 'row' : 'child';
         out.push({
             code: 'azeroth/for-row-shape',
@@ -3305,7 +3323,7 @@ function componentPropRules(el: MarkupElement, source: string, out: AzerothDiagn
         emitted.add(key);
     };
 
-    bindingAttrRules(el, out);
+    bindingAttrRules(el, source, out);
     const own = shadowed.has(el.tag);
     const refused = callbackChildRule(el, out, own);
     if (!own)

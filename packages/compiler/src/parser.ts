@@ -52,7 +52,7 @@ import {
 import { parseMarkup, CompileError } from './markup-parser.ts';
 import { DECLARATION_KEYWORDS, WRAPPER_FN } from './keyword-spec.ts';
 
-import { maskMarkupOperand, type Step } from './code-walker.ts';
+import { identifierEnd, maskMarkupOperand, type Step } from './code-walker.ts';
 import { rethrowParseServerError } from './ts-parser.ts';
 export type { Step, StepKind } from './code-walker.ts';
 
@@ -193,15 +193,10 @@ export function parseModule(source: string): Module
 function tryParseComponent(source: string, keywordStart: number, keywordEnd: number): ComponentDecl | null
 {
     const k = skipTrivia(source, keywordEnd);
-    if (k >= source.length || !isIdentStart(source[k]))
+    const n = identifierEnd(source, k);
+    if (n === k)
     {
         return null;
-    }
-
-    let n = k + 1;
-    while (n < source.length && isIdentPart(source[n]))
-    {
-        n++;
     }
 
     // Function-style signature: `component Name<TypeParams>(<param>) { ... }`. Both parts are optional -
@@ -556,15 +551,7 @@ export function tryParseConstruct(source: string, p: number, limit: number): Bod
         return null;
     }
 
-    let j = p + 1;
-    while (j < limit && isIdentPart(source[j]))
-    {
-        j++;
-    }
-    if (identifierCharAt(source, j))
-    {
-        return null;
-    }
+    const j = identifierEnd(source, p);
     const word = source.slice(p, j);
 
     if (word === 'effect')
@@ -705,20 +692,21 @@ export function tryParseConstruct(source: string, p: number, limit: number): Bod
 export function declaredName(source: string, j: number, limit: number, form: boolean): [number, number] | null
 {
     const nameAt = skipTrivia(source, j);
-    if (nameAt >= limit || !isIdentStart(source[nameAt]))
+    const n = Math.min(limit, identifierEnd(source, nameAt));
+    if (n <= nameAt)
     {
         return null;
     }
-    let n = nameAt + 1;
-    while (n < limit && isIdentPart(source[n]))
-    {
-        n++;
-    }
     const name = source.slice(nameAt, n);
-    // A non-ASCII letter right after an operator word makes it the start of a longer name.
-    const operator = !identifierCharAt(source, n) && (RESERVED_OPERATORS.has(name)
-        || (NAMING_OPERATORS.has(name) && !declarationFollows(source, skipTrivia(source, n), form)));
+    const operator = RESERVED_OPERATORS.has(name)
+        || (NAMING_OPERATORS.has(name) && !declarationFollows(source, skipTrivia(source, n), form));
     return operator ? null : [nameAt, n];
+}
+
+/** Whether a declared name is written as every later stage of the compiler reads one. */
+export function isAsciiName(name: string): boolean
+{
+    return /^[\w$]+$/.test(name);
 }
 
 /** Reserved operator words: they name nothing, so a keyword before one is a value. */
@@ -848,19 +836,6 @@ function tryConsumeMarkup(source: string, at: number): number
 function isTagOrFragmentStart(ch: string | undefined): boolean
 {
     return ch === '>' || (ch !== undefined && isIdentStart(ch));
-}
-
-const ID_CONTINUE = /\p{ID_Continue}/u;
-
-/**
- * Whether a non-ASCII identifier character stands at `i`. The ASCII scanner reports one as
- * punctuation, a code unit at a time, so either half of an astral one answers for its code point.
- */
-export function identifierCharAt(code: string, i: number): boolean
-{
-    const unit = code.charCodeAt(i);
-    const point = code.codePointAt(unit >= 0xdc00 && unit <= 0xdfff ? i - 1 : i) ?? 0;
-    return point > 0x7f && ID_CONTINUE.test(String.fromCodePoint(point));
 }
 
 /** Skips whitespace and comments from `i`, returning the next significant index. */

@@ -785,6 +785,16 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   compiler wrote after the value became part of the comment, so the bundler refused the module with a
   syntax error in generated code. The name that a `let=` or an `index=` declares still stands alone.
 
+- A declared name with a letter outside ASCII or a `\u` escape is refused wherever a declaration is compiled,
+  and so is the name of a component, a `let=` or an `index=`. Only a letter after the first was reported, and
+  only in a declaration of the component body. In a function, a hole or at module scope such a `state` compiled
+  to a module that threw "is not defined", as one with an escape after its first letter did everywhere. A name
+  that starts with the letter or the escape was left as it was written, which the bundler refused.
+
+- A value named `component` may end its line without a semicolon. Where the next line starts with a name, as in
+  `const kept = component` before `done()`, the build and `azeroth check` took the two for a component without
+  a body.
+
 - A `state` with options and no value compiles inside a function too, as in
   `state draft with { name: 'draft' };`. It became invalid JavaScript, which the bundler refused.
 

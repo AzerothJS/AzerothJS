@@ -42,9 +42,11 @@ The parser advances through source one *structural unit* at a time. Units:
   position (§3); with character-class and escape handling.
 - **Numeric literals** - a digit begins a number.
 - **Identifiers / words** in ordinary TypeScript include Unicode identifier characters.
-  Component names, framework keywords and declared reactive names use the ASCII
-  spelling described in sections 4, 5 and 7. An operator word inside a longer
-  identifier is part of the name.
+  Component names, framework keywords, declared reactive names and the names of a
+  `let=` or an `index=` are written in ASCII, without escapes. Such a name is read to
+  its end, and refused when it holds another letter or an escape
+  (`azeroth/non-ascii-name`). An operator word inside a longer identifier is part of
+  the name.
 - **Markup regions** - a `<` in expression position that parses as markup (§3, §6).
 - **Punctuators** - everything else, single characters; `(`/`[`/`{` and their
   closers additionally track nesting depth.
@@ -562,9 +564,9 @@ produces `azeroth/malformed-declaration`. A line break after the operator may
 still introduce a type operand, as in `state as` followed by `Row && run();`.
 Write `state as;` to end a declaration before a separate statement.
 The operator word is the whole name: `state inedit = 0;`
-declares a state, and a name that goes on with a non-ASCII letter right after the word
-is read as any other name that holds one: as a statement of the component body it is
-refused as `azeroth/non-ascii-name`.
+declares a state, and a name that goes on with a non-ASCII letter or an escape right
+after the word is read as any other name that holds one: it is refused as
+`azeroth/non-ascii-name`.
 
 A `{` opens a block after `)`, `=>`, `;`, a `{` or `}`, `else`, `do`, `try`, `finally`,
 `catch`, a `case` or label colon, a return type (`): void {` included), or the end of an
