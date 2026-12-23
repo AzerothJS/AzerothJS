@@ -46,6 +46,9 @@ export const NO_INPUTS = 18003;
 /** What every check needs of its config, whatever the project says. */
 const CHECKED = { allowImportingTsExtensions: true, allowArbitraryExtensions: true, skipLibCheck: true, isolatedDeclarations: false };
 
+/** The files that are sources by their name. */
+export const SOURCE: RegExp = /\.(?:azeroth|[cm]?[jt]s|[jt]sx)$/;
+
 /** A folder that seems to hold nothing. */
 const NOTHING: FileSystemEntries = { files: [], directories: [], symlinks: undefined };
 
@@ -129,7 +132,7 @@ export class ProjectFiles
     /** The components read in this pass, by the server's name for the file each is shown as. */
     readonly components: Map<string, Component> = new Map();
 
-    /** The `.json` files TypeScript looked for, found or not. */
+    /** The files beside sources TypeScript looked for, found or not: configs, which may have any ending, manifests, JSON modules. */
     readonly looked: Set<string> = new Set();
 
     /** The folders TypeScript listed for the patterns of a config, or looked for a module in. */
@@ -172,7 +175,7 @@ export class ProjectFiles
         this.session = newSession((file) => this.#component(file), false);
         this.session.project = {
             list: (folder) => (this.#listing ? this.#list(folder) : NOTHING),
-            looksFor: (file) => void (file.endsWith('.json') ? this.looked.add(file) : this.listed.add(path.posix.dirname(file))),
+            looksFor: (file) => void (SOURCE.test(file) ? this.listed.add(path.posix.dirname(file)) : this.looked.add(file)),
             looksIn: (folder) => void this.asked.add(folder),
             manifest: (file) => this.#manifest(file),
             // One with a declaration file's name is not found under this one either.

@@ -24,15 +24,15 @@ import { unwatchFile, watch as fsWatch, watchFile, type BigIntStats, type FSWatc
 
 import { localName, normalizeSlashes } from '../native-check.ts';
 import { ProjectCheck } from './project-check.ts';
-import { stateOf } from './project-files.ts';
+import { SOURCE, stateOf } from './project-files.ts';
 import { DiagnosticSeverity, type Finding } from './types.ts';
 
 /** Options controlling a single check run. */
 export interface TscOptions
 {
     /**
-     * The directory to check (default: the process's). `.azeroth` files are read from it, and from the folder of a
-     * `project` that lies elsewhere.
+     * The directory to check, the only one `.azeroth` files are read from. By default the process's, and with it the
+     * folder of `project`.
      */
     cwd?: string;
 
@@ -111,6 +111,8 @@ const toStdout = (text: string): void =>
 
 const checkedDirectory = ({ cwd = '' }: TscOptions): string => localName(path.resolve(cwd));
 
+const projectOf = (directory: string, { cwd, project }: TscOptions): ProjectCheck => new ProjectCheck(directory, project, cwd === undefined);
+
 /**
  * Type-checks the project in `cwd`, the `.ts` and `.azeroth` files its tsconfig
  * takes in, printing `tsc`-style diagnostics. Returns the file/error counts; the
@@ -135,7 +137,7 @@ export function runTsc(options: TscOptions = {}): TscResult
         return { fileCount: 0, errorCount: unknown.length };
     }
     const cwd = checkedDirectory(options);
-    const project = new ProjectCheck(cwd, options.project);
+    const project = projectOf(cwd, options);
     try
     {
         return checkPass(project, cwd, write);
@@ -169,9 +171,6 @@ function checkPass(project: ProjectCheck, cwd: string, write: (text: string) => 
     return { fileCount: files.length, errorCount };
 }
 
-/** The files whose every change starts a pass. */
-const SOURCE = /\.(?:azeroth|[cm]?[jt]s|[jt]sx)$/;
-
 /** How often the state of a file outside the checked directory is asked for, in milliseconds. */
 const INTERVAL = 1000;
 
@@ -194,7 +193,7 @@ export function watchTsc(options: TscOptions = {}): TscWatcher
 {
     const { write = toStdout } = options;
     const cwd = checkedDirectory(options);
-    const project = new ProjectCheck(cwd, options.project);
+    const project = projectOf(cwd, options);
     const warned: { warning: string | undefined } = { warning: undefined };
     // What a pass read outside the checked directory, which its watcher does not see. It is asked for its state: a watcher
     // of a folder keeps Windows from moving those above it, and packages are replaced while this runs.
@@ -244,7 +243,7 @@ export function watchTsc(options: TscOptions = {}): TscWatcher
                     watcher?.close();
                     watcher = undefined;
                 }
-                // A change comes without a name when there are more than the platform can note.
+                // Every change of a source starts one. A change comes without a name when there are more than the platform can note.
                 if (removed || name === null || SOURCE.test(name) || project.concerns(name, event === 'rename'))
                 {
                     schedule();

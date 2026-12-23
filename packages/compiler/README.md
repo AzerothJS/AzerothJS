@@ -427,12 +427,12 @@ The tsconfig decides what is checked, as with `tsc`:
 - without a tsconfig, every `.azeroth` file under the directory is checked, `node_modules`, `dist` and
   folders whose name starts with a dot aside.
 
-`azeroth-tsc` reads `.azeroth` files only from inside the directory it checks, and from the folder of
-a `--project` that lies elsewhere. An import or a reference that leads out of them reports TS2307 or
-TS6053 even when the file exists, and a component that a pattern of the tsconfig matches outside is not
-checked, so a monorepo whose packages import each other's components runs it from a directory that
-contains them all. The directory, its tsconfig and its installed packages are trusted; `.ts` and
-declaration files outside it, or linked into it, are read as `tsc` reads them.
+`azeroth-tsc` reads `.azeroth` files only from inside the directory it is given, or without one from
+inside the current directory and the folder of the `--project`. An import or a reference that leads out
+of them reports TS2307 or TS6053 even when the file exists, and a component that a pattern of the
+tsconfig matches outside is not checked, so a monorepo whose packages import each other's components
+runs it from a directory that contains them all. The directory, its tsconfig and its installed packages
+are trusted; `.ts` and declaration files outside it, or linked into it, are read as `tsc` reads them.
 
 ```sh
 npx azeroth-tsc                         # check the project in the current directory

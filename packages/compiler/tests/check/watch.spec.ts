@@ -86,9 +86,10 @@ const put = (file: string, content: string | object): void =>
 };
 const link = (at: string, target: string): void => symlinkSync(path.join(base, target), path.join(base, at), 'junction');
 const passes = (): number => printed.split('checking...').length - 1;
-const start = ({ cwd = app, project, onWrite }: { cwd?: string; project?: string; onWrite?: (text: string) => void } = {}): TscWatcher =>
+/** Starts a watch of the app, of another directory, or, for null, of the process's. */
+const start = ({ directory = app, project, onWrite }: { directory?: string | null; project?: string; onWrite?: (text: string) => void } = {}): TscWatcher =>
 {
-    watcher = watchTsc({ cwd, ...(project === undefined ? {} : { project }), write: (text) =>
+    watcher = watchTsc({ ...(directory === null ? {} : { cwd: directory }), ...(project === undefined ? {} : { project }), write: (text) =>
     {
         printed += text;
         onWrite?.(text);
@@ -300,7 +301,7 @@ describe('an event under azeroth-tsc --watch', () =>
         // Of a folder that is not there TypeScript asks nothing but that.
         put('app/src/main.ts', "import Row from '../../ui/src/parts/Row.azeroth';\nexport const row = Row;\n");
         put('kit/src/parts/Row.azeroth', 'export default component Row()\n{\n    <p>x</p>\n}\n');
-        start({ cwd: base, project: app });
+        start({ directory: base, project: app });
         expect(printed).toContain('app/src/main.ts(1,17): error TS2307');
         renameSync(path.join(base, 'kit'), path.join(base, 'ui'));
         expect(starts('rename', 'ui')).toBe(true);
@@ -363,16 +364,53 @@ describe('an event under azeroth-tsc --watch', () =>
         expect(printed).toContain('no type errors');
     });
 
+    it('starts a pass when a config is edited whose name ends otherwise', () =>
+    {
+        put('app/configs/base.jsonc', { compilerOptions: OPTIONS });
+        put('Shared/more.jsonc', { compilerOptions: OPTIONS });
+        put('app/tsconfig.json', { extends: ['./configs/base.jsonc', '../Shared/more.jsonc'], include: ['src'] });
+        start();
+        expect(printed).toContain('no type errors');
+        expect(starts('change', 'configs/base.jsonc')).toBe(true);
+        expect(tells('Shared/more.jsonc')).toBe(true);
+    });
+
+    it('starts a pass when a package in the directory is edited that a link leads to, though the directory is a link itself', () =>
+    {
+        put('app/packages/ui/package.json', { name: 'ui', types: './index.d.ts' });
+        put('app/packages/ui/index.d.ts', 'export declare const value: number;\n');
+        put('app/src/ui.ts', "export { value } from 'ui';\n");
+        mkdirSync(path.join(app, 'node_modules'));
+        link('app/node_modules/ui', 'app/packages/ui');
+        link('named', 'app');
+        start({ directory: path.join(base, 'named') });
+        expect(printed).toContain('no type errors');
+        expect(starts('change', 'packages/ui/package.json')).toBe(true);
+    });
+
+    it('starts a pass when a folder of components that are left out is gone', () =>
+    {
+        put('app/old/Left.azeroth', WRONG);
+        start();
+        expect(printed).toContain('leaves out 1 .azeroth file(s)');
+        renameSync(path.join(app, 'old'), path.join(base, 'old'));
+        printed = 'checking...';
+        expect(starts('rename', 'old')).toBe(true);
+        expect(printed).not.toContain('leaves out');
+    });
+
     it('follows the components of a config that lies elsewhere, each by its own name', () =>
     {
         put('other/tsconfig.json', { compilerOptions: OPTIONS, include: ['src'] });
         put('other/src/Late.azeroth', 'export default component Late()\n{\n    <p>x</p>\n}\n');
-        start({ project: path.join(base, 'other') });
+        vi.spyOn(process, 'cwd').mockReturnValue(app);
+        start({ directory: null, project: path.join(base, 'other') });
         expect(printed).toContain('Checked 1 file(s) (1 .azeroth, 0 .ts)');
         expect(asked().filter((file) => /^other\/(?!.*node_modules)/.test(file))).toEqual(['other/src', 'other/src/Late.azeroth', 'other/tsconfig.json']);
         put('other/src/Late.azeroth', WRONG);
         expect(tells('other/src/Late.azeroth')).toBe(true);
         expect(printed).toContain('../other/src/Late.azeroth(1,14): error TS2322');
+        vi.restoreAllMocks();
     });
 
     it('waits for a config outside that is not there yet', () =>

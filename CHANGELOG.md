@@ -460,8 +460,9 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
   installed. So do a `--project` or a directory that is not there and an argument `azeroth-tsc` does not
   take, which `parseArgs` returns as `unknown`. All of these were ignored.
 
-- `azeroth-tsc -p` with a config that lies elsewhere checks the components of that config's own folder as
-  well as those of the current directory. It passed over them without a word.
+- `azeroth-tsc -p` also checks the components in the folder of the config it is given, wherever that lies. It
+  passed over those outside the current directory without a word. With a directory, as in
+  `azeroth-tsc app -p tsconfig.json`, that directory is still the only one components are read from.
 
 - Options TypeScript 7 removed fail the run too:
   - `baseUrl`: write each entry of `paths` relative to the tsconfig, as in `"@/*": ["./src/*"]`.

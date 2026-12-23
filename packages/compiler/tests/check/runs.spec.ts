@@ -30,14 +30,23 @@ describe('the checked directory', () =>
         return run(undefined, named);
     };
 
-    it('is not the only one where a config is named that lies elsewhere: its folder is read too', () =>
+    it('is not the only one where a config is named: components are read in its folder too', () =>
     {
         project('apart', { 'here/note.txt': 'x', 'other/tsconfig.json': config(), 'other/src/Bad.azeroth': BAD, 'other/src/fine.ts': 'export const fine = 1;\n' });
         for (const named of ['../other', '../other/tsconfig.json', at('apart', 'other')])
         {
             expect(errors(from(at('apart', 'here'), named)), named).toEqual(['../other/src/Bad.azeroth(1,14) TS2322']);
         }
-        expect(errors(run(at('apart', 'here'), at('apart', 'other')))).toEqual(['../other/src/Bad.azeroth(1,14) TS2322']);
+    });
+
+    it('is the only one where it is named itself, whatever its config takes in', () =>
+    {
+        const files = { 'here/src/Bad.azeroth': BAD, 'other/src/Bad.azeroth': BAD, 'other/tsconfig.json': config({}, { include: ['src', '../here/src'] }), 'tsconfig.json': config({}, { include: ['here', 'other'] }) };
+        project('limited', files);
+        for (const named of ['other', '.'])
+        {
+            expect(errors(run(at('limited', 'here'), at('limited', named))), named).toEqual(['src/Bad.azeroth(1,14) TS2322']);
+        }
     });
 
     it('holds what a config kept beside it takes in', () =>
@@ -71,13 +80,18 @@ describe('the checked directory', () =>
         expect(leftOut('left-out-here', ['../here/src/**/*.ts'])).toEqual(['  Ours.azeroth']);
     });
 
-    it('is the process\'s where the config lies in it or above it', () =>
+    it('and the folder of the config are read from wherever the config is named', () =>
     {
-        const app = project('around', { 'tsconfig.json': config(), 'src/Bad.azeroth': BAD, 'src/deep/note.txt': 'x' });
-        expect(errors(from(at('around', '..'), 'around'))).toEqual(['around/src/Bad.azeroth(1,14) TS2322']);
-        expect(errors(from(app, 'tsconfig.json'))).toEqual(['src/Bad.azeroth(1,14) TS2322']);
-        // From a folder below, only what lies there is read.
-        expect(from(at('around', 'src', 'deep'), '../../tsconfig.json')).not.toContain('Bad.azeroth(');
+        const app = project('around', { 'tsconfig.json': config(), 'src/Bad.azeroth': BAD, 'src/deep/note.txt': 'x', 'src/deep/Bad.azeroth': BAD, 'Left.azeroth': CARD });
+        const [bad, deep] = ['src/Bad.azeroth(1,14) TS2322', 'src/deep/Bad.azeroth(1,14) TS2322'];
+        expect(errors(from(at('around', '..'), 'around'))).toEqual([`around/${ bad }`, `around/${ deep }`]);
+        expect(errors(from(app, 'tsconfig.json'))).toEqual([bad, deep]);
+        const below = from(at('around', 'src', 'deep'), '../../tsconfig.json');
+        expect(errors(below)).toEqual(['../Bad.azeroth(1,14) TS2322', 'Bad.azeroth(1,14) TS2322']);
+        expect(below).toContain('leaves out 1 .azeroth file(s), which were not checked:\n  ../../Left.azeroth\n');
+        // The same config, found and not named, opens nothing outside the directory.
+        vi.spyOn(process, 'cwd').mockReturnValue(at('around', 'src', 'deep'));
+        expect(errors(run(undefined))).toEqual(['Bad.azeroth(1,14) TS2322']);
     });
 
     it('may lie in a node_modules folder itself', () =>

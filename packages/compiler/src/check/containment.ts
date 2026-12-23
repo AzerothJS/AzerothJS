@@ -11,7 +11,7 @@
  * A `.azeroth` file in a cloned repository is untrusted input, exactly like a request path: its
  * imports, reference directives and tsconfig entries can name any file on the machine. The checker
  * reads a `.azeroth` source only when the file's real path lies inside the real path of the
- * directory it checks, or of the folder of the config it is given, so a traversal, an absolute
+ * directory it checks, or of the folder of the config its caller names, so a traversal, an absolute
  * spelling or an in-root link cannot read, compile or surface in a diagnostic a file outside the
  * project. Both sides go through the native realpath, which follows links and gives one spelling for
  * short names and case.

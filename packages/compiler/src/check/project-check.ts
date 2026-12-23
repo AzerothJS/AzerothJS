@@ -134,8 +134,13 @@ export class ProjectCheck
 
     readonly #project: string | undefined;
 
-    /** The folders whose components the last pass could read. */
+    readonly #besideProject: boolean;
+
+    /** The folders whose components the last pass could read, none inside another. */
     #roots: readonly string[] = [];
+
+    /** The checked directory by its real path, by which TypeScript names what a link leads to. */
+    #real = '';
 
     /** The components of the last pass, by the server's name for the file each is shown as. */
     #components: ReadonlyMap<string, Component> = new Map();
@@ -146,7 +151,7 @@ export class ProjectCheck
     /** Every file the programs of the last pass held. */
     #held: readonly string[] = [];
 
-    /** The `.json` files the last pass looked for, by their names in lower case. */
+    /** The configs, manifests and other files beside sources the last pass looked for, by their names in lower case. */
     #looked: ReadonlyMap<string, string> = new Map();
 
     /** The folders the last pass listed or looked for a module in, by their names in lower case. */
@@ -161,12 +166,13 @@ export class ProjectCheck
     /**
      * @param cwd - The directory to check, whose components may be read.
      * @param project - The config to check under, or its folder, from the process's directory. The nearest one otherwise.
-     * Where it lies elsewhere, the components of its folder may be read too.
+     * @param besideProject - The components in the folder of that config may be read too, wherever it lies.
      */
-    constructor(cwd: string, project?: string)
+    constructor(cwd: string, project?: string, besideProject = false)
     {
         this.#cwd = normalizeSlashes(cwd);
         this.#project = project;
+        this.#besideProject = besideProject;
     }
 
     /** Checks the project as it is now. */
@@ -179,10 +185,10 @@ export class ProjectCheck
             this.#note(looked);
             return { findings: [refused], files: [] };
         }
-        // A config that was named may lie beside the checked directory, with components of its own.
-        const folder = config === undefined ? this.#cwd : path.dirname(config);
-        const isApart = !isBelow(`${ folder }/`, this.#cwd) && !isBelow(`${ this.#cwd }/`, folder);
-        this.#roots = isApart ? [folder, this.#cwd] : [this.#cwd];
+        this.#real = realPath(this.#cwd) ?? this.#cwd;
+        // A config that is only found above, which nobody named, opens nothing.
+        const folder = this.#besideProject && this.#project !== undefined && config !== undefined ? path.dirname(config) : this.#cwd;
+        this.#roots = isBelow(`${ folder }/`, this.#cwd) ? [this.#cwd] : isBelow(`${ this.#cwd }/`, folder) ? [folder] : [folder, this.#cwd];
         const files = new ProjectFiles(this.#roots, this.#components);
         const before = this.#snapshots;
         this.#snapshots = [];
@@ -233,11 +239,14 @@ export class ProjectCheck
      */
     concerns(name: string, moved: boolean): boolean
     {
-        const file = normalizeSlashes(path.join(this.#cwd, name));
-        const known = file.toLowerCase();
-        // A folder that is renamed or moved in or out reports only itself: one that a file was in or was looked for in, or one
-        // in a folder that was listed.
-        return this.#looked.has(known) || (moved && (this.#above.has(known) || (this.#listed.has(path.posix.dirname(known)) && isFolder(file))));
+        return [this.#cwd, this.#real].some((folder) =>
+        {
+            const file = normalizeSlashes(path.join(folder, name));
+            const known = file.toLowerCase();
+            // A folder that is renamed or moved in or out reports only itself: one that a file was in or was looked for in, one
+            // that was listed, or one in a folder that was.
+            return this.#looked.has(known) || (moved && (this.#above.has(known) || this.#listed.has(known) || (this.#listed.has(path.posix.dirname(known)) && isFolder(file))));
+        });
     }
 
     /**
@@ -524,7 +533,7 @@ export class ProjectCheck
         const components = checked.filter(({ component }) => component !== undefined).map(({ file }) => file);
         // A config that lies elsewhere may take in something of its own folder, of the checked directory, or of both.
         const taking = this.#roots.length === 1 ? [] : this.#roots.filter((root) => checked.some(({ file }) => isBelow(file, root) && !isDeclarationFile(file)));
-        const folders = taking.length > 0 ? taking : [folderOfAll(path.dirname(own), components, this.#cwd)];
+        const folders = taking.length > 0 ? taking : [folderOfAll(path.dirname(own), components, this.#roots.at(-1) ?? this.#cwd)];
         const found = folders.flatMap((folder) => api.parseJsonConfigFileContent({ include: ['**/*.azeroth.ts'], exclude: ['**/dist'] }, { configDirectory: folder }).fileNames);
         const others = found.filter((name) => !taken.has(keyOf(name))).map(componentName).filter(isFile);
         // A component that is checked through a link is not left out where it really is.

@@ -22,8 +22,8 @@ const folded = (file: string): string => file.toLowerCase();
 /** Whether a file lies below a folder. */
 export const isBelow = (file: string, folder: string): boolean => folded(file).startsWith(folded(folder.endsWith('/') ? folder : `${ folder }/`));
 
-/** The nearest folder at or above `folder` that holds every file, or the checked directory where that one lies outside it. */
-export function folderOfAll(folder: string, files: readonly string[], cwd: string): string
+/** The nearest folder at or above `folder` that holds every file, or `root` where that one lies outside it. */
+export function folderOfAll(folder: string, files: readonly string[], root: string): string
 {
     let common = folder;
     for (const file of files)
@@ -33,7 +33,7 @@ export function folderOfAll(folder: string, files: readonly string[], cwd: strin
             common = path.dirname(common);
         }
     }
-    return folded(common) === folded(cwd) || isBelow(common, cwd) ? common : cwd;
+    return folded(common) === folded(root) || isBelow(common, root) ? common : root;
 }
 
 /**
