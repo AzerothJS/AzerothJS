@@ -10,6 +10,8 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-31
+
 ### Changed
 
 - **BREAKING: a misspelled option in a `with { }` clause fails the build.** A build ignored
@@ -7941,7 +7943,8 @@ hardened file by file, every gate green (2017 tests), all 23 packages publint-cl
   editor tooling stack (language service, language server, VS Code extension,
   JetBrains plugin, tsserver plugin, ESLint processor).
 
-[Unreleased]: https://github.com/AzerothJS/AzerothJS/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/AzerothJS/AzerothJS/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/AzerothJS/AzerothJS/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/AzerothJS/AzerothJS/compare/v2.1.0-beta.2...v2.1.0
 [2.1.0-beta.2]: https://github.com/AzerothJS/AzerothJS/compare/v2.1.0-beta.1...v2.1.0-beta.2
 [2.1.0-beta.1]: https://github.com/AzerothJS/AzerothJS/compare/v2.0.0-beta.2...v2.1.0-beta.1

@@ -1,6 +1,6 @@
 {
     "name": "@azerothjs/cli",
-    "version": "2.1.1",
+    "version": "2.2.0",
     "engines": {
         "node": ">=26"
     },
@@ -40,7 +40,7 @@
         "prepack": "node ../../scripts/prepack.mjs"
     },
     "dependencies": {
-        "@azerothjs/logger": "^2.1.1"
+        "@azerothjs/logger": "^2.2.0"
     },
     "publishConfig": {
         "access": "public"
