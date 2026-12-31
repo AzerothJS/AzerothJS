@@ -1,13 +1,13 @@
 // @vitest-environment node
 //
 // The kernel-purity weld: the "." entry of @azerothjs/http must stay a pure
-// fetch-standard kernel - importable on Cloudflare Workers, Deno Deploy, and Vercel
-// Edge. Statically walks the module graph reachable from src/index.ts and asserts no
-// `node:*` import exists ANYWHERE in it, with exactly one documented exception:
-// request-root.ts's node:async_hooks (AsyncLocalStorage), the deliberately-portable
-// choice implemented by Bun, Deno, and workerd. Everything genuinely Node-only
-// (sockets, fs, zlib) must live behind the ./node subpath - adding a node: import to
-// a kernel module fails HERE, not in a user's edge deploy.
+// fetch-standard kernel - importable on Cloudflare Workers and Vercel Edge. Statically
+// walks the module graph reachable from src/index.ts and asserts no `node:*` import
+// exists ANYWHERE in it, with exactly one documented exception: request-root.ts's
+// node:async_hooks (AsyncLocalStorage), the deliberately-portable choice that workerd
+// implements too. Everything genuinely Node-only (sockets, fs, zlib) must live behind
+// the ./node subpath - adding a node: import to a kernel module fails HERE, not in a
+// user's edge deploy.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -116,9 +116,8 @@ describe('the fetch-standard kernel', () =>
         // This is the honest statement of the kernel's own contract, and it is why
         // `toFetchHandler` exists. `app.handle` returns a PayloadResponse: it satisfies
         // `instanceof Response` (so middleware and tests cannot tell), and the Node adapter
-        // writes it straight to the socket. But a standard Fetch host checks the INTERNAL
-        // slot, not the prototype - Bun answers `Expected a Response object`, Deno
-        // `must be a Response constructed via the Response constructor in this realm`.
+        // writes it straight to the socket. But a standard Fetch host may check the
+        // INTERNAL slot, not the prototype, and refuse what its own constructor did not build.
         //
         // The previous version of this test was named "an App is a bare WinterCG fetch
         // function" and asserted only `.status` and `.json()` - both of which a

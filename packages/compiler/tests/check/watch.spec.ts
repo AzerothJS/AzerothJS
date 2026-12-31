@@ -6,6 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, symlinkSync, unlinkSync, utimesSync, writeFileSync, type FSWatcher, type StatsListener, type WatchListener, type WatchOptionsWithStringEncoding } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { pbkdf2 } from 'node:crypto';
 import type { EventEmitter } from 'node:events';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -135,8 +136,11 @@ describe('an event under azeroth-tsc --watch', () =>
         return passes() > before;
     };
 
-    /** What is asked for its state beside the checked directory, by its path from the base. TypeScript's own library lies elsewhere. */
-    const asked = (): string[] => [...state.asked.keys()].map((file) => path.relative(base, file).replace(/\\/g, '/')).filter((file) => file !== 'app' && !file.startsWith('..')).toSorted();
+    /**
+     * What is asked for its state beside the checked directory, by its path from the base. TypeScript's own library lies
+     * elsewhere: above the base, or on another drive of Windows, to which no relative path leads.
+     */
+    const asked = (): string[] => [...state.asked.keys()].map((file) => path.relative(base, file).replace(/\\/g, '/')).filter((file) => file !== 'app' && !file.startsWith('..') && !path.isAbsolute(file)).toSorted();
 
     const there = { nlink: 1 } as Parameters<StatsListener>[0];
     const missing = { nlink: 0 } as Parameters<StatsListener>[0];
@@ -509,6 +513,18 @@ describe('an event under azeroth-tsc --watch', () =>
         expect(passes()).toBe(2);
     });
 
+    it('checks again what changed outside before the file system told of its first state', () =>
+    {
+        // A change is told of against that first state: nothing is said of one that came before it.
+        start();
+        put('Shared/Base.json', { compilerOptions: { ...OPTIONS, strct: true } });
+        vi.advanceTimersByTime(2000);
+        expect(passes()).toBe(2);
+        expect(printed).toContain('error TS5025');
+        vi.advanceTimersByTime(5000);
+        expect(passes()).toBe(2);
+    });
+
     it('takes what was written in the millisecond the pass began in for read', () =>
     {
         // A file's time has parts of a millisecond, the clock has none.
@@ -756,6 +772,23 @@ describe('azeroth-tsc --watch on real file events', () =>
         // The new directory is the one that is watched.
         put('app/src/more.ts', WRONG);
         await until(() => expect(printed).toContain('src/more.ts(1,14): error TS2322'));
+    });
+
+    it('sees an edit made outside while the system is too busy to tell the first state', { timeout: 30_000 }, async () =>
+    {
+        // Node asks for a file's state on the threads that these take up.
+        start({ onWrite: (text) =>
+        {
+            if (text.startsWith('Checked ') && passes() === 1)
+            {
+                for (let i = 0; i < 4; i++)
+                {
+                    pbkdf2('x', 'y', 400_000, 64, 'sha512', () => undefined);
+                }
+            }
+        } });
+        put('Shared/Base.json', { compilerOptions: { ...OPTIONS, strct: true } });
+        await until(() => expect(printed).toContain('error TS5025'));
     });
 
     it('sees an edit of a config outside the checked directory', { timeout: 30_000 }, async () =>

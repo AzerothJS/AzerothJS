@@ -156,23 +156,21 @@ export function pipeline(app: WebHandler, ...middleware: HandlerWrapper[]): WebH
 }
 
 /**
- * Bridges a kernel handler to a standard Fetch host - `Bun.serve`, `Deno.serve`, Cloudflare
- * Workers, Vercel Edge, or anything else whose contract is `(Request) => Response`:
+ * Bridges a kernel handler to a standard Fetch host - Cloudflare Workers, Vercel Edge, or
+ * anything else whose contract is `(Request) => Response`:
  *
  * ```ts
- * export default { fetch: toFetchHandler(app) };          // Workers / Vercel Edge
- * Bun.serve({ fetch: toFetchHandler(app) });
- * Deno.serve(toFetchHandler(app));
+ * export default { fetch: toFetchHandler(app) };
  * ```
  *
- * It exists because those hosts do not accept the kernel's {@link PayloadResponse}. That class
+ * It exists because such a host need not accept the kernel's {@link PayloadResponse}. That class
  * is a deliberate optimisation - constructing a real `Response` costs ~35x more than it on Node,
  * measured - and it satisfies `instanceof Response`, so nothing in user code can tell. But a
- * host checks the INTERNAL slot, not the prototype: Bun answers `Expected a Response object` and
- * Deno `must be a Response constructed via the Response constructor in this realm`. This adapter
- * is the one place that difference is paid for, and only for kernel-built responses - a handler
- * that already returned a native `Response` (a stream, an `sse()` body) passes straight through
- * untouched. The Node adapter never calls this, so its fast path is unaffected.
+ * host may check the INTERNAL slot, not the prototype, and refuse what its own `Response`
+ * constructor did not build. This adapter is the one place that difference is paid for, and only
+ * for kernel-built responses - a handler that already returned a native `Response` (a stream, an
+ * `sse()` body) passes straight through untouched. The Node adapter never calls this, so its fast
+ * path is unaffected.
  *
  * @param target - An `App`, a composed `pipeline(...)`, or any `{ handle }` - a bare function is
  *   accepted too, so `toFetchHandler(app.handle.bind(app))` works.
