@@ -10,6 +10,15 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 
 ## [Unreleased]
 
+### Fixed
+
+- **A failure on one WebSocket connection stays on that connection.** When a malformed frame arrived in one
+  segment with a frame that failed on its own, such as a continuation with no message open or a message whose
+  `onMessage` threw, `@azerothjs/ws` let the error out of the socket's listener, and Node ended the process.
+  The connection now closes with the code of the first failure, as it did when the same bytes arrived in
+  several segments. An `onClose` that throws is reported to `onError`, where it ended the process after a
+  protocol violation or a dropped connection.
+
 ## [2.2.0] - 2026-12-31
 
 ### Changed

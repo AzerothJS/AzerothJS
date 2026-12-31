@@ -291,3 +291,106 @@ describe('close() is total: a teardown must always tear down', () =>
         expect((frame[1] ?? 0) & 0x7f).toBeLessThanOrEqual(125);
     });
 });
+
+describe('a failure in a frame that arrives with a malformed one stays on its connection', () =>
+{
+    /** The header of a frame with RSV1 set, which the parser refuses whatever came before it. */
+    const malformed = Buffer.from([0xc1, 0x80]);
+
+    interface Outcome
+    {
+        codes: number[];
+        messages: (string | Uint8Array)[];
+        errors: string[];
+    }
+
+    /** Feeds the chunks to a fresh connection; a throw out of 'data' would be an uncaught exception. */
+    function feed(chunks: readonly Buffer[], onMessage?: () => never): Outcome
+    {
+        const { fake, socket } = connect();
+        const outcome: Outcome = { codes: [], messages: [], errors: [] };
+        socket.onClose = (code): void =>
+        {
+            outcome.codes.push(code);
+        };
+        socket.onError = (error): void =>
+        {
+            outcome.errors.push(error.message);
+        };
+        socket.onMessage = onMessage ?? ((data): void =>
+        {
+            outcome.messages.push(data);
+        });
+        for (const chunk of chunks)
+        {
+            expect(() => fake.emit('data', chunk)).not.toThrow();
+        }
+        return outcome;
+    }
+
+    const text = (value: string): Uint8Array => new TextEncoder().encode(value);
+
+    // Each frame is well-formed on its own, so the parser carries it on the error it throws for the
+    // malformed one, and only the rules BETWEEN frames refuse it.
+    it.each([
+        { name: 'a continuation with no message open', frames: [clientFrame(OPCODE.continuation, new Uint8Array(0))], code: 1002 },
+        { name: 'a close with a 1-byte payload', frames: [clientFrame(OPCODE.close, new Uint8Array([3]))], code: 1002 },
+        { name: 'text that is not UTF-8', frames: [clientFrame(OPCODE.text, new Uint8Array([0xff]))], code: 1007 },
+        {
+            name: 'a new message while a fragmented one is open',
+            frames: [clientFrame(OPCODE.text, text('a'), false), clientFrame(OPCODE.text, text('b'))],
+            code: 1002
+        }
+    ])('$name closes with $code, in one segment as in several', ({ frames, code }) =>
+    {
+        const together = feed([Buffer.concat([...frames, malformed])]);
+
+        expect(together.codes).toEqual([code]);
+        expect(together.errors).toHaveLength(1);
+        expect(together).toEqual(feed([...frames, malformed]));
+    });
+
+    it('a throwing onMessage closes with 1011, in one segment as in several', () =>
+    {
+        const refuse = (): never =>
+        {
+            throw new Error('handler is down');
+        };
+        const message = clientFrame(OPCODE.text, text('hi'));
+
+        expect(feed([Buffer.concat([message, malformed])], refuse).codes).toEqual([1011]);
+        expect(feed([message, malformed], refuse).codes).toEqual([1011]);
+    });
+
+    it('a good message is still delivered before the malformed frame closes the connection', () =>
+    {
+        const outcome = feed([Buffer.concat([clientFrame(OPCODE.text, text('hi')), malformed])]);
+
+        expect(outcome.messages).toEqual(['hi']);
+        expect(outcome.codes).toEqual([1002]);
+    });
+});
+
+describe('a throwing onClose cannot escape', () =>
+{
+    it.each([
+        { name: 'a protocol violation', event: 'data', value: Buffer.from([0xc1, 0x80]) },
+        { name: 'a socket error', event: 'error', value: new Error('ECONNRESET') },
+        { name: 'a dropped connection', event: 'close', value: false }
+    ])('after $name it is reported to onError', ({ event, value }) =>
+    {
+        const { fake, socket } = connect();
+        const errors: string[] = [];
+        socket.onError = (error): void =>
+        {
+            errors.push(error.message);
+        };
+        socket.onClose = (): never =>
+        {
+            throw new Error('teardown is down');
+        };
+
+        expect(() => fake.emit(event, value)).not.toThrow();
+        expect(errors.at(-1)).toBe('teardown is down');
+    });
+});
