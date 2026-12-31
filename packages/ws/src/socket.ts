@@ -30,6 +30,7 @@ import type { Socket } from 'node:net';
 import {
     FrameParser, OPCODE, ProtocolError, closePayload, parseClosePayload, serializeFrame
 } from './frames.ts';
+import type { Frame } from './frames.ts';
 
 /**
  * Per-socket protocol limits: message/frame caps and timings. The defaults assume a hostile
@@ -81,6 +82,12 @@ export interface ServerSocketOptions
 function isThenable(value: unknown): value is PromiseLike<unknown>
 {
     return typeof (value as { then?: unknown } | null)?.then === 'function';
+}
+
+/** @internal What a failure closes the connection with: its own code, or 1011 for a fault that is not the peer's. */
+function asViolation(error: unknown): ProtocolError
+{
+    return error instanceof ProtocolError ? error : new ProtocolError(1011, 'Internal frame error');
 }
 
 const DEFAULT_MAX_MESSAGE = 16 * 1024 * 1024;
@@ -277,10 +284,23 @@ export class ServerSocket
     /** @internal Bytes off the wire: parse, then walk the frame rules. */
     #receive(chunk: Buffer): void
     {
-        let frames;
+        let frames: readonly Frame[];
+        let violation: ProtocolError | null = null;
         try
         {
             frames = this.#parser.push(chunk);
+        }
+        catch (error)
+        {
+            // Frames that completed BEFORE the violation arrived while the connection was still
+            // healthy, so they are delivered below like any others. Carrying them here is what
+            // makes the delivered set independent of how the peer split its segments; dropping
+            // them makes it the peer's choice.
+            violation = asViolation(error);
+            frames = violation.frames;
+        }
+        try
+        {
             for (const frame of frames)
             {
                 // One TCP segment can carry `[close][text]`. Handling the close fires onClose and
@@ -290,31 +310,23 @@ export class ServerSocket
                 // against a closed account.
                 if (this.#closed)
                 {
-                    return;
+                    break;
                 }
                 this.#handleFrame(frame.fin, frame.opcode, frame.payload);
             }
         }
         catch (error)
         {
-            if (error instanceof ProtocolError)
-            {
-                // Frames that completed BEFORE the violation arrived while the connection was
-                // still healthy, so they are delivered - the same rule the close-frame case above
-                // follows. Carrying them here is what makes the delivered set independent of how
-                // the peer split its segments; dropping them makes it the peer's choice.
-                for (const frame of error.frames)
-                {
-                    if (this.#closed)
-                    {
-                        break;
-                    }
-                    this.#handleFrame(frame.fin, frame.opcode, frame.payload);
-                }
-                this.#fail(error);
-                return;
-            }
-            this.#fail(new ProtocolError(1011, 'Internal frame error'));
+            // A frame the parser accepts can still break a rule between frames, and the handler it
+            // reaches can throw. Both have to be caught for the frames of a refused chunk too: what
+            // leaves this listener is an uncaught exception, which ends the process and every other
+            // connection with it. This frame came before the one the parser refused, so its code is
+            // the one that applies.
+            violation = asViolation(error);
+        }
+        if (violation !== null)
+        {
+            this.#fail(violation);
         }
     }
 
@@ -560,7 +572,7 @@ export class ServerSocket
      * @internal Hands an error to the app's reporter. Guarded: `onError` is the handler meant to
      * CONTAIN failures, so a throw from inside it escaping into the socket's event emitter (an
      * uncaught exception, taking every other live connection with it) would defeat its purpose.
-     * onMessage and onClose throws were already contained; this closes the inconsistency.
+     * What onMessage and onClose throw is contained by their callers.
      */
     #report(error: Error): void
     {
@@ -617,6 +629,14 @@ export class ServerSocket
         // A peer that never FINs would pin the socket; force the teardown shortly after end.
         const hardStop = setTimeout(() => this.#socket.destroy(), 1000);
         (hardStop as { unref?: () => void }).unref?.();
-        handler?.(code, reason);
+        // Called from the socket's own events and from timers, where nothing above would catch it.
+        try
+        {
+            handler?.(code, reason);
+        }
+        catch (error)
+        {
+            this.#report(error instanceof Error ? error : new Error(String(error)));
+        }
     }
 }
