@@ -171,6 +171,12 @@ function checkPass(project: ProjectCheck, cwd: string, write: (text: string) => 
     return { fileCount: files.length, errorCount };
 }
 
+/** Whether a file or folder is another one than it was, or was written to, made or removed. */
+function isChanged(before: Stats | undefined, now: Stats | undefined): boolean
+{
+    return before?.ino !== now?.ino || before?.mtimeMs !== now?.mtimeMs || before?.size !== now?.size;
+}
+
 /** How often the state of a file outside the checked directory is asked for, in milliseconds. */
 const INTERVAL = 1000;
 
@@ -198,6 +204,9 @@ export function watchTsc(options: TscOptions = {}): TscWatcher
     // What a pass read outside the checked directory, which its watcher does not see. It is asked for its state: a watcher
     // of a folder keeps Windows from moving those above it, and packages are replaced while this runs.
     const outside = new Set<string>();
+    // The state each file was in when it was first followed, until that is compared once.
+    const first = new Map<string, Stats | undefined>();
+    let settle: ReturnType<typeof setTimeout> | undefined;
     let watcher: FSWatcher | undefined;
     let debounce: ReturnType<typeof setTimeout> | undefined;
 
@@ -210,6 +219,8 @@ export function watchTsc(options: TscOptions = {}): TscWatcher
     const close = (): void =>
     {
         clearTimeout(debounce);
+        clearTimeout(settle);
+        first.clear();
         watcher?.close();
         watcher = undefined;
         unwatchFile(cwd, follow);
@@ -302,17 +313,36 @@ export function watchTsc(options: TscOptions = {}): TscWatcher
         {
             unwatchFile(file, changed);
             outside.delete(file);
+            first.delete(file);
         }
         for (const file of read.difference(outside))
         {
+            const state = stateOf(file);
             watchFile(file, { interval: INTERVAL }, changed);
             outside.add(file);
+            first.set(file, state);
             // Changed while the pass ran, perhaps after it was read. The clock counts whole milliseconds, a file's state parts too.
-            if (Math.trunc(stateOf(file)?.mtimeMs ?? 0) > began)
+            if (Math.trunc(state?.mtimeMs ?? 0) > began)
             {
                 schedule();
             }
         }
+        if (first.size > 0)
+        {
+            clearTimeout(settle);
+            settle = setTimeout(compareFirst, INTERVAL);
+        }
+    };
+
+    // Node takes the state that a change is told against on another thread, some time after it is asked to follow a file. A
+    // change that comes before that is never told of, so what was followed is looked at once more.
+    const compareFirst = (): void =>
+    {
+        if ([...first].some(([file, state]) => isChanged(state, stateOf(file))))
+        {
+            schedule();
+        }
+        first.clear();
     };
 
     // Before the first pass, so an edit made while it runs is seen. A directory that is not there yet is waited for.

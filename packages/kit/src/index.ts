@@ -1572,7 +1572,7 @@ function registerDynamic(
             if (result.kind === 'stream')
             {
                 // A genuine web Response: Node's adapter pumps it with backpressure and
-                // Bun/Deno's bridges pass it through untouched. Never a content-length.
+                // `toFetchHandler` passes it through untouched. Never a content-length.
                 //
                 // `x-accel-buffering: no` carries the anti-buffering intent. Deliberately NOT
                 // `no-transform`: that directive is a per-response opt-out an APPLICATION sets,

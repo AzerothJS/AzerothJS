@@ -30,9 +30,9 @@
  * runInStoreScope, and non-request code (startup, tests without the root) behaves exactly
  * as before.
  *
- * AsyncLocalStorage is Node's async-context primitive; Bun, Deno, and workerd implement it
- * too, so this module - the one non-fetch-standard dependency of the app model - runs on
- * every mainstream server runtime. When TC39 AsyncContext lands, only this file changes.
+ * AsyncLocalStorage is Node's async-context primitive; workerd implements it too, so this
+ * module - the one non-fetch-standard dependency of the app model - runs on Node and at the
+ * edge. When TC39 AsyncContext lands, only this file changes.
  */
 
 import { AsyncLocalStorage, AsyncResource } from 'node:async_hooks';

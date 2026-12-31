@@ -593,6 +593,16 @@ follow [Semantic Versioning](https://semver.org) under the release contract in
 - **The syntax stability policy no longer requires ESLint coverage** for a new keyword
   (`packages/compiler/STABILITY.md`, section 2.1, rule 4).
 
+### Removed (http) - Bun and Deno are no longer supported - BREAKING
+
+- **AzerothJS no longer supports serving on Bun or Deno.** The documentation no longer describes
+  either, and the tests that started a real server on each are gone, so a release can stop working
+  there without notice. This skips the deprecation cycle that [VERSIONING.md](VERSIONING.md)
+  describes. No code was specific to either runtime, and no API changes. To stay on a supported
+  runtime, serve with `serve(app)` from `@azerothjs/http/node` on Node 26 or later.
+
+- **`toFetchHandler` stays**, for Cloudflare Workers, Vercel Edge and other standard Fetch hosts.
+
 ### Removed (create-azeroth, repository) - ESLint leaves new projects and the repository
 
 - **New projects no longer include ESLint.** `create-azeroth` writes no `eslint.config.ts` and no
